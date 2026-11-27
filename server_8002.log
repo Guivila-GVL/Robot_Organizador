@@ -12021,3 +12021,52 @@ INFO:     127.0.0.1:59180 - "POST /api/tasks/216/check HTTP/1.1" 200 OK
 [13:59:50] [PROTOCOLO] ✅ OneNote actualizado para 'Robot de Gestión de Proyectos' (Tarea #214).
 [13:59:50] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Robot de Gestión de Proyectos' (Tarea #214)...
 [13:59:50] [RUNNER] [Claude Sonnet 5.5 (Medium)] `time` ya está importado. Valido y cierro.
+INFO:     127.0.0.1:59414 - "PATCH /api/tasks/217/progress HTTP/1.1" 400 Bad Request
+[13:59:51] [PROGRESO] 📊 #214 (Agente) [50%] [development] Comienza el desarrollo: app.js renderConsoleTerminal simplificado, index.html, service_hub logs ESIOS recientes
+INFO:     127.0.0.1:59415 - "PATCH /api/tasks/214/progress HTTP/1.1" 200 OK
+[13:59:51] [PROGRESO] 📊 #214 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: node --check, py_compile, grep de residuos
+INFO:     127.0.0.1:59415 - "PATCH /api/tasks/214/progress HTTP/1.1" 200 OK
+[13:59:51] [PROTOCOLO] ⚠️ NotebookLM (Robot de Gestión de Proyectos): sesión caducada (ejecuta notebooklm-mcp-auth). Arquitectura local actualizada.
+[13:59:51] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Robot de Gestión de Proyectos' (Tarea #214)...
+[13:59:53] [RUNNER] ⏳ [Claude Sonnet 5.5 (Medium)] Procesando tarea #217 en segundo plano (15s)...
+[13:59:55] [PROTOCOLO] ✅ Git commit & push completado para 'Robot de Gestión de Proyectos'.
+INFO:     127.0.0.1:59485 - "POST /api/tasks/214/check HTTP/1.1" 200 OK
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] He simplificado el panel «ACTIVIDAD JARVIS» y la tarea 214 queda cerrada como completada. Solo he comprobado que el código compila (`node --
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] Parte de los cambios ya estaban en el árbol de trabajo (`app.js` e `index.html`, sin confirmar en git) y los he revisado y mantenido. Yo sol
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Vista:** solo hay dos pestañas, Runners y ESIOS. Ya no existe «JARVIS/Todo».
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Contador:** el «87 líneas» se ha sustituido por «activo» o «inactivo».
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Estado:** la barra superior indica si hay una tarea en ejecución o si el runner está en espera. Para ESIOS indica si está ingiriendo, en
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Runners:** muestra solo el historial en memoria de la sesión actual, con un máximo de 30 líneas. Ya no aparecen ejecuciones antiguas.
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **ESIOS:** el backend ([service_hub.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/service_hu
+[14:00:01] [RUNNER] [Claude Sonnet 5.5 (Medium)] No he tocado el servidor del puerto 8002. Para ver el cambio, recarga la página en el navegador.
+[14:00:02] [RUNNER] ✅ Tarea #214 completada con éxito.
+[14:00:02] [RUNNER] 🔄 Avanzando inmediatamente a la siguiente tarea: #217 [VideoStudio AI] Implementar definitivamente #102 10114514/consistency-r...
+[14:00:03] [RUNNER] 🚀 Ejecutando tarea #217 con motor: Claude Sonnet 5.5 (Medium) (claude-sonnet-5-5-medium)
+[14:00:03] [PROGRESO] 📊 #217 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Sonnet 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Sonnet 5.5 (Medium).
+[14:00:04] [RUNNER] [Claude Sonnet 5.5 (Medium)] warning: --mode auto is not available because the terminal sandbox is not available on this host; continuing in the default mode.
+[14:00:08] [RUNNER] ⏳ [Claude Sonnet 5.5 (Medium)] Procesando tarea #217 en segundo plano (30s)...
+[14:00:15] [HITO] 📱 Hito #217 [plan] notificado por Telegram (éxito=True).
+[14:00:15] [PROGRESO] 📊 #217 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: añadir módulo de prompt de referencia de consistencia (skill #102) al banco de consistencia
+INFO:     127.0.0.1:59709 - "PATCH /api/tasks/217/progress HTTP/1.1" 200 OK
+[14:00:18] [RUNNER] ⏳ [Claude Sonnet 5.5 (Medium)] Procesando tarea #217 en segundo plano (15s)...
+[14:00:21] [RUNNER] [Claude Sonnet 5.5 (Medium)] Now implement.
+[14:00:23] [RUNNER] ⏳ [Claude Sonnet 5.5 (Medium)] Procesando tarea #217 en segundo plano (45s)...
+[14:00:27] [RUNNER] [Claude Sonnet 5.5 (Medium)] Now milestones via python, and tests.
+[14:00:28] [PROGRESO] 📊 #217 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: exponer en producción la skill #102 (hoja 6 vistas, props, sombras nocturnas) vía get_skill102_reference_prompts + endpoint, heredando el ADN visual del proyecto
+INFO:     127.0.0.1:59835 - "PATCH /api/tasks/217/progress HTTP/1.1" 200 OK
+[14:00:28] [HITO] 📱 Hito #217 [development] notificado por Telegram (éxito=True).
+[14:00:28] [PROGRESO] 📊 #217 (Agente) [50%] [development] Comienza el desarrollo: project_manager.get_skill102_reference_prompts, endpoint /consistency-reference-prompts, tests/test_skill102_consistency.py y PROCESO_PROYECTO.md
+INFO:     127.0.0.1:59837 - "PATCH /api/tasks/217/progress HTTP/1.1" 200 OK
+[14:00:29] [HITO] 📱 Hito #217 [validation] notificado por Telegram (éxito=True).
+[14:00:29] [PROGRESO] 📊 #217 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: pytest completo del proyecto
+INFO:     127.0.0.1:59841 - "PATCH /api/tasks/217/progress HTTP/1.1" 200 OK
+[14:00:32] [RUNNER] [Claude Sonnet 5.5 (Medium)] No pytest; tests are scripts. Run them directly.
+[14:00:33] [RUNNER] ⏳ [Claude Sonnet 5.5 (Medium)] Procesando tarea #217 en segundo plano (30s)...
+INFO:     127.0.0.1:59712 - "GET /static/css/style.css?v=1795784434 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59800 - "GET /static/js/app.js?v=1795784434 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59869 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59921 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59928 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59712 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[14:00:37] [PROTOCOLO] ✅ OneNote actualizado para 'Robot de Gestión de Proyectos' (Tarea #216).
+[14:00:37] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Robot de Gestión de Proyectos' (Tarea #216)...
