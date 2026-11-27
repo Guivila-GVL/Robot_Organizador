@@ -306,18 +306,17 @@
         <div class="activity-terminal-header">
           <div class="terminal-header-left">
             <span>ACTIVIDAD JARVIS</span>
-            <span class="cmd-log-counter" id="activityLogCount">0 líneas</span>
+            <span class="cmd-log-counter" id="activityLogCount">inactivo</span>
           </div>
           <div class="console-filter-buttons">
-            <button type="button" class="console-filter-btn active" data-filter="robot" onclick="setConsoleFilter('robot')" title="Ver actividad centralizada de JARVIS">JARVIS / Todo</button>
-            <button type="button" class="console-filter-btn" data-filter="runner" onclick="setConsoleFilter('runner')" title="Ver actividad de los Runners autónomos y Cola Global">Runners</button>
+            <button type="button" class="console-filter-btn active" data-filter="runner" onclick="setConsoleFilter('runner')" title="Ver actividad de los Runners autónomos y Cola Global">Runners</button>
             <button type="button" class="console-filter-btn" data-filter="esios" onclick="setConsoleFilter('esios')" title="Ver actividad de telemetría ESIOS">ESIOS</button>
           </div>
         </div>
 
         <!-- Sub-barra contextual fija: Consola central de JARVIS -->
         <div class="terminal-sub-bar" id="terminalSubBar">
-          <span class="terminal-sub-label" id="terminalContextLabel">⚡ JARVIS · Puerto :8002</span>
+          <span class="terminal-sub-label" id="terminalContextLabel">🟢 Runner en espera</span>
           <div class="terminal-actions-wrap">
             <button type="button" class="btn btn-xs btn-outline" onclick="clearActivityTerminal()" title="Limpiar pantalla de la consola">🧹 Limpiar</button>
           </div>
@@ -387,7 +386,6 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancelar</button>
-        <button type="button" class="btn btn-secondary" id="btnModalDecompose" style="display:none;" title="Desglosar esta tarea compleja en subtareas autónomas">🧩 Desglosar en Subtareas</button>
         <button class="btn btn-primary" id="btnSaveTask">Guardar Tarea</button>
       </div>
     </div>

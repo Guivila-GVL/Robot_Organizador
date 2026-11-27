@@ -596,13 +596,14 @@ def get_esios_live_status() -> Dict[str, Any]:
                 data = json.loads(res.read().decode("utf-8"))
                 status_raw = data.get("status", "idle")
                 status_text = "En ejecución" if status_raw == "running" else "Listo / Al día" if status_raw == "completed" else "En espera" if status_raw == "idle" else "Error / Fallido"
-                raw_logs = data.get("logs", [])[-100:]
+                raw_logs = data.get("logs", [])[-30:]
                 if not raw_logs:
                     esios_log_file = os.path.join(WORKSPACE_ROOT, "2026_Proyecto_Energia_Graficos", "02_Scripts_Python", "actualizador_8050.log")
-                    if os.path.exists(esios_log_file):
+                    # Solo se usa el log de fichero si es reciente (<24h): evita mostrar errores obsoletos.
+                    if os.path.exists(esios_log_file) and (time.time() - os.path.getmtime(esios_log_file)) < 86400:
                         try:
                             with open(esios_log_file, "r", encoding="utf-8", errors="ignore") as lf:
-                                raw_logs = [ln.strip() for ln in lf.readlines() if ln.strip()][-30:]
+                                raw_logs = [ln.strip() for ln in lf.readlines() if ln.strip()][-15:]
                         except Exception:
                             pass
                 if not raw_logs:

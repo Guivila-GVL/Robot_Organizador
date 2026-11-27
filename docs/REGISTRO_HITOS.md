@@ -1,5 +1,37 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [27/11/2026 13:59:31] ✅ Dividir tareas complejas en subtareas al «Crear con IA»
+
+- **ID Tarea:** `216`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Tarjetas de tarea simplificadas: quitados Completar&Telegram, Desglosar y Comentarios, y Desglosar del formulario; Copiar Prompt renombrado a Prompt; Lanzar Tarea se mantiene. JS validado con node --check.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [27/11/2026 13:58:37] ✅ Ser la suma de los
+
+- **ID Tarea:** `214`
+- **Prioridad:** URGENTE
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Panel de actividad simplificado: eliminado JARVIS/Todo y contador de líneas; solo Runners (por defecto, historial de la sesión actual, máx 30) y ESIOS con estado en ejecución/en espera/apagado. node --check OK y HTML verificado.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [27/11/2026 13:57:14] ✅ Quizá tras cada tarea se debería actualizar
 
 - **ID Tarea:** `213`

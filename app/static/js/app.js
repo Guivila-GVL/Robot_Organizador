@@ -834,27 +834,15 @@ function renderTasksList() {
             <button class="btn btn-launch btn-small" onclick="launchTask(${task.id})" title="Pasar a En Progreso y añadir a la Cola de Ejecución">
               🚀 Lanzar Tarea
             </button>
-            <button class="btn btn-secondary btn-small" onclick="openDecomposeModalForTask(${task.id})" title="Desglosar en subtareas con IA">
-              🧩 Desglosar
-            </button>
             <button class="btn btn-secondary btn-small" onclick="copyTaskPrompt(${task.id})" title="Copiar orden lista para pegar en Antigravity IDE">
-              📋 Copiar Prompt
-            </button>
-            <button class="btn btn-secondary btn-small" onclick="openCheckModal(${task.id})">
-              ✅ Completar & Telegram
+              📋 Prompt
             </button>
           ` : isInProgress ? `
             <button class="btn btn-primary btn-small" onclick="openProgressModal(${task.id})" title="Actualizar porcentaje y fase actual">
               📝 Avance
             </button>
-            <button class="btn btn-secondary btn-small" onclick="openDecomposeModalForTask(${task.id})" title="Desglosar en subtareas con IA">
-              🧩 Desglosar
-            </button>
-            <button class="btn btn-secondary btn-small" onclick="openCheckModal(${task.id})">
-              ✅ Completar & Telegram
-            </button>
             <button class="btn btn-secondary btn-small" onclick="copyTaskPrompt(${task.id})" title="Copiar orden lista para pegar en Antigravity IDE">
-              📋 Copiar Prompt
+              📋 Prompt
             </button>
             <button class="btn btn-secondary btn-small" onclick="pauseTask(${task.id})" title="Devolver a Pendientes">
               ⏸️ Pausar
@@ -864,9 +852,6 @@ function renderTasksList() {
               ✓ Completado ${task.completed_at ? formatDate(task.completed_at) : ''}
             </span>
           `}
-          <button class="comments-toggle-btn" onclick="toggleCommentsDrawer(${task.id})">
-            💬 Comentarios (${task.comments ? task.comments.length : 0})
-          </button>
         </div>
         <div class="task-buttons-right">
           <button class="btn btn-secondary btn-small" onclick="editTask(${task.id})">✏️</button>
@@ -2414,7 +2399,7 @@ async function stopGlobalQueueNow() {
 // --------------------------------------------------------------------------
 // CONSOLA LATERAL DE ACTIVIDAD & SEGUIMIENTO EN VIVO EN LA PÁGINA PRINCIPAL
 // --------------------------------------------------------------------------
-state.consoleFilter = 'robot';
+state.consoleFilter = 'runner';
 state.trackingMode = 'queue';
 state.sidebarTopTab = 'queue';
 state.consoleSelectedProject = 'active';
@@ -2471,7 +2456,7 @@ function goToConsoleSelectedProject() {
 }
 
 function setConsoleFilter(filter) {
-  if (filter === 'all' || filter === 'project') filter = 'robot';
+  if (filter === 'all' || filter === 'project' || filter === 'robot') filter = 'runner';
   state.consoleFilter = filter;
   document.querySelectorAll('.console-filter-btn').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
@@ -2710,115 +2695,50 @@ function renderConsoleTerminal() {
   const runner = robot.runner || {};
   const esios = data.esios || {};
 
-  const srvLogs = robot.server_logs || [];
   const runLogs = runner.history || [];
   const esiosLogs = esios.logs || [];
 
-  // Combinación y orden cronológico de streams
-  const combined = [];
-  const seen = new Set();
-
-  const pushLine = (line) => {
-    const trimmed = (line || '').trim();
-    if (trimmed && !seen.has(trimmed)) {
-      seen.add(trimmed);
-      combined.push(trimmed);
-    }
-  };
-
-  srvLogs.forEach(pushLine);
-  runLogs.forEach(pushLine);
-  // Integrar últimos eventos de ESIOS en el flujo unificado para que no se pierdan
-  esiosLogs.slice(-40).forEach(l => {
-    const tagged = l.startsWith('[') ? l : `[ESIOS] ${l}`;
-    pushLine(tagged);
-  });
-
-  const filter = (state.consoleFilter === 'all' || state.consoleFilter === 'project' || !state.consoleFilter)
-    ? 'robot'
-    : state.consoleFilter;
-
-  let filtered = combined;
+  // Vista simplificada: solo Runners y ESIOS (sin mezcla "JARVIS / Todo").
+  // Runners: solo historial en memoria de la sesión actual (nada obsoleto de ejecuciones antiguas).
+  const filter = state.consoleFilter === 'esios' ? 'esios' : 'runner';
   const contextLabel = document.getElementById('terminalContextLabel');
+  let filtered = [];
 
   if (filter === 'runner') {
     if (contextLabel) {
       if (runner.running) {
-        contextLabel.textContent = `⚡ Runner: Tarea #${runner.current_task_id} (${runner.current_model || 'IA'})`;
-        contextLabel.title = `Runner activo en tarea #${runner.current_task_id}: ${runner.current_task_title || ''}`;
+        const shortTitle = (runner.current_task_title || '').slice(0, 30);
+        contextLabel.textContent = `⚡ En ejecución: #${runner.current_task_id} ${shortTitle}${shortTitle.length >= 30 ? '...' : ''}`;
+        contextLabel.title = `Runner activo en tarea #${runner.current_task_id} (${runner.current_model || 'IA'})`;
       } else {
-        contextLabel.textContent = `🟢 Runner autónomo en espera`;
-        contextLabel.title = `Runner autónomo listo`;
+        contextLabel.textContent = '🟢 Runner en espera (sin ejecución)';
+        contextLabel.title = 'Runner autónomo listo';
       }
     }
-
-    filtered = combined.filter(l => (
-      l.includes('[RUNNER]') ||
-      l.includes('[PROGRESO]') ||
-      l.includes('[TAREA]') ||
-      l.includes('[HITO]') ||
-      l.includes('[PROTOCOLO]') ||
-      l.includes('🚀') ||
-      l.includes('📊') ||
-      l.includes('Gemini') ||
-      l.includes('Claude') ||
-      l.includes('Worker')
-    ));
+    filtered = runLogs.map(l => (l || '').trim()).filter(Boolean).slice(-30);
     if (filtered.length === 0) {
-      filtered = ['[RUNNER] En espera. No hay tareas en ejecución por el worker autónomo.'];
+      filtered = ['[RUNNER] En espera. No hay tareas en ejecución.'];
     }
-  } else if (filter === 'esios') {
+  } else {
     if (contextLabel) {
       if (esios.status === 'running') {
         contextLabel.textContent = `⚡ Ingesta ESIOS en curso (${esios.completed_tasks || 0}/${esios.total_tasks || 86})`;
       } else if (esios.online) {
-        contextLabel.textContent = `🟢 ESIOS :8050 en línea · TimescaleDB`;
+        contextLabel.textContent = '🟢 ESIOS :8050 en línea · en espera';
       } else {
-        contextLabel.textContent = `🔴 ESIOS apagado (:8050)`;
+        contextLabel.textContent = '🔴 ESIOS apagado (:8050)';
       }
     }
-
-    filtered = esiosLogs.map(l => l.trim()).filter(Boolean);
+    filtered = esiosLogs.map(l => (l || '').trim()).filter(Boolean).slice(-30);
     if (filtered.length === 0) {
-      if (!esios.online) {
-        filtered = [
-          '[ESIOS] 🔴 Servicio de adquisición detenido (puerto :8050 no responde).',
-          'Pulsa "▶️ Iniciar Sincronización" o arranca el Actualizador ESIOS desde Configuración.'
-        ];
-      } else {
-        filtered = [
-          '[ESIOS] 🟢 Conectado con Actualizador ESIOS (:8050 · TimescaleDB).',
-          '[ESIOS] Esperando siguiente ciclo diario de ingesta o pulsa "Iniciar Sincronización".'
-        ];
-      }
-    }
-  } else {
-    // filter === 'robot' (Modo centralizado por defecto)
-    // Siempre muestra TODA la actividad de JARVIS, sin cambiar cuando se cambia de proyecto
-    if (contextLabel) {
-      if (runner.running) {
-        const shortTitle = (runner.current_task_title || '').slice(0, 30);
-        contextLabel.textContent = `⚡ Runner: #${runner.current_task_id} ${shortTitle}${shortTitle.length >= 30 ? '...' : ''}`;
-        contextLabel.title = `Runner autónomo ejecutando tarea #${runner.current_task_id} (${runner.current_project_name || 'JARVIS'})`;
-      } else {
-        contextLabel.textContent = '⚡ JARVIS · Puerto :8002';
-        contextLabel.title = 'Consola central unificada de JARVIS';
-      }
-    }
-
-    filtered = combined;
-    if (filtered.length === 0) {
-      filtered = [
-        '[JARVIS · GESTIÓN DE PROYECTOS] Servidor 8002 en línea.',
-        'Supervisando ejecución de tareas, Cola Global, sincronización OneNote y repositorios Git.'
-      ];
+      filtered = [esios.online
+        ? '[ESIOS] 🟢 En línea. Esperando siguiente ciclo de ingesta.'
+        : '[ESIOS] 🔴 Servicio detenido (puerto :8050 no responde).'];
     }
   }
 
-  const finalLogs = filtered.slice(-100);
-  if (logCountEl) {
-    logCountEl.textContent = `${finalLogs.length} líneas`;
-  }
+  const finalLogs = filtered.slice(-30);
+  if (logCountEl) logCountEl.textContent = (runner.running || esios.status === 'running') ? 'activo' : 'inactivo';
 
   if (finalLogs.length === 0) {
     terminal.innerHTML = '<div class="terminal-line placeholder">No hay eventos para el filtro seleccionado. Esperando actividad...</div>';
