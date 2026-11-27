@@ -99,6 +99,18 @@ SERVICES_CONFIG = [
         "url": "https://human-certified.vercel.app/",
         "icon": "🏅",
         "color": "#10b981"
+    },
+    {
+        "id": "gestion_skills",
+        "name": "Gestor de Skills",
+        "description": "Catálogo 01_Skills, Matriz por Proyecto y Radar GitHub",
+        "host": "127.0.0.1",
+        "port": 8005,
+        "url": "http://localhost:8005",
+        "icon": "🧠",
+        "color": "#3b82f6",
+        "cwd": os.path.join(WORKSPACE_ROOT, "2026_Proyecto_Gestion_Skills"),
+        "start_cmd": [PYTHON_EXE, HIDDEN_RUNNER_SCRIPT, "--app", "app.main:app", "--host", "127.0.0.1", "--port", "8005", "--cwd", os.path.join(WORKSPACE_ROOT, "2026_Proyecto_Gestion_Skills")]
     }
 ]
 
@@ -341,6 +353,18 @@ def open_project_resource(project_id: str, resource_key: str, open_browser: bool
             "target": fallback_url
         }
 
+    elif resource_key == "notebooklm":
+        nb_url = project["notebooklm_url"] if "notebooklm_url" in project.keys() else None
+        conn.close()
+        target_url = nb_url or "https://notebooklm.google.com/"
+        if open_browser:
+            open_url_in_system_browser(target_url)
+        return {
+            "success": True,
+            "message": f"Abriendo NotebookLM de {project_name}" if nb_url else f"Abriendo NotebookLM ({project_name} aún pendiente de primera sincronización)",
+            "target": target_url
+        }
+
     elif resource_key == "git":
         conn.close()
         git_url = _extract_git_remote_url(folder_path)
@@ -399,22 +423,25 @@ def open_project_resource(project_id: str, resource_key: str, open_browser: bool
             f.write(
                 f"# Protocolo de Revisión General al Acabar una Tarea — {project_name}\n\n"
                 f"Este checklist define la revisión técnica obligatoria que debe ejecutarse al concluir cualquier tarea:\n\n"
-                f"### 📋 Checklist de los 5 Pasos Obligatorios:\n\n"
+                f"### 📋 Checklist de los 6 Pasos Obligatorios:\n\n"
                 f"1. **📁 Documentación en /docs actualizada:**\n"
                 f"   - Verificar que los cambios y decisiones queden documentados en la carpeta `docs/`.\n"
-                f"   - Añadir o actualizar la entrada en `docs/REGISTRO_HITOS.md` con el resultado y fecha.\n\n"
+                f"   - Añadir o actualizar la entrada en `docs/REGISTRO_HITOS.md` y el flujo en `docs/PROCESO_PROYECTO.md`.\n\n"
                 f"2. **📓 OneNote / Bitácora actualizada:**\n"
                 f"   - Comprobar que la sección del proyecto en *Desarrollo Proyectos* refleje el avance reciente.\n"
                 f"   - Hoja `01. Resumen`: porcentaje recalculado y fecha actualizada.\n"
                 f"   - Hoja `02. Listado de Actividades`: tarea marcada como completada con su resultado.\n\n"
-                f"3. **🐙 Git actualizado y subido a GitHub:**\n"
+                f"3. **📘 NotebookLM y Arquitectura del Proceso revisados:**\n"
+                f"   - Revisar/regenerar `docs/ARQUITECTURA_PROCESO.md` con el esquema visual del flujo.\n"
+                f"   - Sincronizar fuentes consolidadas en el cuaderno de NotebookLM del proyecto.\n\n"
+                f"4. **🐙 Git actualizado y subido a GitHub:**\n"
                 f"   - Comprobar que no queden ficheros temporales ni secretos sin proteger en `.gitignore`.\n"
                 f"   - Crear un commit descriptivo: `feat(hito): <tarea> [protocolo-completado]`.\n"
                 f"   - Ejecutar `git push origin main` al repositorio de GitHub.\n\n"
-                f"4. **🧠 Skills y forma de trabajo revisadas:**\n"
-                f"   - Consultar las directrices de `0000_Utilidades/01_Skills` (`03_Gestion_Proyecto`, `02_OneNote_Management`, etc.).\n"
+                f"5. **🧠 Skills y forma de trabajo revisadas:**\n"
+                f"   - Consultar las directrices de `0000_Utilidades/01_Skills` (`03_Gestion_Proyecto`, `02_OneNote_Management`, `04_NotebookLM_Antigravity`, etc.).\n"
                 f"   - Verificar que la arquitectura y limpieza del código sean consistentes con el estándar.\n\n"
-                f"5. **📱 Check y envío a Telegram:**\n"
+                f"6. **📱 Check y envío a Telegram:**\n"
                 f"   - Último paso de confirmación: enviar el check de esta revisión general con su imagen/captura al canal de Telegram (@Bot2_Video_bot), incluyendo el resultado, el protocolo de cierre y las siguientes tareas de la Cola Global.\n\n"
                 f"---\n"
                 f"*Automatización: En el Robot de Gestión de Proyectos, esta secuencia se ejecuta automáticamente al completar cualquier tarea.*\n"

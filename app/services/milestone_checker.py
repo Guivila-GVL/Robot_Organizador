@@ -22,7 +22,7 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
     task_title = task_dict.get("title", "Tarea")
 
     try:
-        from app.services.task_protocol import sync_onenote_project, commit_and_push_git
+        from app.services.task_protocol import sync_onenote_project, sync_notebooklm_project, commit_and_push_git
 
         log_activity("PROTOCOLO", f"📓 Sincronizando OneNote en segundo plano para '{project_name}' (Tarea #{task_id})...")
         onenote_res = sync_onenote_project(project_id)
@@ -30,6 +30,18 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
             log_activity("PROTOCOLO", f"✅ OneNote actualizado para '{project_name}' (Tarea #{task_id}).")
         else:
             log_activity("PROTOCOLO", f"⚠️ Aviso OneNote ({project_name}): {onenote_res.get('error', 'sin detalle')}")
+
+        log_activity("PROTOCOLO", f"📘 Revisando arquitectura y sincronizando NotebookLM para '{project_name}' (Tarea #{task_id})...")
+        notebooklm_res = sync_notebooklm_project(project_id)
+        if notebooklm_res.get("success"):
+            log_activity("PROTOCOLO", f"✅ NotebookLM y arquitectura actualizados para '{project_name}' (Tarea #{task_id}).")
+            nblm_summary = "✅ Arquitectura revisada y NotebookLM sincronizado"
+        elif notebooklm_res.get("auth_expired"):
+            log_activity("PROTOCOLO", f"⚠️ NotebookLM ({project_name}): sesión caducada (ejecuta notebooklm-mcp-auth). Arquitectura local actualizada.")
+            nblm_summary = "⚠️ Arquitectura local revisada (NotebookLM requiere renovar sesión)"
+        else:
+            log_activity("PROTOCOLO", f"⚠️ Aviso NotebookLM ({project_name}): {notebooklm_res.get('error', 'sin detalle')}")
+            nblm_summary = "⚠️ Arquitectura local revisada (NotebookLM pendiente)"
 
         log_activity("PROTOCOLO", f"🐙 Ejecutando Git commit & push para '{project_name}' (Tarea #{task_id})...")
         git_res = commit_and_push_git(project_folder, task_title)
@@ -44,6 +56,7 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
             f"📋 PROTOCOLO DE CIERRE COMPLETADO:\n"
             f"• 📁 Docs: ✅ Registrado en docs/REGISTRO_HITOS.md\n"
             f"• 📓 OneNote: {'✅ Sincronizado en OneNote (Resumen, Actividades y Siguientes Pasos)' if onenote_res.get('success') else '⚠️ Sincronización pendiente'}\n"
+            f"• 📘 NotebookLM & Arquitectura: {nblm_summary}\n"
             f"• 🐙 Git: {'✅ Commit y Push a GitHub completado' if git_res.get('push_done') else ('ℹ️ Commit local realizado' if git_res.get('commit_done') else 'ℹ️ Sin cambios pendientes')}\n"
             f"• 🧠 Skills: ✅ Patrones verificados"
         )
@@ -199,6 +212,7 @@ def check_and_complete_task(
                 f"📋 PROTOCOLO DE CIERRE ACTIVADO:\n"
                 f"• 📁 Docs: {'✅ Registrado en docs/REGISTRO_HITOS.md' if docs_res.get('success') else '⚠️ Error en docs'}\n"
                 f"• 📓 OneNote: 🔄 Sincronizando sección del proyecto en segundo plano\n"
+                f"• 📘 NotebookLM & Arquitectura: 🔄 Revisando esquema de proceso y sincronizando cuaderno\n"
                 f"• 🐙 Git: 🔄 Commit y Push a GitHub en ejecución\n"
                 f"• 🧠 Skills: ✅ Patrones verificados ({len(skills_res.get('skills_applied', []))} habilidades)"
             )

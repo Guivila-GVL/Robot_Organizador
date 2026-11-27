@@ -33,15 +33,18 @@ def init_db():
     );
     """)
 
-    # Ensure order_index and onenote_url columns exist in projects
-    try:
-        cursor.execute("ALTER TABLE projects ADD COLUMN order_index INTEGER DEFAULT 0")
-    except sqlite3.OperationalError:
-        pass
-    try:
-        cursor.execute("ALTER TABLE projects ADD COLUMN onenote_url TEXT DEFAULT NULL")
-    except sqlite3.OperationalError:
-        pass
+    # Ensure order_index, onenote_url and notebooklm columns exist in projects
+    for col_def in [
+        "order_index INTEGER DEFAULT 0",
+        "onenote_url TEXT DEFAULT NULL",
+        "notebooklm_id TEXT DEFAULT NULL",
+        "notebooklm_url TEXT DEFAULT NULL",
+        "notebooklm_synced_at TEXT DEFAULT NULL",
+    ]:
+        try:
+            cursor.execute(f"ALTER TABLE projects ADD COLUMN {col_def}")
+        except sqlite3.OperationalError:
+            pass
 
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS project_protocols (

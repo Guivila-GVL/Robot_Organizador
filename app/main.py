@@ -3,7 +3,7 @@ import shutil
 import logging
 from typing import Optional, List
 from fastapi import FastAPI, Request, Form, UploadFile, File, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -222,6 +222,9 @@ async def get_projects():
             "url": r["url"],
             "description": r["description"],
             "onenote_url": r["onenote_url"] if "onenote_url" in r.keys() else None,
+            "notebooklm_id": r["notebooklm_id"] if "notebooklm_id" in r.keys() else None,
+            "notebooklm_url": r["notebooklm_url"] if "notebooklm_url" in r.keys() else None,
+            "notebooklm_synced_at": r["notebooklm_synced_at"] if "notebooklm_synced_at" in r.keys() else None,
             "git_url": _extract_git_remote_url(r["folder_path"]),
             "total_tasks": total,
             "completed_tasks": completed,
@@ -249,6 +252,88 @@ async def sync_all_onenote_endpoint(force_next_steps: bool = False):
     from app.services.task_protocol import sync_onenote_project
     res = sync_onenote_project("all", force_next_steps=force_next_steps)
     return res
+
+@app.post("/api/projects/{project_id}/sync-notebooklm")
+async def sync_notebooklm_endpoint(
+    project_id: str,
+    architecture_only: bool = False,
+    force: bool = False,
+    generate_infographic: bool = False
+):
+    from app.services.task_protocol import sync_notebooklm_project
+    res = sync_notebooklm_project(
+        project_id,
+        architecture_only=architecture_only,
+        force=force,
+        generate_infographic=generate_infographic
+    )
+    return res
+
+@app.get("/api/projects/{project_id}/architecture")
+async def get_project_architecture_endpoint(project_id: str, refresh: bool = False):
+    import re as _re
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM projects WHERE id = ?", (project_id,))
+    proj = cur.fetchone()
+    conn.close()
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Proyecto '{project_id}' no encontrado")
+
+    folder_path = proj["folder_path"]
+    docs_dir = os.path.join(folder_path, "docs")
+    arch_path = os.path.join(docs_dir, "ARQUITECTURA_PROCESO.md")
+
+    if refresh or not os.path.exists(arch_path):
+        from app.services.task_protocol import sync_notebooklm_project
+        sync_notebooklm_project(project_id, architecture_only=True)
+
+    markdown_text = ""
+    if os.path.exists(arch_path):
+        with open(arch_path, "r", encoding="utf-8", errors="ignore") as f:
+            markdown_text = f.read()
+
+    mermaid_match = _re.search(r"```mermaid\s*\n(.*?)\n```", markdown_text, _re.DOTALL)
+    mermaid_code = mermaid_match.group(1).strip() if mermaid_match else ""
+
+    image_url = None
+    for cand in ("arquitectura_proceso.png", "arquitectura_proceso.jpg", "arquitectura_proceso.webp", "arquitectura_proceso.svg"):
+        if os.path.exists(os.path.join(docs_dir, cand)):
+            image_url = f"/api/projects/{project_id}/architecture/image?v={int(datetime.now().timestamp())}"
+            break
+
+    updated_at = ""
+    if os.path.exists(arch_path):
+        updated_at = datetime.fromtimestamp(os.path.getmtime(arch_path)).strftime("%d/%m/%Y %H:%M")
+
+    return {
+        "success": True,
+        "project_id": project_id,
+        "project_name": proj["name"],
+        "arch_path": arch_path,
+        "updated_at": updated_at,
+        "mermaid": mermaid_code,
+        "markdown": markdown_text,
+        "image_url": image_url,
+        "notebooklm_url": proj["notebooklm_url"] if "notebooklm_url" in proj.keys() else None,
+        "notebooklm_synced_at": proj["notebooklm_synced_at"] if "notebooklm_synced_at" in proj.keys() else None,
+    }
+
+@app.get("/api/projects/{project_id}/architecture/image")
+async def get_project_architecture_image(project_id: str):
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,))
+    proj = cur.fetchone()
+    conn.close()
+    if not proj:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+    docs_dir = os.path.join(proj["folder_path"], "docs")
+    for cand in ("arquitectura_proceso.png", "arquitectura_proceso.jpg", "arquitectura_proceso.webp", "arquitectura_proceso.svg"):
+        full = os.path.join(docs_dir, cand)
+        if os.path.exists(full):
+            return FileResponse(full)
+    raise HTTPException(status_code=404, detail="No hay imagen de arquitectura en /docs")
 
 @app.get("/api/projects/{project_id}/tasks")
 async def get_project_tasks(project_id: str):

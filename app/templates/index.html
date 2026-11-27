@@ -128,6 +128,9 @@
             <h3>Protocolo y Gestión Centralizada (JARVIS)</h3>
           </div>
           <div class="protocol-sync-actions">
+            <button type="button" class="btn btn-xs btn-outline" id="btnSyncNotebookLM" onclick="syncActiveProjectNotebookLM()" title="Revisar arquitectura y sincronizar cuaderno de NotebookLM para este proyecto">
+              📘 Sincronizar NotebookLM
+            </button>
             <button type="button" class="btn btn-xs btn-outline" id="btnSyncOneNote" onclick="syncActiveProjectOneNote()" title="Sincronizar OneNote para este proyecto mediante JARVIS">
               🔄 Sincronizar OneNote
             </button>
@@ -148,6 +151,20 @@
               <span>Gestionado por JARVIS (Abrir/Sync)</span>
             </div>
           </div>
+          <div class="protocol-item" onclick="openProjectResource('notebooklm')" title="Abrir cuaderno NotebookLM del proyecto">
+            <span class="protocol-item-icon">📘</span>
+            <div class="protocol-item-text">
+              <strong>NotebookLM</strong>
+              <span>Cuaderno vivo del proyecto</span>
+            </div>
+          </div>
+          <div class="protocol-item" onclick="openProjectArchitectureModal()" title="Ver y revisar el esquema visual de la arquitectura del proceso">
+            <span class="protocol-item-icon">🗺️</span>
+            <div class="protocol-item-text">
+              <strong>Arquitectura del Proceso</strong>
+              <span>Esquema visual y etapas</span>
+            </div>
+          </div>
           <div class="protocol-item" onclick="openProjectResource('git')" title="Abrir el repositorio en GitHub">
             <span class="protocol-item-icon">🐙</span>
             <div class="protocol-item-text">
@@ -162,11 +179,11 @@
               <span>01_Skills gestionado por JARVIS</span>
             </div>
           </div>
-          <div class="protocol-item" onclick="openProjectResource('validation')" title="Validación técnica de tareas y protocolo de 5 pasos">
+          <div class="protocol-item" onclick="openProjectResource('validation')" title="Validación técnica de tareas y protocolo de 6 pasos">
             <span class="protocol-item-icon">🧪</span>
             <div class="protocol-item-text">
               <strong>Validación Técnica</strong>
-              <span>Protocolo de 5 Pasos</span>
+              <span>Protocolo de 6 Pasos</span>
             </div>
           </div>
         </div>
@@ -699,9 +716,54 @@
     </div>
   </div>
 
+  <!-- Modal: Arquitectura del Proceso (Esquema Visual + NotebookLM) -->
+  <div class="modal-overlay" id="architectureModal">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 960px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="archModalTitle">🗺️ Arquitectura del Proceso</h3>
+          <small id="archModalMeta" style="color: var(--text-muted); font-size: 0.78rem;">Cargando esquema...</small>
+        </div>
+        <button class="modal-close" onclick="closeModal('architectureModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-primary" onclick="openProjectArchitectureModal(true)" title="Regenerar esquema desde docs/PROCESO_PROYECTO.md">
+              🔄 Revisar Arquitectura
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" onclick="syncActiveProjectNotebookLM(true)" title="Sincronizar fuentes del proyecto con NotebookLM">
+              📘 Sincronizar NotebookLM
+            </button>
+          </div>
+          <a href="https://notebooklm.google.com/" id="archNotebookLink" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none;">
+            🔗 Abrir en NotebookLM
+          </a>
+        </div>
+
+        <div id="archImageContainer" style="display:none; margin-bottom:1rem; text-align:center; background:rgba(0,0,0,0.25); padding:0.75rem; border-radius:10px; border:1px solid var(--border-subtle);">
+          <img id="archImageEl" src="" alt="Infografía de Arquitectura del Proceso" style="max-width:100%; border-radius:8px;">
+        </div>
+
+        <div id="archMermaidContainer" style="background:rgba(15,23,42,0.75); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem; overflow-x:auto; text-align:center; min-height:140px;">
+          <span style="color:var(--text-muted);">Renderizando esquema de arquitectura...</span>
+        </div>
+
+        <details style="margin-top:0.85rem; background:rgba(0,0,0,0.2); border:1px solid var(--border-subtle); border-radius:8px; padding:0.65rem 0.85rem;">
+          <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--text-white);">📄 Ver documento completo (docs/ARQUITECTURA_PROCESO.md)</summary>
+          <pre id="archMarkdownPreview" style="margin-top:0.6rem; white-space:pre-wrap; font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--text-muted); max-height:260px; overflow-y:auto;"></pre>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('architectureModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script src="/static/js/app.js?v={{ v }}"></script>
 </body>
 </html>

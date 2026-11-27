@@ -550,7 +550,7 @@ async function rescanProjects() {
 async function openProjectResource(resourceKey) {
   const targetProjId = state.activeProjectId || 'gestion_proyectos';
 
-  const isWebResource = (resourceKey === 'onenote' || resourceKey === 'git');
+  const isWebResource = (resourceKey === 'onenote' || resourceKey === 'git' || resourceKey === 'notebooklm');
   let popupWin = null;
   if (isWebResource) {
     popupWin = window.open('about:blank', '_blank');
@@ -572,6 +572,7 @@ async function openProjectResource(resourceKey) {
         const proj = state.projects.find(p => p.id === targetProjId);
         if (proj && resourceKey === 'onenote') proj.onenote_url = data.target;
         if (proj && resourceKey === 'git') proj.git_url = data.target;
+        if (proj && resourceKey === 'notebooklm') proj.notebooklm_url = data.target;
       } else if (popupWin) {
         popupWin.close();
       }
@@ -2901,6 +2902,89 @@ async function syncActiveProjectOneNote() {
   }
 }
 window.syncActiveProjectOneNote = syncActiveProjectOneNote;
+
+async function syncActiveProjectNotebookLM(force = false) {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  showToast('Revisando arquitectura y sincronizando NotebookLM...', 'info');
+  try {
+    const query = force ? '?force=true' : '';
+    const res = await fetch(`/api/projects/${projId}/sync-notebooklm${query}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`✅ ${data.message || 'NotebookLM y arquitectura sincronizados'}`, 'success');
+      if (data.notebook_url) {
+        const proj = state.projects.find(p => p.id === projId);
+        if (proj) proj.notebooklm_url = data.notebook_url;
+      }
+      updateActivityConsole();
+    } else if (data.auth_expired) {
+      showToast('⚠️ Arquitectura local actualizada. Renueva sesión de NotebookLM con notebooklm-mcp-auth', 'warning');
+    } else {
+      showToast(data.message || data.error || 'Aviso al sincronizar NotebookLM', 'warning');
+    }
+  } catch (e) {
+    showToast('Error de conexión al sincronizar NotebookLM', 'error');
+  }
+}
+window.syncActiveProjectNotebookLM = syncActiveProjectNotebookLM;
+
+async function openProjectArchitectureModal(refresh = false) {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const modal = document.getElementById('architectureModal');
+  const titleEl = document.getElementById('archModalTitle');
+  const metaEl = document.getElementById('archModalMeta');
+  const mermaidEl = document.getElementById('archMermaidContainer');
+  const imgWrap = document.getElementById('archImageContainer');
+  const imgEl = document.getElementById('archImageEl');
+  const mdEl = document.getElementById('archMarkdownPreview');
+  const nbLink = document.getElementById('archNotebookLink');
+
+  if (!modal) return;
+  modal.classList.add('open');
+  mermaidEl.innerHTML = '<span style="color:var(--text-muted);">Cargando y renderizando esquema de arquitectura...</span>';
+  imgWrap.style.display = 'none';
+
+  try {
+    const res = await fetch(`/api/projects/${projId}/architecture${refresh ? '?refresh=true' : ''}`);
+    const data = await res.json();
+    if (!data.success) {
+      mermaidEl.innerHTML = `<span style="color:#f87171;">${data.detail || 'No se pudo cargar la arquitectura'}</span>`;
+      return;
+    }
+
+    titleEl.textContent = `🗺️ Arquitectura del Proceso — ${data.project_name || projId}`;
+    metaEl.textContent = `Última revisión: ${data.updated_at || 'Ahora'} · Archivo: docs/ARQUITECTURA_PROCESO.md`;
+    mdEl.textContent = data.markdown || '';
+    nbLink.href = data.notebooklm_url || 'https://notebooklm.google.com/';
+
+    if (data.image_url) {
+      imgEl.src = data.image_url;
+      imgWrap.style.display = 'block';
+    }
+
+    if (data.mermaid && window.mermaid) {
+      try {
+        window.mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+        const renderId = `archSvg_${Date.now()}`;
+        const { svg } = await window.mermaid.render(renderId, data.mermaid);
+        mermaidEl.innerHTML = svg;
+      } catch (me) {
+        mermaidEl.innerHTML = `<pre style="text-align:left; color:var(--text-muted); font-size:0.78rem;">${data.mermaid}</pre>`;
+      }
+    } else if (data.mermaid) {
+      mermaidEl.innerHTML = `<pre style="text-align:left; color:var(--text-muted); font-size:0.78rem;">${data.mermaid}</pre>`;
+    } else {
+      mermaidEl.innerHTML = '<span style="color:var(--text-muted);">Sin diagrama Mermaid definido aún en docs/PROCESO_PROYECTO.md</span>';
+    }
+
+    if (refresh) {
+      showToast('✅ Esquema de arquitectura revisado y actualizado', 'success');
+    }
+  } catch (e) {
+    mermaidEl.innerHTML = '<span style="color:#f87171;">Error de conexión al consultar la arquitectura del proyecto.</span>';
+  }
+}
+window.openProjectArchitectureModal = openProjectArchitectureModal;
 
 // Close modals when clicking outside modal-dialog or on Escape key
 document.querySelectorAll('.modal-overlay').forEach(overlay => {

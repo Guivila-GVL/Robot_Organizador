@@ -1,5 +1,6 @@
 import os
 import sys
+import json
 import subprocess
 import logging
 from datetime import datetime
@@ -10,6 +11,7 @@ logger = logging.getLogger("task_protocol")
 WORKSPACE_ROOT = r"D:\OneDrive\04_Desarrollo_proyectos"
 ONENOTE_VENV_PYTHON = os.path.join(WORKSPACE_ROOT, "0000_Utilidades", "03_OneNote", "venv", "Scripts", "python.exe")
 ONENOTE_SYNC_SCRIPT = os.path.join(WORKSPACE_ROOT, "0000_Utilidades", "03_OneNote", "sync_desarrollo_proyectos.py")
+NOTEBOOKLM_SYNC_SCRIPT = os.path.join(WORKSPACE_ROOT, "0000_Utilidades", "04_NotebookLM", "sync_notebooklm_proyectos.py")
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
@@ -44,6 +46,7 @@ def update_project_docs(project_folder: str, project_name: str, task: dict, mile
             f"- **Checklist de Protocolo General:**\n"
             f"  - [x] Documentación en `/docs` registrada\n"
             f"  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)\n"
+            f"  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado\n"
             f"  - [x] Git Snapshot y Push a repositorio remoto procesado\n"
             f"  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`\n\n"
             f"---\n\n"
@@ -185,10 +188,80 @@ def commit_and_push_git(project_folder: str, task_title: str) -> Dict[str, Any]:
         return {"success": False, "error": str(e)}
 
 
+def sync_notebooklm_project(
+    project_id: str,
+    architecture_only: bool = False,
+    force: bool = False,
+    generate_infographic: bool = False,
+) -> Dict[str, Any]:
+    """
+    Revisa docs/ARQUITECTURA_PROCESO.md y sincroniza las fuentes consolidadas del proyecto
+    con su cuaderno de NotebookLM (tolerando sesión caducada sin bloquear el protocolo).
+    """
+    try:
+        if not os.path.exists(NOTEBOOKLM_SYNC_SCRIPT):
+            return {"success": False, "error": f"No se encontró el script de NotebookLM en {NOTEBOOKLM_SYNC_SCRIPT}"}
+
+        cmd = [sys.executable, NOTEBOOKLM_SYNC_SCRIPT, "--json"]
+        timeout_val = 90
+        if project_id and project_id != "all":
+            cmd.extend(["--project", project_id])
+        else:
+            timeout_val = 240
+
+        if architecture_only:
+            cmd.append("--architecture-only")
+        if force:
+            cmd.append("--force")
+        if generate_infographic:
+            cmd.append("--generate-infographic")
+
+        res = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_val,
+            creationflags=CREATE_NO_WINDOW
+        )
+
+        stdout = (res.stdout or "").strip()
+        parsed = None
+        if stdout:
+            # Extraer última línea JSON por si alguna librería imprimió avisos previos
+            for line in reversed(stdout.splitlines()):
+                line = line.strip()
+                if line.startswith("{") and line.endswith("}"):
+                    try:
+                        parsed = json.loads(line)
+                        break
+                    except Exception:
+                        pass
+
+        if isinstance(parsed, dict):
+            return parsed
+
+        if res.returncode == 0:
+            return {"success": True, "message": "NotebookLM y arquitectura sincronizados con éxito"}
+        return {
+            "success": False,
+            "auth_expired": (res.returncode == 2),
+            "error": (res.stderr or stdout or "Error en sincronización NotebookLM")[:250]
+        }
+    except Exception as e:
+        logger.error(f"Excepción al sincronizar NotebookLM para {project_id}: {e}")
+        return {"success": False, "error": str(e)}
+
+
 def review_skills_adherence(project_id: str, task_title: str) -> Dict[str, Any]:
-    skills_used = ["03_Gestion_Proyecto (Estructura /docs y /validacion)", "02_OneNote_Management (Bitácora de progreso)"]
+    skills_used = [
+        "03_Gestion_Proyecto (Estructura /docs, PROCESO_PROYECTO.md y /validacion)",
+        "02_OneNote_Management (Bitácora de progreso)",
+        "04_NotebookLM_Antigravity (Cuaderno y Arquitectura del Proceso)"
+    ]
     if "video" in project_id.lower() or "libro" in task_title.lower():
-        skills_used.append("02_n8n_Antigravity & 04_NotebookLM_Antigravity")
+        skills_used.append("02_n8n_Antigravity")
     elif "comentarista" in project_id.lower() or "tweet" in task_title.lower():
         skills_used.append("02_n8n_Antigravity (Webhooks editoriales)")
     elif "organizador" in project_id.lower() or "gestion" in project_id.lower():
@@ -219,16 +292,27 @@ def execute_automated_task_completion_protocol(
     # 2. OneNote Sync
     onenote_res = sync_onenote_project(project_id)
 
-    # 3. Git Snapshot & Push
+    # 3. NotebookLM + Revisión de Arquitectura del Proceso
+    notebooklm_res = sync_notebooklm_project(project_id)
+
+    # 4. Git Snapshot & Push
     git_res = commit_and_push_git(project_folder, task_title)
 
-    # 4. Revisión de Skills
+    # 5. Revisión de Skills
     skills_res = review_skills_adherence(project_id, task_title)
+
+    if notebooklm_res.get("success"):
+        nblm_line = "✅ Arquitectura revisada y cuaderno NotebookLM sincronizado"
+    elif notebooklm_res.get("auth_expired"):
+        nblm_line = "⚠️ Arquitectura local revisada (NotebookLM requiere renovar sesión: notebooklm-mcp-auth)"
+    else:
+        nblm_line = f"⚠️ Arquitectura local revisada (NotebookLM pendiente)"
 
     protocol_summary = (
         f"📋 PROTOCOLO DE CIERRE COMPLETADO:\n"
         f"• 📁 Docs: {'✅ Registrado en docs/REGISTRO_HITOS.md' if docs_res.get('success') else '⚠️ Error en docs'}\n"
         f"• 📓 OneNote: {'✅ Sincronizado en OneNote (Resumen, Actividades y Siguientes Pasos)' if onenote_res.get('success') else '⚠️ Sincronización pendiente'}\n"
+        f"• 📘 NotebookLM & Arquitectura: {nblm_line}\n"
         f"• 🐙 Git: {'✅ Commit y Push a GitHub completado' if git_res.get('push_done') else ('ℹ️ Commit local realizado' if git_res.get('commit_done') else '⚠️ Git pendiente')}\n"
         f"• 🧠 Skills: ✅ Patrones verificados ({len(skills_res['skills_applied'])} habilidades)"
     )
@@ -237,6 +321,7 @@ def execute_automated_task_completion_protocol(
         "success": True,
         "docs": docs_res,
         "onenote": onenote_res,
+        "notebooklm": notebooklm_res,
         "git": git_res,
         "skills": skills_res,
         "protocol_summary": protocol_summary

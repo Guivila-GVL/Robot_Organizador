@@ -11,7 +11,7 @@ DEFAULT_PROTOCOL_ITEMS = [
     {
         "item_key": "docs",
         "title": "1. Documentación en /docs",
-        "description": "El cambio y las decisiones quedan explicados en la carpeta docs/ y registrados en REGISTRO_HITOS.md.",
+        "description": "El cambio y las decisiones quedan explicados en la carpeta docs/ (REGISTRO_HITOS.md y PROCESO_PROYECTO.md).",
         "order_index": 1
     },
     {
@@ -21,22 +21,28 @@ DEFAULT_PROTOCOL_ITEMS = [
         "order_index": 2
     },
     {
-        "item_key": "git",
-        "title": "3. Git Actualizado y Subido a GitHub",
-        "description": "Commit limpio realizado en local y subido exitosamente con git push a GitHub.",
+        "item_key": "notebooklm",
+        "title": "3. NotebookLM y Arquitectura del Proceso",
+        "description": "Esquema visual docs/ARQUITECTURA_PROCESO.md revisado y fuentes del cuaderno de NotebookLM sincronizadas.",
         "order_index": 3
     },
     {
-        "item_key": "skills",
-        "title": "4. Skills y Forma de Trabajo Revisadas",
-        "description": "Revisión de directrices, estándares y patrones aplicados de 0000_Utilidades/01_Skills.",
+        "item_key": "git",
+        "title": "4. Git Actualizado y Subido a GitHub",
+        "description": "Commit limpio realizado en local y subido exitosamente con git push a GitHub.",
         "order_index": 4
     },
     {
-        "item_key": "telegram",
-        "title": "5. Check y Envío a Telegram",
-        "description": "Paso final: enviar la confirmación de la revisión y verificación al canal de Telegram.",
+        "item_key": "skills",
+        "title": "5. Skills y Forma de Trabajo Revisadas",
+        "description": "Revisión de directrices, estándares y patrones aplicados de 0000_Utilidades/01_Skills.",
         "order_index": 5
+    },
+    {
+        "item_key": "telegram",
+        "title": "6. Check y Envío a Telegram",
+        "description": "Paso final: enviar la confirmación de la revisión y verificación al canal de Telegram.",
+        "order_index": 6
     }
 ]
 
@@ -535,6 +541,42 @@ DEFAULT_PROJECTS = [
                 "milestone_target": "",
                 "milestone_description": "Acceso por RDP validado desde la red local o Tailscale.",
                 "milestone_result": ""
+            }
+        ]
+    },
+    {
+        "id": "gestion_skills",
+        "name": "Gestor de Skills",
+        "folder_name": "2026_Proyecto_Gestion_Skills",
+        "category": "Utilidades & IA",
+        "icon": "🧠",
+        "color": "#3b82f6",
+        "port": 8005,
+        "url": "http://localhost:8005",
+        "order_index": 6,
+        "description": "Gestión del Catálogo 0000_Utilidades/01_Skills, Matriz de Uso por Proyecto y Radar de Skills/MCPs en GitHub",
+        "tasks": [
+            {
+                "title": "Definición de Arquitectura y Estructura Base",
+                "description": "Creación de 2026_Proyecto_Gestion_Skills con /app, /docs, /validacion y /tests, conectado a 0000_Utilidades/01_Skills.",
+                "priority": "alta",
+                "status": "completed",
+                "milestone_type": "file_exists",
+                "milestone_target": "docs/ARQUITECTURA_Y_DISENO.md",
+                "milestone_description": "Arquitectura y separación de carpetas documentadas.",
+                "milestone_result": "Estructura base y documentación creadas en docs/ARQUITECTURA_Y_DISENO.md.",
+                "completed_at": "2026-11-27T10:03:00"
+            },
+            {
+                "title": "Desarrollo v1.0 Backend FastAPI, Radar GitHub e Interfaz Web (5 Pestañas)",
+                "description": "Implementación de gestión local de 01_Skills, matriz Skills x Proyectos, buscador y radar GitHub, descargas .md/.zip y sincronización de índices.",
+                "priority": "alta",
+                "status": "completed",
+                "milestone_type": "file_exists",
+                "milestone_target": "validacion/ESTADO_VALIDACION.txt",
+                "milestone_description": "Aplicación web validada en puerto 8005 con tests unitarios y pruebas reales.",
+                "milestone_result": "Servidor operativo en http://127.0.0.1:8005 y 3/3 tests superados.",
+                "completed_at": "2026-11-27T10:10:00"
             }
         ]
     }

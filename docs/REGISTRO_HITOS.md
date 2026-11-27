@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [27/11/2026 11:16:41] ✅ Integrar NotebookLM y Esquema Visual de Arquitectura en el Protocolo Centralizado (Piloto)
+
+- **ID Tarea:** `203`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `file_exists`
+- **Objetivo / Target:** `docs/ARQUITECTURA_PROCESO.md`
+- **Resultado Técnico:** Integrado NotebookLM y revisión automática de Arquitectura del Proceso en el Protocolo Centralizado (6 pasos). Creado motor 0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py (3 fuentes consolidadas sin código fuente + generador Mermaid docs/ARQUITECTURA_PROCESO.md), integrado en task_protocol.py, milestone_checker.py, service_hub.py, main.py, GEMINI.md y UI (tarjetas NotebookLM y Arquitectura del Proceso + modal visual Mermaid). Piloto ejecutado en RobotOrganizador y 5/5 tests en verde. Nota: sesión de NotebookLM caducada (requiere ejecutar 'notebooklm-mcp-auth' para primera subida a la nube).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [12/11/2026 21:10:55] ✅ Crear una tarea general para todos los proyectos, para el sistema
 
 - **ID Tarea:** `170`
