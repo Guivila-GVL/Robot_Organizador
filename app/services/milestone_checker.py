@@ -71,7 +71,7 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
         log_activity("PROTOCOLO", f"⚠️ Error en protocolo asíncrono de tarea #{task_id}: {e}")
 
 
-def check_and_complete_task(
+def _check_and_complete_task_impl(
     task_id: int,
     comment: str = "",
     image_path: Optional[str] = None,
@@ -254,3 +254,19 @@ def check_and_complete_task(
         "protocol": protocol_res,
         "telegram_sent": tg_result.get("success", False)
     }
+
+
+def check_and_complete_task(
+    task_id: int,
+    comment: str = "",
+    image_path: Optional[str] = None,
+    force_status: Optional[str] = None
+) -> Dict[str, Any]:
+    """Cierra/valida la tarea y refresca la cuota de los modelos IA tras cada ejecución."""
+    result = _check_and_complete_task_impl(task_id, comment, image_path, force_status)
+    try:
+        from app.services.watchdog_service import refresh_quota_snapshot
+        refresh_quota_snapshot(reason=f"tarea #{task_id}")
+    except Exception:
+        pass
+    return result

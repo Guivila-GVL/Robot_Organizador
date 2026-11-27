@@ -356,13 +356,31 @@ def open_project_resource(project_id: str, resource_key: str, open_browser: bool
     elif resource_key == "notebooklm":
         nb_url = project["notebooklm_url"] if "notebooklm_url" in project.keys() else None
         conn.close()
-        target_url = nb_url or "https://notebooklm.google.com/"
+        if not nb_url:
+            # Intentar sincronizar/crear el cuaderno del proyecto al vuelo para obtener su URL directa
+            try:
+                from app.services.task_protocol import sync_notebooklm_project
+                sync_res = sync_notebooklm_project(project_id)
+                if sync_res.get("notebook_url"):
+                    nb_url = sync_res["notebook_url"]
+                elif sync_res.get("auth_expired"):
+                    return {
+                        "success": False,
+                        "error": f"El proyecto '{project_name}' aún no tiene cuaderno enlazado y la sesión de NotebookLM está caducada. Ejecuta 'notebooklm-mcp-auth' y pulsa Sincronizar NotebookLM."
+                    }
+            except Exception:
+                pass
+        if not nb_url:
+            return {
+                "success": False,
+                "error": f"El proyecto '{project_name}' aún no tiene cuaderno propio en NotebookLM. Pulsa '📘 Sincronizar NotebookLM' para crearlo y enlazarlo."
+            }
         if open_browser:
-            open_url_in_system_browser(target_url)
+            open_url_in_system_browser(nb_url)
         return {
             "success": True,
-            "message": f"Abriendo NotebookLM de {project_name}" if nb_url else f"Abriendo NotebookLM ({project_name} aún pendiente de primera sincronización)",
-            "target": target_url
+            "message": f"Abriendo cuaderno NotebookLM de {project_name}",
+            "target": nb_url
         }
 
     elif resource_key == "git":

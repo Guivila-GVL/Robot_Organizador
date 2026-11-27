@@ -101,6 +101,9 @@
               <a href="#" id="bannerUrlLink" target="_blank" class="service-link-btn" style="display:none;">
                 🔗 Abrir Servicio
               </a>
+              <a href="#" id="bannerNotebookLink" target="_blank" rel="noopener" class="service-link-btn" style="display:none; background:rgba(59,130,246,0.18); border-color:rgba(96,165,250,0.45); color:#93c5fd;" title="Abrir cuaderno NotebookLM directo de este proyecto">
+                📘 NotebookLM
+              </a>
             </div>
             <p class="banner-desc" id="bannerDesc">Elige un proyecto del menú lateral para gestionar sus tareas e hitos.</p>
             <div class="banner-meta">
@@ -158,11 +161,11 @@
               <span>Cuaderno vivo del proyecto</span>
             </div>
           </div>
-          <div class="protocol-item" onclick="openProjectArchitectureModal()" title="Ver y revisar el esquema visual de la arquitectura del proceso">
+          <div class="protocol-item" onclick="openProjectArchitectureModal()" title="Abrir la infografía y arquitectura del proceso de este proyecto">
             <span class="protocol-item-icon">🗺️</span>
             <div class="protocol-item-text">
-              <strong>Arquitectura del Proceso</strong>
-              <span>Esquema visual y etapas</span>
+              <strong>Infografía del Proceso</strong>
+              <span>Arquitectura visual (NotebookLM)</span>
             </div>
           </div>
           <div class="protocol-item" onclick="openProjectResource('git')" title="Abrir el repositorio en GitHub">
@@ -742,12 +745,17 @@
         </div>
 
         <div id="archImageContainer" style="display:none; margin-bottom:1rem; text-align:center; background:rgba(0,0,0,0.25); padding:0.75rem; border-radius:10px; border:1px solid var(--border-subtle);">
-          <img id="archImageEl" src="" alt="Infografía de Arquitectura del Proceso" style="max-width:100%; border-radius:8px;">
+          <a id="archImageLink" href="#" target="_blank" title="Abrir infografía a pantalla completa">
+            <img id="archImageEl" src="" alt="Infografía de Arquitectura del Proceso" style="max-width:100%; border-radius:8px; cursor:zoom-in;">
+          </a>
         </div>
 
-        <div id="archMermaidContainer" style="background:rgba(15,23,42,0.75); border:1px solid var(--border-subtle); border-radius:10px; padding:1rem; overflow-x:auto; text-align:center; min-height:140px;">
-          <span style="color:var(--text-muted);">Renderizando esquema de arquitectura...</span>
-        </div>
+        <details id="archMermaidDetails" open style="margin-bottom:0.85rem; background:rgba(15,23,42,0.5); border:1px solid var(--border-subtle); border-radius:10px; padding:0.65rem 0.85rem;">
+          <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--text-white);">🔀 Esquema Técnico de Flujo (Mermaid)</summary>
+          <div id="archMermaidContainer" style="margin-top:0.65rem; background:rgba(15,23,42,0.75); border:1px solid var(--border-subtle); border-radius:8px; padding:1rem; overflow-x:auto; text-align:center; min-height:120px;">
+            <span style="color:var(--text-muted);">Renderizando esquema de arquitectura...</span>
+          </div>
+        </details>
 
         <details style="margin-top:0.85rem; background:rgba(0,0,0,0.2); border:1px solid var(--border-subtle); border-radius:8px; padding:0.65rem 0.85rem;">
           <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--text-white);">📄 Ver documento completo (docs/ARQUITECTURA_PROCESO.md)</summary>
@@ -763,7 +771,7 @@
   <!-- Toast Notification -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script src="/static/js/app.js?v={{ v }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" async></script>
 </body>
 </html>

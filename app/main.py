@@ -297,10 +297,14 @@ async def get_project_architecture_endpoint(project_id: str, refresh: bool = Fal
     mermaid_code = mermaid_match.group(1).strip() if mermaid_match else ""
 
     image_url = None
-    for cand in ("arquitectura_proceso.png", "arquitectura_proceso.jpg", "arquitectura_proceso.webp", "arquitectura_proceso.svg"):
-        if os.path.exists(os.path.join(docs_dir, cand)):
-            image_url = f"/api/projects/{project_id}/architecture/image?v={int(datetime.now().timestamp())}"
-            break
+    img_candidates = [
+        os.path.join(docs_dir, cand)
+        for cand in ("arquitectura_proceso.png", "arquitectura_proceso.jpg", "arquitectura_proceso.webp", "arquitectura_proceso.svg")
+        if os.path.exists(os.path.join(docs_dir, cand))
+    ]
+    if img_candidates:
+        newest_img = max(img_candidates, key=lambda p: os.path.getmtime(p))
+        image_url = f"/api/projects/{project_id}/architecture/image?v={int(os.path.getmtime(newest_img))}"
 
     updated_at = ""
     if os.path.exists(arch_path):
@@ -329,10 +333,14 @@ async def get_project_architecture_image(project_id: str):
     if not proj:
         raise HTTPException(status_code=404, detail="Proyecto no encontrado")
     docs_dir = os.path.join(proj["folder_path"], "docs")
-    for cand in ("arquitectura_proceso.png", "arquitectura_proceso.jpg", "arquitectura_proceso.webp", "arquitectura_proceso.svg"):
-        full = os.path.join(docs_dir, cand)
-        if os.path.exists(full):
-            return FileResponse(full)
+    img_candidates = [
+        os.path.join(docs_dir, cand)
+        for cand in ("arquitectura_proceso.png", "arquitectura_proceso.jpg", "arquitectura_proceso.webp", "arquitectura_proceso.svg")
+        if os.path.exists(os.path.join(docs_dir, cand))
+    ]
+    if img_candidates:
+        newest_img = max(img_candidates, key=lambda p: os.path.getmtime(p))
+        return FileResponse(newest_img)
     raise HTTPException(status_code=404, detail="No hay imagen de arquitectura en /docs")
 
 @app.get("/api/projects/{project_id}/tasks")
@@ -637,10 +645,12 @@ def start_service_endpoint(service_id: str, open_browser: bool = True):
     return res
 
 @app.get("/api/watchdog/status")
-def watchdog_status_endpoint():
+def watchdog_status_endpoint(refresh: bool = False):
     import importlib
     import app.services.watchdog_service as ws
     importlib.reload(ws)
+    if refresh:
+        return ws.refresh_quota_snapshot(reason="manual")
     return ws.get_watchdog_status()
 
 @app.post("/api/watchdog/models/move")

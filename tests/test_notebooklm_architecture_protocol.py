@@ -42,8 +42,21 @@ def test_open_notebooklm_resource_endpoint():
     res = client.post("/api/projects/gestion_proyectos/open-resource/notebooklm?open_browser=false")
     assert res.status_code == 200
     data = res.json()
-    assert data["success"] is True
-    assert "notebooklm.google.com" in data["target"]
+    # Solo abre URL directa de cuaderno del proyecto; si no está enlazado aún, informa claramente
+    if data["success"]:
+        assert "notebooklm.google.com/notebook/" in data["target"]
+    else:
+        assert "error" in data and "notebooklm" in data["error"].lower()
+
+
+def test_architecture_image_endpoint_serves_infographic():
+    res = client.get("/api/projects/gestion_proyectos/architecture?refresh=true")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["image_url"] is not None
+    img_res = client.get(data["image_url"])
+    assert img_res.status_code == 200
+    assert len(img_res.content) > 10000
 
 
 def test_ui_renders_notebooklm_and_architecture_modal():

@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Robot de Gestión de Proyectos
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 27/11/2026 11:17 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 35/35 tareas.
+> **Última revisión:** 27/11/2026 13:58 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 36/38 tareas.
 
 ## Esquema Visual del Proceso
 
@@ -31,6 +31,10 @@ flowchart TD
 | **Paso 3: Sincronización automática con OneNote** | Actualiza '01. Resumen del Proyecto' y '02. Listado de Actividades' vía Microsoft Graph API. | `app/services/task_protocol.py` | `02_OneNote_Management` |
 | **Paso 4: Revisión de Arquitectura del Proceso y Sincronización NotebookLM** | Regenera `docs/ARQUITECTURA_PROCESO.md` con el esquema visual Mermaid, consolida documentación/procesos/hitos (sin código fuente) y sincroniza el cuaderno de NotebookLM del proyecto al cerrar cada tarea. | `0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py, app/services/task_protocol.py, app/services/milestone_checker.py` | `04_NotebookLM_Antigravity, 03_Gestion_Proyecto` |
 | **Paso 5: Alertas Telegram y Hub de Servicios Locales** | Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema. | `app/services/telegram_service.py, app/services/service_hub.py` | `02_n8n_Antigravity` |
+
+## Infografía / Esquema Gráfico (NotebookLM)
+
+![Arquitectura del Proceso](arquitectura_proceso.svg)
 
 <!-- NOTAS_MANUALES_ARQUITECTURA -->
 ## Notas de Arquitectura y Decisiones

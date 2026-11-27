@@ -25,6 +25,7 @@ const bannerCategoryEl = document.getElementById('bannerCategory');
 const bannerDescEl = document.getElementById('bannerDesc');
 const bannerFolderEl = document.getElementById('bannerFolder');
 const bannerUrlLinkEl = document.getElementById('bannerUrlLink');
+const bannerNotebookLinkEl = document.getElementById('bannerNotebookLink');
 const bannerProgressCircleEl = document.getElementById('bannerProgressCircle');
 const bannerProgressTextEl = document.getElementById('bannerProgressText');
 const statCompletedEl = document.getElementById('statCompleted');
@@ -252,6 +253,9 @@ async function loadWatchdogStatus() {
 
     if (resetEl && data.reset_text) {
       resetEl.textContent = data.reset_text;
+      if (data.quota_refreshed_at) {
+        resetEl.title = 'Cuota refrescada: ' + new Date(data.quota_refreshed_at).toLocaleString() + ' (' + (data.quota_refresh_reason || '') + ')';
+      }
     }
 
     if (othersEl && Array.isArray(data.models)) {
@@ -520,6 +524,15 @@ function selectProject(projectId) {
     bannerUrlLinkEl.style.display = 'none';
   }
 
+  if (bannerNotebookLinkEl) {
+    if (project.notebooklm_url) {
+      bannerNotebookLinkEl.href = project.notebooklm_url;
+      bannerNotebookLinkEl.style.display = 'inline-flex';
+    } else {
+      bannerNotebookLinkEl.style.display = 'none';
+    }
+  }
+
   // Pestaña inicial por defecto: tareas 'En Progreso'
   state.currentFilter = 'in_progress';
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -577,6 +590,19 @@ async function openProjectResource(resourceKey) {
         popupWin.close();
       }
       showToast(data.message || 'Recurso abierto', 'success');
+    } else if (resourceKey === 'notebooklm') {
+      const proj = state.projects.find(p => p.id === targetProjId);
+      if (proj && proj.notebooklm_url) {
+        if (popupWin) {
+          popupWin.location.href = proj.notebooklm_url;
+        } else {
+          window.open(proj.notebooklm_url, '_blank', 'noopener');
+        }
+        showToast(`Abriendo NotebookLM de ${proj.name}`, 'success');
+      } else {
+        if (popupWin) popupWin.close();
+        showToast(data.error || 'Este proyecto aún no tiene cuaderno propio enlazado. Ejecuta notebooklm-mcp-auth y pulsa Sincronizar NotebookLM.', 'warning');
+      }
     } else {
       if (popupWin) popupWin.close();
       showToast(data.error || 'No se pudo abrir el recurso', 'error');
@@ -2905,10 +2931,20 @@ window.syncActiveProjectOneNote = syncActiveProjectOneNote;
 
 async function syncActiveProjectNotebookLM(force = false) {
   const projId = state.activeProjectId || 'gestion_proyectos';
+  const btn = document.getElementById('btnSyncNotebookLM');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Sincronizando...';
+  }
   showToast('Revisando arquitectura y sincronizando NotebookLM...', 'info');
   try {
     const query = force ? '?force=true' : '';
     const res = await fetch(`/api/projects/${projId}/sync-notebooklm${query}`, { method: 'POST' });
+    if (res.status === 404) {
+      showToast('⚠️ Reinicia el servidor del Robot (:8002) una vez para activar la nueva ruta de NotebookLM', 'warning');
+      return;
+    }
     const data = await res.json();
     if (data.success) {
       showToast(`✅ ${data.message || 'NotebookLM y arquitectura sincronizados'}`, 'success');
@@ -2918,12 +2954,17 @@ async function syncActiveProjectNotebookLM(force = false) {
       }
       updateActivityConsole();
     } else if (data.auth_expired) {
-      showToast('⚠️ Arquitectura local actualizada. Renueva sesión de NotebookLM con notebooklm-mcp-auth', 'warning');
+      showToast('⚠️ Arquitectura local actualizada. Sesión de NotebookLM rotada/caducada (renueva cookies con notebooklm-mcp-auth).', 'warning');
     } else {
       showToast(data.message || data.error || 'Aviso al sincronizar NotebookLM', 'warning');
     }
   } catch (e) {
     showToast('Error de conexión al sincronizar NotebookLM', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml || '📘 Sincronizar NotebookLM';
+    }
   }
 }
 window.syncActiveProjectNotebookLM = syncActiveProjectNotebookLM;
@@ -2946,6 +2987,10 @@ async function openProjectArchitectureModal(refresh = false) {
 
   try {
     const res = await fetch(`/api/projects/${projId}/architecture${refresh ? '?refresh=true' : ''}`);
+    if (res.status === 404) {
+      mermaidEl.innerHTML = '<div style="padding:1rem; color:#fbbf24;">⚠️ El servidor del Robot (:8002) sigue ejecutando la versión anterior en memoria.<br><br>Reinicia el Robot (<code>Iniciar_RobotOrganizador.bat</code>) una vez para activar el visor interactivo de arquitectura y la sincronización de NotebookLM.</div>';
+      return;
+    }
     const data = await res.json();
     if (!data.success) {
       mermaidEl.innerHTML = `<span style="color:#f87171;">${data.detail || 'No se pudo cargar la arquitectura'}</span>`;
@@ -2957,9 +3002,15 @@ async function openProjectArchitectureModal(refresh = false) {
     mdEl.textContent = data.markdown || '';
     nbLink.href = data.notebooklm_url || 'https://notebooklm.google.com/';
 
+    const imgLink = document.getElementById('archImageLink');
+    const mermaidDetails = document.getElementById('archMermaidDetails');
     if (data.image_url) {
       imgEl.src = data.image_url;
+      if (imgLink) imgLink.href = data.image_url;
       imgWrap.style.display = 'block';
+      if (mermaidDetails) mermaidDetails.open = false;
+    } else if (mermaidDetails) {
+      mermaidDetails.open = true;
     }
 
     if (data.mermaid && window.mermaid) {

@@ -1,0 +1,430 @@
+# Estado Actual, Hitos y Validación — Robot de Gestión de Proyectos
+
+- **Resumen de tareas:** 35 completadas · 0 en progreso · 0 pendientes.
+
+## Tareas en Progreso
+- (Ninguna)
+
+## Tareas Pendientes
+- (Ninguna)
+
+## Últimas Tareas Completadas
+- [#203] (ALTA) Integrar NotebookLM y Esquema Visual de Arquitectura en el Protocolo Centralizado (Piloto)
+- [#170] (ALTA) Crear una tarea general para todos los proyectos, para el sistema
+- [#142] (ALTA) Permitir dividir tareas complejas en subtareas
+- [#140] (ALTA) Mejorar síntesis y análisis de títulos en botón «Crear con IA»
+- [#105] (MEDIA) Me da la impresión de que aquí en el Watchdog que tenemos
+- [#104] (ALTA) Existir la opción de que
+- [#103] (MEDIA) Crear en todos los proyectos, ya tenemos ahora en OneNote
+- [#93] (BAJA) Cambiar el nombre de esta aplicación, que se llama Robot de Gestión
+- [#92] (ALTA) Quitar lo de «Robot de Gestión» de OneNote
+- [#82] (MEDIA) Al parecer
+- [#81] (MEDIA) En la parte de terminal, igual a la derecha, en la parte del robot, esto que pon
+- [#80] (MEDIA) En la parte de arriba de Consola & Actividad hay unos botones
+- [#79] (MEDIA) Revisar
+- [#74] (MEDIA) Sí, me gustaría hacer un cambio en la parte de la consola de actividad,...
+- [#72] (MEDIA) Hacer un pequeño cambio en esta última parte que hemos añadido de la...
+- [#69] (MEDIA) Cuando comencemos una nueva tarea, me gustaría que también se informase...
+- [#68] (ALTA) Mejorar un poco el botón de la creación de tareas. Cuando le demos al...
+- [#67] (MEDIA) Ampliar un poco la capacidad de gestión de las tareas. Ahora lo que...
+- [#63] (MEDIA) Sí, con el UI, con la última tarea añadida de poner la consola a la...
+- [#62] (MEDIA) La tarea va a ser añadir lo de la consola de seguimiento de la...
+- [#42] (BAJA) La tarea sería añadir o mejorar el proceso de reporte en Telegram....
+- [#41] (MEDIA) Modificar las tareas para la visualización en OneNote.  Lo que me...
+- [#40] (MEDIA) El programa que lanza tanto el Robot de Gestión de Proyectos como el...
+- [#39] (MEDIA) En las tareas, el botón que hemos puesto Cola Global, yo creo que...
+- [#38] (ALTA) Cola Global Arriba del Todo: Secuencia de Tareas En Progreso (Subir/Bajar)
+- [#37] (ALTA) Arranque automático al iniciar el PC (Robot Organizador + Energía ESIOS)
+- [#36] (ALTA) Protocolo Automatizado de Cierre de Tareas (Docs, OneNote, Git, Skills)
+- [#35] (ALTA) Organizar y Documentar Skills y Herramientas Globales
+- [#34] (ALTA) Sistema de Validación Técnica y Carpeta /validacion por Proyecto
+- [#21] (ALTA) Watchdog de Transcripción y Detección de Cuota Gemini
+
+## Registro Histórico de Hitos (docs/REGISTRO_HITOS.md)
+
+# Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
+
+### [27/11/2026 11:16:41] ✅ Integrar NotebookLM y Esquema Visual de Arquitectura en el Protocolo Centralizado (Piloto)
+
+- **ID Tarea:** `203`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `file_exists`
+- **Objetivo / Target:** `docs/ARQUITECTURA_PROCESO.md`
+- **Resultado Técnico:** Integrado NotebookLM y revisión automática de Arquitectura del Proceso en el Protocolo Centralizado (6 pasos). Creado motor 0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py (3 fuentes consolidadas sin código fuente + generador Mermaid docs/ARQUITECTURA_PROCESO.md), integrado en task_protocol.py, milestone_checker.py, service_hub.py, main.py, GEMINI.md y UI (tarjetas NotebookLM y Arquitectura del Proceso + modal visual Mermaid). Piloto ejecutado en RobotOrganizador y 5/5 tests en verde. Nota: sesión de NotebookLM caducada (requiere ejecutar 'notebooklm-mcp-auth' para primera subida a la nube).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [12/11/2026 21:10:55] ✅ Crear una tarea general para todos los proyectos, para el sistema
+
+- **ID Tarea:** `170`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementada de principio a fin la estructura universal de tareas para todos los proyectos con campo de validación técnica dedicado y editable antes de subir a ejecución: 1) Columna validation en base de datos SQLite y sincronización bidireccional retrocompatible con milestone_description; 2) Nuevos modelos y endpoints en FastAPI (TaskLaunchRequest, actualización en create/update/launch y soporte en GET de tareas); 3) Nuevo modal interactivo de preparación de lanzamiento (launchModal) en frontend que permite revisar y editar Título, Prompt a ejecutar y Validación (cómo validar) antes de enviar a la Cola Global; 4) Visualización explícita del bloque de validación técnica en tarjetas de tarea y formulario principal; 5) Formateo estructurado del prompt headless para agentes con instrucción de validación obligatoria; 6) Suite completa de 8 pruebas unitarias y de integración superada exitosamente en tests/test_task_validation_structure.py.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [12/11/2026 19:32:48] ✅ Permitir dividir tareas complejas en subtareas
+
+- **ID Tarea:** `142`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementado y verificado: la creación de tareas genera directamente una sola tarea atómica y estructurada para todos los proyectos sin proponer desglose automático de subtareas al inicio. El desglose en subtareas queda habilitado bajo demanda (on-demand) para tareas complejas mediante el botón Desglosar en tarjetas y modal de tarea. 11 pruebas unitarias y de integración pasando exitosamente.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [12/11/2026 18:54:00] ✅ Mejorar síntesis y análisis de títulos en botón «Crear con IA»
+
+- **ID Tarea:** `140`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Mejora integral en la síntesis y análisis semántico de títulos para el botón «Crear con IA» y la creación de tareas en todos los proyectos. Se eliminó la dependencia de truncar las primeras palabras o cortar con puntos suspensivos frágiles. Se implementó un motor semántico multi-patrón en synthesize_smart_title (app/services/project_scanner.py) que detecta intenciones complejas (OneNote, Watchdog, división de subtareas, creación con IA, bugs, cambios de interfaz) y analiza oraciones completas suprimiendo preámbulos conversacionales, normalizando verbos a infinitivo y extrayendo el objeto nuclear con su contexto técnico. Se adaptó la lógica client-side en app.js y se amplió la suite tests/test_smart_title.py cubriendo 17 casos reales e históricos con 100% de éxito y validación 200 OK en la API REST viva.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 20:28:00] ✅ Me da la impresión de que aquí en el Watchdog que tenemos
+
+- **ID Tarea:** `105`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** `Verificar que el Watchdog de Antigravity actualiza con precisión el motor activo, su porcentaje de cuota restante, la previsión de los motores alternativos y los saltos de agotamiento 429.`
+- **Resultado Técnico:** Resuelto de principio a fin el seguimiento de modelos y cuotas en el Watchdog de Antigravity: 1) Normalización canónica universal (`canonical_model_name`) que unifica alias (ej. Gemini 3.5/3.8 Flash, CLI IDs) garantizando que las alertas de Telegram, la BD `model_exhausted_until` y la UI del Watchdog compartan las mismas claves exactas; 2) Eliminación del suelo artificial del 15% para que la cuota descienda de forma continua y proporcional según el número de pasos en la ventana de 5h, cayendo a 1% por agotamiento de presupuesto empírico y a 0% (rojo) ante error 429 real; 3) Condicionamiento estricto de error 429 a `returncode != 0` en el runner para prevenir saltos falsos de motor por menciones en texto técnico; 4) Mapeo combinado de sesiones y logs CLI e IDE (`~/.gemini/antigravity*/log`) con lectura segura de metadatos en transcripciones; 5) Claridad visual en frontend (`app.js`) con chips inequívocos (`Flash High`, `Flash Med`, `Flash Low`, `Argon 4`, `Sonnet 5.5`, `Opus 5.5`, `GPT-OSS`), badges claros en modal y tooltip con métricas de pasos; 6) Verificación completa mediante suite de 7 pruebas unitarias en `tests/test_watchdog_model_quota.py`.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen y 02. Listado de Actividades)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 19:28:04] ✅ Existir la opción de que
+
+- **ID Tarea:** `104`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementada de principio a fin la opción de desglose inteligente de tareas en subtareas (IA). Creada la hoja de estrategia y arquitectura oficial en OneNote («05. Estrategia y Arquitectura: Desglose Inteligente en Subtareas (IA)»). Desarrollado el motor de detección de tareas complejas en project_scanner.py y frontend app.js, endpoints REST en main.py, soporte en BD tasks (parent_task_id, is_subtask) en database.py, modal de confirmación y ajuste en index.html, y botón de desglose para tareas existentes en curso o pendientes. Todo verificado con 9 pruebas unitarias superadas.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen y 02. Listado de Actividades)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 19:00:24] ✅ Crear en todos los proyectos, ya tenemos ahora en OneNote
+
+- **ID Tarea:** `103`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementada y verificada la creación sistemática de la hoja 03. Siguientes Pasos y Evolución en OneNote para todos los proyectos: incluye visión general, tareas inmediatas, roadmap en 3 horizontes interactivo, banco de ideas y cuaderno de reflexión personal. Se garantiza la preservación de notas manuales del usuario y reenumeración ordenada en cascada.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 16:49:33] ✅ Cambiar el nombre de esta aplicación, que se llama Robot de Gestión
+
+- **ID Tarea:** `93`
+- **Prioridad:** BAJA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementación completa del nuevo nombre e identidad visual de la aplicación: JARVIS (Just A Rather Very Intelligent System / Asistente IA de Proyectos). Se ha sustituido el emoji/icono genérico por un diseño profesional de Núcleo IA/Arc Reactor en SVG con animación sutil y resplandor neón. Se actualizaron templates HTML, estilos CSS, manifest.json PWA, etiquetas de consola en app.js y metadata en main.py. Validado con tests unitarios pasando al 100% y respuestas HTTP 200 en servidor activo.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 16:43:05] ✅ Quitar lo de «Robot de Gestión» de OneNote
+
+- **ID Tarea:** `92`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Eliminados accesos OneNote y Skills de la cabecera general (se mantienen dentro de cada proyecto). Renombrada la barra lateral a Consola. Simplificadas las pestañas a Tareas (con cohete) y ESIOS (sin check Listo). Eliminados los botones cruzados redundantes entre Cola Global y ESIOS.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 16:05:33] ✅ Mejorar síntesis y análisis de títulos en botón «Crear con IA»
+
+- **ID Tarea:** `83`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementado motor avanzado de síntesis y análisis semántico de títulos en synthesize_smart_title (app/services/project_scanner.py). Se eliminaron atajos y reglas frágiles que truncaban a primeras palabras o dejaban frases huérfanas, añadiendo detección de intenciones, normalización verbal a infinitivo, extracción de pares acción-objeto, supresión de preámbulos conversacionales/de dictado y ubicación, e integración en UI (toast descriptivo y botón de síntesis en modal de tareas). Verificado con test_smart_title.py (12/12 tests exitosos) y pruebas en vivo sobre la API REST.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 15:42:24] ✅ Al parecer
+
+- **ID Tarea:** `82`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `http_200`
+- **Objetivo / Target:** `http://127.0.0.1:8002`
+- **Resultado Técnico:** Consola lateral derecha fijada permanentemente en la visualizacion y actividad centralizada del Robot de Gestion de Proyectos (puerto 8002). Se elimino el autoswitch a ESIOS y el borrado/filtrado de logs al cambiar de proyecto en el menu izquierdo, consolidando la visualizacion unificada de servidores, runner y cola global, e integrando la gestion centralizada de OneNote, Skills y Git desde el Robot.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 15:31:13] ✅ En la parte de terminal, igual a la derecha, en la parte del robot, esto que pon
+
+- **ID Tarea:** `81`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Sección de actividad simplificada con éxito: 1) Cabecera renombrada a ACTIVIDAD. 2) Filtro Todas eliminado. 3) Filtros reconfigurados limpiamente a ESIOS (sin icono de pila), Proyecto y Runners. 4) Filtro Proyecto optimizado con detección dinámica de servicios online y ejecución activa del runner, mostrando el estado en la sub-barra contextual y opciones desplegables con indicadores de estado.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 15:21:09] ✅ En la parte de arriba de Consola & Actividad hay unos botones
+
+- **ID Tarea:** `80`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Simplificación y reducción de la cabecera de la Consola completada exitosamente. Se renombró el título a «Consola», se eliminaron los elementos e indicadores «Ejecutando», «Limpiar» y «Auto», y se compactaron los estilos CSS del encabezado. Verificaciones unitarias y en vivo satisfactorias.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 15:16:43] ✅ Revisar
+
+- **ID Tarea:** `79`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Protocolo universal de hitos Telegram implementado: corregido bug de supresión de etapa plan en queue runner/execution queue, formalizada Skill protocolo-gestion-actividades en 01_Skills, actualizado índice y reglas globales GEMINI.md para todos los proyectos, y verificado con tests unitarios automatizados exitosos (6/6 OK).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 13:47:35] ✅ Sí, me gustaría hacer un cambio en la parte de la consola de actividad,...
+
+- **ID Tarea:** `74`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Reorganización de la consola de actividad completada: Se eliminó la tarjeta redundante de seguimiento de proyecto que duplicaba el panel de Cola Global, se integraron pestañas superiores para alternar entre Cola Global y Seguimiento ESIOS (:8050) con chips dinámicos en vivo, y se amplió el espacio vertical útil de la terminal inferior. Verificado con tests automatizados y peticiones HTTP reales al servidor.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 12:36:44] ✅ Cuando comencemos una nueva tarea, me gustaría que también se informase...
+
+- **ID Tarea:** `69`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementado sistema integral de seguimiento de tareas por Telegram con aviso de inicio y 3 hitos intermedios: 1) Notificación inmediata al arrancar cada nueva tarea indicando nombre, ID, hora exacta de inicio, motor IA asignado y resumen de la Cola Global. 2) Hito intermedio plan (Ya se ha pensado en cómo implementarlo) al concebir la arquitectura/estrategia (~20-25%). 3) Hito intermedio development (Comienza el desarrollo) al iniciar la implementación en código (~50%). 4) Hito intermedio validation (Ha acabado el desarrollo y ahora comienza la validación) al finalizar la codificación e iniciar pruebas (~80%). 5) Deduplicación inteligente vía columna notified_stages en tasks para evitar alertas repetidas. 6) Presets y selector actualizados en la interfaz Web (progressModal) e instrucciones añadidas a los prompts de ejecución autónoma (COLA_EJECUCION_ANTIGRAVITY.md y queue_runner.py). Verificado con suite de pruebas tests/test_telegram_milestones.py (5/5 tests pasados) y entrega en tiempo real por Telegram.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 12:26:51] ✅ Hacer un pequeño cambio en esta última parte que hemos añadido de la...
+
+- **ID Tarea:** `72`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Centralizada la gestión y control de la Cola Global en la parte superior de la columna derecha (Consola & Actividad). Se eliminaron los botones de Ejecutando Cola y Pausa de la cabecera superior, y el banner de cola de cada proyecto individual. Se añadieron los botones unificados (Avanzar, Pausa, Secuencia, Copiar Orden) y un visor detallado en vivo del avance (proyecto, tarea activa, paso actual en tiempo real, barra porcentual animada, motor IA, cronómetro y vista previa de próximas tareas en cola). Verificado mediante tests/test_queue_sidebar_reorg.py y respuesta HTTP 200 en servidor en vivo.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 12:26:00] ✅ Hacer un pequeño cambio en esta última parte que hemos añadido de la...
+
+- **ID Tarea:** `72`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Reorganización completa de la gestión y seguimiento de la Cola Global: 1) Eliminación de los botones de cola (`btnHeaderRunQueue` y `btnHeaderPauseQueue`) de la cabecera superior y del banner de cola de cada proyecto específico (`queueBanner` en `task-toolbar`), centralizando el control de la secuencia global como un recurso unificado. 2) Creación del panel general de control de Cola Global en la parte superior de la columna derecha («Consola & Actividad»), dotándolo de botones unificados: «▶️ Avanzar», «⏸️ Pausa», «⚙️ Secuencia» y «📋 Copiar Orden». 3) Ampliación sustancial del detalle de seguimiento en tiempo real (`queueLiveDetail`), mostrando proyecto activo con icono y etiqueta, ID y título de tarea en ejecución, cuadro de paso actual destacado con detalle de acción, barra de progreso animada con porcentaje en vivo, motor/modelo asignado, tiempo transcurrido y vista previa de las siguientes tareas en espera en la cola. 4) Validación automatizada con suite de pruebas `tests/test_queue_sidebar_reorg.py` y verificación HTTP 200 en servidor en ejecución.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 12:16:10] ✅ Mejorar un poco el botón de la creación de tareas. Cuando le demos al...
+
+- **ID Tarea:** `68`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementado motor avanzado de análisis sintáctico y extracción semántica de títulos en synthesize_smart_title y smart_breakdown_task (app/services/project_scanner.py y app/main.py). Se eliminan muletillas recursivas, rodeos conversacionales (me gustaría, un poco, cuando le demos al..., una vez que...), se normalizan verbos al infinitivo, se extraen objetivos técnicos directos y se genera un título corto (máx 72 caracteres), conciso y centrado en la acción sin dejar primeras palabras ni cortar arbitrariamente con '...'. Verificado con suite de pruebas automatizada cubriendo dictado por voz, bugs, endpoints y específicamente el prompt de la Tarea 68.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 11:58:59] ✅ Ampliar un poco la capacidad de gestión de las tareas. Ahora lo que...
+
+- **ID Tarea:** `67`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementado el avance continuo e ininterrumpido de la Cola Global. Ahora al pulsar Avanzar o iniciar la cola, el sistema ejecuta todas las tareas en cola secuencialmente (#1, #2, #3...) sin detenerse entre tareas. La única forma de parar es pulsar Pausa explícitamente. Se añadieron controles directos de Avanzar y Pausa tanto en la barra superior como en el banner de la cola, y se reforzó el manejo de fallos para que una incidencia en una tarea no bloquee la secuencia global, continuando con la siguiente.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 11:42:34] ✅ Sí, con el UI, con la última tarea añadida de poner la consola a la...
+
+- **ID Tarea:** `63`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementado y verificado el selector de proyectos y seguimiento de adquisición de datos ESIOS en la consola lateral y panel de actividad: 1) Selector de proyectos interactivo integrado tanto en la cabecera de seguimiento como en la sub-barra de la terminal con navegación directa. 2) Conmutador de seguimiento rápido entre Proyecto y 🔋 ESIOS para supervisar en cualquier momento la ingesta de datos de energía (puerto 8050, 86 tareas, ETA, transcurrido y registros en TimescaleDB). 3) Botones de filtro de la terminal actualizados a «Todas», «Proyecto», «🔋 ESIOS» y «Runners», incluyendo integración completa de logs de ESIOS en el flujo unificado y un stream dedicado. 4) Resaltado sintáctico en vivo en la terminal para indicadores, descargas, precios y conexiones a base de datos.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Listado de Actividades y 03. Siguientes Pasos y Evolución)
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [11/11/2026 11:25:25] ✅ La tarea va a ser añadir lo de la consola de seguimiento de la...
+
+- **ID Tarea:** `62`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Se integró la consola de actividad y seguimiento en vivo como columna lateral derecha permanente en index.html, eliminando el botón superior y el modal emergente con pestañas. Se añadió visor de avance en tiempo real para el proy
+
+[... contenido recortado por longitud ...]
+
+## Estado de Validación Técnica
+
+```
+====================================================================
+  INFORME DE VALIDACIÓN TÉCNICA Y REVISIÓN GENERAL — ROBOT DE GESTIÓN DE PROYECTOS
+  Fecha: 11/11/2026 18:00:59
+====================================================================
+
+📌 ESTADO EN VIVO DE LOS 5 PUNTOS DEL PROTOCOLO DE CIERRE:
+--------------------------------------------------------------------
+1. 📁 Documentación (/docs)  : ✅ Presente | Registro hitos: ✅ Al día
+2. 📓 OneNote / Bitácora      : ✅ Enlazado y Activo
+3. 🐙 Git & GitHub            : ✅ Repositorio activo | Hay cambios sin commit
+   ↳ URL Remota              : https://github.com/Guivila-GVL/Robot_Organizador
+4. 🧠 Skills y Metodología    : ✅ Carpetas /docs y /validacion conforme
+5. 📱 Notificación Telegram   : ✅ Configurada (@Bot2_Video_bot)
+🌐 Servidor / Puerto Local   : Puerto :8002 -> ACTIVO (200 OK / Escuchando)
+
+--------------------------------------------------------------------
+  ESTADO DE LAS TAREAS DEL PROYECTO (PRIORIDAD VISUAL)
+--------------------------------------------------------------------
+Total: 31 tareas | ⏳ En Progreso: 2 | ⬜ Pendientes: 0 | ✅ Completadas: 29
+
+▶ TAREAS EN PROGRESO (Revisión prioritaria):
+  • [⏳ EN PROGRESO] Crear en todos los proyectos, ya tenemos ahora en OneNote (Prioridad: MEDIA)
+  • [⏳ EN PROGRESO] Existir la opción de que (Prioridad: ALTA)
+
+▶ TAREAS COMPLETADAS (De más reciente a más antigua):
+  • [#29 ✅ COMPLETADA] Cambiar el nombre de esta aplicación, que se llama Robot de Gestión -> Implementación completa del nuevo nombre e identidad visual de la apli...
+  • [#28 ✅ COMPLETADA] Quitar lo de «Robot de Gestión» de OneNote -> Eliminados accesos OneNote y Skills de la cabecera general (se mantien...
+  • [#27 ✅ COMPLETADA] Mejorar síntesis y análisis de títulos en botón «Crear con IA» -> Implementado motor avanzado de síntesis y análisis semántico de título...
+  • [#26 ✅ COMPLETADA] Al parecer -> Consola lateral derecha fijada permanentemente en la visualizacion y a...
+  • [#25 ✅ COMPLETADA] En la parte de terminal, igual a la derecha, en la parte del robot, esto que pon -> Sección de actividad simplificada con éxito: 1) Cabecera renombrada a ...
+  • [#24 ✅ COMPLETADA] En la parte de arriba de Consola & Actividad hay unos botones -> Simplificación y reducción de la cabecera de la Consola completada exi...
+  • [#23 ✅ COMPLETADA] Revisar -> Protocolo universal de hitos Telegram implementado: corregido bug de s...
+  • [#22 ✅ COMPLETADA] Sí, me gustaría hacer un cambio en la parte de la consola de actividad,... -> Reorganización de la consola de actividad completada: Se eliminó la ta...
+  • [#21 ✅ COMPLETADA] Cuando comencemos una nueva tarea, me gustaría que también se informase... -> Implementado sistema integral de seguimiento de tareas por Telegram co...
+  • [#20 ✅ COMPLETADA] Hacer un pequeño cambio en esta última parte que hemos añadido de la... -> Centralizada la gestión y control de la Cola Global en la parte superi...
+  • [#19 ✅ COMPLETADA] Mejorar un poco el botón de la creación de tareas. Cuando le demos al... -> Implementado motor avanzado de análisis sintáctico y extracción semánt...
+  • [#18 ✅ COMPLETADA] Ampliar un poco la capacidad de gestión de las tareas. Ahora lo que... -> Implementado el avance continuo e ininterrumpido de la Cola Global. Ah...
+  • [#17 ✅ COMPLETADA] Sí, con el UI, con la última tarea añadida de poner la consola a la... -> Implementado y verificado el selector de proyectos y seguimiento de ad...
+  • [#16 ✅ COMPLETADA] La tarea va a ser añadir lo de la consola de seguimiento de la... -> Se integró la consola de actividad y seguimiento en vivo como columna ...
+  • [#15 ✅ COMPLETADA] La tarea sería añadir o mejorar el proceso de reporte en Telegram.... -> Hito cumplido: Verificar que 'La tarea sería añadir o mejorar el proce...
+  • [#14 ✅ COMPLETADA] Modificar las tareas para la visualización en OneNote.  Lo que me... -> Implementada y validada la visualización cronológica inversa en OneNot...
+  • [#13 ✅ COMPLETADA] El programa que lanza tanto el Robot de Gestión de Proyectos como el... -> Implementado sistema de ejecución oculta en segundo plano y Centro de ...
+  • [#12 ✅ COMPLETADA] En las tareas, el botón que hemos puesto Cola Global, yo creo que... -> Hito cumplido: Verificar que 'En las tareas, el botón que hemos puesto...
+  • [#11 ✅ COMPLETADA] Cola Global Arriba del Todo: Secuencia de Tareas En Progreso (Subir/Bajar) -> Implementada la Cola Global Multi-Proyecto arriba del todo en la cabec...
+  • [#10 ✅ COMPLETADA] Arranque automático al iniciar el PC (Robot Organizador + Energía ESIOS) -> Arranque automático unificado al encender el PC implementado y verific...
+  • [#9 ✅ COMPLETADA] Sistema de Validación Técnica y Carpeta /validacion por Proyecto -> Validación técnica automática: Carpeta /validacion y reporte ESTADO_VA...
+  • [#8 ✅ COMPLETADA] Protocolo Automatizado de Cierre de Tareas (Docs, OneNote, Git, Skills) -> Prueba de validación exitosa: Protocolo de cierre general ejecutado au...
+  • [#7 ✅ COMPLETADA] Organizar y Documentar Skills y Herramientas Globales -> Catálogo exhaustivo creado en 00_INDICE_SKILLS_Y_PATRONES.txt y README...
+  • [#6 ✅ COMPLETADA] Watchdog de Transcripción y Detección de Cuota Gemini -> Servicio watchdog_service.py activo, endpoint /api/watchdog/status en ...
+  • [#5 ✅ COMPLETADA] Monitor de Puertos y Lanzador Unificado -> Lanzador Abrir_Todos_Los_Servicios.bat y botón en dock funcionando....
+  • [#4 ✅ COMPLETADA] Integrar Notificaciones con Foto a Telegram -> Bot token y chat ID validados; entrega de prueba exitosa (Message ID 1...
+  • [#3 ✅ COMPLETADA] Asistente Rápido de Tareas por Lenguaje Natural -> Entrada rápida inteligente activa en la interfaz....
+  • [#2 ✅ COMPLETADA] Protocolo de Cierre Estándar por Tarea -> Protocolo estándar integrado en la cabecera y en el envío a Telegram....
+  • [#1 ✅ COMPLETADA] Desplegar Interfaz Web y Servidor FastAPI -> Servidor desplegado y operativo en puerto 8002 con arquitectura SQLite...
+```

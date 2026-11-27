@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [27/11/2026 13:57:14] ✅ Quizá tras cada tarea se debería actualizar
+
+- **ID Tarea:** `213`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Cuotas IA se recalculan tras cada tarea: refresh_quota_snapshot (watchdog_service) invocado desde check_and_complete_task, endpoint /api/watchdog/status?refresh=true, UI con tooltip de ultimo refresco. Test nuevo test_quota_refresh_after_task + test_watchdog_model_quota: 9 OK; endpoint verificado.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [27/11/2026 11:16:41] ✅ Integrar NotebookLM y Esquema Visual de Arquitectura en el Protocolo Centralizado (Piloto)
 
 - **ID Tarea:** `203`

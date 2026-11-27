@@ -582,7 +582,39 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
     }
 
 
+_QUOTA_REFRESH_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "quota_refresh.json")
+
+
+def _read_quota_refresh() -> Dict[str, Any]:
+    # Persistido en disco porque el endpoint recarga este módulo en cada petición
+    try:
+        with open(_QUOTA_REFRESH_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {"at": None, "reason": None}
+
+
+def refresh_quota_snapshot(reason: str = "manual") -> Dict[str, Any]:
+    """Fuerza recálculo de cuotas (transcripts) y registra instante/motivo del refresco."""
+    from datetime import timezone as _tz
+    try:
+        os.makedirs(os.path.dirname(_QUOTA_REFRESH_FILE), exist_ok=True)
+        with open(_QUOTA_REFRESH_FILE, "w", encoding="utf-8") as f:
+            json.dump({"at": datetime.now(_tz.utc).isoformat(), "reason": reason}, f)
+    except Exception:
+        pass
+    return get_watchdog_status()
+
+
 def get_watchdog_status() -> Dict[str, Any]:
+    res = _get_watchdog_status_core()
+    info = _read_quota_refresh()
+    res["quota_refreshed_at"] = info.get("at")
+    res["quota_refresh_reason"] = info.get("reason")
+    return res
+
+
+def _get_watchdog_status_core() -> Dict[str, Any]:
     global _last_alerted_quota_key
 
     runner_model = None
