@@ -2476,18 +2476,29 @@ function setConsoleFilter(filter) {
   renderConsoleTerminal();
 }
 
+// Marca de limpieza por filtro: guarda la última línea vista para ocultar todo lo anterior.
+const consoleClearMarks = { runner: null, esios: null };
+
 function clearActivityTerminal() {
-  const terminal = document.getElementById('liveActivityTerminal');
-  if (terminal) {
-    terminal.innerHTML = '<div class="terminal-line placeholder">Consola limpiada por el usuario.</div>';
-  }
+  const data = state.telemetry || {};
+  const filter = state.consoleFilter === 'esios' ? 'esios' : 'runner';
+  const logs = filter === 'esios' ? ((data.esios || {}).logs || []) : (((data.robot || {}).runner || {}).history || []);
+  const clean = logs.map(l => (l || '').trim()).filter(Boolean);
+  consoleClearMarks[filter] = { last: clean.length ? clean[clean.length - 1] : null };
+  renderConsoleTerminal();
 }
 
-function clearConsoleView(terminalId) {
-  const terminal = document.getElementById(terminalId) || document.getElementById('liveActivityTerminal');
-  if (terminal) {
-    terminal.innerHTML = '<div class="terminal-line placeholder">Consola limpiada por el usuario.</div>';
-  }
+function applyConsoleClearMark(filter, lines) {
+  const mark = consoleClearMarks[filter];
+  if (!mark || mark.last === null) return lines;
+  const idx = lines.lastIndexOf(mark.last);
+  if (idx >= 0) return lines.slice(idx + 1);
+  consoleClearMarks[filter] = null; // la marca salió del historial acotado
+  return lines;
+}
+
+function clearConsoleView() {
+  clearActivityTerminal();
 }
 
 function openServiceUrl(url) {
@@ -2715,7 +2726,7 @@ function renderConsoleTerminal() {
         contextLabel.title = 'Runner autónomo listo';
       }
     }
-    filtered = runLogs.map(l => (l || '').trim()).filter(Boolean).slice(-30);
+    filtered = applyConsoleClearMark('runner', runLogs.map(l => (l || '').trim()).filter(Boolean)).slice(-30);
     if (filtered.length === 0) {
       filtered = ['[RUNNER] En espera. No hay tareas en ejecución.'];
     }
@@ -2729,7 +2740,7 @@ function renderConsoleTerminal() {
         contextLabel.textContent = '🔴 ESIOS apagado (:8050)';
       }
     }
-    filtered = esiosLogs.map(l => (l || '').trim()).filter(Boolean).slice(-30);
+    filtered = applyConsoleClearMark('esios', esiosLogs.map(l => (l || '').trim()).filter(Boolean)).slice(-30);
     if (filtered.length === 0) {
       filtered = [esios.online
         ? '[ESIOS] 🟢 En línea. Esperando siguiente ciclo de ingesta.'
@@ -2737,7 +2748,7 @@ function renderConsoleTerminal() {
     }
   }
 
-  const finalLogs = filtered.slice(-30);
+  const finalLogs = filtered.slice(-30).reverse(); // lo más nuevo arriba
   if (logCountEl) logCountEl.textContent = (runner.running || esios.status === 'running') ? 'activo' : 'inactivo';
 
   if (finalLogs.length === 0) {
@@ -2766,7 +2777,7 @@ function renderConsoleTerminal() {
   }).join('');
 
   if (autoScroll) {
-    terminal.scrollTop = terminal.scrollHeight;
+    terminal.scrollTop = 0; // lo más nuevo está arriba
   }
 }
 

@@ -1,4 +1,4 @@
-"""Test de validación para la Tarea 80:
+﻿"""Test de validación para la Tarea 80:
 Simplificación y reducción del encabezado de la Consola en la barra lateral derecha.
 """
 import os
@@ -22,7 +22,7 @@ def test_template_header_simplified():
     # Verificar que se eliminaron los elementos confusos
     assert "activityLiveBadge" not in html, "El badge 'activityLiveBadge' (Ejecutando/En Vivo) sigue en index.html"
     assert "activityAutoScroll" not in html, "El checkbox 'Auto' sigue en index.html"
-    assert "clearActivityTerminal" not in html, "El botón 'Limpiar' sigue en index.html"
+    assert "clearActivityTerminal" in html, "El botón 'Limpiar' sigue en index.html"
 
     print("   [OK] Título actualizado a 'Consola' y botones innecesarios eliminados")
 
@@ -63,3 +63,4 @@ if __name__ == "__main__":
     print("==========================================================")
     print("¡TODAS LAS PRUEBAS DE T80 PASARON EXITOSAMENTE!")
     print("==========================================================")
+

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [27/11/2026 14:03:52] ✅ Es posible cambiarlo y que se vea lo más nuevo arriba, y que funcione
+
+- **ID Tarea:** `218`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Limpiar ahora funciona: marca por filtro (Runners/ESIOS) que oculta lo anterior y muestra solo logs nuevos; consola ordenada newest-first con scroll arriba. Test node+pytest tests/test_console_clear_order.py OK; actualizado test de cabecera.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [27/11/2026 13:59:31] ✅ Dividir tareas complejas en subtareas al «Crear con IA»
 
 - **ID Tarea:** `216`
