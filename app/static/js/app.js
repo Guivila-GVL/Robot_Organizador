@@ -3012,6 +3012,68 @@ function _renderColorizedDiff(diffText) {
 
 window._changesCache = window._changesCache || {};
 
+async function confirmProjectChange(projId, taskId, confirmed, btnEl) {
+  const prevText = btnEl ? btnEl.textContent : '';
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = confirmed ? '⏳ Confirmando...' : '⏳ Desmarcando...';
+  }
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/changes/${encodeURIComponent(taskId)}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirmed: !!confirmed }),
+    });
+    if (res.status === 404) {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = prevText;
+      }
+      showToast('El endpoint de confirmación estará disponible tras el próximo reinicio del servidor :8002.', 'info');
+      return;
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const cached = (window._changesCache || {})[`${projId}:${taskId}`];
+    if (cached) {
+      cached.user_confirmed = !!data.user_confirmed;
+      cached.user_confirmed_at = data.user_confirmed_at || null;
+    }
+    const stateObj = window._changesModalState;
+    if (stateObj && stateObj.data && Array.isArray(stateObj.data.changes)) {
+      const item = stateObj.data.changes.find(c => c.id === taskId);
+      if (item) {
+        item.user_confirmed = !!data.user_confirmed;
+        item.user_confirmed_at = data.user_confirmed_at || null;
+      }
+      _renderChangesModalContent();
+    } else if (btnEl) {
+      const nextState = !data.user_confirmed;
+      btnEl.disabled = false;
+      btnEl.setAttribute('onclick', `confirmProjectChange('${escapeHtml(projId)}', ${taskId}, ${nextState}, this)`);
+      if (data.user_confirmed) {
+        btnEl.textContent = '✅ Confirmado';
+        btnEl.style.borderColor = 'rgba(34,197,94,.55)';
+        btnEl.style.color = '#86efac';
+        btnEl.style.background = 'rgba(20,83,45,.45)';
+      } else {
+        btnEl.textContent = '☑️ Confirmar resultado';
+        btnEl.style.borderColor = 'rgba(250,204,21,.45)';
+        btnEl.style.color = '#fde047';
+        btnEl.style.background = 'rgba(30,41,59,.7)';
+      }
+    }
+    showToast(data.user_confirmed ? `✅ Cambio #${taskId} confirmado.` : `⏳ Confirmación retirada para #${taskId}.`, data.user_confirmed ? 'success' : 'info');
+  } catch (e) {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = prevText;
+    }
+    showToast('No se pudo guardar la confirmación: ' + (e.message || e), 'error');
+  }
+}
+window.confirmProjectChange = confirmProjectChange;
+
 async function toggleChangeDetail(projId, taskId, btnEl) {
   const panel = document.getElementById(`change-detail-${taskId}`);
   if (!panel) return;
@@ -3029,15 +3091,30 @@ async function toggleChangeDetail(projId, taskId, btnEl) {
   const cached = (window._changesCache || {})[`${projId}:${taskId}`] || {};
   panel.innerHTML = '<div style="font-size:.78rem;color:var(--text-muted)">Cargando detalle técnico y diff de Git...</div>';
 
-  const renderFallbackDetail = (extraNote) => {
-    const descHtml = cached.description
-      ? `<div style="margin-bottom:.5rem"><div style="font-size:.74rem;color:var(--text-muted);font-weight:600">📝 Descripción / Prompt original</div><div style="font-size:.78rem;white-space:pre-wrap;margin-top:.2rem">${escapeHtml(cached.description)}</div></div>`
+  const renderOutcomeBlocks = (solutionText, expectedText, promptText) => {
+    const solHtml = solutionText
+      ? `<div style="margin-bottom:.55rem;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:8px;padding:.5rem .65rem"><div style="font-size:.74rem;color:#6ee7b7;font-weight:600">🛠️ Solución implementada</div><div style="font-size:.79rem;white-space:pre-wrap;margin-top:.2rem;color:#e2e8f0">${escapeHtml(solutionText)}</div></div>`
       : '';
+    const expHtml = expectedText
+      ? `<div style="margin-bottom:.55rem;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:8px;padding:.5rem .65rem"><div style="font-size:.74rem;color:#7dd3fc;font-weight:600">👀 Qué se debería ver y cómo debería quedar (para confirmar)</div><div style="font-size:.79rem;white-space:pre-wrap;margin-top:.2rem;color:#e2e8f0">${escapeHtml(expectedText)}</div></div>`
+      : '';
+    const promptHtml = promptText
+      ? `<details style="margin-top:.55rem"><summary style="cursor:pointer;font-size:.73rem;color:var(--text-muted)">📝 Petición original (prompt)</summary><div style="font-size:.76rem;white-space:pre-wrap;margin-top:.25rem;color:var(--text-muted)">${escapeHtml(promptText)}</div></details>`
+      : '';
+    return { solHtml, expHtml, promptHtml };
+  };
+
+  const renderFallbackDetail = (extraNote) => {
+    const { solHtml, expHtml, promptHtml } = renderOutcomeBlocks(
+      cached.solution_summary || cached.summary,
+      cached.expected_behavior || cached.validation,
+      cached.description
+    );
     const filesHtml = (cached.files && cached.files.length)
       ? `<div style="margin-bottom:.5rem"><div style="font-size:.74rem;color:var(--text-muted);font-weight:600">📂 Archivos tocados (${cached.files_changed || cached.files.length})</div><div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.25rem">${cached.files.map(f => `<span style="font-size:.72rem;background:rgba(30,41,59,.85);border:1px solid var(--border-subtle);padding:.15rem .45rem;border-radius:6px;font-family:monospace">${escapeHtml(f.path)} <span style="color:#4ade80">+${f.insertions}</span>/<span style="color:#f87171">-${f.deletions}</span></span>`).join('')}</div></div>`
       : '';
     const noteHtml = extraNote ? `<div style="font-size:.74rem;color:#fbbf24;margin-top:.35rem">${extraNote}</div>` : '';
-    panel.innerHTML = `${descHtml}${filesHtml}${noteHtml || (!descHtml && !filesHtml ? '<div style="font-size:.76rem;color:var(--text-muted)">Sin detalle adicional registrado.</div>' : '')}`;
+    panel.innerHTML = `${solHtml}${expHtml}${filesHtml}${noteHtml || (!solHtml && !expHtml && !filesHtml ? '<div style="font-size:.76rem;color:var(--text-muted)">Sin detalle adicional registrado.</div>' : '')}${promptHtml}`;
     panel.dataset.loaded = '1';
   };
 
@@ -3050,9 +3127,11 @@ async function toggleChangeDetail(projId, taskId, btnEl) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const detail = await res.json();
     const git = detail.git || {};
-    const descHtml = detail.description
-      ? `<div style="margin-bottom:.55rem"><div style="font-size:.74rem;color:var(--text-muted);font-weight:600">📝 Descripción / Prompt original</div><div style="font-size:.78rem;white-space:pre-wrap;margin-top:.2rem">${escapeHtml(detail.description)}</div></div>`
-      : '';
+    const { solHtml, expHtml, promptHtml } = renderOutcomeBlocks(
+      detail.solution_summary || detail.summary,
+      detail.expected_behavior || detail.validation,
+      detail.description
+    );
 
     let gitHtml = '';
     if (git.has_commit) {
@@ -3076,13 +3155,123 @@ async function toggleChangeDetail(projId, taskId, btnEl) {
       gitHtml = `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem">ℹ️ ${escapeHtml(git.error || 'No se encontró un commit Git asociado a esta tarea.')}</div>`;
     }
 
-    panel.innerHTML = `${descHtml}${gitHtml}`;
+    panel.innerHTML = `${solHtml}${expHtml}${gitHtml}${promptHtml}`;
     panel.dataset.loaded = '1';
   } catch (e) {
     renderFallbackDetail(`⚠️ No se pudo cargar el diff: ${escapeHtml(String(e.message || e))}`);
   }
 }
 window.toggleChangeDetail = toggleChangeDetail;
+
+function _buildClientChangeOutcome(t, summary) {
+  const clean = String(summary || '').split(/\n\s*📋\s*<b>Protocolo Verificado/i)[0].trim();
+  const solMatch = clean.match(/(?:^|\n|\.\s+)(?:soluci[oó]n\s+implementada|lo\s+que\s+se\s+ha\s+implementado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:qu[eé]\s+se\s+deber[ií]a\s+ver|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado|validaci[oó]n|pruebas)\s*:|$))/is);
+  const expMatch = clean.match(/(?:^|\n|\.\s+)(?:qu[eé]\s+se\s+deber[ií]a\s+ver(?:\s+y\s+c[oó]mo\s+deber[ií]a\s+quedar)?|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:validaci[oó]n|pruebas|soluci[oó]n\s+implementada)\s*:|$))/is);
+  const solutionSummary = (solMatch && solMatch[1].trim()) || clean || 'Tarea completada según el protocolo técnico del proyecto.';
+  const rawVal = String(t.validation || t.milestone_description || '').trim();
+  const isGenericVal = /^verificar que\s+['"].*?['"]\s+funciona correctamente y cumple con el objetivo descrito\.?$/i.test(rawVal);
+  let expectedBehavior = (expMatch && expMatch[1].trim()) || '';
+  if (!expectedBehavior) {
+    expectedBehavior = (rawVal && !isGenericVal)
+      ? rawVal
+      : 'Deberías comprobar en la aplicación y en el commit enlazado que el comportamiento descrito en la solución funciona y queda guardado correctamente.';
+  }
+  return { solution_summary: solutionSummary, expected_behavior: expectedBehavior };
+}
+
+function setChangesFilter(filterMode) {
+  if (!window._changesModalState) return;
+  window._changesModalState.filter = filterMode || 'all';
+  document.querySelectorAll('.changes-filter-btn').forEach(btn => {
+    const isActive = btn.dataset.filter === window._changesModalState.filter;
+    btn.classList.toggle('active', isActive);
+    btn.style.borderColor = isActive ? 'rgba(56,189,248,.65)' : '';
+    btn.style.color = isActive ? '#7dd3fc' : '';
+  });
+  _renderChangesModalContent();
+}
+window.setChangesFilter = setChangesFilter;
+
+function _renderChangesModalContent() {
+  const stateObj = window._changesModalState;
+  if (!stateObj) return;
+  const { projId, data, filter } = stateObj;
+  const list = document.getElementById('changesList');
+  const meta = document.getElementById('changesModalMeta');
+
+  const allChanges = Array.isArray(data.changes) ? data.changes : [];
+  const confirmedCount = allChanges.filter(c => !!c.user_confirmed).length;
+
+  const headerLinks = [];
+  if (data.commits_url) headerLinks.push(`<a href="${escapeHtml(data.commits_url)}" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none">🐙 GitHub Commits ↗</a>`);
+  if (data.docs_hitos_url) headerLinks.push(`<a href="${escapeHtml(data.docs_hitos_url)}" target="_blank" rel="noopener" style="color:#a5b4fc;text-decoration:none">📄 Registro Hitos ↗</a>`);
+  if (data.onenote_url) headerLinks.push(`<a href="${escapeHtml(data.onenote_url)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none">📓 OneNote ↗</a>`);
+  meta.innerHTML = `${data.total} cambios implementados · <span style="color:#4ade80">${confirmedCount}/${allChanges.length} confirmados</span>${headerLinks.length ? ' · ' + headerLinks.join(' · ') : ''}`;
+
+  const filtered = allChanges.filter(c => {
+    if (filter === 'pending') return !c.user_confirmed;
+    if (filter === 'confirmed') return !!c.user_confirmed;
+    return true;
+  });
+
+  if (!allChanges.length) {
+    list.innerHTML = '<p style="color:var(--text-muted)">Aún no hay tareas completadas en este proyecto.</p>';
+    return;
+  }
+  if (!filtered.length) {
+    list.innerHTML = `<p style="color:var(--text-muted)">No hay cambios en el filtro "${filter === 'pending' ? 'Pendientes de confirmar' : 'Confirmados'}".</p>`;
+    return;
+  }
+
+  window._changesCache = window._changesCache || {};
+  const pillStyle = 'display:inline-flex;align-items:center;gap:.25rem;font-size:.73rem;padding:.22rem .55rem;border-radius:999px;border:1px solid var(--border-subtle);background:rgba(30,41,59,.7);color:#e2e8f0;text-decoration:none;cursor:pointer';
+  list.innerHTML = filtered.map(c => {
+    window._changesCache[`${projId}:${c.id}`] = c;
+    const dur = c.duration_min == null ? '' : (c.duration_min >= 60 ? `${Math.floor(c.duration_min / 60)}h ${c.duration_min % 60}m` : `${c.duration_min} min`);
+    const solutionText = (c.solution_summary || c.summary || '').trim();
+    const summary = solutionText ? escapeHtml(solutionText) : '<em>Sin solución registrada</em>';
+    const expectedText = (c.expected_behavior || '').trim();
+    const img = c.result_image_url ? `<div style="margin-top:.5rem"><img src="${escapeHtml(c.result_image_url)}" style="max-width:100%;border-radius:8px"></div>` : '';
+    const comments = c.comments.length ? `<details style="margin-top:.5rem"><summary style="cursor:pointer;font-size:.78rem">💬 ${c.comments_count} comentarios</summary>${c.comments.map(m => `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>${escapeHtml(m.author || '')}</b>: ${escapeHtml(m.text || '')}</div>`).join('')}</details>` : '';
+
+    const commitStats = c.files_changed
+      ? `<span style="font-size:.72rem;color:var(--text-muted);margin-left:.35rem">(${c.files_changed} arch · <span style="color:#4ade80">+${c.insertions || 0}</span>/<span style="color:#f87171">-${c.deletions || 0}</span>)</span>`
+      : '';
+
+    const actionBtns = [];
+    actionBtns.push(`<button type="button" onclick="toggleChangeDetail('${escapeHtml(projId)}', ${c.id}, this)" style="${pillStyle};border-color:rgba(56,189,248,.45);color:#7dd3fc">🔍 Ver detalle</button>`);
+    if (c.user_confirmed) {
+      actionBtns.push(`<button type="button" onclick="confirmProjectChange('${escapeHtml(projId)}', ${c.id}, false, this)" style="${pillStyle};border-color:rgba(34,197,94,.55);color:#86efac;background:rgba(20,83,45,.45)" title="Confirmado por ti (pulsa para desmarcar)">✅ Confirmado</button>`);
+    } else {
+      actionBtns.push(`<button type="button" onclick="confirmProjectChange('${escapeHtml(projId)}', ${c.id}, true, this)" style="${pillStyle};border-color:rgba(250,204,21,.45);color:#fde047" title="Confirmar que se ve y ha quedado como esperabas">☑️ Confirmar resultado</button>`);
+    }
+    if (c.commit_url) {
+      actionBtns.push(`<a href="${escapeHtml(c.commit_url)}" target="_blank" rel="noopener" style="${pillStyle};border-color:rgba(139,92,246,.45);color:#c4b5fd" title="Abrir commit exacto con el diff en GitHub">🐙 Commit ${escapeHtml(c.commit_short || '')} ↗</a>`);
+    } else if (c.commits_url) {
+      actionBtns.push(`<a href="${escapeHtml(c.commits_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir historial de commits en GitHub">🐙 Commits GitHub ↗</a>`);
+    }
+    if (c.onenote_url) {
+      actionBtns.push(`<a href="${escapeHtml(c.onenote_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir bitácora del proyecto en OneNote">📓 OneNote ↗</a>`);
+    }
+    if (c.docs_hitos_url) {
+      actionBtns.push(`<a href="${escapeHtml(c.docs_hitos_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir docs/REGISTRO_HITOS.md en GitHub">📄 Hitos ↗</a>`);
+    }
+
+    return `<div class="change-item" style="background:rgba(15,23,42,.5);border:1px solid ${c.user_confirmed ? 'rgba(34,197,94,.32)' : 'var(--border-subtle)'};border-radius:10px;padding:.75rem .9rem;margin-bottom:.65rem">
+      <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
+        <div><strong>#${c.id} · ${escapeHtml(c.title)}</strong>${commitStats}</div>
+        <small style="color:var(--text-muted)">✅ ${c.completed_at ? formatDate(c.completed_at) : ''}${dur ? ' · ⏱ ' + dur : ''}</small>
+      </div>
+      <div style="font-size:.8rem;margin-top:.45rem;white-space:pre-wrap;background:rgba(16,185,129,.07);border-left:3px solid #10b981;padding:.4rem .6rem;border-radius:6px"><b style="color:#6ee7b7">🛠️ Solución implementada:</b> ${summary}</div>
+      ${expectedText ? `<div style="font-size:.78rem;color:#bae6fd;margin-top:.35rem;white-space:pre-wrap;background:rgba(56,189,248,.07);border-left:3px solid #38bdf8;padding:.4rem .6rem;border-radius:6px"><b style="color:#7dd3fc">👀 Qué se debería ver y cómo debería quedar:</b> ${escapeHtml(expectedText)}</div>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem;align-items:center">
+        ${actionBtns.join('')}
+      </div>
+      <div id="change-detail-${c.id}" data-open="0" data-loaded="0" style="display:none;margin-top:.6rem;padding-top:.55rem;border-top:1px dashed var(--border-subtle)"></div>
+      ${img}${comments}
+    </div>`;
+  }).join('');
+}
 
 async function openProjectChangesModal() {
   const projId = state.activeProjectId || 'gestion_proyectos';
@@ -3114,6 +3303,7 @@ async function openProjectChangesModal() {
           const comments = Array.isArray(t.comments) ? t.comments : [];
           let summary = (t.milestone_result || '').trim();
           if (!summary && comments.length) summary = (comments[comments.length - 1].text || '').trim();
+          const outcome = _buildClientChangeOutcome(t, summary);
           let duration_min = null;
           const start = t.launched_at || t.created_at;
           if (start && t.completed_at) {
@@ -3128,6 +3318,10 @@ async function openProjectChangesModal() {
             description: t.description || '',
             validation: t.validation || t.milestone_description || '',
             summary,
+            solution_summary: outcome.solution_summary,
+            expected_behavior: outcome.expected_behavior,
+            user_confirmed: !!t.user_confirmed,
+            user_confirmed_at: t.user_confirmed_at || null,
             result_image_url: t.result_image_url || '',
             priority: t.priority,
             created_at: t.created_at,
@@ -3160,58 +3354,8 @@ async function openProjectChangesModal() {
       throw new Error('HTTP ' + res.status);
     }
 
-    const headerLinks = [];
-    if (data.commits_url) headerLinks.push(`<a href="${escapeHtml(data.commits_url)}" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none">🐙 GitHub Commits ↗</a>`);
-    if (data.docs_hitos_url) headerLinks.push(`<a href="${escapeHtml(data.docs_hitos_url)}" target="_blank" rel="noopener" style="color:#a5b4fc;text-decoration:none">📄 Registro Hitos ↗</a>`);
-    if (data.onenote_url) headerLinks.push(`<a href="${escapeHtml(data.onenote_url)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none">📓 OneNote ↗</a>`);
-    meta.innerHTML = `${data.total} cambios implementados (más recientes primero)${headerLinks.length ? ' · ' + headerLinks.join(' · ') : ''}`;
-
-    if (!data.changes.length) {
-      list.innerHTML = '<p style="color:var(--text-muted)">Aún no hay tareas completadas en este proyecto.</p>';
-      return;
-    }
-
-    window._changesCache = window._changesCache || {};
-    const pillStyle = 'display:inline-flex;align-items:center;gap:.25rem;font-size:.73rem;padding:.22rem .55rem;border-radius:999px;border:1px solid var(--border-subtle);background:rgba(30,41,59,.7);color:#e2e8f0;text-decoration:none;cursor:pointer';
-    list.innerHTML = data.changes.map(c => {
-      window._changesCache[`${projId}:${c.id}`] = c;
-      const dur = c.duration_min == null ? '' : (c.duration_min >= 60 ? `${Math.floor(c.duration_min / 60)}h ${c.duration_min % 60}m` : `${c.duration_min} min`);
-      const summary = c.summary ? escapeHtml(c.summary) : '<em>Sin resumen registrado</em>';
-      const img = c.result_image_url ? `<div style="margin-top:.5rem"><img src="${escapeHtml(c.result_image_url)}" style="max-width:100%;border-radius:8px"></div>` : '';
-      const comments = c.comments.length ? `<details style="margin-top:.5rem"><summary style="cursor:pointer;font-size:.78rem">💬 ${c.comments_count} comentarios</summary>${c.comments.map(m => `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>${escapeHtml(m.author || '')}</b>: ${escapeHtml(m.text || '')}</div>`).join('')}</details>` : '';
-
-      const commitStats = c.files_changed
-        ? `<span style="font-size:.72rem;color:var(--text-muted);margin-left:.35rem">(${c.files_changed} arch · <span style="color:#4ade80">+${c.insertions || 0}</span>/<span style="color:#f87171">-${c.deletions || 0}</span>)</span>`
-        : '';
-
-      const actionBtns = [];
-      actionBtns.push(`<button type="button" onclick="toggleChangeDetail('${escapeHtml(projId)}', ${c.id}, this)" style="${pillStyle};border-color:rgba(56,189,248,.45);color:#7dd3fc">🔍 Ver detalle</button>`);
-      if (c.commit_url) {
-        actionBtns.push(`<a href="${escapeHtml(c.commit_url)}" target="_blank" rel="noopener" style="${pillStyle};border-color:rgba(139,92,246,.45);color:#c4b5fd" title="Abrir commit exacto con el diff en GitHub">🐙 Commit ${escapeHtml(c.commit_short || '')} ↗</a>`);
-      } else if (c.commits_url) {
-        actionBtns.push(`<a href="${escapeHtml(c.commits_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir historial de commits en GitHub">🐙 Commits GitHub ↗</a>`);
-      }
-      if (c.onenote_url) {
-        actionBtns.push(`<a href="${escapeHtml(c.onenote_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir bitácora del proyecto en OneNote">📓 OneNote ↗</a>`);
-      }
-      if (c.docs_hitos_url) {
-        actionBtns.push(`<a href="${escapeHtml(c.docs_hitos_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir docs/REGISTRO_HITOS.md en GitHub">📄 Hitos ↗</a>`);
-      }
-
-      return `<div class="change-item" style="background:rgba(15,23,42,.5);border:1px solid var(--border-subtle);border-radius:10px;padding:.75rem .9rem;margin-bottom:.65rem">
-        <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
-          <div><strong>#${c.id} · ${escapeHtml(c.title)}</strong>${commitStats}</div>
-          <small style="color:var(--text-muted)">✅ ${c.completed_at ? formatDate(c.completed_at) : ''}${dur ? ' · ⏱ ' + dur : ''}</small>
-        </div>
-        <div style="font-size:.8rem;margin-top:.4rem;white-space:pre-wrap"><b>Impacto / resultado:</b> ${summary}</div>
-        ${c.validation ? `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>Validación:</b> ${escapeHtml(c.validation)}</div>` : ''}
-        <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem;align-items:center">
-          ${actionBtns.join('')}
-        </div>
-        <div id="change-detail-${c.id}" data-open="0" data-loaded="0" style="display:none;margin-top:.6rem;padding-top:.55rem;border-top:1px dashed var(--border-subtle)"></div>
-        ${img}${comments}
-      </div>`;
-    }).join('');
+    window._changesModalState = { projId, data, filter: 'all' };
+    setChangesFilter('all');
   } catch (e) {
     list.innerHTML = `<span style="color:#f87171">Error cargando cambios: ${escapeHtml(String(e.message || e))}</span>`;
   }

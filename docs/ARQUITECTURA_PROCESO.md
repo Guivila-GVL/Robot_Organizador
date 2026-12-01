@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Robot Gestion
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 01/12/2026 17:49 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 43/43 tareas.
+> **Última revisión:** 01/12/2026 18:15 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 44/46 tareas.
 
 ## Esquema Visual del Proceso
 
@@ -33,7 +33,7 @@ flowchart TD
 | **Paso 3: Sincronización automática con OneNote** | Actualiza '01. Resumen del Proyecto' y '02. Listado de Actividades' vía Microsoft Graph API. | `app/services/task_protocol.py` | `02_OneNote_Management` |
 | **Paso 4: Revisión de Arquitectura del Proceso y Sincronización NotebookLM** | Regenera `docs/ARQUITECTURA_PROCESO.md` con el esquema visual Mermaid, consolida documentación/procesos/hitos (sin código fuente) y sincroniza el cuaderno de NotebookLM del proyecto al cerrar cada tarea. | `0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py, app/services/task_protocol.py, app/services/milestone_checker.py` | `04_NotebookLM_Antigravity, 03_Gestion_Proyecto` |
 | **Paso 5: Alertas Telegram y Hub de Servicios Locales** | Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema. | `app/services/telegram_service.py, app/services/service_hub.py` | `02_n8n_Antigravity` |
-| **Paso 6: Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff** | Muestra el historial de cambios implementados por proyecto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`). Persiste `commit_hash` y `commit_url` en cada cierre de tarea. | `app/services/change_tracker.py, app/main.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js` | `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote` |
+| **Paso 6: Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff** | Muestra el historial de cambios implementados por proyecto priorizando el resultado técnico (`solution_summary`) y qué se debería ver / cómo debería quedar (`expected_behavior`) para confirmación directa del usuario (`POST /api/projects/{id}/changes/{task_id}/confirm`), junto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`), dejando la petición original colapsada como referencia secundaria. Persiste `commit_hash`, `commit_url`, `user_confirmed` y `user_confirmed_at` en SQLite. | `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js` | `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote` |
 
 ## Infografía / Esquema Gráfico (NotebookLM)
 

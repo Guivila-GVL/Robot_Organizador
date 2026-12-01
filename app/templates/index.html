@@ -785,6 +785,11 @@
         <button class="modal-close" onclick="closeModal('changesModal')">&times;</button>
       </div>
       <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+        <div id="changesFilterBar" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem;align-items:center">
+          <button type="button" class="btn btn-secondary btn-sm changes-filter-btn active" data-filter="all" onclick="setChangesFilter('all')">Todos</button>
+          <button type="button" class="btn btn-secondary btn-sm changes-filter-btn" data-filter="pending" onclick="setChangesFilter('pending')">⏳ Pendientes de confirmar</button>
+          <button type="button" class="btn btn-secondary btn-sm changes-filter-btn" data-filter="confirmed" onclick="setChangesFilter('confirmed')">✅ Confirmados</button>
+        </div>
         <div id="changesList"></div>
       </div>
       <div class="modal-footer">

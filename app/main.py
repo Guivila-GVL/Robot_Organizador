@@ -49,6 +49,7 @@ from app.services.change_tracker import (
     match_task_to_commit,
     build_change_links,
     get_commit_diff_detail,
+    build_change_outcome,
 )
 
 
@@ -166,6 +167,9 @@ class CheckRequest(BaseModel):
     force_status: Optional[str] = None
     image_url: Optional[str] = None
     protocols_verified: Optional[List[str]] = []
+
+class ChangeConfirmRequest(BaseModel):
+    confirmed: bool = True
 
 class ProgressUpdate(BaseModel):
     progress_pct: Optional[int] = None
@@ -398,6 +402,7 @@ async def get_project_changes(project_id: str, limit: int = 30):
             commit_hash = (matched_commit.get("hash") if matched_commit else (t.get("commit_hash") or "")) or ""
             links = build_change_links(git_url, onenote_url, commit_hash)
             commit_url = (t.get("commit_url") or "").strip() or links["commit_url"]
+            outcome = build_change_outcome(t, matched_commit=matched_commit, comments=comments)
 
             changes.append({
                 "id": t["id"],
@@ -405,6 +410,10 @@ async def get_project_changes(project_id: str, limit: int = 30):
                 "description": t.get("description") or "",
                 "validation": t.get("validation") or t.get("milestone_description") or "",
                 "summary": summary,
+                "solution_summary": outcome["solution_summary"],
+                "expected_behavior": outcome["expected_behavior"],
+                "user_confirmed": bool(t.get("user_confirmed")),
+                "user_confirmed_at": t.get("user_confirmed_at"),
                 "result_image_url": t.get("result_image_url") or "",
                 "priority": t.get("priority"),
                 "created_at": t.get("created_at"),
@@ -477,6 +486,11 @@ async def get_project_change_diff(project_id: str, task_id: int, max_lines: int 
         summary = (t.get("milestone_result") or "").strip()
         if not summary and comments:
             summary = (comments[-1].get("text") or "").strip()
+        outcome = build_change_outcome(
+            t,
+            matched_commit=diff_info if diff_info.get("has_commit") else None,
+            comments=comments,
+        )
 
         return {
             "project_id": project_id,
@@ -485,6 +499,10 @@ async def get_project_change_diff(project_id: str, task_id: int, max_lines: int 
             "description": t.get("description") or "",
             "validation": t.get("validation") or t.get("milestone_description") or "",
             "summary": summary,
+            "solution_summary": outcome["solution_summary"],
+            "expected_behavior": outcome["expected_behavior"],
+            "user_confirmed": bool(t.get("user_confirmed")),
+            "user_confirmed_at": t.get("user_confirmed_at"),
             "completed_at": t.get("completed_at"),
             "commit_url": commit_url,
             "commits_url": links["commits_url"],
@@ -492,6 +510,44 @@ async def get_project_change_diff(project_id: str, task_id: int, max_lines: int 
             "onenote_url": links["onenote_url"],
             "comments": comments,
             "git": diff_info,
+        }
+    finally:
+        conn.close()
+
+
+@app.post("/api/projects/{project_id}/changes/{task_id}/confirm")
+async def confirm_project_change(project_id: str, task_id: int, req: ChangeConfirmRequest):
+    """Permite al usuario confirmar que el cambio implementado se ve y queda como esperaba."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM tasks WHERE id = ? AND project_id = ?", (task_id, project_id))
+        if not cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Tarea no encontrada en este proyecto")
+        confirmed_int = 1 if req.confirmed else 0
+        confirmed_at = datetime.now().isoformat() if req.confirmed else None
+        try:
+            cursor.execute(
+                "UPDATE tasks SET user_confirmed = ?, user_confirmed_at = ? WHERE id = ? AND project_id = ?",
+                (confirmed_int, confirmed_at, task_id, project_id),
+            )
+        except Exception:
+            for col_def in ("user_confirmed INTEGER DEFAULT 0", "user_confirmed_at TEXT DEFAULT NULL"):
+                try:
+                    cursor.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")
+                except Exception:
+                    pass
+            cursor.execute(
+                "UPDATE tasks SET user_confirmed = ?, user_confirmed_at = ? WHERE id = ? AND project_id = ?",
+                (confirmed_int, confirmed_at, task_id, project_id),
+            )
+        conn.commit()
+        return {
+            "success": True,
+            "project_id": project_id,
+            "task_id": task_id,
+            "user_confirmed": bool(confirmed_int),
+            "user_confirmed_at": confirmed_at,
         }
     finally:
         conn.close()

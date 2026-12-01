@@ -108,7 +108,7 @@ def _build_headless_prompt(task: Dict[str, Any]) -> str:
         f"   - Hito 2 (~50%): {{\"progress_pct\": 50, \"stage\": \"development\", \"current_step\": \"Comienza el desarrollo: [cambios en código]\"}}\n"
         f"   - Hito 3 (~80%): {{\"progress_pct\": 80, \"stage\": \"validation\", \"current_step\": \"Ha acabado el desarrollo y ahora comienza la validación: [pruebas]\"}}\n"
         f"4. Al terminar y verificar que todo funciona según la validación definida, CIERRA la tarea llamando por HTTP POST a "
-        f"`http://127.0.0.1:8002/api/tasks/{task['id']}/check` con JSON `{{\"force_status\": \"completed\", \"comment\": \"Resumen técnico de lo realizado y verificado\"}}` "
+        f"`http://127.0.0.1:8002/api/tasks/{task['id']}/check` con JSON `{{\"force_status\": \"completed\", \"comment\": \"Solución implementada: [qué se ha hecho y cómo funciona]. Qué se debería ver y cómo debería quedar: [qué debe comprobar el usuario para confirmarlo]. Validación: [pruebas ejecutadas y resultado].\"}}` "
         f"y devuelve un resumen conciso."
     )
 

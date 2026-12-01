@@ -94,7 +94,9 @@ def init_db():
         "is_subtask BOOLEAN DEFAULT 0",
         "validation TEXT DEFAULT ''",
         "commit_hash TEXT DEFAULT ''",
-        "commit_url TEXT DEFAULT ''"
+        "commit_url TEXT DEFAULT ''",
+        "user_confirmed INTEGER DEFAULT 0",
+        "user_confirmed_at TEXT DEFAULT NULL"
     ]:
         try:
             cursor.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")

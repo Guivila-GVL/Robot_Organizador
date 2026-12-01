@@ -275,3 +275,93 @@ def get_commit_diff_detail(
         }
     except Exception as e:
         return {"has_commit": False, "error": str(e)}
+
+
+_GENERIC_VALIDATION_RE = re.compile(
+    r"^verificar que\s+['\"].*?['\"]\s+funciona correctamente y cumple con el objetivo descrito\.?$",
+    re.IGNORECASE,
+)
+
+_EXPECTED_SECTION_RE = re.compile(
+    r"(?:^|\n|\.\s+)(?:qu[eé]\s+se\s+deber[ií]a\s+ver(?:\s+y\s+c[oó]mo\s+deber[ií]a\s+quedar)?|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:validaci[oó]n|pruebas|soluci[oó]n\s+implementada)\s*:|$))",
+    re.IGNORECASE | re.DOTALL,
+)
+
+_SOLUTION_SECTION_RE = re.compile(
+    r"(?:^|\n|\.\s+)(?:soluci[oó]n\s+implementada|lo\s+que\s+se\s+ha\s+implementado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:qu[eé]\s+se\s+deber[ií]a\s+ver|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado|validaci[oó]n|pruebas)\s*:|$))",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _infer_observable_cues(files: List[Dict[str, Any]]) -> List[str]:
+    """Deriva pistas observables concretas a partir de los archivos tocados en el commit."""
+    cues: List[str] = []
+    paths = [str(f.get("path") or "").lower() for f in (files or [])]
+    if any("templates/" in p or "static/js/" in p or "static/css/" in p or p.endswith((".html", ".jsx", ".tsx", ".vue")) for p in paths):
+        cues.append("en la interfaz web se refleja el cambio visual e interactivo sin errores en consola")
+    if any("main.py" in p or "routes" in p or "api" in p for p in paths):
+        cues.append("los endpoints API responden con los datos actualizados y código HTTP 200")
+    if any("services/" in p or "database.py" in p for p in paths):
+        cues.append("la lógica de negocio/persistencia aplica el nuevo comportamiento de forma estable")
+    if any("tests/" in p or "test_" in p for p in paths):
+        cues.append("la batería de tests automatizados pasa sin regresiones")
+    if any("docs/" in p or p.endswith(".md") for p in paths):
+        cues.append("la documentación técnica del proyecto queda actualizada")
+    return cues
+
+
+def build_change_outcome(
+    task: Dict[str, Any],
+    matched_commit: Optional[Dict[str, Any]] = None,
+    comments: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, str]:
+    """Construye la descripción orientada a resultado: solución implementada y qué se debería ver."""
+    raw_result = (task.get("milestone_result") or "").strip()
+    if not raw_result and comments:
+        raw_result = (comments[-1].get("text") or "").strip()
+
+    # Limpiar posibles bloques de protocolo pegados al comentario final
+    clean_result = re.split(r"\n\s*📋\s*<b>Protocolo Verificado", raw_result, maxsplit=1)[0].strip()
+
+    solution_summary = ""
+    expected_behavior = ""
+
+    if clean_result:
+        sol_match = _SOLUTION_SECTION_RE.search(clean_result)
+        exp_match = _EXPECTED_SECTION_RE.search(clean_result)
+        if sol_match:
+            solution_summary = sol_match.group(1).strip()
+        if exp_match:
+            expected_behavior = exp_match.group(1).strip()
+
+        if not solution_summary:
+            # Quitar la sección de "Qué se debería ver..." si estaba embebida para no duplicar
+            stripped = _EXPECTED_SECTION_RE.sub("", clean_result).strip().rstrip(".")
+            solution_summary = stripped or clean_result
+
+    if not solution_summary:
+        files = (matched_commit or {}).get("files") or []
+        if files:
+            top_files = ", ".join(f.get("path", "") for f in files[:4] if f.get("path"))
+            solution_summary = f"Cambios aplicados en {len(files)} archivo(s) ({top_files})."
+        else:
+            solution_summary = "Tarea completada según el protocolo técnico del proyecto."
+
+    raw_validation = (task.get("validation") or task.get("milestone_description") or "").strip()
+    has_specific_validation = bool(raw_validation) and not _GENERIC_VALIDATION_RE.match(raw_validation)
+
+    if not expected_behavior:
+        parts: List[str] = []
+        if has_specific_validation:
+            parts.append(raw_validation.rstrip(".") + ".")
+        cues = _infer_observable_cues((matched_commit or {}).get("files") or [])
+        if cues:
+            parts.append("Deberías comprobar que " + "; ".join(cues) + ".")
+        elif not parts:
+            parts.append("Deberías comprobar en la aplicación y en el commit enlazado que el comportamiento descrito en la solución funciona y queda guardado correctamente.")
+        expected_behavior = " ".join(parts)
+
+    return {
+        "solution_summary": solution_summary,
+        "expected_behavior": expected_behavior,
+    }

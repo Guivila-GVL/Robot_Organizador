@@ -1,5 +1,23 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 18:14:39] ✅ Ver y cómo se debería
+
+- **ID Tarea:** `271`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha reestructurado el Seguimiento de Cambios (app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py y app/static/js/app.js) para priorizar el resultado real frente a la petición original: (1) build_change_outcome() genera solution_summary (descripción de la solución implementada) y expected_behavior (qué se debería ver y cómo debería quedar, extrayendo secciones explícitas o sintetizándolo desde la validación y los archivos modificados); (2) El modal Seguimiento de Cambios muestra ahora en primer plano Solución implementada y Qué se debería ver / cómo debería quedar, junto con un botón Confirmar resultado / Confirmado persistido en SQLite vía POST /api/projects/{id}/changes/{task_id}/confirm (columnas user_confirmed y user_confirmed_at), dejando la petición original colapsada dentro de un details; (3) _build_headless_prompt() en queue_runner.py instruye a las futuras tareas a cerrar con Solución implementada + Qué se debería ver y cómo debería quedar.
+Qué se debería ver y cómo debería quedar: Al abrir Seguimiento de Cambios en cualquier proyecto, cada tarjeta y su panel Ver detalle muestran primero la solución implementada y lo que debes comprobar para dar el visto bueno, más el botón para confirmar el resultado (requiere recargar :8002 cuando proceda para los nuevos endpoints).
+Validación: 4/4 tests pasando en python -m pytest tests/test_project_changes.py -v, node --check app/static/js/app.js OK y py_compile OK.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 17:48:49] ✅ Corregir actualización de modelo y porcentaje en Watchdog
 
 - **ID Tarea:** `248`

@@ -29,6 +29,6 @@
 - **Skills utilizadas:** `02_n8n_Antigravity`
 
 ## Paso 6: Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff
-- **Descripción:** Muestra el historial de cambios implementados por proyecto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`). Persiste `commit_hash` y `commit_url` en cada cierre de tarea.
-- **Programas / Archivos:** `app/services/change_tracker.py, app/main.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
+- **Descripción:** Muestra el historial de cambios implementados por proyecto priorizando el resultado técnico (`solution_summary`) y qué se debería ver / cómo debería quedar (`expected_behavior`) para confirmación directa del usuario (`POST /api/projects/{id}/changes/{task_id}/confirm`), junto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`), dejando la petición original colapsada como referencia secundaria. Persiste `commit_hash`, `commit_url`, `user_confirmed` y `user_confirmed_at` en SQLite.
+- **Programas / Archivos:** `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
 - **Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
