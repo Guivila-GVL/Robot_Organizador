@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Robot Gestion
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 01/12/2026 18:21 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 46/47 tareas.
+> **Última revisión:** 01/12/2026 18:37 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 47/47 tareas.
 
 ## Esquema Visual del Proceso
 
@@ -30,8 +30,8 @@ flowchart TD
 
 | Paso | Descripción | Componentes / Archivos | Skills |
 | :--- | :--- | :--- | :--- |
-| **Paso 1: Escaneo multi-proyecto y gestión de backlog** | Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables. | `app/services/project_scanner.py, app/database.py` | `03_Gestion_Proyecto` |
-| **Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%)** | Orquesta la ejecución de tareas en cola, controla los hitos del ciclo de vida y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota. | `app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py` | `03_Gestion_Proyecto` |
+| **Paso 1: Escaneo multi-proyecto y gestión de backlog** | Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo. | `app/services/project_scanner.py, app/database.py` | `03_Gestion_Proyecto` |
+| **Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%)** | Orquesta la ejecución de tareas en cola con deduplicación de hilos/tareas concurrentes, verificación pre-flight y exclusión de tareas sintéticas de test, controla los hitos del ciclo de vida con deduplicación de alertas por etapa y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota. | `app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py` | `03_Gestion_Proyecto` |
 | **Paso 3: Sincronización automática con OneNote** | Actualiza '01. Resumen del Proyecto' y '02. Listado de Actividades' vía Microsoft Graph API. | `app/services/task_protocol.py` | `02_OneNote_Management` |
 | **Paso 4: Revisión de Arquitectura del Proceso y Sincronización NotebookLM** | Regenera `docs/ARQUITECTURA_PROCESO.md` con el esquema visual Mermaid, consolida documentación/procesos/hitos (sin código fuente) y sincroniza el cuaderno de NotebookLM del proyecto al cerrar cada tarea. | `0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py, app/services/task_protocol.py, app/services/milestone_checker.py` | `04_NotebookLM_Antigravity, 03_Gestion_Proyecto` |
 | **Paso 5: Alertas Telegram y Hub de Servicios Locales** | Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema. | `app/services/telegram_service.py, app/services/service_hub.py` | `02_n8n_Antigravity` |

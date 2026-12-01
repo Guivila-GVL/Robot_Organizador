@@ -1,15 +1,15 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 01/12/2026 18:17. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 01/12/2026 18:30. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
-- **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables.
+- **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
 - **Programas / Archivos:** `app/services/project_scanner.py, app/database.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
 ## Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%)
-- **Descripción:** Orquesta la ejecución de tareas en cola, controla los hitos del ciclo de vida y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota.
+- **Descripción:** Orquesta la ejecución de tareas en cola con deduplicación de hilos/tareas concurrentes, verificación pre-flight y exclusión de tareas sintéticas de test, controla los hitos del ciclo de vida con deduplicación de alertas por etapa y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota.
 - **Programas / Archivos:** `app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 

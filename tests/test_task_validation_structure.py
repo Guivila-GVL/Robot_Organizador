@@ -1,7 +1,10 @@
 import os
 import sys
 import sqlite3
+import tempfile
 import unittest
+from unittest import mock
+from datetime import datetime
 import urllib.request
 import json
 
@@ -20,7 +23,37 @@ SERVER_URL = "http://127.0.0.1:8002"
 class TestTaskValidationStructure(unittest.TestCase):
 
     def setUp(self):
+        self._tmp_dir = tempfile.TemporaryDirectory()
+        self._test_db = os.path.join(self._tmp_dir.name, "test_validation.db")
+        self._test_queue = os.path.join(self._tmp_dir.name, "COLA_TEST.md")
+        self._env_patch = mock.patch.dict(
+            os.environ,
+            {
+                "ROBOT_ORGANIZADOR_DB_PATH": self._test_db,
+                "ROBOT_ORGANIZADOR_QUEUE_FILE": self._test_queue,
+            },
+        )
+        self._env_patch.start()
         init_db()
+        now = datetime.now().isoformat()
+        conn = get_db_connection()
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO projects (
+                id, name, folder_name, folder_path, created_at, updated_at
+            ) VALUES (
+                'gestion_proyectos', 'Proyecto Robot Gestion',
+                '2026_Proyecto_RobotOrganizador', ?, ?, ?
+            )
+            """,
+            (BASE_DIR, now, now),
+        )
+        conn.commit()
+        conn.close()
+
+    def tearDown(self):
+        self._env_patch.stop()
+        self._tmp_dir.cleanup()
 
     def test_01_database_has_validation_column(self):
         """Verifica que la tabla tasks cuenta con la columna 'validation'."""

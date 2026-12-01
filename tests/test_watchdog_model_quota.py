@@ -151,7 +151,12 @@ class TestWatchdogModelQuota(unittest.TestCase):
                 self.assertTrue(any(brand in model_name for brand in ["Gemini", "Claude", "GPT"]))
 
     def test_reprioritize_models_by_power_and_recovery(self):
+        import os
         import json
+        import tempfile
+        from unittest import mock
+        from app.database import init_db
+        import app.services.watchdog_service as ws
         from app.services.watchdog_service import (
             reprioritize_models_by_power,
             refresh_quota_snapshot,
@@ -162,44 +167,51 @@ class TestWatchdogModelQuota(unittest.TestCase):
         )
         from app.services.telegram_service import set_setting
 
-        # 1. Desordenar secuencia poniendo el modelo menos potente arriba
-        inverted = [
-            "Gemini 4 Hydrogen (Low)",
-            "Gemini 4 Neon (Medium)",
-            "Gemini 4 Neon (High)",
-            "Gemini 4 Carbon (Medium)",
-            "Gemini 4 Hydrogen (Medium)",
-            "Claude Sonnet 5.5 (Medium)",
-            "Claude Opus 5.5 (Medium)",
-        ]
-        set_setting("model_fallback_sequence", json.dumps(inverted, ensure_ascii=False))
-        for m in inverted:
-            _clear_model_exhausted(m)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            iso_db = os.path.join(tmp_dir, "watchdog_test.db")
+            with mock.patch.dict(os.environ, {"ROBOT_ORGANIZADOR_DB_PATH": iso_db}), \
+                 mock.patch.object(ws, "_find_recent_transcripts", return_value=[]):
+                init_db()
 
-        # 2. Al repriorizar sin agotados, Opus y Sonnet deben quedar arriba (#1 y #2)
-        res = reprioritize_models_by_power(reason="test_all_available")
-        self.assertTrue(res["success"])
-        seq = res["sequence"]
-        self.assertEqual(seq[0], "Claude Opus 5.5 (Medium)")
-        self.assertEqual(seq[1], "Claude Sonnet 5.5 (Medium)")
-        self.assertEqual(seq[-1], "Gemini 4 Hydrogen (Low)")
-        # Verificar orden estricto de potencia entre disponibles
-        ranks = [get_model_power_rank(m) for m in seq]
-        self.assertEqual(ranks, sorted(ranks))
+                # 1. Desordenar secuencia poniendo el modelo menos potente arriba
+                inverted = [
+                    "Gemini 4 Hydrogen (Low)",
+                    "Gemini 4 Neon (Medium)",
+                    "Gemini 4 Neon (High)",
+                    "Gemini 4 Carbon (Medium)",
+                    "Gemini 4 Hydrogen (Medium)",
+                    "Claude Sonnet 5.5 (Medium)",
+                    "Claude Opus 5.5 (Medium)",
+                ]
+                set_setting("model_fallback_sequence", json.dumps(inverted, ensure_ascii=False))
+                for m in inverted:
+                    _clear_model_exhausted(m)
 
-        # 3. Si Opus se agota (429), debe bajar al final y Sonnet subir al #1
-        _mark_model_exhausted("Claude Opus 5.5 (Medium)", datetime.now(timezone.utc) + timedelta(hours=2))
-        res_ex = reprioritize_models_by_power(reason="test_opus_exhausted")
-        seq_ex = res_ex["sequence"]
-        self.assertEqual(seq_ex[0], "Claude Sonnet 5.5 (Medium)")
-        self.assertEqual(seq_ex[-1], "Claude Opus 5.5 (Medium)")
+                # 2. Al repriorizar sin agotados, Opus y Sonnet deben quedar arriba (#1 y #2)
+                res = reprioritize_models_by_power(reason="test_all_available")
+                self.assertTrue(res["success"])
+                seq = res["sequence"]
+                self.assertEqual(seq[0], "Claude Opus 5.5 (Medium)")
+                self.assertEqual(seq[1], "Claude Sonnet 5.5 (Medium)")
+                self.assertEqual(seq[-1], "Gemini 4 Hydrogen (Low)")
+                # Verificar orden estricto de potencia entre disponibles
+                ranks = [get_model_power_rank(m) for m in seq]
+                self.assertEqual(ranks, sorted(ranks))
 
-        # 4. Cuando Opus vuelve a estar disponible y se refresca (fin de tarea / reinicio JARVIS), vuelve al #1
-        _clear_model_exhausted("Claude Opus 5.5 (Medium)")
-        wd_after = refresh_quota_snapshot(reason="test_recovery", reprioritize=True)
-        self.assertEqual(wd_after["models"][0]["name"], "Claude Opus 5.5 (Medium)")
-        self.assertEqual(wd_after["models"][1]["name"], "Claude Sonnet 5.5 (Medium)")
-        self.assertEqual(get_model_sequence()[0], "Claude Opus 5.5 (Medium)")
+                # 3. Si Opus se agota (429), debe bajar al final y Sonnet subir al #1
+                _mark_model_exhausted("Claude Opus 5.5 (Medium)", datetime.now(timezone.utc) + timedelta(hours=2))
+                res_ex = reprioritize_models_by_power(reason="test_opus_exhausted")
+                seq_ex = res_ex["sequence"]
+                self.assertEqual(seq_ex[0], "Claude Sonnet 5.5 (Medium)")
+                self.assertEqual(seq_ex[-1], "Claude Opus 5.5 (Medium)")
+
+                # 4. Cuando Opus vuelve a estar disponible y se refresca (fin de tarea / reinicio JARVIS), vuelve al #1
+                _clear_model_exhausted("Claude Opus 5.5 (Medium)")
+                wd_after = refresh_quota_snapshot(reason="test_recovery", reprioritize=True)
+                self.assertEqual(wd_after["models"][0], {**wd_after["models"][0], "name": "Claude Opus 5.5 (Medium)"})
+                self.assertEqual(wd_after["models"][0]["name"], "Claude Opus 5.5 (Medium)")
+                self.assertEqual(wd_after["models"][1]["name"], "Claude Sonnet 5.5 (Medium)")
+                self.assertEqual(get_model_sequence()[0], "Claude Opus 5.5 (Medium)")
 
     def test_startup_event_triggers_quota_refresh_and_reprioritize(self):
         from unittest import mock

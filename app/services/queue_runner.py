@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional, List
 
 from app.database import get_db_connection
-from app.services.execution_queue import get_launched_queue, update_task_progress
+from app.services.execution_queue import get_launched_queue, update_task_progress, is_synthetic_test_task
 from app.services.watchdog_service import (
     get_watchdog_status,
     mark_model_exhausted_hours,
@@ -26,6 +26,35 @@ WORKSPACE_ROOT = r"D:\OneDrive\04_Desarrollo_proyectos"
 
 _runner_lock = threading.Lock()
 _active_process: Optional[subprocess.Popen] = None
+_loop_thread: Optional[threading.Thread] = None
+_active_task_ids: set = set()
+
+
+def _claim_task_execution(task_id: int) -> bool:
+    with _runner_lock:
+        if task_id in _active_task_ids:
+            return False
+        _active_task_ids.add(task_id)
+        return True
+
+
+def _release_task_execution(task_id: int) -> None:
+    with _runner_lock:
+        _active_task_ids.discard(task_id)
+
+
+def _verify_task_runnable(task_id: int) -> Dict[str, Any]:
+    """Verifica justo antes de lanzar el worker que la tarea exista, siga en progreso y no sea sintética de test."""
+    conn = get_db_connection()
+    row = conn.execute("SELECT id, title, status FROM tasks WHERE id = ?", (task_id,)).fetchone()
+    conn.close()
+    if not row:
+        return {"runnable": False, "reason": "deleted"}
+    if row["status"] != "in_progress":
+        return {"runnable": False, "reason": f"status={row['status']}"}
+    if is_synthetic_test_task(row["title"]):
+        return {"runnable": False, "reason": "synthetic_test_task"}
+    return {"runnable": True, "title": row["title"]}
 
 RUNNER_STATE: Dict[str, Any] = {
     "running": False,
@@ -117,6 +146,18 @@ def _run_single_task_with_model(task: Dict[str, Any], model_info: Dict[str, Any]
     global _active_process
 
     task_id = task["id"]
+    preflight = _verify_task_runnable(task_id)
+    if not preflight.get("runnable"):
+        _log_event(f"⏭️ Omitiendo tarea #{task_id} en pre-flight ({preflight.get('reason')}).")
+        return {
+            "returncode": 0,
+            "skipped": True,
+            "skip_reason": preflight.get("reason"),
+            "quota_error": False,
+            "invalid_model": False,
+            "output": ""
+        }
+
     model_name = canonical_model_name(model_info["name"])
     cli_id = model_info["cli_id"]
     project_folder = task.get("folder_path") or WORKSPACE_ROOT
@@ -240,6 +281,7 @@ def _run_single_task_with_model(task: Dict[str, Any], model_info: Dict[str, Any]
 
 
 def _runner_loop() -> None:
+    global _loop_thread
     try:
         _log_event("🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).")
         while not RUNNER_STATE["stop_requested"]:
@@ -255,6 +297,18 @@ def _runner_loop() -> None:
 
             task = tasks[0]
             task_id = task["id"]
+
+            preflight = _verify_task_runnable(task_id)
+            if not preflight.get("runnable"):
+                _log_event(f"⏭️ Tarea #{task_id} descartada antes de arrancar ({preflight.get('reason')}).")
+                time.sleep(0.5)
+                continue
+
+            if not _claim_task_execution(task_id):
+                _log_event(f"⏭️ Deduplicación activa: la tarea #{task_id} ya está siendo ejecutada por otro worker.")
+                time.sleep(2.0)
+                continue
+
             RUNNER_STATE["current_task_id"] = task_id
             RUNNER_STATE["current_task_title"] = task["title"]
             RUNNER_STATE["current_project_name"] = task["project_name"]
@@ -262,146 +316,158 @@ def _runner_loop() -> None:
             tried_models: List[str] = []
             task_finished = False
 
-            # Revisar disponibilidad actual y situar arriba los modelos más potentes antes de iniciar la tarea
             try:
-                reprio = reprioritize_models_by_power(reason=f"inicio tarea #{task_id}")
-                if reprio.get("changed") and reprio.get("top_model"):
-                    _log_event(f"🔝 Secuencia de modelos priorizada por potencia (#1: {reprio['top_model']}).")
-            except Exception:
-                pass
+                # Revisar disponibilidad actual y situar arriba los modelos más potentes antes de iniciar la tarea
+                try:
+                    reprio = reprioritize_models_by_power(reason=f"inicio tarea #{task_id}")
+                    if reprio.get("changed") and reprio.get("top_model"):
+                        _log_event(f"🔝 Secuencia de modelos priorizada por potencia (#1: {reprio['top_model']}).")
+                except Exception:
+                    pass
 
-            while not RUNNER_STATE["stop_requested"]:
-                model_info = _pick_next_available_model(tried_models)
-                if not model_info:
-                    _log_event("⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.")
-                    update_task_progress(
-                        task_id,
-                        current_step="⏳ Pausada: todos los motores agotados temporalmente",
-                        note="Todos los motores configurados alcanzaron límite 429.",
-                        author="Cola Global"
-                    )
-                    try:
-                        send_telegram_message("⚠️ <b>Cola Global Pausada:</b> Todos los motores configurados están temporalmente sin cuota (429).")
-                    except Exception:
-                        pass
-                    RUNNER_STATE["stop_requested"] = True
-                    break
+                while not RUNNER_STATE["stop_requested"]:
+                    model_info = _pick_next_available_model(tried_models)
+                    if not model_info:
+                        _log_event("⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.")
+                        update_task_progress(
+                            task_id,
+                            current_step="⏳ Pausada: todos los motores agotados temporalmente",
+                            note="Todos los motores configurados alcanzaron límite 429.",
+                            author="Cola Global"
+                        )
+                        try:
+                            send_telegram_message("⚠️ <b>Cola Global Pausada:</b> Todos los motores configurados están temporalmente sin cuota (429).")
+                        except Exception:
+                            pass
+                        RUNNER_STATE["stop_requested"] = True
+                        break
 
-                tried_models.append(model_info["name"])
-                res = _run_single_task_with_model(task, model_info)
+                    tried_models.append(model_info["name"])
+                    res = _run_single_task_with_model(task, model_info)
 
-                if RUNNER_STATE["stop_requested"]:
-                    _log_event("⏹️ Ejecución detenida manualmente por el usuario.")
-                    break
+                    if res.get("skipped"):
+                        task_finished = True
+                        break
 
-                if res.get("quota_error"):
-                    _log_event(f"⚠️ {model_info['name']} alcanzó límite de cuota (429). Saltando al siguiente motor...")
-                    reset_dt = mark_model_exhausted_from_output(model_info["name"], res.get("output", ""))
-                    try:
-                        reprioritize_models_by_power(reason=f"429 {model_info['name']}")
-                    except Exception:
-                        pass
-                    from datetime import timezone
-                    now_u = datetime.now(timezone.utc)
-                    rem_secs = max(0, int((reset_dt - now_u).total_seconds()))
-                    days = rem_secs // 86400
-                    hrs = (rem_secs % 86400) // 3600
-                    mins = (rem_secs % 3600) // 60
-                    reset_desc = f"{days}d {hrs}h" if days > 0 else (f"{hrs}h {mins:02d}m" if hrs > 0 else f"{mins}m")
-                    next_m = _pick_next_available_model(tried_models)
-                    if next_m:
+                    if RUNNER_STATE["stop_requested"]:
+                        _log_event("⏹️ Ejecución detenida manualmente por el usuario.")
+                        break
+
+                    if res.get("quota_error"):
+                        _log_event(f"⚠️ {model_info['name']} alcanzó límite de cuota (429). Saltando al siguiente motor...")
+                        reset_dt = mark_model_exhausted_from_output(model_info["name"], res.get("output", ""))
+                        try:
+                            reprioritize_models_by_power(reason=f"429 {model_info['name']}")
+                        except Exception:
+                            pass
+                        from datetime import timezone
+                        now_u = datetime.now(timezone.utc)
+                        rem_secs = max(0, int((reset_dt - now_u).total_seconds()))
+                        days = rem_secs // 86400
+                        hrs = (rem_secs % 86400) // 3600
+                        mins = (rem_secs % 3600) // 60
+                        reset_desc = f"{days}d {hrs}h" if days > 0 else (f"{hrs}h {mins:02d}m" if hrs > 0 else f"{mins}m")
+                        next_m = _pick_next_available_model(tried_models)
+                        if next_m:
+                            try:
+                                send_telegram_message(
+                                    f"🔀 <b>Salto Automático de Motor:</b>\n"
+                                    f"• Agotado: <b>{model_info['name']}</b> (⏳ Renueva en {reset_desc})\n"
+                                    f"• Continuando con: <b>{next_m['name']}</b> ({next_m['quota_remaining_pct']}%)"
+                                )
+                            except Exception:
+                                pass
+                        continue
+
+                    if res.get("invalid_model"):
+                        _log_event(f"⚠️ Motor {model_info['name']} retirado/inválido en agy CLI. Saltando automáticamente al siguiente motor...")
+                        continue
+
+                    if res.get("returncode") == 0:
+                        # Comprobar si la tarea sigue abierta; si sí, cerrarla con el protocolo oficial
+                        conn = get_db_connection()
+                        row = conn.execute("SELECT status FROM tasks WHERE id = ?", (task_id,)).fetchone()
+                        conn.close()
+
+                        if row and row["status"] != "completed":
+                            summary = res.get("output") or f"Tarea completada automáticamente por {model_info['name']}."
+                            _log_event(f"📋 Ejecutando protocolo de cierre para tarea #{task_id}...")
+                            update_task_progress(task_id, 95, "📋 Ejecutando protocolo de cierre (Docs, OneNote, Git, Telegram)...")
+                            check_and_complete_task(
+                                task_id=task_id,
+                                comment=f"Completada automáticamente vía Cola Global ({model_info['name']}):\n{summary[-500:]}",
+                                force_status="completed"
+                            )
+                        else:
+                            try:
+                                refresh_quota_snapshot(reason=f"fin tarea #{task_id}", reprioritize=True)
+                            except Exception:
+                                pass
+                        _log_event(f"✅ Tarea #{task_id} completada con éxito.")
+                        
+                        # Verificación inmediata de siguientes tareas para avance continuo sin pausas
+                        next_q = get_launched_queue()
+                        remaining = next_q.get("tasks", [])
+                        if remaining:
+                            nxt = remaining[0]
+                            _log_event(f"🔄 Avanzando inmediatamente a la siguiente tarea: #{nxt['id']} [{nxt['project_name']}] {nxt['title'][:55]}...")
+                        task_finished = True
+                        break
+                    else:
+                        _log_event(f"⚠️ Motor {model_info['name']} devolvió código {res.get('returncode')}. Probando respaldo...")
+                        # Si falló por error de modelo/red distinto de 429, intentar con el siguiente motor una vez
+                        if len(tried_models) < 2:
+                            continue
+
+                        # Para evitar bloquear la cola completa, apartar esta tarea a pendientes y continuar con la siguiente
+                        from app.services.execution_queue import pause_task
+                        _log_event(f"⚠️ Tarea #{task_id} apartada para revisión tras fallar motor {model_info['name']}. Continuando con la siguiente tarea de la cola...")
+                        update_task_progress(
+                            task_id,
+                            current_step=f"⚠️ Revisión manual requerida ({model_info['name']})",
+                            note=f"Error en ejecución automática: {res.get('output', '')[:250]}",
+                            author="Cola Global"
+                        )
+                        pause_task(task_id)
                         try:
                             send_telegram_message(
-                                f"🔀 <b>Salto Automático de Motor:</b>\n"
-                                f"• Agotado: <b>{model_info['name']}</b> (⏳ Renueva en {reset_desc})\n"
-                                f"• Continuando con: <b>{next_m['name']}</b> ({next_m['quota_remaining_pct']}%)"
+                                f"⚠️ <b>Tarea #{task_id} Pausada por Incidencia:</b>\n"
+                                f"• Proyecto: {task['project_name']}\n"
+                                f"• Tarea: {task['title']}\n"
+                                f"• Detalle: Fallo en motor {model_info['name']}.\n"
+                                f"🔄 <b>Continuando automáticamente</b> con la siguiente tarea de la cola..."
                             )
                         except Exception:
                             pass
-                    continue
-
-                if res.get("invalid_model"):
-                    _log_event(f"⚠️ Motor {model_info['name']} retirado/inválido en agy CLI. Saltando automáticamente al siguiente motor...")
-                    continue
-
-                if res.get("returncode") == 0:
-                    # Comprobar si la tarea sigue abierta; si sí, cerrarla con el protocolo oficial
-                    conn = get_db_connection()
-                    row = conn.execute("SELECT status FROM tasks WHERE id = ?", (task_id,)).fetchone()
-                    conn.close()
-
-                    if row and row["status"] != "completed":
-                        summary = res.get("output") or f"Tarea completada automáticamente por {model_info['name']}."
-                        _log_event(f"📋 Ejecutando protocolo de cierre para tarea #{task_id}...")
-                        update_task_progress(task_id, 95, "📋 Ejecutando protocolo de cierre (Docs, OneNote, Git, Telegram)...")
-                        check_and_complete_task(
-                            task_id=task_id,
-                            comment=f"Completada automáticamente vía Cola Global ({model_info['name']}):\n{summary[-500:]}",
-                            force_status="completed"
-                        )
-                    else:
-                        try:
-                            refresh_quota_snapshot(reason=f"fin tarea #{task_id}", reprioritize=True)
-                        except Exception:
-                            pass
-                    _log_event(f"✅ Tarea #{task_id} completada con éxito.")
-                    
-                    # Verificación inmediata de siguientes tareas para avance continuo sin pausas
-                    next_q = get_launched_queue()
-                    remaining = next_q.get("tasks", [])
-                    if remaining:
-                        nxt = remaining[0]
-                        _log_event(f"🔄 Avanzando inmediatamente a la siguiente tarea: #{nxt['id']} [{nxt['project_name']}] {nxt['title'][:55]}...")
-                    task_finished = True
-                    break
-                else:
-                    _log_event(f"⚠️ Motor {model_info['name']} devolvió código {res.get('returncode')}. Probando respaldo...")
-                    # Si falló por error de modelo/red distinto de 429, intentar con el siguiente motor una vez
-                    if len(tried_models) < 2:
-                        continue
-
-                    # Para evitar bloquear la cola completa, apartar esta tarea a pendientes y continuar con la siguiente
-                    from app.services.execution_queue import pause_task
-                    _log_event(f"⚠️ Tarea #{task_id} apartada para revisión tras fallar motor {model_info['name']}. Continuando con la siguiente tarea de la cola...")
-                    update_task_progress(
-                        task_id,
-                        current_step=f"⚠️ Revisión manual requerida ({model_info['name']})",
-                        note=f"Error en ejecución automática: {res.get('output', '')[:250]}",
-                        author="Cola Global"
-                    )
-                    pause_task(task_id)
-                    try:
-                        send_telegram_message(
-                            f"⚠️ <b>Tarea #{task_id} Pausada por Incidencia:</b>\n"
-                            f"• Proyecto: {task['project_name']}\n"
-                            f"• Tarea: {task['title']}\n"
-                            f"• Detalle: Fallo en motor {model_info['name']}.\n"
-                            f"🔄 <b>Continuando automáticamente</b> con la siguiente tarea de la cola..."
-                        )
-                    except Exception:
-                        pass
-                    task_finished = True
-                    break
+                        task_finished = True
+                        break
+            finally:
+                _release_task_execution(task_id)
 
             if not task_finished and RUNNER_STATE["stop_requested"]:
                 break
             time.sleep(1)
 
     finally:
-        RUNNER_STATE["running"] = False
-        RUNNER_STATE["stop_requested"] = False
-        RUNNER_STATE["current_task_id"] = None
-        RUNNER_STATE["current_task_title"] = ""
-        RUNNER_STATE["current_project_name"] = ""
-        RUNNER_STATE["current_model"] = ""
+        with _runner_lock:
+            if _loop_thread is None or threading.current_thread() is _loop_thread:
+                _loop_thread = None
+                RUNNER_STATE["running"] = False
+                RUNNER_STATE["stop_requested"] = False
+                RUNNER_STATE["current_task_id"] = None
+                RUNNER_STATE["current_task_title"] = ""
+                RUNNER_STATE["current_project_name"] = ""
+                RUNNER_STATE["current_model"] = ""
 
 
 def start_queue_runner() -> Dict[str, Any]:
+    global _loop_thread
     with _runner_lock:
         if not os.path.exists(AGY_EXE):
             return {"success": False, "error": f"No se encontró el CLI de Antigravity en {AGY_EXE}"}
 
-        if RUNNER_STATE["running"]:
+        if RUNNER_STATE["running"] or (_loop_thread is not None and _loop_thread.is_alive()):
+            RUNNER_STATE["running"] = True
             return {"success": True, "already_running": True, "status": get_runner_status()}
 
         q = get_launched_queue()
@@ -415,6 +481,7 @@ def start_queue_runner() -> Dict[str, Any]:
         _log_event(f"▶️ Lanzando ejecución automática de {len(q['tasks'])} tarea(s) en secuencia...")
 
         t = threading.Thread(target=_runner_loop, daemon=True)
+        _loop_thread = t
         t.start()
 
         return {"success": True, "started": True, "status": get_runner_status()}

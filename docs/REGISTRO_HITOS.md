@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 18:36:48] ✅ Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global
+
+- **ID Tarea:** `284`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se diagnosticó que la tarea temporal de test (#284 'Tarea Temporal Test Deduplicacion') fue insertada con status='in_progress' directamente en la BD activa durante una ejecución de pytest y capturada por queue_runner antes de su borrado. Se añadió soporte de aislamiento por entorno (ROBOT_ORGANIZADOR_DB_PATH y ROBOT_ORGANIZADOR_QUEUE_FILE) en database.py y execution_queue.py, exclusión SQL de tareas sintéticas de test en la Cola Global, verificación pre-flight y deduplicación concurrente de tareas e hilos en queue_runner.py, y aislamiento completo de SQLite/Telegram en test_telegram_milestones.py, test_task_validation_structure.py y test_watchdog_model_quota.py junto con la nueva suite test_queue_deduplication_isolation.py. Qué se debería ver y cómo debería quedar: Al ejecutar pytest sobre el proyecto no deben aparecer tareas fantasma ('Tarea Temporal Test...') en la Cola Global, no deben enviarse mensajes de prueba reales a Telegram ni duplicarse workers sobre una misma tarea, y la secuencia de modelos del Watchdog debe mantenerse intacta. Validación: 33 tests pasados en pytest (incluyendo test_queue_deduplication_isolation.py, test_telegram_milestones.py, test_task_validation_structure.py y test_watchdog_model_quota.py), verificación de sqlite_sequence intacta en la BD activa y comprobación HTTP 200 OK en /api/queue, /api/queue/runner-status y /api/watchdog/status.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 18:20:48] ✅ Corregir actualización de modelo y porcentaje en Watchdog
 
 - **ID Tarea:** `273`

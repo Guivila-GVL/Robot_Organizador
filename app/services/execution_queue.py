@@ -7,6 +7,32 @@ from app.services.activity_logger import log_activity
 WORKSPACE_ROOT = r"D:\OneDrive\04_Desarrollo_proyectos"
 QUEUE_FILE = os.path.join(WORKSPACE_ROOT, "0000_Utilidades", "COLA_EJECUCION_ANTIGRAVITY.md")
 
+SYNTHETIC_TEST_TASK_PREFIXES = (
+    "tarea temporal test",
+    "tarea de prueba validación estructurada",
+    "título inicial borrador",
+    "título definitivo revisado",
+)
+
+SYNTHETIC_TASK_FILTER_SQL = (
+    "AND LOWER(TRIM(COALESCE(t.title, ''))) NOT LIKE 'tarea temporal test%' "
+    "AND LOWER(TRIM(COALESCE(t.title, ''))) NOT LIKE 'título definitivo revisado%' "
+    "AND LOWER(TRIM(COALESCE(t.title, ''))) NOT LIKE 'título inicial borrador%'"
+)
+
+
+def get_queue_file_path() -> str:
+    override = os.environ.get("ROBOT_ORGANIZADOR_QUEUE_FILE", "").strip()
+    return override if override else QUEUE_FILE
+
+
+def is_synthetic_test_task(title: Optional[str]) -> bool:
+    norm = (title or "").strip().lower()
+    if not norm:
+        return False
+    return any(norm.startswith(prefix) for prefix in SYNTHETIC_TEST_TASK_PREFIXES)
+
+
 QUEUE_ORDER_SQL = """
     ORDER BY
         CASE WHEN COALESCE(t.queue_order, 0) > 0 THEN 0 ELSE 1 END ASC,
@@ -21,6 +47,7 @@ def _normalize_queue_orders(cursor) -> List[Dict[str, Any]]:
         SELECT t.id, COALESCE(t.queue_order, 0) as queue_order
         FROM tasks t
         WHERE t.status = 'in_progress'
+        {SYNTHETIC_TASK_FILTER_SQL}
         {QUEUE_ORDER_SQL}
     """)
     rows = [dict(r) for r in cursor.fetchall()]
@@ -43,12 +70,14 @@ def sync_execution_queue_file() -> str:
         FROM tasks t
         JOIN projects p ON t.project_id = p.id
         WHERE t.status = 'in_progress'
+        {SYNTHETIC_TASK_FILTER_SQL}
         {QUEUE_ORDER_SQL}
     """)
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
 
-    os.makedirs(os.path.dirname(QUEUE_FILE), exist_ok=True)
+    queue_file = get_queue_file_path()
+    os.makedirs(os.path.dirname(queue_file), exist_ok=True)
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
     lines = [
@@ -89,10 +118,10 @@ def sync_execution_queue_file() -> str:
         "   (Esto disparará automáticamente el protocolo en /docs, OneNote, GitHub, Skills y Telegram)."
     ])
 
-    with open(QUEUE_FILE, "w", encoding="utf-8") as f:
+    with open(queue_file, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
-    return QUEUE_FILE
+    return queue_file
 
 
 def launch_task(
@@ -391,7 +420,7 @@ def get_next_global_queue_tasks(exclude_task_id: Optional[int] = None, limit: in
     cursor = conn.cursor()
 
     params: List[Any] = []
-    where_clause = "WHERE t.status = 'in_progress'"
+    where_clause = f"WHERE t.status = 'in_progress' {SYNTHETIC_TASK_FILTER_SQL}"
     if exclude_task_id is not None:
         where_clause += " AND t.id != ?"
         params.append(exclude_task_id)
@@ -411,7 +440,7 @@ def get_next_global_queue_tasks(exclude_task_id: Optional[int] = None, limit: in
     total_in_queue = len(all_queue)
     tasks_to_show = all_queue[:limit] if (limit and limit > 0) else all_queue
 
-    cursor.execute("SELECT COUNT(*) as total FROM tasks WHERE status = 'pending'")
+    cursor.execute(f"SELECT COUNT(*) as total FROM tasks t WHERE t.status = 'pending' {SYNTHETIC_TASK_FILTER_SQL}")
     total_pending = cursor.fetchone()["total"]
     conn.close()
 
@@ -428,11 +457,12 @@ def get_launched_queue(project_id: Optional[str] = None) -> Dict[str, Any]:
     _normalize_queue_orders(cursor)
     conn.commit()
 
-    query = """
+    query = f"""
         SELECT t.*, p.name as project_name, p.folder_name, p.folder_path, p.icon as project_icon, p.color as project_color
         FROM tasks t
         JOIN projects p ON t.project_id = p.id
         WHERE t.status = 'in_progress'
+        {SYNTHETIC_TASK_FILTER_SQL}
     """
     params: List[Any] = []
     if project_id:
@@ -443,10 +473,10 @@ def get_launched_queue(project_id: Optional[str] = None) -> Dict[str, Any]:
     cursor.execute(query, tuple(params))
     tasks = [dict(r) for r in cursor.fetchall()]
 
-    cursor.execute("SELECT COUNT(*) as total FROM tasks WHERE status = 'in_progress'")
+    cursor.execute(f"SELECT COUNT(*) as total FROM tasks t WHERE t.status = 'in_progress' {SYNTHETIC_TASK_FILTER_SQL}")
     total_global = cursor.fetchone()["total"]
 
-    cursor.execute("SELECT COUNT(*) as total FROM tasks WHERE status = 'pending'")
+    cursor.execute(f"SELECT COUNT(*) as total FROM tasks t WHERE t.status = 'pending' {SYNTHETIC_TASK_FILTER_SQL}")
     total_pending = cursor.fetchone()["total"]
     conn.close()
 
@@ -499,5 +529,5 @@ def get_launched_queue(project_id: Optional[str] = None) -> Dict[str, Any]:
         "runner": runner_info,
         "tasks": tasks,
         "master_prompt": master_prompt,
-        "queue_file": QUEUE_FILE
+        "queue_file": get_queue_file_path()
     }

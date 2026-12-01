@@ -6,8 +6,12 @@ from typing import List, Dict, Any, Optional
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "robot_organizador.db")
 
+def get_db_path() -> str:
+    override = os.environ.get("ROBOT_ORGANIZADOR_DB_PATH", "").strip()
+    return override if override else DB_PATH
+
 def get_db_connection():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(get_db_path(), timeout=15.0)
     conn.row_factory = sqlite3.Row
     return conn
 
