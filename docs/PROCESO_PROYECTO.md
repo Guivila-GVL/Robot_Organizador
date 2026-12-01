@@ -8,9 +8,9 @@
 - **Programas / Archivos:** `app/services/project_scanner.py, app/database.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
-## Paso 2: Cola Global y control de avance (20/50/80/100%)
-- **Descripción:** Orquesta la ejecución de tareas en cola y controla los hitos del ciclo de vida.
-- **Programas / Archivos:** `app/services/execution_queue.py, app/services/queue_runner.py`
+## Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%)
+- **Descripción:** Orquesta la ejecución de tareas en cola, controla los hitos del ciclo de vida y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota.
+- **Programas / Archivos:** `app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
 ## Paso 3: Sincronización automática con OneNote

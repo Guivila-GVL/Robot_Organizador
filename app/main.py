@@ -95,6 +95,13 @@ def startup_event():
     logging.getLogger("uvicorn.access").addFilter(_QuietPollingAccessFilter())
     init_db()
     scan_and_seed_projects()
+    try:
+        from app.services.watchdog_service import refresh_quota_snapshot
+        wd = refresh_quota_snapshot(reason="inicio JARVIS", reprioritize=True)
+        top_m = wd["models"][0]["name"] if wd.get("models") else wd.get("active_model")
+        log_activity("WATCHDOG", f"🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: {top_m}).")
+    except Exception as _e_wd:
+        log_activity("WATCHDOG", f"⚠️ Aviso al priorizar modelos en inicio: {_e_wd}")
     log_activity("ROBOT", "🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.")
 
 # Models
@@ -815,7 +822,16 @@ async def reset_watchdog_model_endpoint(req: ModelMoveRequest):
     import app.services.watchdog_service as ws
     importlib.reload(ws)
     ws.clear_model_exhausted(req.model_name)
+    ws.reprioritize_models_by_power(reason=f"desbloqueo {req.model_name}")
     return {"success": True, "status": ws.get_watchdog_status()}
+
+@app.post("/api/watchdog/models/reprioritize")
+async def reprioritize_watchdog_models_endpoint():
+    import importlib
+    import app.services.watchdog_service as ws
+    importlib.reload(ws)
+    status = ws.refresh_quota_snapshot(reason="repriorización manual", reprioritize=True)
+    return {"success": True, "status": status}
 
 @app.get("/api/tasks/{task_id}")
 async def get_task_endpoint(task_id: int):

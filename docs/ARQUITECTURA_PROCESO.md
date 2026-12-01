@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Robot Gestion
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 01/12/2026 17:42 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 42/43 tareas.
+> **Última revisión:** 01/12/2026 17:49 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 43/43 tareas.
 
 ## Esquema Visual del Proceso
 
@@ -10,7 +10,7 @@ flowchart TD
     START(["🚀 Inicio · Proyecto Robot Gestion"])
     P1["Paso 1: Escaneo multi-proyecto y gestión de backlog — [03_Gestion_Proyecto]"]
     START --> P1
-    P2["Paso 2: Cola Global y control de avance (20/50/80/100%) — [03_Gestion_Proyecto]"]
+    P2["Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%) — [03_Gestion_Proyecto]"]
     P1 --> P2
     P3["Paso 3: Sincronización automática con OneNote — [02_OneNote_Management]"]
     P2 --> P3
@@ -29,7 +29,7 @@ flowchart TD
 | Paso | Descripción | Componentes / Archivos | Skills |
 | :--- | :--- | :--- | :--- |
 | **Paso 1: Escaneo multi-proyecto y gestión de backlog** | Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables. | `app/services/project_scanner.py, app/database.py` | `03_Gestion_Proyecto` |
-| **Paso 2: Cola Global y control de avance (20/50/80/100%)** | Orquesta la ejecución de tareas en cola y controla los hitos del ciclo de vida. | `app/services/execution_queue.py, app/services/queue_runner.py` | `03_Gestion_Proyecto` |
+| **Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%)** | Orquesta la ejecución de tareas en cola, controla los hitos del ciclo de vida y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota. | `app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py` | `03_Gestion_Proyecto` |
 | **Paso 3: Sincronización automática con OneNote** | Actualiza '01. Resumen del Proyecto' y '02. Listado de Actividades' vía Microsoft Graph API. | `app/services/task_protocol.py` | `02_OneNote_Management` |
 | **Paso 4: Revisión de Arquitectura del Proceso y Sincronización NotebookLM** | Regenera `docs/ARQUITECTURA_PROCESO.md` con el esquema visual Mermaid, consolida documentación/procesos/hitos (sin código fuente) y sincroniza el cuaderno de NotebookLM del proyecto al cerrar cada tarea. | `0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py, app/services/task_protocol.py, app/services/milestone_checker.py` | `04_NotebookLM_Antigravity, 03_Gestion_Proyecto` |
 | **Paso 5: Alertas Telegram y Hub de Servicios Locales** | Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema. | `app/services/telegram_service.py, app/services/service_hub.py` | `02_n8n_Antigravity` |

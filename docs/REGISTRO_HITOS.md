@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 17:48:49] ✅ Corregir actualización de modelo y porcentaje en Watchdog
+
+- **ID Tarea:** `248`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Implementada priorización automática por potencia en Watchdog (power_rank: Opus 5.5 -> Sonnet 5.5 -> Hydrogen Med -> Carbon Med -> Neon High -> Neon Med -> Hydrogen Low) con reprioritize_models_by_power() y refresh_quota_snapshot() ejecutándose al iniciar JARVIS (startup_event), al finalizar cada tarea (milestone_checker y queue_runner), al desbloquear cuota y ante agotamiento 429. Corregida detección de modelo activo cuando cambia Model Selection en el último transcript, añadido endpoint POST /api/watchdog/models/reprioritize y botón en el modal Watchdog, y actualizado docs/PROCESO_PROYECTO.md. Validado con 11/11 tests pasando en test_watchdog_model_quota.py y test_quota_refresh_after_task.py, y verificado en vivo en GET /api/watchdog/status?refresh=true (#1 Claude Opus 5.5, #2 Claude Sonnet 5.5).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 17:41:58] ✅ En el Seguimiento de Cambios que acabamos de añadir, me gustaría
 
 - **ID Tarea:** `247`

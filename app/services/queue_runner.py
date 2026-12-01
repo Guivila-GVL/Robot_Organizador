@@ -12,6 +12,8 @@ from app.services.watchdog_service import (
     get_watchdog_status,
     mark_model_exhausted_hours,
     mark_model_exhausted_from_output,
+    reprioritize_models_by_power,
+    refresh_quota_snapshot,
     canonical_model_name,
     QUOTA_KEYWORDS
 )
@@ -260,6 +262,14 @@ def _runner_loop() -> None:
             tried_models: List[str] = []
             task_finished = False
 
+            # Revisar disponibilidad actual y situar arriba los modelos más potentes antes de iniciar la tarea
+            try:
+                reprio = reprioritize_models_by_power(reason=f"inicio tarea #{task_id}")
+                if reprio.get("changed") and reprio.get("top_model"):
+                    _log_event(f"🔝 Secuencia de modelos priorizada por potencia (#1: {reprio['top_model']}).")
+            except Exception:
+                pass
+
             while not RUNNER_STATE["stop_requested"]:
                 model_info = _pick_next_available_model(tried_models)
                 if not model_info:
@@ -287,6 +297,10 @@ def _runner_loop() -> None:
                 if res.get("quota_error"):
                     _log_event(f"⚠️ {model_info['name']} alcanzó límite de cuota (429). Saltando al siguiente motor...")
                     reset_dt = mark_model_exhausted_from_output(model_info["name"], res.get("output", ""))
+                    try:
+                        reprioritize_models_by_power(reason=f"429 {model_info['name']}")
+                    except Exception:
+                        pass
                     from datetime import timezone
                     now_u = datetime.now(timezone.utc)
                     rem_secs = max(0, int((reset_dt - now_u).total_seconds()))
@@ -325,6 +339,11 @@ def _runner_loop() -> None:
                             comment=f"Completada automáticamente vía Cola Global ({model_info['name']}):\n{summary[-500:]}",
                             force_status="completed"
                         )
+                    else:
+                        try:
+                            refresh_quota_snapshot(reason=f"fin tarea #{task_id}", reprioritize=True)
+                        except Exception:
+                            pass
                     _log_event(f"✅ Tarea #{task_id} completada con éxito.")
                     
                     # Verificación inmediata de siguientes tareas para avance continuo sin pausas

@@ -262,13 +262,13 @@ async function loadWatchdogStatus() {
       const others = data.models.filter(m => !m.is_active);
       othersEl.innerHTML = others.map(m => {
         let shortName = m.name;
-        if (shortName.includes('Flash (High)')) shortName = 'Flash High';
-        else if (shortName.includes('Flash (Medium)')) shortName = 'Flash Med';
-        else if (shortName.includes('Flash (Low)')) shortName = 'Flash Low';
-        else if (shortName.includes('Argon')) shortName = 'Argon 4';
+        if (shortName.includes('Opus')) shortName = 'Opus 5.5';
         else if (shortName.includes('Sonnet')) shortName = 'Sonnet 5.5';
-        else if (shortName.includes('Opus')) shortName = 'Opus 5.5';
-        else if (shortName.includes('GPT-OSS')) shortName = 'GPT-OSS';
+        else if (shortName.includes('Hydrogen (Low)')) shortName = 'Hydrogen Low';
+        else if (shortName.includes('Hydrogen')) shortName = 'Hydrogen';
+        else if (shortName.includes('Carbon')) shortName = 'Carbon';
+        else if (shortName.includes('Neon (High)')) shortName = 'Neon High';
+        else if (shortName.includes('Neon (Medium)')) shortName = 'Neon Med';
         else shortName = shortName.replace('Gemini ', '').replace(' (Medium)', '');
 
         const statusClass = m.is_exhausted ? 'chip-exhausted' : (m.quota_remaining_pct <= 20 ? 'chip-low' : 'chip-green');
@@ -371,10 +371,26 @@ async function resetModelQuota(modelName) {
       state.watchdogData = data.status;
       renderModelsModal();
       loadWatchdogStatus();
-      showToast(`Cuota de ${modelName} restablecida`, 'success');
+      showToast(`Cuota de ${modelName} restablecida y secuencia priorizada`, 'success');
     }
   } catch (err) {
     showToast('Error al restablecer cuota del motor', 'error');
+  }
+}
+
+async function reprioritizeModels() {
+  try {
+    const res = await fetch('/api/watchdog/models/reprioritize', { method: 'POST' });
+    const data = await res.json();
+    if (data.success && data.status) {
+      state.watchdogData = data.status;
+      renderModelsModal();
+      loadWatchdogStatus();
+      const top = data.status.models && data.status.models.length ? data.status.models[0].name : '';
+      showToast(`Modelos priorizados por potencia (#1: ${top})`, 'success');
+    }
+  } catch (err) {
+    showToast('Error al priorizar modelos por potencia', 'error');
   }
 }
 

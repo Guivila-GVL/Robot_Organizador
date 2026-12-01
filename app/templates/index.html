@@ -675,13 +675,14 @@
       </div>
       <div class="modal-body">
         <div class="info-callout" style="margin-bottom: 0.9rem;">
-          <b>Autonomía Máxima Multi-Motor:</b> El orden #1 → #4 define qué motor utilizar primero y hacia cuál saltar si uno se agota (error 429) para que el trabajo no se detenga mientras quede cuota en cualquier motor de Antigravity.
+          <b>Autonomía Máxima Multi-Motor:</b> JARVIS revisa las cuotas al arrancar y tras finalizar cada tarea, situando automáticamente arriba los <b>modelos más potentes disponibles</b> (Opus → Sonnet → Hydrogen → Carbon → Neon → Hydrogen Low) para aprovechar siempre la máxima capacidad.
         </div>
         <div class="global-queue-list" id="modelsListContainer">
           <!-- Rendered dynamically -->
         </div>
       </div>
       <div class="modal-footer">
+        <button class="btn btn-primary" onclick="reprioritizeModels()" title="Revisar cuotas ahora y subir los modelos más potentes disponibles">🔝 Priorizar más potentes</button>
         <button class="btn btn-secondary" onclick="closeModal('modelsModal')">Cerrar</button>
       </div>
     </div>

@@ -12,41 +12,49 @@ BRAIN_DIR = os.path.expanduser(r"~\.gemini\antigravity\brain")
 QUOTA_WINDOW_HOURS = 5
 
 # Catálogo oficial de motores verificados en Antigravity (`agy models`)
+# power_rank: 1 = máxima potencia/capacidad de razonamiento, mayor número = menor potencia / mayor autonomía
 DEFAULT_MODELS_INFO = {
-    "Gemini 4 Neon (Medium)": {
-        "cli_id": "gemini-4-neon-medium",
-        "budget": 450,
-        "tier": "Gemini 4 Neon Med · Rápido y Alta Autonomía"
-    },
-    "Gemini 4 Neon (High)": {
-        "cli_id": "gemini-4-neon-high",
-        "budget": 380,
-        "tier": "Gemini 4 Neon High · Alta Capacidad"
-    },
-    "Gemini 4 Carbon (Medium)": {
-        "cli_id": "gemini-4-carbon-medium",
-        "budget": 300,
-        "tier": "Gemini 4 Carbon · Equilibrio y Razonamiento"
-    },
-    "Gemini 4 Hydrogen (Medium)": {
-        "cli_id": "gemini-4-hydrogen-medium",
-        "budget": 220,
-        "tier": "Gemini 4 Hydrogen · Razonamiento Complejo"
-    },
-    "Gemini 4 Hydrogen (Low)": {
-        "cli_id": "gemini-4-hydrogen-low",
-        "budget": 550,
-        "tier": "Gemini 4 Hydrogen Low · Última Línea de Autonomía"
+    "Claude Opus 5.5 (Medium)": {
+        "cli_id": "claude-opus-5-5-medium",
+        "budget": 100,
+        "power_rank": 1,
+        "tier": "Claude Opus · Máxima Profundidad"
     },
     "Claude Sonnet 5.5 (Medium)": {
         "cli_id": "claude-sonnet-5-5-medium",
         "budget": 160,
+        "power_rank": 2,
         "tier": "Claude Sonnet · Arquitectura y Código Preciso"
     },
-    "Claude Opus 5.5 (Medium)": {
-        "cli_id": "claude-opus-5-5-medium",
-        "budget": 100,
-        "tier": "Claude Opus · Máxima Profundidad"
+    "Gemini 4 Hydrogen (Medium)": {
+        "cli_id": "gemini-4-hydrogen-medium",
+        "budget": 220,
+        "power_rank": 3,
+        "tier": "Gemini 4 Hydrogen · Razonamiento Complejo"
+    },
+    "Gemini 4 Carbon (Medium)": {
+        "cli_id": "gemini-4-carbon-medium",
+        "budget": 300,
+        "power_rank": 4,
+        "tier": "Gemini 4 Carbon · Equilibrio y Razonamiento"
+    },
+    "Gemini 4 Neon (High)": {
+        "cli_id": "gemini-4-neon-high",
+        "budget": 380,
+        "power_rank": 5,
+        "tier": "Gemini 4 Neon High · Alta Capacidad"
+    },
+    "Gemini 4 Neon (Medium)": {
+        "cli_id": "gemini-4-neon-medium",
+        "budget": 450,
+        "power_rank": 6,
+        "tier": "Gemini 4 Neon Med · Rápido y Alta Autonomía"
+    },
+    "Gemini 4 Hydrogen (Low)": {
+        "cli_id": "gemini-4-hydrogen-low",
+        "budget": 550,
+        "power_rank": 7,
+        "tier": "Gemini 4 Hydrogen Low · Última Línea de Autonomía"
     }
 }
 
@@ -79,14 +87,22 @@ CLI_TO_CANONICAL_MODEL = {
 }
 
 DEFAULT_FALLBACK_SEQUENCE = [
-    "Claude Sonnet 5.5 (Medium)",
-    "Gemini 4 Neon (Medium)",
-    "Gemini 4 Carbon (Medium)",
-    "Gemini 4 Hydrogen (Medium)",
     "Claude Opus 5.5 (Medium)",
+    "Claude Sonnet 5.5 (Medium)",
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Carbon (Medium)",
     "Gemini 4 Neon (High)",
+    "Gemini 4 Neon (Medium)",
     "Gemini 4 Hydrogen (Low)"
 ]
+
+
+def get_model_power_rank(model_name: str) -> int:
+    """Devuelve el ranking de potencia del motor (1 = más potente)."""
+    c_name = canonical_model_name(model_name)
+    if c_name in DEFAULT_MODELS_INFO:
+        return int(DEFAULT_MODELS_INFO[c_name].get("power_rank", 99))
+    return 99
 
 
 def canonical_model_name(model_name: str) -> str:
@@ -425,7 +441,10 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
     window_start_cutoff = now_utc - timedelta(hours=QUOTA_WINDOW_HOURS)
 
     conv_model_map = _build_conv_to_model_map(QUOTA_WINDOW_HOURS + 2)
-    active_model = canonical_model_name(forced_active_model or "Gemini 3.8 Flash (High)")
+    initial_seq = get_model_sequence()
+    default_top_model = initial_seq[0] if initial_seq else DEFAULT_FALLBACK_SEQUENCE[0]
+    active_model = canonical_model_name(forced_active_model or default_top_model)
+    explicit_model_in_latest_transcript = False
     discovered: List[str] = []
     model_steps: Dict[str, List[datetime]] = {}
     last_response_dt_per_model: Dict[str, datetime] = {}
@@ -459,6 +478,7 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
                         current_conv_model = next_m
                         if idx == 0 and not forced_active_model:
                             active_model = next_m
+                            explicit_model_in_latest_transcript = True
 
             if e.get("type") == "PLANNER_RESPONSE":
                 dt = _parse_iso_utc(e.get("created_at", ""))
@@ -470,7 +490,7 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
 
     if forced_active_model:
         active_model = canonical_model_name(forced_active_model)
-    elif transcripts and not forced_active_model:
+    elif transcripts and not explicit_model_in_latest_transcript:
         parts0 = os.path.normpath(transcripts[0]).split(os.sep)
         cid0 = parts0[-4] if len(parts0) >= 4 else ""
         if cid0 in conv_model_map:
@@ -553,6 +573,7 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
             "order": seq_idx,
             "name": c_name,
             "cli_id": get_cli_id_for_model(c_name),
+            "power_rank": get_model_power_rank(c_name),
             "tier": _describe_tier_for_model(c_name),
             "is_active": (c_name == active_model),
             "is_exhausted": is_exhausted,
@@ -610,13 +631,76 @@ def _read_quota_refresh() -> Dict[str, Any]:
         return {"at": None, "reason": None}
 
 
-def refresh_quota_snapshot(reason: str = "manual") -> Dict[str, Any]:
-    """Fuerza recálculo de cuotas (transcripts) y registra instante/motivo del refresco."""
+def reprioritize_models_by_power(reason: str = "auto") -> Dict[str, Any]:
+    """Revisa la disponibilidad y cuota real de todos los modelos y coloca arriba los más potentes disponibles.
+
+    Orden aplicado:
+      1. Modelos disponibles con cuota saludable (> 10%), ordenados por power_rank (más potente arriba).
+      2. Modelos disponibles con cuota baja (1% - 10%), ordenados por power_rank.
+      3. Modelos agotados (429 / 0%), ordenados por power_rank.
+    """
+    current_seq = get_model_sequence()
+    status = _get_watchdog_status_core()
+    models = status.get("models", [])
+    if not models:
+        return {
+            "success": True,
+            "changed": False,
+            "reason": reason,
+            "sequence": current_seq,
+            "top_model": current_seq[0] if current_seq else None,
+        }
+
+    def _sort_key(m: Dict[str, Any]):
+        is_ex = bool(m.get("is_exhausted"))
+        pct = int(m.get("quota_remaining_pct", 0) or 0)
+        if not is_ex and pct > 10:
+            availability_tier = 0
+        elif not is_ex and pct > 0:
+            availability_tier = 1
+        else:
+            availability_tier = 2
+        return (
+            availability_tier,
+            get_model_power_rank(m["name"]),
+            -pct,
+            m["name"],
+        )
+
+    sorted_models = sorted(models, key=_sort_key)
+    new_seq = [canonical_model_name(m["name"]) for m in sorted_models]
+    changed = (new_seq != current_seq)
+    if changed or not get_setting("model_fallback_sequence", ""):
+        set_setting("model_fallback_sequence", json.dumps(new_seq, ensure_ascii=False))
+
+    return {
+        "success": True,
+        "changed": changed,
+        "reason": reason,
+        "sequence": new_seq,
+        "top_model": new_seq[0] if new_seq else None,
+    }
+
+
+def refresh_quota_snapshot(reason: str = "manual", reprioritize: bool = True) -> Dict[str, Any]:
+    """Fuerza recálculo de cuotas (transcripts), prioriza los modelos más potentes disponibles y registra instante/motivo."""
     from datetime import timezone as _tz
+    reprio_info: Dict[str, Any] = {}
+    if reprioritize:
+        try:
+            reprio_info = reprioritize_models_by_power(reason=reason)
+        except Exception:
+            reprio_info = {}
     try:
         os.makedirs(os.path.dirname(_QUOTA_REFRESH_FILE), exist_ok=True)
+        payload = {
+            "at": datetime.now(_tz.utc).isoformat(),
+            "reason": reason,
+            "reprioritized": bool(reprioritize),
+            "top_model": reprio_info.get("top_model"),
+        }
         with open(_QUOTA_REFRESH_FILE, "w", encoding="utf-8") as f:
-            json.dump({"at": datetime.now(_tz.utc).isoformat(), "reason": reason}, f)
+            json.dump(payload, f, ensure_ascii=False)
     except Exception:
         pass
     return get_watchdog_status()
