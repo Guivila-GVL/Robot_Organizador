@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 16:44:25] ✅ Al final yo lo que necesito es esto, lo de crear las tareas
+
+- **ID Tarea:** `243`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Análisis y estrategia móvil completados en docs/ESTRATEGIA_VERSION_MOVIL.md (enlazado en docs/00_Indice_Documentacion.md). Diagnóstico técnico real (servidor :8002 en 127.0.0.1, API REST completa, manifest PWA y Tailscale disponible), comparativa de 4 alternativas y arquitectura recomendada: PWA dedicada /mobile sobre FastAPI :8002 + Tailscale + Telegram, con hoja de ruta ejecutable en 4 fases. Validado con pytest tests/test_mobile_strategy_doc.py (3/3 PASSED).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 16:41:27] ✅ Ahí podemos añadir una que sea un seguimiento de cambios o algo así,
 
 - **ID Tarea:** `246`
