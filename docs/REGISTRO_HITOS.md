@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 18:20:48] ✅ Corregir actualización de modelo y porcentaje en Watchdog
+
+- **ID Tarea:** `273`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha compactado la barra lateral izquierda en index.html, app.js y style.css. Cada proyecto ahora se muestra en una fila compacta con su icono, nombre y un badge con el número de tareas pendientes o en progreso (total_tasks - completed_tasks), eliminando barra de progreso, porcentaje, categoría y conteo de completadas para ver todos los proyectos de un vistazo. El bloque Watchdog Antigravity se ha reducido eliminando los chips de otros motores en el pie de la barra lateral (accesibles mediante el botón compacto Motores), reduciendo alturas y paddings, y asegurando actualización en tiempo real (cache: no-store) del modelo activo, porcentaje de cuota y pulso de estado, además de refrescar el listado de proyectos en el ciclo de 8s. Qué se debería ver y cómo debería quedar: Al recargar http://localhost:8002, la columna izquierda mostrará los 8 proyectos de un vistazo en filas compactas con su contador de pendientes a la derecha, y abajo un Watchdog Antigravity compacto con el modelo activo, porcentaje, barra fina, tiempo de recarga y botón Motores. Validación: Validación de sintaxis JS con node --check (exit 0) y verificación HTTP contra el servidor activo en puerto 8002 comprobando index.html, app.js, style.css, /api/watchdog/status y /api/projects (ALL CHECKS PASSED).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 18:17:46] ✅ ESTRATEGIA_VERSION_MOVIL
 
 - **ID Tarea:** `272`

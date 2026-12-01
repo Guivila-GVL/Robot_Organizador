@@ -221,7 +221,9 @@ async def get_projects():
     cursor.execute("""
         SELECT p.*,
             COUNT(t.id) as total_tasks,
-            SUM(CASE WHEN t.status = 'completed' THEN 1 ELSE 0 END) as completed_tasks
+            SUM(CASE WHEN t.status = 'completed' THEN 1 ELSE 0 END) as completed_tasks,
+            SUM(CASE WHEN t.status = 'pending' THEN 1 ELSE 0 END) as pending_tasks,
+            SUM(CASE WHEN t.status = 'in_progress' THEN 1 ELSE 0 END) as in_progress_tasks
         FROM projects p
         LEFT JOIN tasks t ON p.id = t.project_id
         GROUP BY p.id
@@ -234,6 +236,9 @@ async def get_projects():
     for r in rows:
         total = r["total_tasks"]
         completed = r["completed_tasks"] or 0
+        pending = r["pending_tasks"] or 0
+        in_progress = r["in_progress_tasks"] or 0
+        active_tasks = pending + in_progress
         pct = int((completed / total * 100)) if total > 0 else 0
         projects.append({
             "id": r["id"],
@@ -253,6 +258,9 @@ async def get_projects():
             "git_url": _extract_git_remote_url(r["folder_path"]),
             "total_tasks": total,
             "completed_tasks": completed,
+            "pending_tasks": pending,
+            "in_progress_tasks": in_progress,
+            "active_tasks": active_tasks,
             "progress_percent": pct
         })
     return projects

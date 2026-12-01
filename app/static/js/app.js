@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hasModalOpen = document.querySelector('.modal-overlay.open') !== null;
     if (!isTyping && !hasModalOpen && state.activeProjectId) {
       loadTasks(state.activeProjectId, true);
+      loadProjects();
     }
   }, 8000);
 });
@@ -213,10 +214,11 @@ async function loadServices() {
 
 async function loadWatchdogStatus() {
   try {
-    const res = await fetch('/api/watchdog/status');
+    const res = await fetch('/api/watchdog/status', { cache: 'no-store' });
     const data = await res.json();
     state.watchdogData = data;
 
+    const pulseEl = document.getElementById('watchdogPulse');
     const stateEl = document.getElementById('watchdogState');
     const cardEl = document.getElementById('agentStatusCard') || document.querySelector('.agent-status-card');
     const modelEl = document.getElementById('watchdogModel');
@@ -225,8 +227,16 @@ async function loadWatchdogStatus() {
     const resetEl = document.getElementById('watchdogResetTime');
     const othersEl = document.getElementById('watchdogOtherModels');
 
+    if (pulseEl) {
+      pulseEl.className = 'agent-pulse';
+      if (data.state === 'working') pulseEl.classList.add('working');
+      else if (data.state === 'quota_error') pulseEl.classList.add('error');
+      else if (data.state === 'idle') pulseEl.classList.add('idle');
+    }
+
     if (stateEl && data.label) {
       stateEl.textContent = data.label;
+      stateEl.title = data.label;
     }
     if (cardEl && data.detail) {
       cardEl.title = data.detail;
@@ -235,6 +245,7 @@ async function loadWatchdogStatus() {
 
     if (modelEl && data.active_model) {
       modelEl.textContent = data.active_model;
+      modelEl.title = data.active_model;
     }
 
     if (typeof data.quota_remaining_pct === 'number') {
@@ -454,7 +465,7 @@ async function loadProjects() {
     const projects = await res.json();
     state.projects = projects;
     projectCountEl.textContent = projects.length;
-    renderProjectsList();
+    renderProjectsList(projectSearchEl ? projectSearchEl.value.toLowerCase() : '');
   } catch (err) {
     showToast('Error al cargar proyectos', 'error');
   }
@@ -475,24 +486,19 @@ function renderProjectsList(searchQuery = '') {
   }
 
   filtered.forEach(p => {
+    const pendingCount = Math.max(0, (p.total_tasks || 0) - (p.completed_tasks || 0));
     const card = document.createElement('div');
     card.className = `project-card ${p.id === state.activeProjectId ? 'active' : ''}`;
+    card.title = `${p.name} · ${p.category} · ${pendingCount} tarea(s) pendiente(s) o en progreso`;
     card.onclick = () => selectProject(p.id);
 
     card.innerHTML = `
-      <div class="project-card-header">
+      <div class="project-card-row">
         <div class="card-title-group">
           <span class="card-icon">${p.icon}</span>
           <span class="card-name">${p.name}</span>
         </div>
-        <span class="card-percent">${p.progress_percent}%</span>
-      </div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" style="width: ${p.progress_percent}%;"></div>
-      </div>
-      <div class="project-card-footer">
-        <span>${p.category}</span>
-        <span>${p.completed_tasks}/${p.total_tasks} tareas</span>
+        <span class="card-pending-badge ${pendingCount > 0 ? 'has-pending' : 'no-pending'}">${pendingCount} pend.</span>
       </div>
     `;
     projectsListEl.appendChild(card);
@@ -675,6 +681,7 @@ function updateBannerProgress() {
     proj.total_tasks = total;
     proj.completed_tasks = completed;
     proj.progress_percent = pct;
+    renderProjectsList(projectSearchEl ? projectSearchEl.value.toLowerCase() : '');
   }
 }
 

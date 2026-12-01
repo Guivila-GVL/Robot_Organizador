@@ -392,7 +392,7 @@ body {
 }
 
 .sidebar-header {
-  padding: 1.25rem 1.25rem 0.75rem;
+  padding: 0.9rem 1rem 0.55rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -425,7 +425,7 @@ body {
 }
 
 .search-box {
-  padding: 0 1.25rem 0.75rem;
+  padding: 0 0.85rem 0.55rem;
 }
 
 .search-box input {
@@ -448,23 +448,22 @@ body {
 .projects-list {
   flex: 1;
   overflow-y: auto;
-  padding: 0 0.75rem 1rem;
+  padding: 0 0.65rem 0.65rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.28rem;
 }
 
 /* Project Card in Sidebar */
 .project-card {
-  padding: 0.75rem 0.85rem;
-  border-radius: 10px;
+  padding: 0.48rem 0.65rem;
+  border-radius: 8px;
   background: var(--bg-card);
   border: 1px solid transparent;
   cursor: pointer;
   transition: var(--transition-normal);
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  align-items: center;
 }
 
 .project-card:hover {
@@ -476,7 +475,16 @@ body {
 .project-card.active {
   background: var(--bg-card-active);
   border-color: var(--border-focus);
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.15);
+}
+
+.project-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .project-card-header {
@@ -488,17 +496,45 @@ body {
 .card-title-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .card-icon {
-  font-size: 1.1rem;
+  font-size: 0.98rem;
+  flex-shrink: 0;
 }
 
 .card-name {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-pending-badge {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.card-pending-badge.has-pending {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.card-pending-badge.no-pending {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .card-percent {
@@ -1569,71 +1605,99 @@ input:checked + .slider:before {
 }
 
 /* ==========================================================================
-   WATCHDOG QUOTA METER (MATCHING SIDEBAR PROJECT CARD TYPOGRAPHY)
+   WATCHDOG QUOTA METER (COMPACT SIDEBAR FOOTER)
    ========================================================================== */
 .sidebar-footer {
-  padding: 0.75rem 0.75rem !important;
+  padding: 0.5rem 0.65rem !important;
 }
 
 .agent-status-card {
-  padding: 0.75rem 0.85rem !important;
-  border-radius: 10px !important;
+  padding: 0.5rem 0.65rem !important;
+  border-radius: 8px !important;
   background: var(--bg-card) !important;
   flex-direction: column !important;
   align-items: stretch !important;
-  gap: 0.6rem !important;
+  gap: 0.35rem !important;
 }
 
 .agent-status-top {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.agent-pulse.working {
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+}
+
+.agent-pulse.error {
+  background: #f43f5e;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.85);
+}
+
+.agent-pulse.idle {
+  background: #94a3b8;
+  box-shadow: none;
+  animation: none;
+}
+
+.agent-info {
+  min-width: 0;
+  flex: 1;
 }
 
 .agent-title {
   font-family: var(--font-main) !important;
-  font-size: 0.86rem !important;
+  font-size: 0.75rem !important;
   font-weight: 600 !important;
   color: var(--text-white) !important;
+  line-height: 1.15;
 }
 
 .agent-state {
   font-family: var(--font-main) !important;
-  font-size: 0.7rem !important;
+  font-size: 0.65rem !important;
   color: var(--text-muted) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .quota-meter-box {
   border-top: 1px solid var(--border-subtle);
-  padding-top: 0.55rem;
+  padding-top: 0.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.25rem;
 }
 
 .quota-meter-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.4rem;
 }
 
 .quota-model-label {
   font-family: var(--font-main);
-  font-size: 0.86rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-white);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 195px;
+  max-width: 175px;
 }
 
 .quota-pct-badge {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 0.1rem 0.42rem;
-  border-radius: 6px;
+  padding: 0.05rem 0.35rem;
+  border-radius: 5px;
+  flex-shrink: 0;
 }
 
 .quota-pct-badge.quota-green {
@@ -1656,7 +1720,7 @@ input:checked + .slider:before {
 
 .quota-bar-bg {
   width: 100%;
-  height: 5px;
+  height: 3px;
   background: rgba(255, 255, 255, 0.06);
   border-radius: 3px;
   overflow: hidden;
@@ -1682,11 +1746,27 @@ input:checked + .slider:before {
 
 .quota-reset-row {
   font-family: var(--font-main);
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.quota-reset-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.btn-watchdog-motors {
+  padding: 0.12rem 0.42rem !important;
+  font-size: 0.65rem !important;
+  border-radius: 5px !important;
+  flex-shrink: 0;
+  line-height: 1.2;
 }
 
 

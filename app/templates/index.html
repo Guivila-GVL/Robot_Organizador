@@ -61,28 +61,25 @@
           <div class="agent-status-top">
             <div class="agent-pulse" id="watchdogPulse"></div>
             <div class="agent-info">
-              <span class="agent-title">Watchdog Antigravity</span>
+              <span class="agent-title">Watchdog</span>
               <span class="agent-state" id="watchdogState">Esperando órdenes</span>
             </div>
           </div>
 
           <div class="quota-meter-box">
             <div class="quota-meter-header">
-              <span class="quota-model-label" id="watchdogModel">Gemini</span>
+              <span class="quota-model-label" id="watchdogModel" title="Modelo activo">Gemini</span>
               <span class="quota-pct-badge quota-green" id="watchdogQuotaPct">100%</span>
             </div>
             <div class="quota-bar-bg">
               <div class="quota-bar-fill quota-green" id="watchdogQuotaBar" style="width: 100%;"></div>
             </div>
             <div class="quota-reset-row">
-              <span>⏳ <span id="watchdogResetTime">Calculando ciclo...</span></span>
+              <span class="quota-reset-text">⏳ <span id="watchdogResetTime">Calculando...</span></span>
+              <button type="button" class="btn btn-secondary btn-watchdog-motors" onclick="openModelsModal()" title="Ver motores y secuencia de respaldo">
+                🔀 Motores
+              </button>
             </div>
-            <div class="quota-mini-others" id="watchdogOtherModels">
-              <!-- Mini resumen de otros motores -->
-            </div>
-            <button type="button" class="btn btn-secondary btn-small" style="width:100%; margin-top:0.25rem; justify-content:center;" onclick="openModelsModal()">
-              🔀 Ver Motores & Secuencia
-            </button>
           </div>
         </div>
       </div>
