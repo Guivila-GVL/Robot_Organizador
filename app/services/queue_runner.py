@@ -219,9 +219,13 @@ def _run_single_task_with_model(task: Dict[str, Any], model_info: Dict[str, Any]
 
         # Solo es error de cuota si el proceso falló (rc != 0) Y la salida contiene indicadores reales de error de cuota
         is_quota_err = (rc != 0) and any(k in lower_out for k in QUOTA_KEYWORDS)
+        is_invalid_model = (rc != 0) and (
+            "invalid model selection" in lower_out or "not recognized as a known model" in lower_out
+        )
         return {
             "returncode": rc,
             "quota_error": is_quota_err,
+            "invalid_model": is_invalid_model,
             "output": full_output[-1200:] if full_output else ""
         }
     except Exception as e:
@@ -300,6 +304,10 @@ def _runner_loop() -> None:
                             )
                         except Exception:
                             pass
+                    continue
+
+                if res.get("invalid_model"):
+                    _log_event(f"⚠️ Motor {model_info['name']} retirado/inválido en agy CLI. Saltando automáticamente al siguiente motor...")
                     continue
 
                 if res.get("returncode") == 0:

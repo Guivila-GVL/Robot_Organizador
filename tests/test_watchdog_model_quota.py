@@ -76,10 +76,13 @@ class TestWatchdogModelQuota(unittest.TestCase):
 
     def test_sequence_cleans_obsolete_models(self):
         from app.services.watchdog_service import get_model_sequence
-        seq = get_model_sequence(["Gemini 3.5 Flash (High)", "Gemini 3.8 Flash (High)"])
-        # Debe haber reemplazado 3.5 Flash por 3.8 Flash y no tener duplicados
+        seq = get_model_sequence(["Gemini 3.5 Flash (High)", "Gemini 3.8 Flash (High)", "Gemini 4 Argon (Medium)"])
+        # Debe haber migrado los motores retirados (3.5/3.8 Flash y Argon) a los nuevos Gemini 4 activos sin duplicados
         self.assertNotIn("Gemini 3.5 Flash (High)", seq)
-        self.assertIn("Gemini 3.8 Flash (High)", seq)
+        self.assertNotIn("Gemini 3.8 Flash (High)", seq)
+        self.assertNotIn("Gemini 4 Argon (Medium)", seq)
+        self.assertIn("Gemini 4 Neon (High)", seq)
+        self.assertIn("Gemini 4 Carbon (Medium)", seq)
         self.assertEqual(len(seq), len(set(seq)))
 
     def test_quota_error_requires_nonzero_returncode(self):
@@ -98,22 +101,24 @@ class TestWatchdogModelQuota(unittest.TestCase):
 
     def test_canonical_model_name(self):
         from app.services.watchdog_service import canonical_model_name
-        self.assertEqual(canonical_model_name("Gemini 3.5 Flash (High)"), "Gemini 3.8 Flash (High)")
-        self.assertEqual(canonical_model_name("gemini-3.8-flash-high"), "Gemini 3.8 Flash (High)")
-        self.assertEqual(canonical_model_name("Gemini 3.8 Flash (High)"), "Gemini 3.8 Flash (High)")
-        self.assertEqual(canonical_model_name("gemini-4-argon-medium"), "Gemini 4 Argon (Medium)")
-        self.assertEqual(canonical_model_name("gemini-4-argon-high"), "Gemini 4 Argon (Medium)")
+        self.assertEqual(canonical_model_name("Gemini 3.5 Flash (High)"), "Gemini 4 Neon (High)")
+        self.assertEqual(canonical_model_name("gemini-3.8-flash-high"), "Gemini 4 Neon (High)")
+        self.assertEqual(canonical_model_name("Gemini 3.8 Flash (High)"), "Gemini 4 Neon (High)")
+        self.assertEqual(canonical_model_name("gemini-4-argon-medium"), "Gemini 4 Carbon (Medium)")
+        self.assertEqual(canonical_model_name("gemini-4-argon-high"), "Gemini 4 Carbon (Medium)")
+        self.assertEqual(canonical_model_name("gemini-4-neon-medium"), "Gemini 4 Neon (Medium)")
+        self.assertEqual(canonical_model_name("gemini-4-hydrogen-medium"), "Gemini 4 Hydrogen (Medium)")
         self.assertEqual(canonical_model_name("claude-sonnet-5-5-medium"), "Claude Sonnet 5.5 (Medium)")
         self.assertEqual(canonical_model_name("claude-opus-5-5-medium"), "Claude Opus 5.5 (Medium)")
-        self.assertEqual(canonical_model_name("gpt-oss-120b-medium"), "GPT-OSS 120B (Medium)")
-        self.assertEqual(canonical_model_name("gemini-3.8-flash-low"), "Gemini 3.8 Flash (Low)")
-        self.assertEqual(canonical_model_name("Gemini Flash Lite"), "Gemini 3.8 Flash (Low)")
+        self.assertEqual(canonical_model_name("gpt-oss-120b-medium"), "Gemini 4 Hydrogen (Medium)")
+        self.assertEqual(canonical_model_name("gemini-3.8-flash-low"), "Gemini 4 Hydrogen (Low)")
+        self.assertEqual(canonical_model_name("Gemini Flash Lite"), "Gemini 4 Hydrogen (Low)")
 
     def test_alias_exhausted_mapping(self):
         # Marcar agotado con alias 'Gemini 3.5 Flash (High)'
         from app.services.watchdog_service import _mark_model_exhausted, _clear_model_exhausted
         test_model_alias = "Gemini 3.5 Flash (High)"
-        canonical_target = "Gemini 3.8 Flash (High)"
+        canonical_target = "Gemini 4 Neon (High)"
 
         _clear_model_exhausted(canonical_target)
         now_u = datetime.now(timezone.utc)

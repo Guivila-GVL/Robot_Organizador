@@ -13,25 +13,30 @@ QUOTA_WINDOW_HOURS = 5
 
 # Catálogo oficial de motores verificados en Antigravity (`agy models`)
 DEFAULT_MODELS_INFO = {
-    "Gemini 3.8 Flash (High)": {
-        "cli_id": "gemini-3.8-flash-high",
-        "budget": 400,
-        "tier": "Gemini Flash High · Alta Capacidad"
-    },
-    "Gemini 3.8 Flash (Medium)": {
-        "cli_id": "gemini-3.8-flash-medium",
+    "Gemini 4 Neon (Medium)": {
+        "cli_id": "gemini-4-neon-medium",
         "budget": 450,
-        "tier": "Gemini Flash Med · Rápido y Alta Autonomía"
+        "tier": "Gemini 4 Neon Med · Rápido y Alta Autonomía"
     },
-    "Gemini 3.8 Flash (Low)": {
-        "cli_id": "gemini-3.8-flash-low",
-        "budget": 600,
-        "tier": "Flash Low · Última línea de autonomía"
+    "Gemini 4 Neon (High)": {
+        "cli_id": "gemini-4-neon-high",
+        "budget": 380,
+        "tier": "Gemini 4 Neon High · Alta Capacidad"
     },
-    "Gemini 4 Argon (Medium)": {
-        "cli_id": "gemini-4-argon-medium",
-        "budget": 180,
-        "tier": "Gemini Argon · Razonamiento Complejo"
+    "Gemini 4 Carbon (Medium)": {
+        "cli_id": "gemini-4-carbon-medium",
+        "budget": 300,
+        "tier": "Gemini 4 Carbon · Equilibrio y Razonamiento"
+    },
+    "Gemini 4 Hydrogen (Medium)": {
+        "cli_id": "gemini-4-hydrogen-medium",
+        "budget": 220,
+        "tier": "Gemini 4 Hydrogen · Razonamiento Complejo"
+    },
+    "Gemini 4 Hydrogen (Low)": {
+        "cli_id": "gemini-4-hydrogen-low",
+        "budget": 550,
+        "tier": "Gemini 4 Hydrogen Low · Última Línea de Autonomía"
     },
     "Claude Sonnet 5.5 (Medium)": {
         "cli_id": "claude-sonnet-5-5-medium",
@@ -42,45 +47,52 @@ DEFAULT_MODELS_INFO = {
         "cli_id": "claude-opus-5-5-medium",
         "budget": 100,
         "tier": "Claude Opus · Máxima Profundidad"
-    },
-    "GPT-OSS 120B (Medium)": {
-        "cli_id": "gpt-oss-120b-medium",
-        "budget": 250,
-        "tier": "GPT-OSS 120B · Respaldo Abierto"
     }
 }
 
 CLI_TO_CANONICAL_MODEL = {
-    "gemini-3.8-flash-high": "Gemini 3.8 Flash (High)",
-    "gemini-3.8-flash-medium": "Gemini 3.8 Flash (Medium)",
-    "gemini-3.8-flash-low": "Gemini 3.8 Flash (Low)",
-    "gemini-4-argon-medium": "Gemini 4 Argon (Medium)",
-    "gemini-4-argon-high": "Gemini 4 Argon (Medium)",
-    "gemini-4-argon-low": "Gemini 4 Argon (Medium)",
+    "gemini-4-neon-medium": "Gemini 4 Neon (Medium)",
+    "gemini-4-neon-low": "Gemini 4 Neon (Medium)",
+    "gemini-4-neon-high": "Gemini 4 Neon (High)",
+    "gemini-4-neon-xhigh": "Gemini 4 Neon (High)",
+    "gemini-4-carbon-medium": "Gemini 4 Carbon (Medium)",
+    "gemini-4-carbon-high": "Gemini 4 Carbon (Medium)",
+    "gemini-4-carbon-low": "Gemini 4 Carbon (Medium)",
+    "gemini-4-hydrogen-medium": "Gemini 4 Hydrogen (Medium)",
+    "gemini-4-hydrogen-high": "Gemini 4 Hydrogen (Medium)",
+    "gemini-4-hydrogen-xhigh": "Gemini 4 Hydrogen (Medium)",
+    "gemini-4-hydrogen-low": "Gemini 4 Hydrogen (Low)",
     "claude-sonnet-5-5-medium": "Claude Sonnet 5.5 (Medium)",
     "claude-sonnet-5-5-high": "Claude Sonnet 5.5 (Medium)",
     "claude-sonnet-5-5-low": "Claude Sonnet 5.5 (Medium)",
     "claude-opus-5-5-medium": "Claude Opus 5.5 (Medium)",
     "claude-opus-5-5-high": "Claude Opus 5.5 (Medium)",
     "claude-opus-5-5-low": "Claude Opus 5.5 (Medium)",
-    "gpt-oss-120b-medium": "GPT-OSS 120B (Medium)"
+    # Aliases de migración automática de motores retirados por agy CLI
+    "gemini-3.8-flash-high": "Gemini 4 Neon (High)",
+    "gemini-3.8-flash-medium": "Gemini 4 Neon (Medium)",
+    "gemini-3.8-flash-low": "Gemini 4 Hydrogen (Low)",
+    "gemini-4-argon-medium": "Gemini 4 Carbon (Medium)",
+    "gemini-4-argon-high": "Gemini 4 Carbon (Medium)",
+    "gemini-4-argon-low": "Gemini 4 Carbon (Medium)",
+    "gpt-oss-120b-medium": "Gemini 4 Hydrogen (Medium)"
 }
 
 DEFAULT_FALLBACK_SEQUENCE = [
-    "Gemini 3.8 Flash (High)",
-    "Gemini 3.8 Flash (Medium)",
     "Claude Sonnet 5.5 (Medium)",
-    "Gemini 4 Argon (Medium)",
+    "Gemini 4 Neon (Medium)",
+    "Gemini 4 Carbon (Medium)",
+    "Gemini 4 Hydrogen (Medium)",
     "Claude Opus 5.5 (Medium)",
-    "GPT-OSS 120B (Medium)",
-    "Gemini 3.8 Flash (Low)"
+    "Gemini 4 Neon (High)",
+    "Gemini 4 Hydrogen (Low)"
 ]
 
 
 def canonical_model_name(model_name: str) -> str:
-    """Normaliza cualquier identificador o variante de motor a su nombre canónico oficial."""
+    """Normaliza cualquier identificador o variante de motor a su nombre canónico oficial activo en agy."""
     if not model_name:
-        return "Gemini 3.8 Flash (High)"
+        return "Gemini 4 Neon (Medium)"
     raw = model_name.strip()
     lower = raw.lower()
 
@@ -89,22 +101,26 @@ def canonical_model_name(model_name: str) -> str:
     if raw in DEFAULT_MODELS_INFO:
         return raw
 
-    if "argon" in lower:
-        return "Gemini 4 Argon (Medium)"
     if "opus" in lower:
         return "Claude Opus 5.5 (Medium)"
     if "sonnet" in lower:
         return "Claude Sonnet 5.5 (Medium)"
-    if "gpt" in lower:
-        return "GPT-OSS 120B (Medium)"
+    if "neon" in lower:
+        if "high" in lower or "xhigh" in lower:
+            return "Gemini 4 Neon (High)"
+        return "Gemini 4 Neon (Medium)"
+    if "carbon" in lower or "argon" in lower:
+        return "Gemini 4 Carbon (Medium)"
+    if "hydrogen" in lower or "gpt" in lower:
+        if "low" in lower:
+            return "Gemini 4 Hydrogen (Low)"
+        return "Gemini 4 Hydrogen (Medium)"
     if "low" in lower or "lite" in lower:
-        return "Gemini 3.8 Flash (Low)"
+        return "Gemini 4 Hydrogen (Low)"
     if "high" in lower:
-        return "Gemini 3.8 Flash (High)"
+        return "Gemini 4 Neon (High)"
     if "flash" in lower:
-        if "medium" in lower or "med" in lower:
-            return "Gemini 3.8 Flash (Medium)"
-        return "Gemini 3.8 Flash (High)"
+        return "Gemini 4 Neon (Medium)"
 
     return raw
 
@@ -144,7 +160,7 @@ def get_cli_id_for_model(model_name: str) -> str:
     c_name = canonical_model_name(model_name)
     if c_name in DEFAULT_MODELS_INFO:
         return DEFAULT_MODELS_INFO[c_name]["cli_id"]
-    return "gemini-3.8-flash-high"
+    return "gemini-4-neon-medium"
 
 
 _last_alerted_quota_key: Optional[str] = None
