@@ -82,10 +82,13 @@ def test_changes_endpoint_links_diff_and_ui():
 
     html = c.get("/").text
     assert "openProjectChangesModal()" in html and 'id="changesModal"' in html
+    assert 'id="changesFilterBar"' in html and "setChangesFilter('pending')" in html
     js = c.get("/static/js/app.js").text
     assert "openProjectChangesModal" in js
     assert "toggleChangeDetail" in js
     assert "confirmProjectChange" in js
+    assert "setChangesFilter" in js
+    assert "_buildClientChangeOutcome" in js
     assert "Solución implementada" in js
     assert "Qué se debería ver" in js
     assert "_renderColorizedDiff" in js
@@ -115,3 +118,18 @@ def test_build_change_outcome_explicit_and_fallback():
     )
     assert fallback["solution_summary"] == "Actualizado el modal de cambios"
     assert "interfaz web" in fallback["expected_behavior"]
+
+    single_line = build_change_outcome(
+        {
+            "title": "Filtro y confirmación",
+            "milestone_result": (
+                "Solución implementada: Añadido filtro de pendientes y botón de confirmación. "
+                "Qué se debería ver y cómo debería quedar: En Seguimiento de Cambios aparecen los bloques de solución y qué se debería ver. "
+                "Validación: 4 tests pasando."
+            ),
+            "validation": "Verificar que 'Filtro y confirmación' funciona correctamente y cumple con el objetivo descrito.",
+        }
+    )
+    assert single_line["solution_summary"] == "Añadido filtro de pendientes y botón de confirmación"
+    assert "En Seguimiento de Cambios aparecen" in single_line["expected_behavior"]
+    assert "Validación:" not in single_line["expected_behavior"]

@@ -1,0 +1,24 @@
+{
+  "name": "JARVIS Móvil · Mando a Distancia",
+  "short_name": "JARVIS Móvil",
+  "description": "Versión móvil PWA para crear tareas con IA, gestionar la cola global y seguir el progreso en vivo.",
+  "start_url": "/mobile",
+  "scope": "/mobile",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/robot_icon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

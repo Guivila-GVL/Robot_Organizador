@@ -7,7 +7,7 @@ from datetime import datetime
 def main():
     parser = argparse.ArgumentParser(description="Headless Uvicorn Runner for pythonw.exe")
     parser.add_argument("--app", default="app.main:app", help="ASGI app import string")
-    parser.add_argument("--host", default="127.0.0.1", help="Bind host")
+    parser.add_argument("--host", default="0.0.0.0", help="Bind host")
     parser.add_argument("--port", type=int, default=8002, help="Bind port")
     parser.add_argument("--cwd", default=None, help="Working directory")
     parser.add_argument("--log", default=None, help="Log file path")

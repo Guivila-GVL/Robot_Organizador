@@ -48,7 +48,7 @@ def main():
     # 1. Asegurar que el Robot de Gestión (:8002) esté corriendo en modo oculto (pythonw.exe)
     if not is_port_open(PORT):
         start_hidden_process(
-            [PYTHONW_EXE, RUNNER_SCRIPT, "--app", "app.main:app", "--host", "127.0.0.1", "--port", str(PORT)],
+            [PYTHONW_EXE, RUNNER_SCRIPT, "--app", "app.main:app", "--host", "0.0.0.0", "--port", str(PORT)],
             WORKSPACE_DIR
         )
         for _ in range(40):

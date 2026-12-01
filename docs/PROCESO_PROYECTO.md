@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 01/12/2026 17:40. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 01/12/2026 18:17. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables.
@@ -32,3 +32,8 @@
 - **Descripción:** Muestra el historial de cambios implementados por proyecto priorizando el resultado técnico (`solution_summary`) y qué se debería ver / cómo debería quedar (`expected_behavior`) para confirmación directa del usuario (`POST /api/projects/{id}/changes/{task_id}/confirm`), junto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`), dejando la petición original colapsada como referencia secundaria. Persiste `commit_hash`, `commit_url`, `user_confirmed` y `user_confirmed_at` en SQLite.
 - **Programas / Archivos:** `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
 - **Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
+
+## Paso 7: Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale
+- **Descripción:** Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como PWA (`/mobile`) con 3 pestañas (`Crear` con IA y desglose, `Cola` con reordenación y lanzamiento, y `Avance` en vivo con Watchdog e historial) y auto-refresco inteligente cada 4 segundos.
+- **Programas / Archivos:** `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json`
+- **Skills utilizadas:** `03_Gestion_Proyecto`

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JARVIS Móvil">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/favicon.svg">
+  <link rel="manifest" href="/static/manifest-mobile.json">
+  <title>JARVIS Móvil · Mando a Distancia</title>
+  <link rel="stylesheet" href="/static/css/mobile.css?v={{ v }}">
+</head>
+<body>
+  <!-- Header -->
+  <header class="m-header">
+    <div class="m-brand">
+      <img src="/static/favicon.svg" alt="JARVIS" width="26" height="26" class="m-logo">
+      <div>
+        <h1 class="m-title">JARVIS Móvil</h1>
+        <span class="m-subtitle" id="m-subtitle">Mando a distancia</span>
+      </div>
+    </div>
+    <div class="m-header-actions">
+      <span class="m-conn-badge online" id="m-conn-badge">
+        <span class="m-dot"></span>
+        <span id="m-conn-text">En línea</span>
+      </span>
+      <a href="/" class="m-desktop-link" title="Abrir vista escritorio" aria-label="Vista escritorio">🖥️</a>
+    </div>
+  </header>
+
+  <!-- Sticky Active Task & Queue Controls -->
+  <section class="m-live-banner" aria-label="Tarea en curso">
+    <div class="m-live-top">
+      <div class="m-live-title-row">
+        <span class="m-live-tag" id="m-live-tag">EN ESPERA</span>
+        <span class="m-live-pct" id="m-live-pct">0%</span>
+      </div>
+      <div class="m-live-task-name" id="m-live-task-name">Sin tarea activa en ejecución</div>
+      <div class="m-progress-track">
+        <div class="m-progress-fill" id="m-live-bar" style="width: 0%"></div>
+      </div>
+      <div class="m-live-step" id="m-live-step">Pulsa «Avanzar» para iniciar la cola global.</div>
+    </div>
+    <div class="m-controls-row">
+      <button type="button" class="m-btn m-btn-primary" id="btn-advance">▶ Avanzar</button>
+      <button type="button" class="m-btn m-btn-warn" id="btn-pause">⏸ Pausar</button>
+      <button type="button" class="m-btn m-btn-danger" id="btn-stop">⏹ Detener</button>
+    </div>
+  </section>
+
+  <!-- Toast feedback -->
+  <div class="m-toast hidden" id="m-toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Content Area -->
+  <main class="m-main">
+    <!-- TAB 1: CREAR -->
+    <section class="m-tab-panel active" id="panel-create" role="tabpanel">
+      <div class="m-card">
+        <h2 class="m-card-title">➕ Nueva Tarea con IA</h2>
+
+        <label class="m-label" for="m-project-select">Proyecto</label>
+        <select id="m-project-select" class="m-select">
+          <option value="">Cargando proyectos...</option>
+        </select>
+
+        <label class="m-label" for="m-task-prompt">Idea o instrucción (puedes dictar con el micrófono del teclado)</label>
+        <textarea id="m-task-prompt" class="m-textarea" rows="5" placeholder="Ej: Añadir filtro por fecha en el informe mensual y validarlo con pruebas..."></textarea>
+
+        <div class="m-toggles">
+          <label class="m-toggle-row">
+            <input type="checkbox" id="m-toggle-decompose" checked>
+            <span>Desglosar con IA si es compleja</span>
+          </label>
+          <label class="m-toggle-row">
+            <input type="checkbox" id="m-toggle-autolaunch" checked>
+            <span>Lanzar directo a la Cola Global</span>
+          </label>
+        </div>
+
+        <button type="button" class="m-btn m-btn-ai m-btn-block" id="btn-smart-create">
+          ✨ Crear con IA
+        </button>
+      </div>
+
+      <!-- Decomposition Preview Card -->
+      <div class="m-card hidden" id="m-decompose-preview">
+        <h3 class="m-card-title">🧩 Subtareas propuestas</h3>
+        <p class="m-muted" id="m-decompose-reason"></p>
+        <ul class="m-subtask-list" id="m-subtask-list"></ul>
+        <div class="m-actions-split">
+          <button type="button" class="m-btn m-btn-primary" id="btn-confirm-decompose">✅ Crear subtareas</button>
+          <button type="button" class="m-btn m-btn-ghost" id="btn-create-single">Crear como 1 tarea</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COLA -->
+    <section class="m-tab-panel" id="panel-queue" role="tabpanel">
+      <div class="m-section-head">
+        <h2 class="m-card-title">📋 Cola Global (<span id="m-queue-count">0</span>)</h2>
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-refresh-queue">🔄</button>
+      </div>
+      <div id="m-queue-list" class="m-queue-list">
+        <div class="m-empty">Cargando cola...</div>
+      </div>
+
+      <div class="m-section-head m-mt">
+        <h3 class="m-card-title">⏳ Pendientes del proyecto</h3>
+      </div>
+      <div id="m-pending-list" class="m-queue-list">
+        <div class="m-empty">Selecciona un proyecto en Crear para ver pendientes.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AVANCE -->
+    <section class="m-tab-panel" id="panel-progress" role="tabpanel">
+      <div class="m-card">
+        <h2 class="m-card-title">📊 Progreso en Vivo</h2>
+        <div class="m-milestones" id="m-milestones">
+          <div class="m-ms-step" data-stage="plan">
+            <span class="m-ms-pct">20%</span>
+            <span class="m-ms-label">Plan</span>
+          </div>
+          <div class="m-ms-step" data-stage="development">
+            <span class="m-ms-pct">50%</span>
+            <span class="m-ms-label">Desarrollo</span>
+          </div>
+          <div class="m-ms-step" data-stage="validation">
+            <span class="m-ms-pct">80%</span>
+            <span class="m-ms-label">Validación</span>
+          </div>
+          <div class="m-ms-step" data-stage="completed">
+            <span class="m-ms-pct">100%</span>
+            <span class="m-ms-label">Cierre</span>
+          </div>
+        </div>
+        <div class="m-detail-box" id="m-runner-log">Sin actividad reciente.</div>
+      </div>
+
+      <div class="m-card">
+        <div class="m-section-head">
+          <h3 class="m-card-title">🤖 Motores & Cuota IA</h3>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-refresh-watchdog">🔄</button>
+        </div>
+        <div id="m-models-list" class="m-models-list">
+          <div class="m-empty">Cargando estado de motores...</div>
+        </div>
+      </div>
+
+      <div class="m-card">
+        <h3 class="m-card-title">✅ Historial Reciente</h3>
+        <div id="m-history-list" class="m-history-list">
+          <div class="m-empty">Sin ejecuciones recientes en esta sesión.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="m-bottom-nav" role="tablist" aria-label="Navegación móvil">
+    <button type="button" class="m-nav-btn active" data-tab="create" role="tab" aria-selected="true">
+      <span class="m-nav-icon">➕</span>
+      <span class="m-nav-label">Crear</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="queue" role="tab" aria-selected="false">
+      <span class="m-nav-icon">📋</span>
+      <span class="m-nav-label">Cola</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="progress" role="tab" aria-selected="false">
+      <span class="m-nav-icon">📊</span>
+      <span class="m-nav-label">Avance</span>
+    </button>
+  </nav>
+
+  <script src="/static/js/mobile.js?v={{ v }}"></script>
+</body>
+</html>

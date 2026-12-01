@@ -3165,7 +3165,7 @@ window.toggleChangeDetail = toggleChangeDetail;
 
 function _buildClientChangeOutcome(t, summary) {
   const clean = String(summary || '').split(/\n\s*📋\s*<b>Protocolo Verificado/i)[0].trim();
-  const solMatch = clean.match(/(?:^|\n|\.\s+)(?:soluci[oó]n\s+implementada|lo\s+que\s+se\s+ha\s+implementado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:qu[eé]\s+se\s+deber[ií]a\s+ver|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado|validaci[oó]n|pruebas)\s*:|$))/is);
+  const solMatch = clean.match(/(?:^|\n|\.\s+)(?:soluci[oó]n\s+implementada|lo\s+que\s+se\s+ha\s+implementado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:qu[eé]\s+se\s+deber[ií]a\s+ver(?:\s+y\s+c[oó]mo\s+deber[ií]a\s+quedar)?|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado|validaci[oó]n|pruebas)\s*:|$))/is);
   const expMatch = clean.match(/(?:^|\n|\.\s+)(?:qu[eé]\s+se\s+deber[ií]a\s+ver(?:\s+y\s+c[oó]mo\s+deber[ií]a\s+quedar)?|c[oó]mo\s+deber[ií]a\s+quedar|resultado\s+esperado)\s*:\s*(.+?)(?=(?:(?:\n|\.\s+)\s*(?:validaci[oó]n|pruebas|soluci[oó]n\s+implementada)\s*:|$))/is);
   const solutionSummary = (solMatch && solMatch[1].trim()) || clean || 'Tarea completada según el protocolo técnico del proyecto.';
   const rawVal = String(t.validation || t.milestone_description || '').trim();

@@ -68,7 +68,7 @@ def main():
     # 2. Arrancar Robot de Gestión de Proyectos (:8002) en segundo plano oculto (pythonw.exe)
     if not is_port_open(8002):
         start_hidden_process(
-            [PYTHONW_EXE, RUNNER_SCRIPT, "--app", "app.main:app", "--host", "127.0.0.1", "--port", "8002"],
+            [PYTHONW_EXE, RUNNER_SCRIPT, "--app", "app.main:app", "--host", "0.0.0.0", "--port", "8002"],
             ROBOT_DIR
         )
         wait_for_port(8002, timeout_s=10.0)

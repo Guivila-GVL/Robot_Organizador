@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 18:17:46] ✅ ESTRATEGIA_VERSION_MOVIL
+
+- **ID Tarea:** `272`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se han ejecutado las Fases 1, 2 y 3 de docs/ESTRATEGIA_VERSION_MOVIL.md: (1) configurado --host 0.0.0.0 en arranque_unificado_pc.py, lanzador_escritorio.py y run_uvicorn_hidden.py para acceso LAN/Tailscale; (2) añadida la ruta GET /mobile en app/main.py con vista mobile-first en app/templates/mobile.html, app/static/css/mobile.css y app/static/js/mobile.js (barra fija de tarea en curso y botones Avanzar/Pausar/Detener, 3 pestañas Crear con IA y desglose / Cola Global / Avance y Watchdog, y auto-refresco inteligente cada 4s); (3) creado app/static/manifest-mobile.json y metaetiquetas PWA iOS/Android. Qué se debería ver y cómo debería quedar: Al abrir /mobile desde el navegador o móvil (o tras reiniciar el lanzador para activar 0.0.0.0 por Tailscale), debe verse la interfaz oscura optimizada para pulgar con 3 pestañas e instalable como app JARVIS Móvil. Validación: Ejecutado pytest tests/test_mobile_version.py tests/test_mobile_strategy_doc.py con 6/6 pruebas superadas.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 18:14:39] ✅ Ver y cómo se debería
 
 - **ID Tarea:** `271`

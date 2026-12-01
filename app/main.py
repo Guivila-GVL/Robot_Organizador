@@ -206,6 +206,14 @@ async def read_root(request: Request):
         "v": int(datetime.now().timestamp())
     })
 
+
+@app.get("/mobile", response_class=HTMLResponse)
+async def read_mobile(request: Request):
+    return templates.TemplateResponse("mobile.html", {
+        "request": request,
+        "v": int(datetime.now().timestamp())
+    })
+
 @app.get("/api/projects")
 async def get_projects():
     conn = get_db_connection()
