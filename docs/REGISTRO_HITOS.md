@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 16:41:27] ✅ Ahí podemos añadir una que sea un seguimiento de cambios o algo así,
+
+- **ID Tarea:** `246`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Añadido item Seguimiento de Cambios en tarjeta JARVIS: endpoint GET /api/projects/{id}/changes (tareas completadas, resumen/impacto, duración, comentarios), modal en index.html y openProjectChangesModal en app.js. Verificado con pytest (tests/test_project_changes.py), llamadas reales a proyectos y node --check. El servidor 8002 requiere reinicio manual para ver el endpoint.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [27/11/2026 14:03:52] ✅ Es posible cambiarlo y que se vea lo más nuevo arriba, y que funcione
 
 - **ID Tarea:** `218`

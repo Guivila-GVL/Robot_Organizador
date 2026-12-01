@@ -1,13 +1,13 @@
-# Arquitectura del Proceso — Robot de Gestión de Proyectos
+# Arquitectura del Proceso — Proyecto Robot Gestion
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 27/11/2026 14:05 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 39/39 tareas.
+> **Última revisión:** 01/12/2026 16:42 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 40/41 tareas.
 
 ## Esquema Visual del Proceso
 
 ```mermaid
 flowchart TD
-    START(["🚀 Inicio · Robot de Gestión de Proyectos"])
+    START(["🚀 Inicio · Proyecto Robot Gestion"])
     P1["Paso 1: Escaneo multi-proyecto y gestión de backlog — [03_Gestion_Proyecto]"]
     START --> P1
     P2["Paso 2: Cola Global y control de avance (20/50/80/100%) — [03_Gestion_Proyecto]"]

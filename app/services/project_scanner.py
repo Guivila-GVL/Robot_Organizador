@@ -49,7 +49,7 @@ DEFAULT_PROTOCOL_ITEMS = [
 DEFAULT_PROJECTS = [
     {
         "id": "gestion_proyectos",
-        "name": "Robot de Gestión de Proyectos",
+        "name": "Proyecto Robot Gestion",
         "folder_name": "2026_Proyecto_RobotOrganizador",
         "category": "Orquestación General",
         "icon": "🤖",
@@ -153,7 +153,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "videos",
-        "name": "VideoStudio AI",
+        "name": "Proyecto Videos",
         "folder_name": "2026_Proyecto_Videos",
         "category": "Producción Audiovisual",
         "icon": "🎬",
@@ -253,7 +253,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "comentarista",
-        "name": "Comentarista X",
+        "name": "Proyecto Comentarista",
         "folder_name": "2026_Proyecto_Comentarista",
         "category": "Redes & Contenido",
         "icon": "✍️",
@@ -343,7 +343,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "energia_graficos",
-        "name": "Energía & Gráficos ESIOS",
+        "name": "Proyecto Energia",
         "folder_name": "2026_Proyecto_Energia_Graficos",
         "category": "Datos & Automatización",
         "icon": "⚡",
@@ -422,7 +422,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "certificado_humano",
-        "name": "Certificado Humano",
+        "name": "Proyecto Certificado Humano",
         "folder_name": "2026_Proyecto_Certificado_Humano",
         "category": "Plataforma Web",
         "icon": "🏅",
@@ -546,7 +546,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "gestion_skills",
-        "name": "Gestor de Skills",
+        "name": "Proyecto Gestor de Skills",
         "folder_name": "2026_Proyecto_Gestion_Skills",
         "category": "Utilidades & IA",
         "icon": "🧠",
@@ -577,6 +577,30 @@ DEFAULT_PROJECTS = [
                 "milestone_description": "Aplicación web validada en puerto 8005 con tests unitarios y pruebas reales.",
                 "milestone_result": "Servidor operativo en http://127.0.0.1:8005 y 3/3 tests superados.",
                 "completed_at": "2026-11-27T10:10:00"
+            }
+        ]
+    },
+    {
+        "id": "reactor",
+        "name": "Proyecto Reactor",
+        "folder_name": "2026_Proyecto_Reactor",
+        "category": "Ingeniería Nuclear & Diseño",
+        "icon": "⚛️",
+        "color": "#f59e0b",
+        "port": None,
+        "url": None,
+        "order_index": 7,
+        "description": "Diseño conceptual, ingeniería y modelado técnico de un reactor nuclear reproductor rápido (FBR) de nueva generación",
+        "tasks": [
+            {
+                "title": "Creación de estructura base, Git, OneNote y NotebookLM del Proyecto Reactor",
+                "description": "Inicializar la carpeta 2026_Proyecto_Reactor con estructura estándar (/docs, /diseno, /calculos, /validacion, /tests), repositorio GitHub, sección en OneNote, cuaderno en NotebookLM y alta en el Gestor de Proyectos.",
+                "priority": "alta",
+                "status": "in_progress",
+                "milestone_type": "file_exists",
+                "milestone_target": "docs/PROCESO_PROYECTO.md",
+                "milestone_description": "Carpeta 2026_Proyecto_Reactor creada con docs estándar, Git conectado a GitHub, OneNote y NotebookLM sincronizados.",
+                "milestone_result": ""
             }
         ]
     }

@@ -182,6 +182,13 @@
               <span>01_Skills gestionado por JARVIS</span>
             </div>
           </div>
+          <div class="protocol-item" id="protocolChangesItem" onclick="openProjectChangesModal()" title="Ver resumen de los últimos cambios implementados en este proyecto">
+            <span class="protocol-item-icon">📈</span>
+            <div class="protocol-item-text">
+              <strong>Seguimiento de Cambios</strong>
+              <span>Últimos cambios e impacto</span>
+            </div>
+          </div>
           <div class="protocol-item" onclick="openProjectResource('validation')" title="Validación técnica de tareas y protocolo de 6 pasos">
             <span class="protocol-item-icon">🧪</span>
             <div class="protocol-item-text">
@@ -762,6 +769,25 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModal('architectureModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Seguimiento de Cambios -->
+  <div class="modal-overlay" id="changesModal">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 900px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="changesModalTitle">📈 Seguimiento de Cambios</h3>
+          <small id="changesModalMeta" style="color: var(--text-muted); font-size: 0.78rem;">Cargando...</small>
+        </div>
+        <button class="modal-close" onclick="closeModal('changesModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+        <div id="changesList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('changesModal')">Cerrar</button>
       </div>
     </div>
   </div>

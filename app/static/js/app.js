@@ -2968,6 +2968,46 @@ async function openProjectArchitectureModal(refresh = false) {
 }
 window.openProjectArchitectureModal = openProjectArchitectureModal;
 
+async function openProjectChangesModal() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const modal = document.getElementById('changesModal');
+  const list = document.getElementById('changesList');
+  const meta = document.getElementById('changesModalMeta');
+  const proj = (state.projects || []).find(p => p.id === projId);
+  document.getElementById('changesModalTitle').textContent = '📈 Seguimiento de Cambios · ' + (proj ? (proj.name || projId) : projId);
+  list.innerHTML = '<span style="color:var(--text-muted)">Cargando cambios...</span>';
+  meta.textContent = 'Cargando...';
+  modal.classList.add('open');
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/changes?limit=30`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    meta.textContent = `${data.total} cambios implementados (más recientes primero)`;
+    if (!data.changes.length) {
+      list.innerHTML = '<p style="color:var(--text-muted)">Aún no hay tareas completadas en este proyecto.</p>';
+      return;
+    }
+    list.innerHTML = data.changes.map(c => {
+      const dur = c.duration_min == null ? '' : (c.duration_min >= 60 ? `${Math.floor(c.duration_min / 60)}h ${c.duration_min % 60}m` : `${c.duration_min} min`);
+      const summary = c.summary ? escapeHtml(c.summary) : '<em>Sin resumen registrado</em>';
+      const img = c.result_image_url ? `<div style="margin-top:.5rem"><img src="${escapeHtml(c.result_image_url)}" style="max-width:100%;border-radius:8px"></div>` : '';
+      const comments = c.comments.length ? `<details style="margin-top:.5rem"><summary style="cursor:pointer;font-size:.78rem">💬 ${c.comments_count} comentarios</summary>${c.comments.map(m => `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>${escapeHtml(m.author || '')}</b>: ${escapeHtml(m.text || '')}</div>`).join('')}</details>` : '';
+      return `<div class="change-item" style="background:rgba(15,23,42,.5);border:1px solid var(--border-subtle);border-radius:10px;padding:.75rem .9rem;margin-bottom:.65rem">
+        <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+          <strong>#${c.id} · ${escapeHtml(c.title)}</strong>
+          <small style="color:var(--text-muted)">✅ ${c.completed_at ? formatDate(c.completed_at) : ''}${dur ? ' · ⏱ ' + dur : ''}</small>
+        </div>
+        <div style="font-size:.8rem;margin-top:.4rem;white-space:pre-wrap"><b>Impacto / resultado:</b> ${summary}</div>
+        ${c.validation ? `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>Validación:</b> ${escapeHtml(c.validation)}</div>` : ''}
+        ${img}${comments}
+      </div>`;
+    }).join('');
+  } catch (e) {
+    list.innerHTML = `<span style="color:#f87171">Error cargando cambios: ${escapeHtml(String(e.message || e))}</span>`;
+  }
+}
+window.openProjectChangesModal = openProjectChangesModal;
+
 // Close modals when clicking outside modal-dialog or on Escape key
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', (e) => {

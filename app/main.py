@@ -343,6 +343,53 @@ async def get_project_architecture_image(project_id: str):
         return FileResponse(newest_img)
     raise HTTPException(status_code=404, detail="No hay imagen de arquitectura en /docs")
 
+@app.get("/api/projects/{project_id}/changes")
+async def get_project_changes(project_id: str, limit: int = 30):
+    """Seguimiento de cambios: últimas tareas completadas del proyecto con su impacto/resultado."""
+    limit = max(1, min(int(limit), 200))
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """SELECT * FROM tasks WHERE project_id = ? AND status = 'completed'
+               ORDER BY COALESCE(completed_at, created_at) DESC, id DESC LIMIT ?""",
+            (project_id, limit),
+        )
+        rows = cursor.fetchall()
+        changes = []
+        for r in rows:
+            t = dict(r)
+            cursor.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY id ASC", (t["id"],))
+            comments = [dict(c) for c in cursor.fetchall()]
+            summary = (t.get("milestone_result") or "").strip()
+            if not summary and comments:
+                summary = (comments[-1].get("text") or "").strip()
+            duration_min = None
+            try:
+                start = t.get("launched_at") or t.get("created_at")
+                if start and t.get("completed_at"):
+                    delta = datetime.fromisoformat(t["completed_at"]) - datetime.fromisoformat(start)
+                    duration_min = max(0, int(delta.total_seconds() // 60))
+            except Exception:
+                pass
+            changes.append({
+                "id": t["id"],
+                "title": t["title"],
+                "description": t.get("description") or "",
+                "validation": t.get("validation") or t.get("milestone_description") or "",
+                "summary": summary,
+                "result_image_url": t.get("result_image_url") or "",
+                "priority": t.get("priority"),
+                "created_at": t.get("created_at"),
+                "completed_at": t.get("completed_at"),
+                "duration_min": duration_min,
+                "comments_count": len(comments),
+                "comments": comments,
+            })
+        return {"project_id": project_id, "total": len(changes), "changes": changes}
+    finally:
+        conn.close()
+
 @app.get("/api/projects/{project_id}/tasks")
 async def get_project_tasks(project_id: str):
     conn = get_db_connection()
