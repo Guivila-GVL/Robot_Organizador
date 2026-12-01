@@ -2979,9 +2979,48 @@ async function openProjectChangesModal() {
   meta.textContent = 'Cargando...';
   modal.classList.add('open');
   try {
+    let data = null;
     const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/changes?limit=30`);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    if (res.ok) {
+      data = await res.json();
+    } else if (res.status === 404) {
+      // Fallback automático si el servidor :8002 lleva en marcha desde antes de añadir /changes
+      const tRes = await fetch(`/api/projects/${encodeURIComponent(projId)}/tasks`);
+      if (!tRes.ok) throw new Error('HTTP ' + tRes.status);
+      const allTasks = await tRes.json();
+      const completed = (Array.isArray(allTasks) ? allTasks : (allTasks.tasks || []))
+        .filter(t => t.status === 'completed')
+        .sort((a, b) => String(b.completed_at || b.created_at || '').localeCompare(String(a.completed_at || a.created_at || '')) || (b.id - a.id))
+        .slice(0, 30)
+        .map(t => {
+          const comments = Array.isArray(t.comments) ? t.comments : [];
+          let summary = (t.milestone_result || '').trim();
+          if (!summary && comments.length) summary = (comments[comments.length - 1].text || '').trim();
+          let duration_min = null;
+          const start = t.launched_at || t.created_at;
+          if (start && t.completed_at) {
+            const ms = new Date(t.completed_at) - new Date(start);
+            if (!Number.isNaN(ms) && ms >= 0) duration_min = Math.floor(ms / 60000);
+          }
+          return {
+            id: t.id,
+            title: t.title,
+            description: t.description || '',
+            validation: t.validation || t.milestone_description || '',
+            summary,
+            result_image_url: t.result_image_url || '',
+            priority: t.priority,
+            created_at: t.created_at,
+            completed_at: t.completed_at,
+            duration_min,
+            comments_count: comments.length,
+            comments,
+          };
+        });
+      data = { project_id: projId, total: completed.length, changes: completed };
+    } else {
+      throw new Error('HTTP ' + res.status);
+    }
     meta.textContent = `${data.total} cambios implementados (más recientes primero)`;
     if (!data.changes.length) {
       list.innerHTML = '<p style="color:var(--text-muted)">Aún no hay tareas completadas en este proyecto.</p>';
