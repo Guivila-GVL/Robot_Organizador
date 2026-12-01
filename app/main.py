@@ -44,6 +44,12 @@ from app.services.queue_runner import (
     get_runner_status
 )
 from app.services.activity_logger import log_activity
+from app.services.change_tracker import (
+    get_recent_git_commits,
+    match_task_to_commit,
+    build_change_links,
+    get_commit_diff_detail,
+)
 
 
 class _QuietPollingAccessFilter(logging.Filter):
@@ -345,11 +351,19 @@ async def get_project_architecture_image(project_id: str):
 
 @app.get("/api/projects/{project_id}/changes")
 async def get_project_changes(project_id: str, limit: int = 30):
-    """Seguimiento de cambios: últimas tareas completadas del proyecto con su impacto/resultado."""
+    """Seguimiento de cambios: últimas tareas completadas con enlaces a GitHub, OneNote, Docs y detalle de commit."""
     limit = max(1, min(int(limit), 200))
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
+        cursor.execute("SELECT id, name, folder_path, onenote_url FROM projects WHERE id = ?", (project_id,))
+        proj_row = cursor.fetchone()
+        folder_path = proj_row["folder_path"] if proj_row else None
+        onenote_url = (proj_row["onenote_url"] if (proj_row and "onenote_url" in proj_row.keys()) else None)
+        git_url = _extract_git_remote_url(folder_path) if folder_path else None
+        commits = get_recent_git_commits(folder_path, max_count=200) if folder_path else []
+        project_links = build_change_links(git_url, onenote_url, None)
+
         cursor.execute(
             """SELECT * FROM tasks WHERE project_id = ? AND status = 'completed'
                ORDER BY COALESCE(completed_at, created_at) DESC, id DESC LIMIT ?""",
@@ -372,6 +386,12 @@ async def get_project_changes(project_id: str, limit: int = 30):
                     duration_min = max(0, int(delta.total_seconds() // 60))
             except Exception:
                 pass
+
+            matched_commit = match_task_to_commit(t, commits)
+            commit_hash = (matched_commit.get("hash") if matched_commit else (t.get("commit_hash") or "")) or ""
+            links = build_change_links(git_url, onenote_url, commit_hash)
+            commit_url = (t.get("commit_url") or "").strip() or links["commit_url"]
+
             changes.append({
                 "id": t["id"],
                 "title": t["title"],
@@ -385,8 +405,87 @@ async def get_project_changes(project_id: str, limit: int = 30):
                 "duration_min": duration_min,
                 "comments_count": len(comments),
                 "comments": comments,
+                "commit_hash": commit_hash or None,
+                "commit_short": (matched_commit.get("short_hash") if matched_commit else (commit_hash[:7] if commit_hash else None)),
+                "commit_subject": matched_commit.get("subject") if matched_commit else None,
+                "commit_date": matched_commit.get("date") if matched_commit else None,
+                "commit_url": commit_url,
+                "commits_url": links["commits_url"],
+                "docs_hitos_url": links["docs_hitos_url"],
+                "onenote_url": links["onenote_url"],
+                "files_changed": matched_commit.get("files_changed", 0) if matched_commit else 0,
+                "insertions": matched_commit.get("insertions", 0) if matched_commit else 0,
+                "deletions": matched_commit.get("deletions", 0) if matched_commit else 0,
+                "files": (matched_commit.get("files") or [])[:15] if matched_commit else [],
             })
-        return {"project_id": project_id, "total": len(changes), "changes": changes}
+        return {
+            "project_id": project_id,
+            "git_url": project_links["git_url"],
+            "commits_url": project_links["commits_url"],
+            "docs_hitos_url": project_links["docs_hitos_url"],
+            "onenote_url": project_links["onenote_url"],
+            "total": len(changes),
+            "changes": changes,
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/api/projects/{project_id}/changes/{task_id}/diff")
+async def get_project_change_diff(project_id: str, task_id: int, max_lines: int = 260):
+    """Detalle completo de un cambio: descripción, archivos tocados, diff de Git y enlaces directos."""
+    max_lines = max(40, min(int(max_lines), 1000))
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, name, folder_path, onenote_url FROM projects WHERE id = ?", (project_id,))
+        proj_row = cursor.fetchone()
+        if not proj_row:
+            raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+
+        cursor.execute("SELECT * FROM tasks WHERE id = ? AND project_id = ?", (task_id, project_id))
+        task_row = cursor.fetchone()
+        if not task_row:
+            raise HTTPException(status_code=404, detail="Tarea no encontrada en este proyecto")
+
+        t = dict(task_row)
+        cursor.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY id ASC", (task_id,))
+        comments = [dict(c) for c in cursor.fetchall()]
+
+        folder_path = proj_row["folder_path"]
+        onenote_url = proj_row["onenote_url"] if "onenote_url" in proj_row.keys() else None
+        git_url = _extract_git_remote_url(folder_path) if folder_path else None
+
+        commit_hash = (t.get("commit_hash") or "").strip()
+        if not commit_hash and folder_path:
+            commits = get_recent_git_commits(folder_path, max_count=200)
+            matched = match_task_to_commit(t, commits)
+            if matched:
+                commit_hash = matched.get("hash") or ""
+
+        links = build_change_links(git_url, onenote_url, commit_hash)
+        commit_url = (t.get("commit_url") or "").strip() or links["commit_url"]
+        diff_info = get_commit_diff_detail(folder_path, commit_hash, max_diff_lines=max_lines)
+
+        summary = (t.get("milestone_result") or "").strip()
+        if not summary and comments:
+            summary = (comments[-1].get("text") or "").strip()
+
+        return {
+            "project_id": project_id,
+            "task_id": task_id,
+            "title": t["title"],
+            "description": t.get("description") or "",
+            "validation": t.get("validation") or t.get("milestone_description") or "",
+            "summary": summary,
+            "completed_at": t.get("completed_at"),
+            "commit_url": commit_url,
+            "commits_url": links["commits_url"],
+            "docs_hitos_url": links["docs_hitos_url"],
+            "onenote_url": links["onenote_url"],
+            "comments": comments,
+            "git": diff_info,
+        }
     finally:
         conn.close()
 

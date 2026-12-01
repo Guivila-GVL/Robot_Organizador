@@ -1,14 +1,74 @@
 ﻿from fastapi.testclient import TestClient
 from app.main import app
+from app.services.change_tracker import build_change_links, match_task_to_commit
 
-def test_changes_endpoint_and_ui():
+
+def test_build_change_links():
+    links = build_change_links(
+        "https://github.com/Guivila-GVL/Robot_Organizador.git",
+        "https://onedrive.live.com/onenote/test",
+        "d78015276fae7c31445d77c02439bf952f77068b",
+    )
+    assert links["commit_url"] == "https://github.com/Guivila-GVL/Robot_Organizador/commit/d78015276fae7c31445d77c02439bf952f77068b"
+    assert links["commits_url"] == "https://github.com/Guivila-GVL/Robot_Organizador/commits/main"
+    assert links["docs_hitos_url"] == "https://github.com/Guivila-GVL/Robot_Organizador/blob/main/docs/REGISTRO_HITOS.md"
+    assert links["onenote_url"] == "https://onedrive.live.com/onenote/test"
+
+
+def test_match_task_to_commit_by_title():
+    commits = [
+        {
+            "hash": "d78015276fae7c31445d77c02439bf952f77068b",
+            "short_hash": "d780152",
+            "date": "2026-12-01T16:42:36+01:00",
+            "author": "Guivila-GVL",
+            "subject": "feat(hito): Ahí podemos añadir una que sea un seguimiento de cambios o algo así, [protocolo-completado]",
+            "files": [{"path": "app/main.py", "insertions": 47, "deletions": 0}],
+            "files_changed": 1,
+            "insertions": 47,
+            "deletions": 0,
+        }
+    ]
+    matched = match_task_to_commit(
+        {"title": "Ahí podemos añadir una que sea un seguimiento de cambios o algo así,", "completed_at": "2026-12-01T16:41:27"},
+        commits,
+    )
+    assert matched is not None
+    assert matched["short_hash"] == "d780152"
+
+
+def test_changes_endpoint_links_diff_and_ui():
     c = TestClient(app)
     r = c.get("/api/projects/gestion_proyectos/changes?limit=5")
     assert r.status_code == 200
     d = r.json()
     assert d["total"] == len(d["changes"]) <= 5
+    assert d["commits_url"] and "/commits/main" in d["commits_url"]
+    assert d["docs_hitos_url"] and "REGISTRO_HITOS.md" in d["docs_hitos_url"]
+
+    matched_task_id = None
     for ch in d["changes"]:
-        assert {"id", "title", "summary", "completed_at", "duration_min", "comments"} <= ch.keys()
+        assert {
+            "id", "title", "summary", "completed_at", "duration_min", "comments",
+            "commit_hash", "commit_short", "commit_url", "commits_url", "docs_hitos_url",
+            "files_changed", "insertions", "deletions", "files",
+        } <= ch.keys()
+        if ch["commit_url"] and "/commit/" in ch["commit_url"]:
+            matched_task_id = ch["id"]
+
+    assert matched_task_id is not None, "Se esperaba al menos una tarea vinculada a su commit real en GitHub"
+
+    r_diff = c.get(f"/api/projects/gestion_proyectos/changes/{matched_task_id}/diff?max_lines=120")
+    assert r_diff.status_code == 200
+    diff_data = r_diff.json()
+    assert diff_data["commit_url"] and "/commit/" in diff_data["commit_url"]
+    assert diff_data["git"]["has_commit"] is True
+    assert diff_data["git"]["files_changed"] >= 1
+    assert "diff --git" in diff_data["git"]["diff_text"]
+
     html = c.get("/").text
     assert "openProjectChangesModal()" in html and 'id="changesModal"' in html
-    assert "openProjectChangesModal" in c.get("/static/js/app.js").text
+    js = c.get("/static/js/app.js").text
+    assert "openProjectChangesModal" in js
+    assert "toggleChangeDetail" in js
+    assert "_renderColorizedDiff" in js

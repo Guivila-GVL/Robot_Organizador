@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [01/12/2026 17:41:58] ✅ En el Seguimiento de Cambios que acabamos de añadir, me gustaría
+
+- **ID Tarea:** `247`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Seguimiento de Cambios enriquecido con trazabilidad completa: (1) Nuevo servicio app/services/change_tracker.py que vincula cada tarea completada con su commit exacto en Git (por commit_hash, título o ventana temporal) y extrae archivos modificados, estadísticas (+X/-Y) y diff unificado; (2) Persistencia automática de commit_hash y commit_url en SQLite al cerrar tareas (database.py, task_protocol.py, milestone_checker.py); (3) Endpoints GET /api/projects/{id}/changes enriquecido y nuevo GET /api/projects/{id}/changes/{task_id}/diff; (4) UI en app/static/js/app.js con botones directos a Commit en GitHub, OneNote, docs/REGISTRO_HITOS.md y visor inline de detalle + diff coloreado (con fallback automático si :8002 aún no ha recargado). Validado con 3/3 tests en pytest, node --check app.js y verificación sobre :8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 16:44:25] ✅ Al final yo lo que necesito es esto, lo de crear las tareas
 
 - **ID Tarea:** `243`

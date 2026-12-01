@@ -11,7 +11,7 @@
   </defs>
   <rect width="100%" height="100%" fill="url(#bgGrad)"/>
   <text x="791" y="58" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="800" letter-spacing="0.8">ARQUITECTURA DEL PROCESO · PROYECTO ROBOT GESTION · :8002</text>
-  <text x="791" y="88" text-anchor="middle" fill="#94a3b8" font-size="14">Categoría: Orquestación General · Mapa vivo generado desde docs/PROCESO_PROYECTO.md · 01/12/2026 16:45</text>
+  <text x="791" y="88" text-anchor="middle" fill="#94a3b8" font-size="14">Categoría: Orquestación General · Mapa vivo generado desde docs/PROCESO_PROYECTO.md · 01/12/2026 17:42</text>
   <line x1="80" y1="110" x2="1502" y2="110" stroke="#8b5cf6" stroke-opacity="0.35" stroke-width="1.5"/>
   
         <g>
@@ -59,15 +59,26 @@
           <text x="1202" y="347" fill="#f472b6" font-size="11" font-weight="600">🧠 04_NotebookLM_Antigravity, 03_Gest</text>
         </g>
         <g>
-          <rect x="621" y="391" width="340" height="210" rx="14" fill="#1e293b" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="1.6"/>
-          <rect x="621" y="391" width="340" height="6" rx="3" fill="#fbbf24"/>
-          <rect x="641" y="409" width="78" height="22" rx="11" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-opacity="0.5"/>
-          <text x="680" y="424" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">PASO 5</text>
-          <text x="641" y="449" fill="#f8fafc" font-size="16" font-weight="700">Alertas Telegram y Hub de</text><text x="641" y="470" fill="#f8fafc" font-size="16" font-weight="700">Servicios…</text>
-          <text x="641" y="497" fill="#94a3b8" font-size="12.5">Envía resúmenes con capturas a</text><text x="641" y="514" fill="#94a3b8" font-size="12.5">Telegram y monitoriza/arranca los</text><text x="641" y="531" fill="#94a3b8" font-size="12.5">puertos…</text>
-          <line x1="641" y1="557" x2="941" y2="557" stroke="#334155" stroke-width="1"/>
-          <text x="641" y="577" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/telegram_service.py, app/serv</text>
-          <text x="641" y="593" fill="#fbbf24" font-size="11" font-weight="600">🧠 02_n8n_Antigravity</text>
+          <rect x="434" y="391" width="340" height="210" rx="14" fill="#1e293b" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="1.6"/>
+          <rect x="434" y="391" width="340" height="6" rx="3" fill="#fbbf24"/>
+          <rect x="454" y="409" width="78" height="22" rx="11" fill="#fbbf24" fill-opacity="0.18" stroke="#fbbf24" stroke-opacity="0.5"/>
+          <text x="493" y="424" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">PASO 5</text>
+          <text x="454" y="449" fill="#f8fafc" font-size="16" font-weight="700">Alertas Telegram y Hub de</text><text x="454" y="470" fill="#f8fafc" font-size="16" font-weight="700">Servicios…</text>
+          <text x="454" y="497" fill="#94a3b8" font-size="12.5">Envía resúmenes con capturas a</text><text x="454" y="514" fill="#94a3b8" font-size="12.5">Telegram y monitoriza/arranca los</text><text x="454" y="531" fill="#94a3b8" font-size="12.5">puertos…</text>
+          <line x1="454" y1="557" x2="754" y2="557" stroke="#334155" stroke-width="1"/>
+          <text x="454" y="577" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/telegram_service.py, app/serv</text>
+          <text x="454" y="593" fill="#fbbf24" font-size="11" font-weight="600">🧠 02_n8n_Antigravity</text>
+        </g><line x1="779" y1="496" x2="802" y2="496" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <g>
+          <rect x="808" y="391" width="340" height="210" rx="14" fill="#1e293b" stroke="#60a5fa" stroke-opacity="0.55" stroke-width="1.6"/>
+          <rect x="808" y="391" width="340" height="6" rx="3" fill="#60a5fa"/>
+          <rect x="828" y="409" width="78" height="22" rx="11" fill="#60a5fa" fill-opacity="0.18" stroke="#60a5fa" stroke-opacity="0.5"/>
+          <text x="867" y="424" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="700">PASO 6</text>
+          <text x="828" y="449" fill="#f8fafc" font-size="16" font-weight="700">Seguimiento de Cambios con</text><text x="828" y="470" fill="#f8fafc" font-size="16" font-weight="700">Trazabilidad…</text>
+          <text x="828" y="497" fill="#94a3b8" font-size="12.5">Muestra el historial de cambios</text><text x="828" y="514" fill="#94a3b8" font-size="12.5">implementados por proyecto con enlace</text><text x="828" y="531" fill="#94a3b8" font-size="12.5">directo…</text>
+          <line x1="828" y1="557" x2="1128" y2="557" stroke="#334155" stroke-width="1"/>
+          <text x="828" y="577" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/change_tracker.py, app/main.p</text>
+          <text x="828" y="593" fill="#60a5fa" font-size="11" font-weight="600">🧠 03_Gestion_Proyecto, 06_Alineacion</text>
         </g>
   <rect x="60" y="659" width="1462" height="74" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
   <text x="791" y="679" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700" letter-spacing="1.2">PROTOCOLO CENTRALIZADO DE CIERRE (6 PASOS · JARVIS)</text>

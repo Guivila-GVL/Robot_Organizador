@@ -163,6 +163,22 @@ def commit_and_push_git(project_folder: str, task_title: str) -> Dict[str, Any]:
         commit_done = (res_commit.returncode == 0)
         commit_output = res_commit.stdout.strip() if commit_done else res_commit.stderr.strip()
 
+        commit_hash = ""
+        if commit_done:
+            try:
+                res_rev = subprocess.run(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=project_folder,
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    creationflags=CREATE_NO_WINDOW
+                )
+                if res_rev.returncode == 0:
+                    commit_hash = (res_rev.stdout or "").strip()
+            except Exception:
+                commit_hash = ""
+
         # 3. git push origin main
         res_push = subprocess.run(
             ["git", "push", "origin", "main"],
@@ -178,6 +194,7 @@ def commit_and_push_git(project_folder: str, task_title: str) -> Dict[str, Any]:
         return {
             "success": push_done,
             "commit_done": commit_done,
+            "commit_hash": commit_hash,
             "commit_msg": commit_msg,
             "commit_output": commit_output[:150],
             "push_done": push_done,

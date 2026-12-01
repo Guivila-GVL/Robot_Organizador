@@ -45,6 +45,17 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
 
         log_activity("PROTOCOLO", f"🐙 Ejecutando Git commit & push para '{project_name}' (Tarea #{task_id})...")
         git_res = commit_and_push_git(project_folder, task_title)
+        commit_hash = (git_res.get("commit_hash") or "").strip()
+        commit_url = ""
+        if commit_hash:
+            try:
+                from app.services.service_hub import _extract_git_remote_url
+                from app.services.change_tracker import build_change_links
+                git_remote = _extract_git_remote_url(project_folder)
+                commit_url = build_change_links(git_remote, None, commit_hash).get("commit_url") or ""
+            except Exception:
+                commit_url = ""
+
         if git_res.get("push_done"):
             log_activity("PROTOCOLO", f"✅ Git commit & push completado para '{project_name}'.")
         elif git_res.get("commit_done"):
@@ -52,15 +63,32 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
         else:
             log_activity("PROTOCOLO", f"ℹ️ Git sin cambios nuevos o pendiente en '{project_name}'.")
 
+        git_line = (
+            f"✅ Commit y Push a GitHub completado ({commit_hash[:7]})" if (git_res.get('push_done') and commit_hash)
+            else ('✅ Commit y Push a GitHub completado' if git_res.get('push_done')
+                  else (f'ℹ️ Commit local realizado ({commit_hash[:7]})' if (git_res.get('commit_done') and commit_hash)
+                        else ('ℹ️ Commit local realizado' if git_res.get('commit_done') else 'ℹ️ Sin cambios pendientes')))
+        )
+        if commit_url:
+            git_line += f" · {commit_url}"
+
         summary_msg = (
             f"📋 PROTOCOLO DE CIERRE COMPLETADO:\n"
             f"• 📁 Docs: ✅ Registrado en docs/REGISTRO_HITOS.md\n"
             f"• 📓 OneNote: {'✅ Sincronizado en OneNote (Resumen, Actividades y Siguientes Pasos)' if onenote_res.get('success') else '⚠️ Sincronización pendiente'}\n"
             f"• 📘 NotebookLM & Arquitectura: {nblm_summary}\n"
-            f"• 🐙 Git: {'✅ Commit y Push a GitHub completado' if git_res.get('push_done') else ('ℹ️ Commit local realizado' if git_res.get('commit_done') else 'ℹ️ Sin cambios pendientes')}\n"
+            f"• 🐙 Git: {git_line}\n"
             f"• 🧠 Skills: ✅ Patrones verificados"
         )
         conn = get_db_connection()
+        if commit_hash:
+            try:
+                conn.execute(
+                    "UPDATE tasks SET commit_hash = ?, commit_url = ? WHERE id = ?",
+                    (commit_hash, commit_url, task_id)
+                )
+            except Exception:
+                pass
         conn.execute(
             "INSERT INTO comments (task_id, author, text, image_url, created_at) VALUES (?, 'Protocolo General', ?, '', ?)",
             (task_id, summary_msg, datetime.now().isoformat())

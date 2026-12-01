@@ -92,7 +92,9 @@ def init_db():
         "notified_stages TEXT DEFAULT ''",
         "parent_task_id INTEGER DEFAULT NULL",
         "is_subtask BOOLEAN DEFAULT 0",
-        "validation TEXT DEFAULT ''"
+        "validation TEXT DEFAULT ''",
+        "commit_hash TEXT DEFAULT ''",
+        "commit_url TEXT DEFAULT ''"
     ]:
         try:
             cursor.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")

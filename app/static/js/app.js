@@ -2968,12 +2968,114 @@ async function openProjectArchitectureModal(refresh = false) {
 }
 window.openProjectArchitectureModal = openProjectArchitectureModal;
 
+function _normalizeGitBaseUrl(url) {
+  if (!url) return '';
+  return String(url).trim().replace(/\/+$/, '').replace(/\.git$/i, '');
+}
+
+function _renderColorizedDiff(diffText) {
+  if (!diffText) return '<div style="color:var(--text-muted);font-size:.76rem">Sin diff disponible.</div>';
+  const lines = String(diffText).split('\n');
+  return `<pre style="margin:.45rem 0 0;padding:.65rem;background:rgba(2,6,23,.85);border:1px solid var(--border-subtle);border-radius:8px;overflow:auto;max-height:360px;font-size:.73rem;line-height:1.42;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">${lines.map(line => {
+    const esc = escapeHtml(line);
+    if (line.startsWith('diff --git ') || line.startsWith('+++ ') || line.startsWith('--- ')) {
+      return `<span style="color:#e2e8f0;font-weight:600">${esc}</span>`;
+    }
+    if (line.startsWith('@@')) {
+      return `<span style="color:#38bdf8">${esc}</span>`;
+    }
+    if (line.startsWith('+')) {
+      return `<span style="color:#4ade80;background:rgba(34,197,94,.12);display:inline-block;min-width:100%">${esc}</span>`;
+    }
+    if (line.startsWith('-')) {
+      return `<span style="color:#f87171;background:rgba(248,113,113,.12);display:inline-block;min-width:100%">${esc}</span>`;
+    }
+    return `<span style="color:#cbd5e1">${esc}</span>`;
+  }).join('\n')}</pre>`;
+}
+
+window._changesCache = window._changesCache || {};
+
+async function toggleChangeDetail(projId, taskId, btnEl) {
+  const panel = document.getElementById(`change-detail-${taskId}`);
+  if (!panel) return;
+  if (panel.dataset.open === '1') {
+    panel.style.display = 'none';
+    panel.dataset.open = '0';
+    if (btnEl) btnEl.textContent = '🔍 Ver detalle';
+    return;
+  }
+  panel.style.display = 'block';
+  panel.dataset.open = '1';
+  if (btnEl) btnEl.textContent = '🔽 Ocultar detalle';
+  if (panel.dataset.loaded === '1') return;
+
+  const cached = (window._changesCache || {})[`${projId}:${taskId}`] || {};
+  panel.innerHTML = '<div style="font-size:.78rem;color:var(--text-muted)">Cargando detalle técnico y diff de Git...</div>';
+
+  const renderFallbackDetail = (extraNote) => {
+    const descHtml = cached.description
+      ? `<div style="margin-bottom:.5rem"><div style="font-size:.74rem;color:var(--text-muted);font-weight:600">📝 Descripción / Prompt original</div><div style="font-size:.78rem;white-space:pre-wrap;margin-top:.2rem">${escapeHtml(cached.description)}</div></div>`
+      : '';
+    const filesHtml = (cached.files && cached.files.length)
+      ? `<div style="margin-bottom:.5rem"><div style="font-size:.74rem;color:var(--text-muted);font-weight:600">📂 Archivos tocados (${cached.files_changed || cached.files.length})</div><div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.25rem">${cached.files.map(f => `<span style="font-size:.72rem;background:rgba(30,41,59,.85);border:1px solid var(--border-subtle);padding:.15rem .45rem;border-radius:6px;font-family:monospace">${escapeHtml(f.path)} <span style="color:#4ade80">+${f.insertions}</span>/<span style="color:#f87171">-${f.deletions}</span></span>`).join('')}</div></div>`
+      : '';
+    const noteHtml = extraNote ? `<div style="font-size:.74rem;color:#fbbf24;margin-top:.35rem">${extraNote}</div>` : '';
+    panel.innerHTML = `${descHtml}${filesHtml}${noteHtml || (!descHtml && !filesHtml ? '<div style="font-size:.76rem;color:var(--text-muted)">Sin detalle adicional registrado.</div>' : '')}`;
+    panel.dataset.loaded = '1';
+  };
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/changes/${encodeURIComponent(taskId)}/diff?max_lines=260`);
+    if (res.status === 404) {
+      renderFallbackDetail('ℹ️ El diff inline de Git estará disponible tras el próximo reinicio del servidor :8002. Mientras tanto puedes abrir el historial en GitHub o OneNote con los enlaces de arriba.');
+      return;
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const detail = await res.json();
+    const git = detail.git || {};
+    const descHtml = detail.description
+      ? `<div style="margin-bottom:.55rem"><div style="font-size:.74rem;color:var(--text-muted);font-weight:600">📝 Descripción / Prompt original</div><div style="font-size:.78rem;white-space:pre-wrap;margin-top:.2rem">${escapeHtml(detail.description)}</div></div>`
+      : '';
+
+    let gitHtml = '';
+    if (git.has_commit) {
+      const filesList = (git.files || []).map(f =>
+        `<span style="font-size:.72rem;background:rgba(30,41,59,.85);border:1px solid var(--border-subtle);padding:.15rem .45rem;border-radius:6px;font-family:monospace">${escapeHtml(f.path)} <span style="color:#4ade80">+${f.insertions}</span>/<span style="color:#f87171">-${f.deletions}</span></span>`
+      ).join('');
+      const truncNote = git.truncated
+        ? `<div style="font-size:.73rem;color:#fbbf24;margin-top:.35rem">Mostrando las primeras 260 de ${git.total_diff_lines} líneas.${detail.commit_url ? ` <a href="${escapeHtml(detail.commit_url)}" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline">Ver diff completo en GitHub ↗</a>` : ''}</div>`
+        : '';
+      gitHtml = `
+        <div style="margin-top:.35rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;font-size:.75rem">
+            <span><b>🔀 Commit:</b> <code style="color:#93c5fd">${escapeHtml(git.commit_short || '')}</code> · ${escapeHtml(git.commit_subject || '')}</span>
+            <span style="color:var(--text-muted)">${git.files_changed || 0} archivos · <span style="color:#4ade80">+${git.insertions || 0}</span> / <span style="color:#f87171">-${git.deletions || 0}</span></span>
+          </div>
+          ${filesList ? `<div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem">${filesList}</div>` : ''}
+          ${_renderColorizedDiff(git.diff_text)}
+          ${truncNote}
+        </div>`;
+    } else {
+      gitHtml = `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem">ℹ️ ${escapeHtml(git.error || 'No se encontró un commit Git asociado a esta tarea.')}</div>`;
+    }
+
+    panel.innerHTML = `${descHtml}${gitHtml}`;
+    panel.dataset.loaded = '1';
+  } catch (e) {
+    renderFallbackDetail(`⚠️ No se pudo cargar el diff: ${escapeHtml(String(e.message || e))}`);
+  }
+}
+window.toggleChangeDetail = toggleChangeDetail;
+
 async function openProjectChangesModal() {
   const projId = state.activeProjectId || 'gestion_proyectos';
   const modal = document.getElementById('changesModal');
   const list = document.getElementById('changesList');
   const meta = document.getElementById('changesModalMeta');
   const proj = (state.projects || []).find(p => p.id === projId);
+  const projGitBase = _normalizeGitBaseUrl(proj && proj.git_url);
+  const projOneNote = (proj && proj.onenote_url) || '';
   document.getElementById('changesModalTitle').textContent = '📈 Seguimiento de Cambios · ' + (proj ? (proj.name || projId) : projId);
   list.innerHTML = '<span style="color:var(--text-muted)">Cargando cambios...</span>';
   meta.textContent = 'Cargando...';
@@ -3002,6 +3104,8 @@ async function openProjectChangesModal() {
             const ms = new Date(t.completed_at) - new Date(start);
             if (!Number.isNaN(ms) && ms >= 0) duration_min = Math.floor(ms / 60000);
           }
+          const commitHash = (t.commit_hash || '').trim();
+          const commitUrl = (t.commit_url || '').trim() || (projGitBase && commitHash ? `${projGitBase}/commit/${commitHash}` : null);
           return {
             id: t.id,
             title: t.title,
@@ -3015,29 +3119,80 @@ async function openProjectChangesModal() {
             duration_min,
             comments_count: comments.length,
             comments,
+            commit_hash: commitHash || null,
+            commit_short: commitHash ? commitHash.slice(0, 7) : null,
+            commit_url: commitUrl,
+            commits_url: projGitBase ? `${projGitBase}/commits/main` : null,
+            docs_hitos_url: projGitBase ? `${projGitBase}/blob/main/docs/REGISTRO_HITOS.md` : null,
+            onenote_url: projOneNote || null,
+            files_changed: 0,
+            insertions: 0,
+            deletions: 0,
+            files: [],
           };
         });
-      data = { project_id: projId, total: completed.length, changes: completed };
+      data = {
+        project_id: projId,
+        git_url: projGitBase || null,
+        commits_url: projGitBase ? `${projGitBase}/commits/main` : null,
+        docs_hitos_url: projGitBase ? `${projGitBase}/blob/main/docs/REGISTRO_HITOS.md` : null,
+        onenote_url: projOneNote || null,
+        total: completed.length,
+        changes: completed,
+      };
     } else {
       throw new Error('HTTP ' + res.status);
     }
-    meta.textContent = `${data.total} cambios implementados (más recientes primero)`;
+
+    const headerLinks = [];
+    if (data.commits_url) headerLinks.push(`<a href="${escapeHtml(data.commits_url)}" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none">🐙 GitHub Commits ↗</a>`);
+    if (data.docs_hitos_url) headerLinks.push(`<a href="${escapeHtml(data.docs_hitos_url)}" target="_blank" rel="noopener" style="color:#a5b4fc;text-decoration:none">📄 Registro Hitos ↗</a>`);
+    if (data.onenote_url) headerLinks.push(`<a href="${escapeHtml(data.onenote_url)}" target="_blank" rel="noopener" style="color:#c4b5fd;text-decoration:none">📓 OneNote ↗</a>`);
+    meta.innerHTML = `${data.total} cambios implementados (más recientes primero)${headerLinks.length ? ' · ' + headerLinks.join(' · ') : ''}`;
+
     if (!data.changes.length) {
       list.innerHTML = '<p style="color:var(--text-muted)">Aún no hay tareas completadas en este proyecto.</p>';
       return;
     }
+
+    window._changesCache = window._changesCache || {};
+    const pillStyle = 'display:inline-flex;align-items:center;gap:.25rem;font-size:.73rem;padding:.22rem .55rem;border-radius:999px;border:1px solid var(--border-subtle);background:rgba(30,41,59,.7);color:#e2e8f0;text-decoration:none;cursor:pointer';
     list.innerHTML = data.changes.map(c => {
+      window._changesCache[`${projId}:${c.id}`] = c;
       const dur = c.duration_min == null ? '' : (c.duration_min >= 60 ? `${Math.floor(c.duration_min / 60)}h ${c.duration_min % 60}m` : `${c.duration_min} min`);
       const summary = c.summary ? escapeHtml(c.summary) : '<em>Sin resumen registrado</em>';
       const img = c.result_image_url ? `<div style="margin-top:.5rem"><img src="${escapeHtml(c.result_image_url)}" style="max-width:100%;border-radius:8px"></div>` : '';
       const comments = c.comments.length ? `<details style="margin-top:.5rem"><summary style="cursor:pointer;font-size:.78rem">💬 ${c.comments_count} comentarios</summary>${c.comments.map(m => `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>${escapeHtml(m.author || '')}</b>: ${escapeHtml(m.text || '')}</div>`).join('')}</details>` : '';
+
+      const commitStats = c.files_changed
+        ? `<span style="font-size:.72rem;color:var(--text-muted);margin-left:.35rem">(${c.files_changed} arch · <span style="color:#4ade80">+${c.insertions || 0}</span>/<span style="color:#f87171">-${c.deletions || 0}</span>)</span>`
+        : '';
+
+      const actionBtns = [];
+      actionBtns.push(`<button type="button" onclick="toggleChangeDetail('${escapeHtml(projId)}', ${c.id}, this)" style="${pillStyle};border-color:rgba(56,189,248,.45);color:#7dd3fc">🔍 Ver detalle</button>`);
+      if (c.commit_url) {
+        actionBtns.push(`<a href="${escapeHtml(c.commit_url)}" target="_blank" rel="noopener" style="${pillStyle};border-color:rgba(139,92,246,.45);color:#c4b5fd" title="Abrir commit exacto con el diff en GitHub">🐙 Commit ${escapeHtml(c.commit_short || '')} ↗</a>`);
+      } else if (c.commits_url) {
+        actionBtns.push(`<a href="${escapeHtml(c.commits_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir historial de commits en GitHub">🐙 Commits GitHub ↗</a>`);
+      }
+      if (c.onenote_url) {
+        actionBtns.push(`<a href="${escapeHtml(c.onenote_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir bitácora del proyecto en OneNote">📓 OneNote ↗</a>`);
+      }
+      if (c.docs_hitos_url) {
+        actionBtns.push(`<a href="${escapeHtml(c.docs_hitos_url)}" target="_blank" rel="noopener" style="${pillStyle}" title="Abrir docs/REGISTRO_HITOS.md en GitHub">📄 Hitos ↗</a>`);
+      }
+
       return `<div class="change-item" style="background:rgba(15,23,42,.5);border:1px solid var(--border-subtle);border-radius:10px;padding:.75rem .9rem;margin-bottom:.65rem">
-        <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
-          <strong>#${c.id} · ${escapeHtml(c.title)}</strong>
+        <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center">
+          <div><strong>#${c.id} · ${escapeHtml(c.title)}</strong>${commitStats}</div>
           <small style="color:var(--text-muted)">✅ ${c.completed_at ? formatDate(c.completed_at) : ''}${dur ? ' · ⏱ ' + dur : ''}</small>
         </div>
         <div style="font-size:.8rem;margin-top:.4rem;white-space:pre-wrap"><b>Impacto / resultado:</b> ${summary}</div>
         ${c.validation ? `<div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><b>Validación:</b> ${escapeHtml(c.validation)}</div>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem;align-items:center">
+          ${actionBtns.join('')}
+        </div>
+        <div id="change-detail-${c.id}" data-open="0" data-loaded="0" style="display:none;margin-top:.6rem;padding-top:.55rem;border-top:1px dashed var(--border-subtle)"></div>
         ${img}${comments}
       </div>`;
     }).join('');

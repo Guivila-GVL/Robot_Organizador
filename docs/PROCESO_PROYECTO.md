@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 27/11/2026 11:15. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 01/12/2026 17:40. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables.
@@ -27,3 +27,8 @@
 - **Descripción:** Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema.
 - **Programas / Archivos:** `app/services/telegram_service.py, app/services/service_hub.py`
 - **Skills utilizadas:** `02_n8n_Antigravity`
+
+## Paso 6: Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff
+- **Descripción:** Muestra el historial de cambios implementados por proyecto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`). Persiste `commit_hash` y `commit_url` en cada cierre de tarea.
+- **Programas / Archivos:** `app/services/change_tracker.py, app/main.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
+- **Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
