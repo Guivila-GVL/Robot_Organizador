@@ -188,6 +188,9 @@ class CheckRequest(BaseModel):
 class ChangeConfirmRequest(BaseModel):
     confirmed: bool = True
 
+class StatusNoteRequest(BaseModel):
+    note: Optional[str] = ""
+
 class ProgressUpdate(BaseModel):
     progress_pct: Optional[int] = None
     current_step: Optional[str] = None
@@ -395,14 +398,44 @@ async def get_project_architecture_image(project_id: str):
 
 @app.get("/api/projects/{project_id}/status-doc")
 async def get_project_status_doc(project_id: str, refresh: bool = False):
-    """Genera y devuelve el documento de Estado Actual del proyecto (alcance, situación y propuestas de mejora)."""
-    from app.services.project_status import build_project_status_document
+    """Genera y devuelve el documento detallado y vivo de Estado Actual del proyecto."""
+    import importlib
+    import app.services.project_status as ps
+    ps = importlib.reload(ps)
     conn = get_db_connection()
     try:
-        res = build_project_status_document(project_id, conn, refresh=refresh)
+        res = ps.build_project_status_document(project_id, conn, refresh=refresh)
         if not res.get("success"):
             raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
         return res
+    finally:
+        conn.close()
+
+@app.post("/api/projects/{project_id}/status-note")
+async def save_project_status_note_endpoint(project_id: str, req: StatusNoteRequest):
+    """Guarda un comentario o nota ejecutiva en la cabecera de descripción del proyecto y regenera ESTADO_ACTUAL.md."""
+    import importlib
+    import app.services.project_status as ps
+    ps = importlib.reload(ps)
+    conn = get_db_connection()
+    try:
+        res = ps.save_project_status_note(project_id, req.note or "", conn)
+        if not res.get("success"):
+            raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+        return res
+    finally:
+        conn.close()
+
+@app.post("/api/projects/status-doc/refresh-all")
+async def refresh_all_project_status_docs_endpoint():
+    """Regenera docs/ESTADO_ACTUAL.md y los snapshots estáticos de todos los proyectos activos."""
+    import importlib
+    import app.services.project_status as ps
+    ps = importlib.reload(ps)
+    conn = get_db_connection()
+    try:
+        items = ps.refresh_all_projects_status_docs(conn=conn)
+        return {"success": True, "count": len(items), "projects": [i.get("project_id") for i in items]}
     finally:
         conn.close()
 
@@ -556,6 +589,46 @@ async def get_project_change_diff(project_id: str, task_id: int, max_lines: int 
             "onenote_url": links["onenote_url"],
             "comments": comments,
             "git": diff_info,
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/api/tasks/completed-history")
+async def get_completed_tasks_history(project_id: Optional[str] = None, limit: int = 100):
+    """Devuelve el histórico global de tareas completadas (más recientes primero) con propuesta, resumen final y comentarios."""
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        safe_limit = max(1, min(int(limit or 100), 300))
+        params: list = []
+        where_sql = "WHERE t.status = 'completed'"
+        if project_id and project_id != "all":
+            where_sql += " AND t.project_id = ?"
+            params.append(project_id)
+        params.append(safe_limit)
+
+        cursor.execute(f"""
+            SELECT t.*, p.name AS project_name, p.icon AS project_icon
+            FROM tasks t
+            LEFT JOIN projects p ON p.id = t.project_id
+            {where_sql}
+            ORDER BY COALESCE(t.completed_at, t.created_at, '') DESC, t.id DESC
+            LIMIT ?
+        """, params)
+        rows = cursor.fetchall()
+
+        items = []
+        for r in rows:
+            t_dict = dict(r)
+            cursor.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY id ASC", (t_dict["id"],))
+            t_dict["comments"] = [dict(c) for c in cursor.fetchall()]
+            items.append(t_dict)
+
+        return {
+            "success": True,
+            "count": len(items),
+            "tasks": items,
         }
     finally:
         conn.close()

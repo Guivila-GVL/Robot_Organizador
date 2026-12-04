@@ -3586,24 +3586,61 @@ async function openProjectChangesModal() {
 }
 window.openProjectChangesModal = openProjectChangesModal;
 
-function _buildClientStatusDocFallback(projId, allTasks) {
-  const proj = (state.projects || []).find(p => p.id === projId) || {};
+function _formatStatusInlineMd(str) {
+  if (!str) return '';
+  let out = escapeHtml(String(str));
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--text-white);">$1</strong>');
+  out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  out = out.replace(/`([^`]+)`/g, '<code style="background:rgba(148,163,184,0.16);padding:0.08rem 0.32rem;border-radius:4px;font-size:0.75rem;color:#e2e8f0;">$1</code>');
+  return out;
+}
+
+function _cleanOutcomeClient(raw) {
+  if (!raw) return '';
+  let s = String(raw).split('📋')[0].replace(/<[^>]+>/g, '').trim();
+  s = s.replace(/^Soluci[óo]n implementada:\s*/i, '');
+  s = s.split(/\s+Validaci[óo]n:\s*/i)[0].trim();
+  return s.length > 230 ? s.slice(0, 227) + '...' : s;
+}
+
+function _mergeLiveTasksIntoStatusDoc(baseData, allTasks, projId) {
+  const data = JSON.parse(JSON.stringify(baseData || {}));
   const tasks = Array.isArray(allTasks) ? allTasks : (allTasks && allTasks.tasks ? allTasks.tasks : []);
+  if (!tasks.length) return data;
+
   const completed = tasks.filter(t => t.status === 'completed');
   const inProgress = tasks.filter(t => t.status === 'in_progress' || t.status === 'launched');
   const pending = tasks.filter(t => t.status !== 'completed' && t.status !== 'in_progress' && t.status !== 'launched');
   const total = tasks.length;
   const pct = total ? Math.round((completed.length / total) * 100) : 0;
 
-  const recentMilestones = [...completed]
-    .sort((a, b) => String(b.completed_at || b.created_at || '').localeCompare(String(a.completed_at || a.created_at || '')) || (b.id - a.id))
-    .slice(0, 5)
-    .map(t => ({
-      id: t.id,
-      title: t.title,
-      outcome: (t.milestone_result || '').trim().slice(0, 180),
-      completed_at: t.completed_at || ''
-    }));
+  data.status_metrics = {
+    total,
+    completed: completed.length,
+    in_progress: inProgress.length,
+    pending: pending.length,
+    completion_pct: pct
+  };
+
+  const sortedCompleted = [...completed].sort(
+    (a, b) => String(b.completed_at || b.created_at || '').localeCompare(String(a.completed_at || a.created_at || '')) || (b.id - a.id)
+  );
+  const evolution = sortedCompleted.slice(0, 8).map(t => ({
+    id: t.id,
+    title: t.title,
+    outcome: _cleanOutcomeClient(t.milestone_result || t.description || ''),
+    completed_at: t.completed_at || t.created_at || ''
+  }));
+  data.recent_milestones = evolution.slice(0, 5);
+  data.summary_scope = data.summary_scope || {};
+  if (evolution.length) {
+    data.summary_scope.living_evolution = evolution;
+  }
+
+  const localNote = localStorage.getItem(`jarvis_status_note_${projId}`);
+  if (localNote !== null && !data.summary_scope.custom_note) {
+    data.summary_scope.custom_note = localNote;
+  }
 
   const prioRank = p => {
     const v = String(p || 'media').toLowerCase();
@@ -3611,31 +3648,40 @@ function _buildClientStatusDocFallback(projId, allTasks) {
     if (v === 'media' || v === 'medium') return 1;
     return 2;
   };
-  const proposals = [...inProgress, ...pending]
+  const taskProposals = [...inProgress, ...pending]
     .sort((a, b) => (a.status === 'in_progress' ? 0 : 1) - (b.status === 'in_progress' ? 0 : 1) || prioRank(a.priority) - prioRank(b.priority) || b.id - a.id)
     .slice(0, 8)
     .map(t => ({
       source: `Tarea #${t.id} · ${t.status === 'in_progress' ? 'En curso' : 'Prioridad ' + (t.priority || 'media')}`,
       title: t.title,
-      detail: (t.description || '').trim().slice(0, 160)
+      detail: (t.description || '').trim().slice(0, 190)
     }));
 
-  const summary = (proj.description || '').trim() || `Proyecto ${proj.name || projId} gestionado en el ecosistema Robot Organizador.`;
-  const mdLines = [
-    `# Estado Actual — ${proj.name || projId}`,
-    '',
-    `## 1. Descripción Resumida y Alcance`,
-    summary,
-    '',
-    `## 2. Estado Actual`,
-    `- Progreso global: ${pct}% (${completed.length}/${total} tareas completadas)`,
-    `- En curso: ${inProgress.length} · Pendientes: ${pending.length}`,
-    '',
-    `## 3. Siguientes Propuestas de Mejora`,
-    ...(proposals.length ? proposals.map((p, i) => `${i + 1}. [${p.source}] **${p.title}**${p.detail ? ' — ' + p.detail : ''}`) : ['- Sin mejoras pendientes registradas.'])
-  ];
+  const docProposals = (data.improvement_proposals || []).filter(p => !String(p.source || '').startsWith('Tarea #'));
+  const seen = new Set(taskProposals.map(p => p.title.toLowerCase()));
+  const mergedProposals = [...taskProposals];
+  for (const dp of docProposals) {
+    if (dp.title && !seen.has(dp.title.toLowerCase()) && mergedProposals.length < 12) {
+      seen.add(dp.title.toLowerCase());
+      mergedProposals.push(dp);
+    }
+  }
+  data.improvement_proposals = mergedProposals;
 
-  return {
+  if (data.summary_scope.executive_diagnosis) {
+    const top = mergedProposals[0];
+    if (top) {
+      data.summary_scope.executive_diagnosis.recommended_next_step =
+        `**${top.title}** [${top.source}]${top.detail ? ' (' + top.detail + ')' : ''}.`;
+    }
+  }
+  return data;
+}
+
+function _buildClientStatusDocFallback(projId, allTasks) {
+  const proj = (state.projects || []).find(p => p.id === projId) || {};
+  const summary = (proj.description || '').trim() || `Proyecto ${proj.name || projId} gestionado en el ecosistema Robot Organizador.`;
+  const base = {
     success: true,
     project_id: projId,
     project_name: proj.name || projId,
@@ -3643,32 +3689,52 @@ function _buildClientStatusDocFallback(projId, allTasks) {
     updated_at: new Date().toLocaleString('es-ES'),
     summary_scope: {
       category: proj.category || 'General',
+      port: proj.port || null,
+      folder_path: proj.folder_path || '',
+      headline: summary,
+      custom_note: localStorage.getItem(`jarvis_status_note_${projId}`) || '',
       executive_summary: summary,
+      objective_paragraphs: [summary],
+      key_highlights: [],
       process_steps: [],
+      detailed_process_steps: [],
+      content_inventory: { tech_stack: [], counts: {} },
+      living_evolution: [],
+      executive_diagnosis: {
+        what_we_have_now: `${proj.name || projId} operativo dentro del ecosistema.`,
+        recommended_next_step: 'Revisar tareas pendientes del backlog.'
+      },
       ecosystem_checks: {
         GitHub: !!proj.git_url,
         OneNote: !!proj.onenote_url,
         NotebookLM: !!proj.notebooklm_url
       }
     },
-    status_metrics: {
-      total,
-      completed: completed.length,
-      in_progress: inProgress.length,
-      pending: pending.length,
-      completion_pct: pct
-    },
-    recent_milestones: recentMilestones,
+    status_metrics: { total: 0, completed: 0, in_progress: 0, pending: 0, completion_pct: 0 },
+    recent_milestones: [],
     recent_commits: [],
-    improvement_proposals: proposals,
+    improvement_proposals: [],
     links: {
       service_url: proj.url || null,
       git_url: _normalizeGitBaseUrl(proj.git_url) || null,
       onenote_url: proj.onenote_url || null,
       notebooklm_url: proj.notebooklm_url || null
     },
-    markdown: mdLines.join('\n')
+    markdown: `# Estado Actual — ${proj.name || projId}\n\n## 1. Descripción Resumida y Alcance\n\n${summary}\n`
   };
+  return _mergeLiveTasksIntoStatusDoc(base, allTasks, projId);
+}
+
+function _renderInventoryGroup(title, icon, items) {
+  if (!items || !items.length) return '';
+  return `
+    <div style="background:rgba(2,6,23,0.42);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem 0.8rem;">
+      <div style="font-size:0.78rem;font-weight:700;color:#bfdbfe;margin-bottom:0.35rem;">${icon} ${escapeHtml(title)}</div>
+      <ul style="margin:0 0 0 1.05rem;padding:0;display:grid;gap:0.24rem;font-size:0.77rem;line-height:1.42;color:var(--text-secondary);">
+        ${items.map(it => `<li>${_formatStatusInlineMd(it)}</li>`).join('')}
+      </ul>
+    </div>
+  `;
 }
 
 function _renderProjectStatusModal(data) {
@@ -3677,6 +3743,7 @@ function _renderProjectStatusModal(data) {
   const contentEl = document.getElementById('statusDocContent');
   const mdEl = document.getElementById('statusDocMarkdownPreview');
   const linksEl = document.getElementById('statusDocLinks');
+  const noteInput = document.getElementById('statusNoteInput');
 
   const scope = data.summary_scope || {};
   const metrics = data.status_metrics || {};
@@ -3684,9 +3751,19 @@ function _renderProjectStatusModal(data) {
   const commits = data.recent_commits || [];
   const proposals = data.improvement_proposals || [];
   const links = data.links || {};
+  const inv = scope.content_inventory || {};
+  const counts = inv.counts || {};
+  const diag = scope.executive_diagnosis || {};
+  const detailedSteps = scope.detailed_process_steps || [];
+  const evolution = scope.living_evolution || recent || [];
+
+  window._currentStatusDocData = data;
+  if (noteInput) {
+    noteInput.value = scope.custom_note || '';
+  }
 
   titleEl.textContent = `📋 Estado Actual · ${data.project_name || data.project_id}`;
-  metaEl.textContent = `Actualizado: ${data.updated_at || 'Ahora'} · Categoría: ${scope.category || 'General'} · Archivo: docs/ESTADO_ACTUAL.md`;
+  metaEl.textContent = `Actualizado automáticamente: ${data.updated_at || 'Ahora'} · Categoría: ${scope.category || 'General'} · Archivo vivo: docs/ESTADO_ACTUAL.md`;
   mdEl.textContent = data.markdown || '';
   window._lastStatusDocMarkdown = data.markdown || '';
 
@@ -3697,21 +3774,119 @@ function _renderProjectStatusModal(data) {
   if (links.notebooklm_url) linkBtns.push(`<a href="${escapeHtml(links.notebooklm_url)}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none;">📘 NotebookLM</a>`);
   linksEl.innerHTML = linkBtns.join('');
 
+  const headlineHtml = scope.headline
+    ? `<div style="font-size:0.84rem;font-weight:600;color:var(--text-white);padding:0.48rem 0.7rem;background:rgba(59,130,246,0.12);border-left:3px solid #60a5fa;border-radius:6px;margin-bottom:0.65rem;">
+         📌 ${escapeHtml(scope.headline)}
+       </div>`
+    : '';
+
+  const customNoteHtml = scope.custom_note
+    ? `<div style="font-size:0.8rem;color:#fef3c7;padding:0.5rem 0.75rem;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);border-radius:8px;margin-bottom:0.7rem;display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+         <div><strong>💬 Comentario / Nota del Proyecto:</strong> ${escapeHtml(scope.custom_note)}</div>
+         <button type="button" class="btn btn-xs btn-secondary" onclick="toggleStatusNoteEditor(true)" style="flex-shrink:0;">✏️ Editar</button>
+       </div>`
+    : '';
+
+  const diagHtml = (diag.what_we_have_now || diag.recommended_next_step)
+    ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0.6rem;margin-bottom:0.8rem;">
+         <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.32);border-radius:8px;padding:0.65rem 0.8rem;">
+           <div style="font-size:0.75rem;font-weight:700;color:#6ee7b7;margin-bottom:0.28rem;">🟢 ¿QUÉ TENEMOS CONSOLIDADO AHORA?</div>
+           <div style="font-size:0.79rem;line-height:1.46;color:var(--text-secondary);">${_formatStatusInlineMd(diag.what_we_have_now || '')}</div>
+         </div>
+         <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.32);border-radius:8px;padding:0.65rem 0.8rem;">
+           <div style="font-size:0.75rem;font-weight:700;color:#fcd34d;margin-bottom:0.28rem;">🎯 ¿CUÁL DEBERÍA SER EL SIGUIENTE PASO?</div>
+           <div style="font-size:0.79rem;line-height:1.46;color:var(--text-secondary);">${_formatStatusInlineMd(diag.recommended_next_step || '')}</div>
+         </div>
+       </div>`
+    : '';
+
+  const objParas = (scope.objective_paragraphs && scope.objective_paragraphs.length)
+    ? scope.objective_paragraphs
+    : [scope.executive_summary || ''];
+  const objectiveHtml = objParas
+    .filter(Boolean)
+    .map(p => `<p style="margin:0 0 0.5rem;font-size:0.82rem;line-height:1.54;color:var(--text-secondary);">${_formatStatusInlineMd(p)}</p>`)
+    .join('');
+
+  const highlightsHtml = (scope.key_highlights && scope.key_highlights.length)
+    ? `<div style="margin-top:0.55rem;background:rgba(2,6,23,0.36);border:1px solid var(--border-subtle);border-radius:8px;padding:0.6rem 0.8rem;">
+         <div style="font-size:0.77rem;font-weight:700;color:#c4b5fd;margin-bottom:0.35rem;">✨ Especificaciones, KPIs y Puntos Clave</div>
+         <ul style="margin:0 0 0 1.05rem;padding:0;display:grid;gap:0.22rem;font-size:0.77rem;line-height:1.42;color:var(--text-secondary);">
+           ${scope.key_highlights.map(h => `<li>${_formatStatusInlineMd(h)}</li>`).join('')}
+         </ul>
+       </div>`
+    : '';
+
+  const techBadges = (inv.tech_stack || []).map(t =>
+    `<span style="display:inline-flex;align-items:center;padding:0.18rem 0.52rem;border-radius:999px;font-size:0.71rem;background:rgba(139,92,246,0.16);color:#ddd6fe;border:1px solid rgba(139,92,246,0.35);">⚙️ ${escapeHtml(t)}</span>`
+  ).join('');
+
+  const countPills = [];
+  if (counts.code_files) countPills.push(`📦 <strong>${counts.code_files}</strong> archivos código`);
+  if (counts.api_endpoints) countPills.push(`🔌 <strong>${counts.api_endpoints}</strong> endpoints API`);
+  if (counts.ui_views) countPills.push(`🖥️ <strong>${counts.ui_views}</strong> vistas / entregables`);
+  if (counts.doc_files) countPills.push(`📚 <strong>${counts.doc_files}</strong> docs técnicos`);
+  if (counts.test_files) countPills.push(`🧪 <strong>${counts.test_files}</strong> suites test (${counts.test_cases || 0} pruebas)`);
+  const countsBarHtml = countPills.length
+    ? `<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.55rem;font-size:0.75rem;color:var(--text-secondary);background:rgba(0,0,0,0.24);padding:0.45rem 0.65rem;border-radius:7px;border:1px solid var(--border-subtle);">
+         ${countPills.map(c => `<span>${c}</span>`).join('<span style="opacity:0.35;">|</span>')}
+       </div>`
+    : '';
+
+  const inventoryGroupsHtml = [
+    _renderInventoryGroup('Módulos, Servicios y Lógica Principal', '🧩', inv.backend_modules),
+    _renderInventoryGroup('APIs, Endpoints y Automatizaciones', '🔌', inv.api_and_automation),
+    _renderInventoryGroup('Interfaz Web, Vistas y Entregables', '🖥️', inv.frontend_and_deliverables),
+    _renderInventoryGroup('Documentación Estructural y Fases', '📚', inv.docs_and_phases),
+    _renderInventoryGroup('Validación Técnica y Suite de Pruebas', '🧪', inv.tests_and_validation),
+  ].filter(Boolean).join('');
+
+  const detailedStepsHtml = detailedSteps.length
+    ? `<div style="margin-top:0.75rem;">
+         <div style="font-size:0.81rem;font-weight:700;color:#93c5fd;margin-bottom:0.4rem;">🗺️ Flujo Funcional Detallado Paso a Paso (docs/PROCESO_PROYECTO.md)</div>
+         <div style="display:grid;gap:0.45rem;">
+           ${detailedSteps.map((st, idx) => `
+             <div style="background:rgba(2,6,23,0.42);border:1px solid var(--border-subtle);border-radius:8px;padding:0.55rem 0.75rem;">
+               <div style="font-size:0.79rem;font-weight:700;color:var(--text-white);">${idx + 1}. ${escapeHtml(st.title || '')}</div>
+               ${st.description ? `<div style="font-size:0.77rem;line-height:1.43;color:var(--text-secondary);margin-top:0.2rem;">${_formatStatusInlineMd(st.description)}</div>` : ''}
+               ${(st.files || st.skills) ? `<div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.3rem;font-size:0.71rem;color:var(--text-muted);">
+                 ${st.files ? `<span>📂 <code>${escapeHtml(st.files)}</code></span>` : ''}
+                 ${st.skills ? `<span style="color:#a7f3d0;">🧠 Skills: <code>${escapeHtml(st.skills)}</code></span>` : ''}
+               </div>` : ''}
+             </div>
+           `).join('')}
+         </div>
+       </div>`
+    : ((scope.process_steps && scope.process_steps.length)
+        ? `<div style="margin-top:0.65rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Alcance funcional (pasos del proceso):</strong><ol style="margin:0.35rem 0 0 1.2rem;padding:0;font-size:0.79rem;color:var(--text-secondary);display:grid;gap:0.2rem;">${scope.process_steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol></div>`
+        : '');
+
+  const evolutionHtml = evolution.length
+    ? `<div style="margin-top:0.75rem;background:rgba(2,6,23,0.42);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem 0.8rem;">
+         <div style="font-size:0.8rem;font-weight:700;color:#6ee7b7;margin-bottom:0.35rem;">📈 Evolución Viva Incorporada con las Últimas Modificaciones</div>
+         <ul style="margin:0 0 0 1.05rem;padding:0;display:grid;gap:0.3rem;font-size:0.77rem;line-height:1.42;color:var(--text-secondary);">
+           ${evolution.map(ev => `
+             <li>
+               <strong style="color:var(--text-white);">#${escapeHtml(String(ev.id))} ${escapeHtml(ev.title || '')}</strong>
+               ${ev.completed_at ? `<span style="font-size:0.7rem;color:var(--text-muted);"> (${escapeHtml(String(ev.completed_at).slice(0, 10))})</span>` : ''}
+               ${ev.outcome ? `<span style="color:var(--text-secondary);"> — ${escapeHtml(ev.outcome)}</span>` : ''}
+             </li>
+           `).join('')}
+         </ul>
+       </div>`
+    : '';
+
   const ecoEntries = Object.entries(scope.ecosystem_checks || {});
   const ecoBadges = ecoEntries.map(([k, ok]) =>
     `<span style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.2rem 0.5rem;border-radius:999px;font-size:0.72rem;background:${ok ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)'};color:${ok ? '#6ee7b7' : '#fcd34d'};border:1px solid ${ok ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)'};">${ok ? '✅' : '⚠️'} ${escapeHtml(k)}</span>`
   ).join('');
 
-  const stepsHtml = (scope.process_steps && scope.process_steps.length)
-    ? `<div style="margin-top:0.65rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Alcance funcional (pasos del proceso):</strong><ol style="margin:0.35rem 0 0 1.2rem;padding:0;font-size:0.79rem;color:var(--text-secondary);display:grid;gap:0.2rem;">${scope.process_steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol></div>`
-    : '';
-
   const recentHtml = recent.length
-    ? `<div style="margin-top:0.65rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Últimos hitos completados:</strong><ul style="margin:0.35rem 0 0 1.1rem;padding:0;font-size:0.79rem;color:var(--text-secondary);display:grid;gap:0.25rem;">${recent.map(r => `<li><strong>#${r.id} ${escapeHtml(r.title)}</strong>${r.outcome ? ` <span style="color:var(--text-muted);">— ${escapeHtml(r.outcome)}</span>` : ''}</li>`).join('')}</ul></div>`
+    ? `<div style="margin-top:0.65rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Últimos hitos verificados:</strong><ul style="margin:0.35rem 0 0 1.1rem;padding:0;font-size:0.79rem;color:var(--text-secondary);display:grid;gap:0.25rem;">${recent.map(r => `<li><strong>#${escapeHtml(String(r.id))} ${escapeHtml(r.title)}</strong>${r.outcome ? ` <span style="color:var(--text-muted);">— ${escapeHtml(r.outcome)}</span>` : ''}</li>`).join('')}</ul></div>`
     : '<p style="margin:0.5rem 0 0;font-size:0.79rem;color:var(--text-muted);">Sin hitos completados aún.</p>';
 
   const commitsHtml = commits.length
-    ? `<div style="margin-top:0.6rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Últimos commits:</strong><ul style="margin:0.3rem 0 0 1.1rem;padding:0;font-size:0.76rem;color:var(--text-muted);display:grid;gap:0.2rem;">${commits.map(c => `<li><code>${escapeHtml(c.short)}</code> ${escapeHtml(c.subject)} (${escapeHtml(c.date)})</li>`).join('')}</ul></div>`
+    ? `<div style="margin-top:0.6rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Últimos commits en Git:</strong><ul style="margin:0.3rem 0 0 1.1rem;padding:0;font-size:0.76rem;color:var(--text-muted);display:grid;gap:0.2rem;">${commits.map(c => `<li><code>${escapeHtml(c.short)}</code> ${escapeHtml(c.subject)} (${escapeHtml(c.date)})</li>`).join('')}</ul></div>`
     : '';
 
   const proposalsHtml = proposals.length
@@ -3719,16 +3894,27 @@ function _renderProjectStatusModal(data) {
     : '<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#6ee7b7;">✅ No hay mejoras pendientes detectadas; proyecto al día.</p>';
 
   contentEl.innerHTML = `
-    <div style="display:grid;gap:0.85rem;">
-      <section style="background:rgba(15,23,42,0.55);border:1px solid var(--border-subtle);border-radius:10px;padding:0.85rem 1rem;">
-        <h4 style="margin:0 0 0.45rem;font-size:0.9rem;color:#93c5fd;">1. Descripción Resumida y Alcance</h4>
-        <p style="margin:0;font-size:0.83rem;line-height:1.48;color:var(--text-secondary);">${escapeHtml(scope.executive_summary || '')}</p>
-        ${stepsHtml}
-        ${ecoBadges ? `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.7rem;">${ecoBadges}</div>` : ''}
+    <div style="display:grid;gap:0.9rem;">
+      <section style="background:rgba(15,23,42,0.58);border:1px solid var(--border-subtle);border-radius:10px;padding:0.95rem 1.05rem;">
+        <h4 style="margin:0 0 0.6rem;font-size:0.95rem;color:#93c5fd;">1. Descripción Detallada, Contenido Vivo y Alcance del Proyecto</h4>
+        ${headlineHtml}
+        ${customNoteHtml}
+        ${diagHtml}
+        <div style="margin-bottom:0.45rem;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-white);margin-bottom:0.3rem;">🎯 Propósito, Visión y Objetivo Integral</div>
+          ${objectiveHtml}
+        </div>
+        ${highlightsHtml}
+        ${techBadges ? `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.65rem;">${techBadges}</div>` : ''}
+        ${countsBarHtml}
+        ${inventoryGroupsHtml ? `<div style="margin-top:0.75rem;"><div style="font-size:0.81rem;font-weight:700;color:#93c5fd;margin-bottom:0.4rem;">📦 Todo lo que Contiene Hoy el Proyecto (Inventario en Vivo)</div><div style="display:grid;gap:0.5rem;">${inventoryGroupsHtml}</div></div>` : ''}
+        ${detailedStepsHtml}
+        ${evolutionHtml}
+        ${ecoBadges ? `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.75rem;">${ecoBadges}</div>` : ''}
       </section>
 
       <section style="background:rgba(15,23,42,0.55);border:1px solid var(--border-subtle);border-radius:10px;padding:0.85rem 1rem;">
-        <h4 style="margin:0 0 0.5rem;font-size:0.9rem;color:#6ee7b7;">2. Estado Actual</h4>
+        <h4 style="margin:0 0 0.5rem;font-size:0.9rem;color:#6ee7b7;">2. Estado Actual Operativo</h4>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.5rem;">
           <div style="background:rgba(0,0,0,0.28);padding:0.5rem 0.65rem;border-radius:8px;border:1px solid var(--border-subtle);">
             <div style="font-size:0.68rem;color:var(--text-muted);">Progreso</div>
@@ -3759,6 +3945,45 @@ function _renderProjectStatusModal(data) {
   `;
 }
 
+function toggleStatusNoteEditor(forceState) {
+  const box = document.getElementById('statusNoteEditorBox');
+  if (!box) return;
+  const show = typeof forceState === 'boolean' ? forceState : (box.style.display === 'none');
+  box.style.display = show ? 'block' : 'none';
+  if (show) {
+    const inp = document.getElementById('statusNoteInput');
+    if (inp) inp.focus();
+  }
+}
+window.toggleStatusNoteEditor = toggleStatusNoteEditor;
+
+async function saveProjectStatusNote() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const inp = document.getElementById('statusNoteInput');
+  const note = inp ? inp.value.trim() : '';
+  try {
+    localStorage.setItem(`jarvis_status_note_${projId}`, note);
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/status-note`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      _renderProjectStatusModal(data);
+    } else if (window._currentStatusDocData) {
+      window._currentStatusDocData.summary_scope = window._currentStatusDocData.summary_scope || {};
+      window._currentStatusDocData.summary_scope.custom_note = note;
+      _renderProjectStatusModal(window._currentStatusDocData);
+    }
+    toggleStatusNoteEditor(false);
+    showToast('✅ Comentario guardado en la descripción del proyecto', 'success');
+  } catch (e) {
+    showToast('Error guardando nota: ' + String(e.message || e), 'error');
+  }
+}
+window.saveProjectStatusNote = saveProjectStatusNote;
+
 async function openProjectStatusModal(refresh = false) {
   const projId = state.activeProjectId || 'gestion_proyectos';
   const modal = document.getElementById('statusDocModal');
@@ -3767,9 +3992,10 @@ async function openProjectStatusModal(refresh = false) {
   const contentEl = document.getElementById('statusDocContent');
   if (!modal) return;
 
+  toggleStatusNoteEditor(false);
   titleEl.textContent = `📋 Estado Actual · ${projId}`;
-  metaEl.textContent = 'Generando documento ejecutivo...';
-  contentEl.innerHTML = '<span style="color:var(--text-muted);">Cargando estado actual, alcance y propuestas de mejora...</span>';
+  metaEl.textContent = 'Generando dossier detallado y vivo...';
+  contentEl.innerHTML = '<span style="color:var(--text-muted);">Escaneando contenido actual, flujo funcional, evolución y siguientes pasos...</span>';
   modal.classList.add('open');
 
   try {
@@ -3778,16 +4004,23 @@ async function openProjectStatusModal(refresh = false) {
     if (res.ok) {
       data = await res.json();
     } else if (res.status === 404) {
-      const tRes = await fetch(`/api/projects/${encodeURIComponent(projId)}/tasks`);
-      if (!tRes.ok) throw new Error('HTTP ' + tRes.status);
-      const allTasks = await tRes.json();
-      data = _buildClientStatusDocFallback(projId, allTasks);
+      const [staticRes, tRes] = await Promise.all([
+        fetch(`/static/status_docs/${encodeURIComponent(projId)}.json?t=${Date.now()}`),
+        fetch(`/api/projects/${encodeURIComponent(projId)}/tasks`)
+      ]);
+      const allTasks = tRes.ok ? await tRes.json() : [];
+      if (staticRes.ok) {
+        const staticJson = await staticRes.json();
+        data = _mergeLiveTasksIntoStatusDoc(staticJson, allTasks, projId);
+      } else {
+        data = _buildClientStatusDocFallback(projId, allTasks);
+      }
     } else {
       throw new Error('HTTP ' + res.status);
     }
     _renderProjectStatusModal(data);
     if (refresh) {
-      showToast('✅ Documento de Estado Actual actualizado', 'success');
+      showToast('✅ Dossier de Estado Actual regenerado', 'success');
     }
   } catch (e) {
     contentEl.innerHTML = `<span style="color:#f87171">Error cargando estado actual: ${escapeHtml(String(e.message || e))}</span>`;
@@ -3806,6 +4039,217 @@ async function copyProjectStatusMarkdown() {
   }
 }
 window.copyProjectStatusMarkdown = copyProjectStatusMarkdown;
+
+// =========================================================================
+// HISTÓRICO GLOBAL DE TAREAS COMPLETADAS (Botón 📜 Histórico en barra derecha)
+// =========================================================================
+let _completedHistoryItems = [];
+let _completedHistoryExpandedId = null;
+
+async function openCompletedHistoryModal() {
+  const modal = document.getElementById('completedHistoryModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  await loadCompletedHistoryModal(true);
+}
+
+async function loadCompletedHistoryModal(forceRefresh = false) {
+  const listEl = document.getElementById('completedHistoryList');
+  const metaEl = document.getElementById('completedHistoryMeta');
+  if (!listEl) return;
+
+  if (forceRefresh || _completedHistoryItems.length === 0) {
+    listEl.innerHTML = '<div style="color:var(--text-muted); padding:1.2rem; text-align:center;">Cargando histórico de tareas completadas...</div>';
+  }
+
+  try {
+    let tasks = [];
+    let res = null;
+    try {
+      res = await fetch('/api/tasks/completed-history?limit=150');
+    } catch (e) {
+      res = null;
+    }
+
+    if (res && res.ok) {
+      const data = await res.json();
+      tasks = Array.isArray(data.tasks) ? data.tasks : [];
+    } else {
+      // Fallback automático si el servidor :8002 aún no se ha reiniciado con el nuevo endpoint
+      const projRes = await fetch('/api/projects');
+      const projects = projRes.ok ? await projRes.json() : [];
+      const allByProj = await Promise.all(
+        projects.map(async (p) => {
+          try {
+            const tr = await fetch(`/api/projects/${encodeURIComponent(p.id)}/tasks`);
+            if (!tr.ok) return [];
+            const pts = await tr.json();
+            return (Array.isArray(pts) ? pts : [])
+              .filter(t => t.status === 'completed')
+              .map(t => ({ ...t, project_name: p.name, project_icon: p.icon || '📁' }));
+          } catch (_) {
+            return [];
+          }
+        })
+      );
+      tasks = allByProj.flat().sort((a, b) => {
+        const da = (a.completed_at || a.created_at || '');
+        const db = (b.completed_at || b.created_at || '');
+        if (db !== da) return db.localeCompare(da);
+        return (b.id || 0) - (a.id || 0);
+      });
+    }
+
+    _completedHistoryItems = tasks;
+
+    // Rellenar filtro de proyectos conservando selección actual
+    const sel = document.getElementById('completedHistoryProjectFilter');
+    if (sel) {
+      const prev = sel.value || 'all';
+      const projMap = new Map();
+      tasks.forEach(t => {
+        if (t.project_id && !projMap.has(t.project_id)) {
+          projMap.set(t.project_id, t.project_name || t.project_id);
+        }
+      });
+      sel.innerHTML = '<option value="all">Todos los proyectos (' + tasks.length + ')</option>' +
+        Array.from(projMap.entries())
+          .sort((a, b) => a[1].localeCompare(b[1]))
+          .map(([pid, pname]) => `<option value="${escapeHtml(pid)}">${escapeHtml(pname)}</option>`)
+          .join('');
+      if (prev !== 'all' && projMap.has(prev)) {
+        sel.value = prev;
+      }
+    }
+
+    if (metaEl) {
+      metaEl.textContent = `${tasks.length} tareas finalizadas disponibles · Haz clic en cualquier tarea para revisar propuesta, implementación y navegar al proyecto`;
+    }
+    renderCompletedHistoryList();
+  } catch (err) {
+    console.error('Error cargando histórico de completadas:', err);
+    listEl.innerHTML = '<div style="color:#f87171; padding:1rem; text-align:center;">No se pudo cargar el histórico de tareas completadas.</div>';
+  }
+}
+
+function renderCompletedHistoryList() {
+  const listEl = document.getElementById('completedHistoryList');
+  if (!listEl) return;
+
+  const projFilter = document.getElementById('completedHistoryProjectFilter')?.value || 'all';
+  const query = (document.getElementById('completedHistorySearch')?.value || '').trim().toLowerCase();
+
+  const filtered = _completedHistoryItems.filter(t => {
+    if (projFilter !== 'all' && t.project_id !== projFilter) return false;
+    if (!query) return true;
+    const hay = [
+      `#${t.id}`,
+      t.title || '',
+      t.project_name || '',
+      t.description || '',
+      t.validation || '',
+      t.final_summary || '',
+      t.milestone_result || ''
+    ].join(' ').toLowerCase();
+    return hay.includes(query);
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div style="color:var(--text-muted); padding:1.5rem; text-align:center;">No se encontraron tareas completadas con ese filtro.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    const isExpanded = _completedHistoryExpandedId === t.id;
+    const dateRaw = t.completed_at || t.created_at || '';
+    const dateStr = dateRaw ? dateRaw.replace('T', ' ').slice(0, 16) : 'Sin fecha';
+    const snippetSource = (t.final_summary || t.milestone_result || t.description || '').replace(/[#*`>_]/g, '').trim();
+    const snippet = snippetSource.length > 180 ? snippetSource.slice(0, 180) + '…' : (snippetSource || 'Sin resumen registrado.');
+    const comments = Array.isArray(t.comments) ? t.comments : [];
+    const safeRenderMd = (txt) => (typeof renderMarkdownLite === 'function' ? renderMarkdownLite(txt) : escapeHtml(txt).replace(/\n/g, '<br/>'));
+
+    let detailHtml = '';
+    if (isExpanded) {
+      const proposalHtml = t.description
+        ? `<div class="md-content">${safeRenderMd(t.description)}</div>`
+        : '<span style="color:var(--text-muted);">Sin descripción inicial registrada.</span>';
+      const validationHtml = (t.validation || t.milestone_description)
+        ? `<div class="history-subbox"><strong>✅ Criterio de validación:</strong> ${escapeHtml(t.validation || t.milestone_description)}</div>`
+        : '';
+      const implText = t.final_summary || t.milestone_result || (comments.length ? comments[comments.length - 1].content : '');
+      const implHtml = implText
+        ? `<div class="md-content">${safeRenderMd(implText)}</div>`
+        : '<span style="color:var(--text-muted);">Sin resumen de implementación adicional.</span>';
+      const commentsHtml = comments.length
+        ? `<details class="history-comments-details"><summary>💬 Ver trazabilidad y comentarios (${comments.length})</summary><div class="history-comments-list">${comments.map(c => `<div class="history-comment-item"><div class="history-comment-meta"><strong>${escapeHtml(c.author || 'Sistema')}</strong> · ${escapeHtml((c.created_at || '').replace('T', ' ').slice(0, 16))}</div><div class="md-content">${safeRenderMd(c.content || '')}</div></div>`).join('')}</div></details>`
+        : '';
+
+      detailHtml = `
+        <div class="history-detail-body">
+          <div class="history-detail-section">
+            <div class="history-section-title">📝 Qué se proponía</div>
+            ${proposalHtml}
+            ${validationHtml}
+          </div>
+          <div class="history-detail-section history-detail-impl">
+            <div class="history-section-title">🚀 Cómo acabó y qué se implementó</div>
+            ${implHtml}
+          </div>
+          ${commentsHtml}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="history-task-card ${isExpanded ? 'expanded' : ''}">
+        <div class="history-card-top" onclick="toggleCompletedHistoryDetail(${t.id})">
+          <div class="history-card-main">
+            <div class="history-card-badges">
+              <span class="history-proj-badge">${escapeHtml(t.project_icon || '📁')} ${escapeHtml(t.project_name || t.project_id)}</span>
+              <span class="history-id-badge">#${t.id}</span>
+              <span class="history-date-badge">✅ ${escapeHtml(dateStr)}</span>
+            </div>
+            <div class="history-card-title">${escapeHtml(t.title || 'Sin título')}</div>
+            ${!isExpanded ? `<div class="history-card-snippet">${escapeHtml(snippet)}</div>` : ''}
+          </div>
+          <div class="history-card-actions" onclick="event.stopPropagation()">
+            <button type="button" class="btn btn-secondary btn-xs" onclick="toggleCompletedHistoryDetail(${t.id})">
+              ${isExpanded ? '🔼 Ocultar' : '🔍 Ver detalle'}
+            </button>
+            <button type="button" class="btn btn-primary btn-xs" onclick="navigateToCompletedTask('${escapeHtml(t.project_id)}', ${t.id})" title="Ir al proyecto y abrir esta tarea">
+              📂 Ir al proyecto
+            </button>
+          </div>
+        </div>
+        ${detailHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleCompletedHistoryDetail(taskId) {
+  _completedHistoryExpandedId = (_completedHistoryExpandedId === taskId) ? null : taskId;
+  renderCompletedHistoryList();
+}
+
+async function navigateToCompletedTask(projectId, taskId) {
+  closeModal('completedHistoryModal');
+  if (projectId && typeof selectProject === 'function') {
+    await selectProject(projectId);
+  }
+  setTimeout(() => {
+    const taskObj = (state.tasks || []).find(t => t.id === taskId) || _completedHistoryItems.find(t => t.id === taskId);
+    if (taskObj && typeof openTaskModal === 'function') {
+      openTaskModal(taskObj);
+    }
+  }, 220);
+}
+
+window.openCompletedHistoryModal = openCompletedHistoryModal;
+window.loadCompletedHistoryModal = loadCompletedHistoryModal;
+window.renderCompletedHistoryList = renderCompletedHistoryList;
+window.toggleCompletedHistoryDetail = toggleCompletedHistoryDetail;
+window.navigateToCompletedTask = navigateToCompletedTask;
 
 // Close modals when clicking outside modal-dialog or on Escape key
 document.querySelectorAll('.modal-overlay').forEach(overlay => {

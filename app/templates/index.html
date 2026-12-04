@@ -193,11 +193,11 @@
               <span>Protocolo de 6 Pasos</span>
             </div>
           </div>
-          <div class="protocol-item" id="protocolStatusItem" onclick="openProjectStatusModal()" title="Ver documento ejecutivo con el estado actual, alcance resumido y siguientes propuestas de mejora">
+          <div class="protocol-item" id="protocolStatusItem" onclick="openProjectStatusModal()" title="Ver dossier vivo con descripción detallada de todo lo que contiene el proyecto, estado actual y siguientes pasos">
             <span class="protocol-item-icon">📋</span>
             <div class="protocol-item-text">
               <strong>Estado Actual</strong>
-              <span>Alcance, situación y mejoras</span>
+              <span>Descripción viva, contenido y mejoras</span>
             </div>
           </div>
         </div>
@@ -275,8 +275,8 @@
             <button class="btn btn-secondary btn-xs" id="btnSidebarQueueModal" onclick="openGlobalQueueModal()" title="Ver y reordenar la secuencia global de tareas">
               <span class="btn-icon">⚙️</span> Secuencia (<span id="globalQueueCount">0</span>)
             </button>
-            <button class="btn btn-primary btn-xs" id="btnSidebarCopyQueue" onclick="copyGlobalQueueSequence()" title="Copiar orden completa para pegarla en Antigravity">
-              <span class="btn-icon">📋</span> Copiar Orden
+            <button class="btn btn-primary btn-xs" id="btnSidebarCompletedHistory" onclick="openCompletedHistoryModal()" title="Ver histórico de tareas completadas, propuesta inicial y detalle de lo implementado">
+              <span class="btn-icon">📜</span> Histórico
             </button>
           </div>
         </div>
@@ -826,7 +826,7 @@
 
   <!-- Modal: Estado Actual del Proyecto -->
   <div class="modal-overlay" id="statusDocModal">
-    <div class="modal-dialog modal-dialog-wide" style="max-width: 920px;">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 1020px;">
       <div class="modal-header">
         <div>
           <h3 id="statusDocModalTitle">📋 Estado Actual del Proyecto</h3>
@@ -834,11 +834,14 @@
         </div>
         <button class="modal-close" onclick="closeModal('statusDocModal')">&times;</button>
       </div>
-      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem; justify-content:space-between; align-items:center;">
+      <div class="modal-body" style="max-height: 78vh; overflow-y: auto;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; justify-content:space-between; align-items:center;">
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-xs btn-primary" onclick="openProjectStatusModal(true)" title="Regenerar y guardar docs/ESTADO_ACTUAL.md">
+            <button type="button" class="btn btn-xs btn-primary" onclick="openProjectStatusModal(true)" title="Regenerar en vivo y guardar docs/ESTADO_ACTUAL.md">
               🔄 Actualizar Documento
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" onclick="toggleStatusNoteEditor()" title="Añadir o editar un comentario ejecutivo en la cabecera de descripción del proyecto">
+              💬 Comentario / Nota
             </button>
             <button type="button" class="btn btn-xs btn-secondary" onclick="copyProjectStatusMarkdown()" title="Copiar documento en formato Markdown">
               📋 Copiar Markdown
@@ -847,8 +850,19 @@
           <div id="statusDocLinks" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
         </div>
 
+        <div id="statusNoteEditorBox" style="display:none; margin-bottom:0.9rem; background:rgba(30,41,59,0.75); border:1px solid rgba(96,165,250,0.4); border-radius:10px; padding:0.75rem 0.9rem;">
+          <label for="statusNoteInput" style="display:block; font-size:0.78rem; font-weight:600; color:#93c5fd; margin-bottom:0.4rem;">
+            💬 Comentario / Nota ejecutiva del proyecto (se muestra junto al título y se guarda en ESTADO_ACTUAL.md):
+          </label>
+          <textarea id="statusNoteInput" rows="2" placeholder="Escribe aquí un comentario clave, foco actual o directriz sobre este proyecto..." style="width:100%; background:rgba(15,23,42,0.85); color:var(--text-white); border:1px solid var(--border-subtle); border-radius:6px; padding:0.5rem 0.65rem; font-size:0.81rem; resize:vertical;"></textarea>
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:0.45rem;">
+            <button type="button" class="btn btn-xs btn-secondary" onclick="toggleStatusNoteEditor(false)">Cancelar</button>
+            <button type="button" class="btn btn-xs btn-primary" onclick="saveProjectStatusNote()">💾 Guardar Nota</button>
+          </div>
+        </div>
+
         <div id="statusDocContent">
-          <span style="color:var(--text-muted);">Generando resumen ejecutivo del proyecto...</span>
+          <span style="color:var(--text-muted);">Generando dossier detallado del proyecto...</span>
         </div>
 
         <details style="margin-top:0.9rem; background:rgba(0,0,0,0.2); border:1px solid var(--border-subtle); border-radius:8px; padding:0.65rem 0.85rem;">
@@ -858,6 +872,37 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModal('statusDocModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Histórico Global de Tareas Completadas -->
+  <div class="modal-overlay" id="completedHistoryModal">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 980px;">
+      <div class="modal-header">
+        <div>
+          <h3>📜 Histórico de Tareas Completadas</h3>
+          <small id="completedHistoryMeta" style="color: var(--text-muted); font-size: 0.78rem;">Cargando tareas finalizadas...</small>
+        </div>
+        <button class="modal-close" onclick="closeModal('completedHistoryModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 78vh; overflow-y: auto;">
+        <div class="history-toolbar" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; align-items:center;">
+          <select id="completedHistoryProjectFilter" onchange="renderCompletedHistoryList()" style="background:rgba(15,23,42,0.85); color:var(--text-white); border:1px solid var(--border-subtle); border-radius:8px; padding:0.42rem 0.65rem; font-size:0.82rem; min-width:190px;">
+            <option value="all">Todos los proyectos</option>
+          </select>
+          <input type="text" id="completedHistorySearch" oninput="renderCompletedHistoryList()" placeholder="🔍 Buscar por #ID, título, propuesta o implementación..." style="flex:1; min-width:220px; background:rgba(15,23,42,0.85); color:var(--text-white); border:1px solid var(--border-subtle); border-radius:8px; padding:0.42rem 0.7rem; font-size:0.82rem;" />
+          <button type="button" class="btn btn-secondary btn-xs" onclick="loadCompletedHistoryModal(true)" title="Refrescar histórico">
+            🔄 Actualizar
+          </button>
+        </div>
+
+        <div id="completedHistoryList" class="completed-history-list">
+          <div style="color:var(--text-muted); padding:1rem; text-align:center;">Cargando histórico...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('completedHistoryModal')">Cerrar</button>
       </div>
     </div>
   </div>
