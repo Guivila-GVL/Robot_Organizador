@@ -30,10 +30,13 @@ from app.services.activity_logger import log_activity
 AGY_EXE = r"C:\Users\guill\.gemini\bin\agy.exe"
 WORKSPACE_ROOT = r"D:\OneDrive\04_Desarrollo_proyectos"
 
-_runner_lock = threading.Lock()
-_active_process: Optional[subprocess.Popen] = None
-_loop_thread: Optional[threading.Thread] = None
-_active_task_ids: set = set()
+# Preservar el estado singleton del runner entre recargas en caliente (importlib.reload)
+# para evitar que un reload borre _loop_thread/_active_task_ids/RUNNER_STATE y permita
+# arrancar un segundo hilo worker en paralelo sobre la misma cola.
+_runner_lock = globals().get("_runner_lock") or threading.Lock()
+_active_process: Optional[subprocess.Popen] = globals().get("_active_process", None)
+_loop_thread: Optional[threading.Thread] = globals().get("_loop_thread", None)
+_active_task_ids: set = globals().get("_active_task_ids") if isinstance(globals().get("_active_task_ids"), set) else set()
 
 
 def _claim_task_execution(task_id: int) -> bool:
@@ -62,19 +65,20 @@ def _verify_task_runnable(task_id: int) -> Dict[str, Any]:
         return {"runnable": False, "reason": "synthetic_test_task"}
     return {"runnable": True, "title": row["title"]}
 
-RUNNER_STATE: Dict[str, Any] = {
-    "running": False,
-    "stop_requested": False,
-    "current_task_id": None,
-    "current_task_title": "",
-    "current_project_name": "",
-    "current_model": "",
-    "started_at": None,
-    "last_log": "En espera (pulsa ▶️ Avanzar Secuencia para iniciar)",
-    "history": [],
-    "auto_advance": True,
-    "mode": "continuous"
-}
+if "RUNNER_STATE" not in globals() or not isinstance(globals().get("RUNNER_STATE"), dict):
+    RUNNER_STATE: Dict[str, Any] = {
+        "running": False,
+        "stop_requested": False,
+        "current_task_id": None,
+        "current_task_title": "",
+        "current_project_name": "",
+        "current_model": "",
+        "started_at": None,
+        "last_log": "En espera (pulsa ▶️ Avanzar Secuencia para iniciar)",
+        "history": [],
+        "auto_advance": True,
+        "mode": "continuous"
+    }
 
 
 def _log_event(msg: str) -> None:
@@ -345,9 +349,16 @@ def _run_single_task_with_model(
 
 def _runner_loop() -> None:
     global _loop_thread
+    this_thread = threading.current_thread()
+    last_dedup_logged_task_id: Optional[int] = None
     try:
         _log_event("🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).")
         while not RUNNER_STATE["stop_requested"]:
+            # Si otro hilo tomó el rol de worker oficial, salir limpiamente sin duplicar ejecución ni spamear logs
+            if _loop_thread is not None and _loop_thread is not this_thread and _loop_thread.is_alive():
+                _log_event("🧹 Worker duplicado detectado: cerrando hilo redundante de forma limpia.")
+                break
+
             queue_data = get_launched_queue()
             tasks = queue_data.get("tasks", [])
             if not tasks:
@@ -368,9 +379,17 @@ def _runner_loop() -> None:
                 continue
 
             if not _claim_task_execution(task_id):
-                _log_event(f"⏭️ Deduplicación activa: la tarea #{task_id} ya está siendo ejecutada por otro worker.")
+                # Si este hilo no es el worker principal, terminar inmediatamente para no quedarse en bucle
+                if _loop_thread is not this_thread:
+                    _log_event(f"🧹 Hilo secundario detenido: la tarea #{task_id} ya pertenece al worker activo.")
+                    break
+                # Si sí es el hilo principal pero la tarea ya está reclamada, avisar solo 1 vez por tarea (sin spam)
+                if last_dedup_logged_task_id != task_id:
+                    _log_event(f"⏭️ Deduplicación activa: la tarea #{task_id} ya está siendo ejecutada por otro worker.")
+                    last_dedup_logged_task_id = task_id
                 time.sleep(2.0)
                 continue
+            last_dedup_logged_task_id = None
 
             RUNNER_STATE["current_task_id"] = task_id
             RUNNER_STATE["current_task_title"] = task["title"]

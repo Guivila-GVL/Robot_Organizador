@@ -96,11 +96,23 @@ def sync_onenote_project(project_id: str, force_next_steps: bool = False) -> Dic
             sys.modules["app.main"].move_model_in_sequence = ws.move_model_in_sequence
             sys.modules["app.main"].clear_model_exhausted = ws.clear_model_exhausted
         if "app.services.queue_runner" in sys.modules:
-            importlib.reload(sys.modules["app.services.queue_runner"])
+            qr = sys.modules["app.services.queue_runner"]
+            loop_t = getattr(qr, "_loop_thread", None)
+            runner_active = bool(
+                getattr(qr, "RUNNER_STATE", {}).get("running")
+                or (loop_t is not None and loop_t.is_alive())
+                or bool(getattr(qr, "_active_task_ids", None))
+            )
+            if not runner_active:
+                qr = importlib.reload(qr)
+                if "app.main" in sys.modules:
+                    sys.modules["app.main"].start_queue_runner = qr.start_queue_runner
+                    sys.modules["app.main"].stop_queue_runner = qr.stop_queue_runner
+                    sys.modules["app.main"].get_runner_status = qr.get_runner_status
             if "app.services.watchdog_service" in sys.modules:
                 ws = sys.modules["app.services.watchdog_service"]
-                sys.modules["app.services.queue_runner"].get_watchdog_status = ws.get_watchdog_status
-                sys.modules["app.services.queue_runner"].mark_model_exhausted_from_output = ws.mark_model_exhausted_from_output
+                qr.get_watchdog_status = ws.get_watchdog_status
+                qr.mark_model_exhausted_from_output = ws.mark_model_exhausted_from_output
     except Exception as _e:
         logger.warning(f"Aviso al recargar módulos: {_e}")
 
