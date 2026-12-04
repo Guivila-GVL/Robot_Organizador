@@ -546,7 +546,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "gestion_skills",
-        "name": "Skills",
+        "name": "Proyecto Skills",
         "folder_name": "2026_Proyecto_Gestion_Skills",
         "category": "Utilidades & IA",
         "icon": "🧠",
