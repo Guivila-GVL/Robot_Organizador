@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Robot Gestion
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 04/12/2026 18:45 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 48/50 tareas.
+> **Última revisión:** 04/12/2026 18:49 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 49/50 tareas.
 
 ## Esquema Visual del Proceso
 

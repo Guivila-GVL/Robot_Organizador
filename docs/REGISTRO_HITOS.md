@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [04/12/2026 18:49:04] ✅ Con el último motor
+
+- **ID Tarea:** `310`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos del motor saliente y, al finalizar la tarea, se invoca enqueue_motor_switch_validation_task (en app/services/execution_queue.py) para crear y situar al frente de la Cola Global (queue_order=1) una tarea de validación integral asignada al último motor activo (con guarda anti-bucle is_motor_switch_validation_task y aviso por Telegram). Qué se debería ver y cómo debería quedar: cuando una tarea cambie de motor por cuota, aparecerá inmediatamente después en la Cola Global una tarea '🔍 [Validación Cambio de Motor] ...' asignada al último motor que revisa el alcance completo, corrige cualquier hueco y valida el resultado. Validación: ejecutados 29 tests con pytest (tests/test_motor_switch_validation.py, test_model_selection.py, test_watchdog_model_quota.py, test_queue_deduplication_isolation.py, test_task_validation_structure.py), todos PASSED (29/29).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [04/12/2026 18:44:51] ✅ Habría que implementar algo para hacer esa selección y que luego
 
 - **ID Tarea:** `308`

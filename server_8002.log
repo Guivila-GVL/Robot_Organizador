@@ -14879,3 +14879,227 @@ INFO:     127.0.0.1:53515 - "POST /api/queue/run HTTP/1.1" 200 OK
 [18:45:30] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
 [18:45:31] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Robot Gestion' (Tarea #308).
 [18:45:31] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Robot Gestion' (Tarea #308)...
+[18:45:32] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:34] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:36] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:38] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:40] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #309 en segundo plano (30s)...
+[18:45:40] [HITO] 📱 Hito #309 [plan] notificado por Telegram (éxito=True).
+[18:45:40] [PROGRESO] 📊 #309 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: revisado 2026_Proyecto_Remoto y 2026_Proyecto_RobotOrganizador (ESTRATEGIA_VERSION_MOVIL.md y PWA /mobile existente); se consolidará el estado actual y la estrategia/propuesta móvil completa en Proyecto Remoto.
+INFO:     127.0.0.1:53728 - "PATCH /api/tasks/309/progress HTTP/1.1" 200 OK
+[18:45:40] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:42] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+INFO:     127.0.0.1:53796 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53797 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+[18:45:45] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:47] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:48] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Robot Gestion' (Tarea #308).
+[18:45:48] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Robot Gestion' (Tarea #308)...
+[18:45:49] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:51] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:52] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Robot Gestion'.
+[18:45:53] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #308 (19 archivos en commits).
+[18:45:53] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:55] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #309 en segundo plano (45s)...
+[18:45:55] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:57] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:59] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:01] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:02] [HITO] 📱 Hito #309 [development] notificado por Telegram (éxito=True).
+[18:46:02] [PROGRESO] 📊 #309 (Agente) [50%] [development] Comienza el desarrollo: redactando docs/04_Estrategia_Propuesta_App_Movil.md, actualizando probar_conectividad_tablet.py, README.md, índice y PROCESO_PROYECTO.md en 2026_Proyecto_Remoto.
+INFO:     127.0.0.1:54123 - "PATCH /api/tasks/309/progress HTTP/1.1" 200 OK
+[18:46:03] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:06] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:08] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:10] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #309 en segundo plano (60s)...
+[18:46:10] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:12] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:14] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:16] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:18] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:20] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:22] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:24] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:25] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #309 en segundo plano (75s)...
+[18:46:26] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:28] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:31] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:32] [HITO] 📱 Hito #309 [validation] notificado por Telegram (éxito=True).
+[18:46:33] [PROGRESO] 📊 #309 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando probar_conectividad_tablet.py y pytest tests/test_estrategia_movil.py.
+INFO:     127.0.0.1:54590 - "PATCH /api/tasks/309/progress HTTP/1.1" 200 OK
+[18:46:33] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+INFO:     127.0.0.1:54615 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54616 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54641 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54642 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54644 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54645 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+[18:46:35] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:37] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:39] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:46:40] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #309 en segundo plano (90s)...
+[18:46:40] [HITO] ✅ #309 completada [Proyecto Remoto] -> Revisar qué es lo que tenemos hasta ahora
+[18:46:40] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Remoto' (Tarea #309)...
+INFO:     127.0.0.1:54726 - "POST /api/tasks/309/check HTTP/1.1" 200 OK
+[18:46:41] [RUNNER] 🧠 Motor propuesto automáticamente para tarea #310: Gemini 4 Hydrogen (Medium) (Complejidad Media-Alta (score 44/100): implementación funcional (validación); especificación extensa).
+[18:46:41] [RUNNER] 🚀 Ejecutando tarea #310 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[18:46:42] [PROGRESO] 📊 #310 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[18:46:42] [RUNNER] [Gemini 4 Hydrogen (Medium)] warning: --mode auto is not available: sandboxing on Windows requires Windows 11 24H2 or later with the August 2026 or later update: process
+[18:46:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#309** completada y cerrada formalmente (`status: completed`, protocolo de cierre y notificación por Telegram activados).
+[18:46:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### 🔍 Qué se ha encontrado hasta ahora
+[18:46:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tras revisar `2026_Proyecto_Remoto` y `2026_Proyecto_RobotOrganizador`:
+[18:46:45] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Red y scripts listos en `2026_Proyecto_Remoto`:** Red Tailscale (`100.84.60.82`), reglas de firewall (`habilitar_acceso_tablet.bat`), RD
+[18:46:45] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **PWA móvil ya operativa en `2026_Proyecto_RobotOrganizador`:** El servidor `:8002` ya arranca con `--host 0.0.0.0` (`arranque_unificado_p
+[18:46:45] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### 🛠️ Cambios realizados en `2026_Proyecto_Remoto`
+[18:46:46] [RUNNER] [Gemini 4 Hydrogen (Medium)] - [04_Estrategia_Propuesta_App_Movil.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Remoto/docs/04_Estrategia_Propuesta_App_M
+[18:46:46] [RUNNER] [Gemini 4 Hydrogen (Medium)] - [probar_conectividad_tablet.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Remoto/probar_conectividad_tablet.py): Ampliado
+[18:46:47] [RUNNER] [Gemini 4 Hydrogen (Medium)] - [README.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Remoto/README.md), [00_Indice_Documentacion.md](file:///D:/OneDrive/
+[18:46:47] [RUNNER] [Gemini 4 Hydrogen (Medium)] - [test_estrategia_movil.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Remoto/tests/test_estrategia_movil.py): Pruebas autom
+[18:46:47] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### ✅ Validación ejecutada
+[18:46:47] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_Remoto\probar_conectividad_tablet.py`: HTTP `200` en `/`, `/mobile` y `/static/m
+[18:46:47] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `pytest D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_Remoto\tests\test_estrategia_movil.py -v`: **3 passed in 0.32s**.
+[18:46:48] [RUNNER] ✅ Tarea #309 completada con éxito.
+[18:46:48] [RUNNER] 🔄 Avanzando inmediatamente a la siguiente tarea: #310 [Proyecto Robot Gestion] Con el último motor...
+[18:46:49] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:46:51] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:46:53] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:46:56] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:46:57] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (15s)...
+[18:46:58] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:00] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:02] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:04] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:06] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:08] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:10] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:12] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (30s)...
+[18:47:12] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:14] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:16] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:19] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:21] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:23] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:25] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:27] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (45s)...
+[18:47:27] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:28] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Remoto' (Tarea #309).
+[18:47:28] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Remoto' (Tarea #309)...
+[18:47:29] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:31] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:33] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:35] [HITO] 📱 Hito #310 [plan] notificado por Telegram (éxito=True).
+[18:47:35] [PROGRESO] 📊 #310 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: detectar cambios de motor por cuota/fallback en queue_runner.py, enriquecer el prompt del nuevo motor con el historial de motores previos y crear/encolar automáticamente al frente de la Cola Global una tarea de validación integral asignada al último motor que cerró la tarea.
+INFO:     127.0.0.1:55852 - "PATCH /api/tasks/310/progress HTTP/1.1" 200 OK
+[18:47:35] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:37] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:39] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Remoto' (Tarea #309).
+[18:47:39] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Remoto' (Tarea #309)...
+[18:47:39] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:42] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:42] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (60s)...
+[18:47:43] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Remoto'.
+[18:47:43] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #309 (9 archivos en commits).
+[18:47:44] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:46] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:48] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:50] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:52] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:54] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:56] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:47:57] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (75s)...
+[18:47:58] [HITO] 📱 Hito #310 [development] notificado por Telegram (éxito=True).
+[18:47:58] [PROGRESO] 📊 #310 (Agente) [50%] [development] Comienza el desarrollo: añadiendo detección de cambio de motor en queue_runner.py, contexto de recuperación en _build_headless_prompt y creación automática de tarea de validación post-cambio de motor al frente de la Cola Global en execution_queue.py.
+INFO:     127.0.0.1:56273 - "PATCH /api/tasks/310/progress HTTP/1.1" 200 OK
+[18:47:59] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:01] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:03] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:05] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:07] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:09] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:11] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:12] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (90s)...
+[18:48:13] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:15] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:17] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:19] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:22] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:24] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:26] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:27] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (105s)...
+[18:48:28] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:30] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:32] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:34] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:36] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:38] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:40] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:42] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (120s)...
+[18:48:42] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:44] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:47] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:47] [HITO] 📱 Hito #310 [validation] notificado por Telegram (éxito=True).
+[18:48:47] [PROGRESO] 📊 #310 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando tests unitarios de cambio de motor, encolado de validación y regresión de cola global.
+INFO:     127.0.0.1:57121 - "PATCH /api/tasks/310/progress HTTP/1.1" 200 OK
+[18:48:49] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:51] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:53] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:55] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:57] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #310 en segundo plano (135s)...
+[18:48:57] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:48:59] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:49:01] [RUNNER] ⏭️ Deduplicación activa: la tarea #310 ya está siendo ejecutada por otro worker.
+[18:49:04] [RUNNER] ⏭️ Tarea #310 descartada antes de arrancar (status=completed).
+[18:49:05] [RUNNER] 🔝 Secuencia de modelos priorizada por potencia (#1: Claude Opus 5.5 (Medium)).
+[18:49:05] [RUNNER] 🚀 Ejecutando tarea #318 con motor: Claude Opus 5.5 (Medium) (claude-opus-5-5-medium)
+[18:49:05] [HITO] ✅ #310 completada [Proyecto Robot Gestion] -> Con el último motor
+[18:49:05] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Robot Gestion' (Tarea #310)...
+WARNING:task_protocol:Aviso al recargar módulos: cannot import name 'enqueue_motor_switch_validation_task' from 'app.services.execution_queue' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\execution_queue.py)
+[18:49:05] [PROGRESO] 📊 #318 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Opus 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Opus 5.5 (Medium).
+INFO:     127.0.0.1:57640 - "POST /api/tasks/310/check HTTP/1.1" 200 OK
+[18:49:06] [RUNNER] [Claude Opus 5.5 (Medium)] warning: --mode auto is not available: sandboxing on Windows requires Windows 11 24H2 or later with the August 2026 or later update: process
+[18:49:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#310 ("Con el último motor")** implementada, validada y cerrada (`completed`).
+[18:49:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[18:49:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[execution_queue.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/execution_queue.py)**:
+[18:49:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadido `enqueue_motor_switch_validation_task` y `is_motor_switch_validation_task` (junto con `MOTOR_SWITCH_VALIDATION_PREFIX` y `MOTOR_SW
+[18:49:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/queue_runner.py)**:
+[18:49:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `_runner_loop` registra en `switched_from_models` cada motor que falla por cuota agotada (`429`) o error de ejecución antes de saltar al s
+[18:49:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `_build_headless_prompt` y `_run_single_task_with_model` reciben `switched_from_models` para avisar al nuevo motor de que hubo un relevo y
+[18:49:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Al finalizar la tarea con `returncode == 0`, si hubo cambio de motor y no es ya una tarea de validación post-cambio (`not is_motor_switch_
+[18:49:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[test_motor_switch_validation.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_motor_switch_val
+[18:49:10] [RUNNER] [Claude Opus 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 4h40m40s.
+[18:49:10] [RUNNER] [Claude Opus 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[18:49:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadidos 3 tests en base de datos aislada (`ROBOT_ORGANIZADOR_DB_PATH`) que verifican el contexto de relevo en el prompt, el encolado al f
+[18:49:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y cierre
+[18:49:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Pytest**: `29 passed` en `6.75s` (`tests/test_motor_switch_validation.py`, `tests/test_model_selection.py`, `tests/test_watchdog_model_q
+[18:49:10] [RUNNER] ⚠️ Claude Opus 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[18:49:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Hitos y cierre**: Reportados hitos al 20%, 50% y 80% en `/api/tasks/310/progress` y cerrada la tarea vía `POST http://127.0.0.1:8002/api
+[18:49:11] [RUNNER] 🚀 Ejecutando tarea #318 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[18:49:11] [PROGRESO] 📊 #318 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[18:49:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] warning: --mode auto is not available: sandboxing on Windows requires Windows 11 24H2 or later with the August 2026 or later update: process
+[18:49:12] [RUNNER] 📘 Resumen Final de la tarea #310 actualizado con la salida final del agente.
+[18:49:12] [RUNNER] ✅ Tarea #310 completada con éxito.
+[18:49:12] [RUNNER] 🔄 Avanzando inmediatamente a la siguiente tarea: #318 [Proyecto Robot Gestion] Entre las partes que tenemos de cada proyecto, con toda...
+[18:49:13] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:16] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:18] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:20] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:22] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:24] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:26] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:26] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (15s)...
+[18:49:28] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:30] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:33] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:35] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:37] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:39] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:41] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:41] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (30s)...
+[18:49:43] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:45] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:47] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:50] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:52] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:54] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:55] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Robot Gestion' (Tarea #310).
+[18:49:55] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Robot Gestion' (Tarea #310)...

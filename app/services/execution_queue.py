@@ -580,3 +580,145 @@ def get_launched_queue(project_id: Optional[str] = None) -> Dict[str, Any]:
         "master_prompt": master_prompt,
         "queue_file": get_queue_file_path()
     }
+
+
+MOTOR_SWITCH_VALIDATION_PREFIX = "🔍 [Validación Cambio de Motor]"
+MOTOR_SWITCH_VALIDATION_MARKER = "[POST_MOTOR_SWITCH_VALIDATION]"
+
+
+def is_motor_switch_validation_task(task: Optional[Dict[str, Any]]) -> bool:
+    """Devuelve True si la tarea ya es una validación automática post-cambio de motor."""
+    if not task:
+        return False
+    title = (task.get("title") or "").strip()
+    desc = (task.get("description") or "").strip()
+    return title.startswith(MOTOR_SWITCH_VALIDATION_PREFIX) or MOTOR_SWITCH_VALIDATION_MARKER in desc
+
+
+def enqueue_motor_switch_validation_task(
+    original_task: Dict[str, Any],
+    switched_from_models: List[Dict[str, str]],
+    last_model_name: str,
+) -> Dict[str, Any]:
+    """Crea y coloca al frente de la Cola Global una tarea de revisión integral tras un cambio de motor."""
+    from app.services.watchdog_service import canonical_model_name
+
+    orig_id = original_task["id"]
+    orig_title = (original_task.get("title") or f"Tarea #{orig_id}").strip()
+    orig_desc = (original_task.get("description") or orig_title).strip()
+    orig_val = (
+        original_task.get("validation")
+        or original_task.get("milestone_description")
+        or original_task.get("milestone_target")
+        or "Validación técnica estándar"
+    ).strip()
+    orig_priority = (original_task.get("priority") or "alta").strip()
+    orig_mtype = (original_task.get("milestone_type") or "manual").strip()
+    orig_mtarget = (original_task.get("milestone_target") or "").strip()
+    orig_proposal = (original_task.get("ai_proposal") or "").strip()
+
+    canonical_last = canonical_model_name(last_model_name)
+    chain_parts = [
+        f"{canonical_model_name(item.get('model', '?'))} ({item.get('reason', 'cambio de motor')})"
+        for item in switched_from_models
+    ]
+    chain_parts.append(f"{canonical_last} (motor final)")
+    chain_text = " → ".join(chain_parts)
+
+    val_title = f"{MOTOR_SWITCH_VALIDATION_PREFIX} {orig_title[:75]} (Tarea #{orig_id})"
+    proposal_block = f"\n- Propuesta técnica original:\n{orig_proposal[:2000]}\n" if orig_proposal else ""
+    val_desc = (
+        f"{MOTOR_SWITCH_VALIDATION_MARKER}\n"
+        f"Durante la ejecución de la tarea #{orig_id} ('{orig_title}') se produjo un cambio de motor por cuota/incidencia:\n"
+        f"Secuencia de motores: {chain_text}.\n\n"
+        f"Tu objetivo como último motor activo ({canonical_last}) es realizar una auditoría y validación integral "
+        f"para garantizar que NO se perdió nada del alcance original durante el relevo entre motores:\n"
+        f"1. Revisa el estado del repositorio y los cambios realizados (`git status`, `git diff`, archivos modificados o creados).\n"
+        f"2. Verifica punto por punto que TODO el alcance de la tarea #{orig_id} está completo y correcto:\n"
+        f"   - Descripción original: {orig_desc}\n"
+        f"   - Criterio de validación original: {orig_val}{proposal_block}\n"
+        f"3. Ejecuta las pruebas reales o comprobaciones necesarias para validar el funcionamiento.\n"
+        f"4. Si detectas cualquier parte incompleta, inconsistencia, regresión o detalle pendiente, impleméntalo y déjalo "
+        f"exactamente como debería estar usando este último motor ({canonical_last}).\n"
+        f"5. Cuando todo esté verificado y completo, cierra esta tarea de validación con /check."
+    )
+    val_criteria = (
+        f"Revisión integral post-cambio de motor de la tarea #{orig_id} con {canonical_last}: "
+        f"confirmar alcance completo, corregir cualquier hueco y validar: {orig_val}"
+    )
+
+    now = datetime.now().isoformat()
+    step_text = f"🔍 Pendiente de validación final con {canonical_last} (tras cambio de motor)"
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    # Desplazar tareas activas en cola para que esta validación se ejecute inmediatamente a continuación
+    cursor.execute("""
+        UPDATE tasks
+        SET queue_order = COALESCE(queue_order, 0) + 1
+        WHERE status = 'in_progress'
+    """)
+
+    cursor.execute("""
+        INSERT INTO tasks (
+            project_id, title, description, validation,
+            milestone_description, milestone_type, milestone_target,
+            priority, status, queue_order, progress_pct, current_step,
+            proposed_model, selected_model, model_selection_reason,
+            ai_proposal, launched_at, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', 1, 10, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        original_task["project_id"],
+        val_title,
+        val_desc,
+        val_criteria,
+        val_criteria,
+        orig_mtype,
+        orig_mtarget,
+        orig_priority,
+        step_text,
+        canonical_last,
+        canonical_last,
+        f"Validación obligatoria con el último motor activo ({canonical_last}) tras cambio de motor en tarea #{orig_id}",
+        orig_proposal,
+        now,
+        now,
+    ))
+    new_task_id = cursor.lastrowid
+
+    _normalize_queue_orders(cursor)
+
+    cursor.execute("""
+        INSERT INTO comments (task_id, author, text, created_at)
+        VALUES (?, 'Sistema', ?, ?)
+    """, (
+        new_task_id,
+        f"🔍 Tarea de validación automática creada tras cambio de motor en #{orig_id} ({chain_text}). Asignada a {canonical_last}.",
+        now,
+    ))
+    cursor.execute("""
+        INSERT INTO comments (task_id, author, text, created_at)
+        VALUES (?, 'Sistema', ?, ?)
+    """, (
+        orig_id,
+        f"🔍 Cambio de motor detectado ({chain_text}). Se ha añadido la tarea de validación #{new_task_id} al frente de la Cola Global con {canonical_last}.",
+        now,
+    ))
+
+    conn.commit()
+    conn.close()
+
+    log_activity(
+        "COLA",
+        f"🔍 Creada tarea de validación #{new_task_id} al frente de la Cola Global con {canonical_last} tras cambio de motor en #{orig_id}."
+    )
+    queue_path = sync_execution_queue_file()
+    return {
+        "success": True,
+        "validation_task_id": new_task_id,
+        "original_task_id": orig_id,
+        "title": val_title,
+        "selected_model": canonical_last,
+        "engine_chain": chain_text,
+        "queue_file": queue_path,
+    }

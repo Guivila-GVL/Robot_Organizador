@@ -7,7 +7,13 @@ from datetime import datetime
 from typing import Dict, Any, Optional, List
 
 from app.database import get_db_connection
-from app.services.execution_queue import get_launched_queue, update_task_progress, is_synthetic_test_task
+from app.services.execution_queue import (
+    get_launched_queue,
+    update_task_progress,
+    is_synthetic_test_task,
+    enqueue_motor_switch_validation_task,
+    is_motor_switch_validation_task,
+)
 from app.services.watchdog_service import (
     get_watchdog_status,
     mark_model_exhausted_hours,
@@ -147,7 +153,10 @@ def _attach_agent_output_to_summary(task_id: int, output: str) -> None:
         _log_event(f"⚠️ No se pudo adjuntar la salida del agente al Resumen Final de #{task_id}: {e}")
 
 
-def _build_headless_prompt(task: Dict[str, Any]) -> str:
+def _build_headless_prompt(
+    task: Dict[str, Any],
+    switched_from_models: Optional[List[Dict[str, str]]] = None,
+) -> str:
     folder = task.get("folder_path") or WORKSPACE_ROOT
     val_text = task.get("validation") or task.get("milestone_description") or task.get("milestone_target") or "Funcionamiento técnico validado"
     target_info = f" (Objetivo técnico: `{task['milestone_target']}`)" if task.get("milestone_target") else ""
@@ -156,6 +165,19 @@ def _build_headless_prompt(task: Dict[str, Any]) -> str:
         f"- Propuesta técnica aprobada (Analizar con IA: estrategia, pasos, skills y protocolo de cierre):\n{proposal[:3500]}\n"
         if proposal else ""
     )
+    switch_block = ""
+    if switched_from_models:
+        prev_desc = ", ".join(
+            f"{m.get('model', '?')} ({m.get('reason', 'cambio de motor')})"
+            for m in switched_from_models
+        )
+        switch_block = (
+            f"\n⚠️ ATENCIÓN — RELEVO DE MOTOR EN CURSO:\n"
+            f"Esta tarea se inició previamente con: {prev_desc}, y ha cambiado a tu motor actual.\n"
+            f"- ANTES de empezar a editar, revisa el estado actual del proyecto en `{folder}` (`git status`, `git diff` y archivos recientes) "
+            f"para detectar cualquier cambio parcial o trabajo a medias del motor anterior.\n"
+            f"- Asegúrate de completar TODO el alcance original sin omitir ningún requisito y valida el resultado completo.\n"
+        )
     return (
         f"Ejecuta de principio a fin la siguiente tarea del proyecto '{task['project_name']}' "
         f"ubicado en `{folder}`:\n\n"
@@ -163,7 +185,8 @@ def _build_headless_prompt(task: Dict[str, Any]) -> str:
         f"- Título: {task['title']}\n"
         f"- Descripción / Prompt: {task.get('description') or task['title']}\n"
         f"- Validación (Cómo se va a validar): {val_text}{target_info}\n"
-        f"{proposal_info}\n"
+        f"{proposal_info}"
+        f"{switch_block}\n"
         f"Reglas de ejecución obligatorias:\n"
         f"1. Implementa los cambios necesarios en `{folder}` y valida el resultado ejecutando pruebas reales acordes a: `{val_text}`.\n"
         f"2. IMPORTANTE: NO detengas ni reinicies el servidor FastAPI del puerto 8002 (`pythonw.exe` / `uvicorn` de RobotOrganizador), "
@@ -178,7 +201,11 @@ def _build_headless_prompt(task: Dict[str, Any]) -> str:
     )
 
 
-def _run_single_task_with_model(task: Dict[str, Any], model_info: Dict[str, Any]) -> Dict[str, Any]:
+def _run_single_task_with_model(
+    task: Dict[str, Any],
+    model_info: Dict[str, Any],
+    switched_from_models: Optional[List[Dict[str, str]]] = None,
+) -> Dict[str, Any]:
     global _active_process
 
     task_id = task["id"]
@@ -239,7 +266,7 @@ def _run_single_task_with_model(task: Dict[str, Any], model_info: Dict[str, Any]
         notify_telegram=False
     )
 
-    prompt = _build_headless_prompt(task)
+    prompt = _build_headless_prompt(task, switched_from_models=switched_from_models)
     cmd = [
         AGY_EXE,
         "--mode", "auto",
@@ -350,6 +377,7 @@ def _runner_loop() -> None:
             RUNNER_STATE["current_project_name"] = task["project_name"]
 
             tried_models: List[str] = []
+            switched_from_models: List[Dict[str, str]] = []
             task_finished = False
 
             try:
@@ -382,7 +410,11 @@ def _runner_loop() -> None:
                         break
 
                     tried_models.append(model_info["name"])
-                    res = _run_single_task_with_model(task, model_info)
+                    res = _run_single_task_with_model(
+                        task,
+                        model_info,
+                        switched_from_models=switched_from_models,
+                    )
 
                     if res.get("skipped"):
                         task_finished = True
@@ -393,6 +425,10 @@ def _runner_loop() -> None:
                         break
 
                     if res.get("quota_error"):
+                        switched_from_models.append({
+                            "model": model_info["name"],
+                            "reason": "cuota agotada (429)",
+                        })
                         _log_event(f"⚠️ {model_info['name']} alcanzó límite de cuota (429). Saltando al siguiente motor...")
                         reset_dt = mark_model_exhausted_from_output(model_info["name"], res.get("output", ""))
                         try:
@@ -445,6 +481,33 @@ def _runner_loop() -> None:
                         # Guardar la salida final del agente en el Resumen Final de Implementación de la tarea
                         _attach_agent_output_to_summary(task_id, res.get("output") or "")
                         _log_event(f"✅ Tarea #{task_id} completada con éxito.")
+
+                        # Si hubo cambio de motor durante la ejecución, añadir tarea de validación integral con el último motor
+                        if switched_from_models and not is_motor_switch_validation_task(task):
+                            try:
+                                val_res = enqueue_motor_switch_validation_task(
+                                    original_task=task,
+                                    switched_from_models=switched_from_models,
+                                    last_model_name=model_info["name"],
+                                )
+                                if val_res.get("success"):
+                                    val_id = val_res["validation_task_id"]
+                                    _log_event(
+                                        f"🔍 Cambio de motor en #{task_id}: añadida tarea de validación #{val_id} "
+                                        f"al frente de la Cola Global con {val_res['selected_model']}."
+                                    )
+                                    try:
+                                        send_telegram_message(
+                                            f"🔍 <b>Validación Post-Cambio de Motor Añadida:</b>\n"
+                                            f"• Tarea original: <b>#{task_id}</b> {task['title']}\n"
+                                            f"• Motores: <code>{val_res['engine_chain']}</code>\n"
+                                            f"• Nueva tarea de revisión: <b>#{val_id}</b> asignada a <b>{val_res['selected_model']}</b> "
+                                            f"al frente de la Cola Global."
+                                        )
+                                    except Exception:
+                                        pass
+                            except Exception as _e_val:
+                                _log_event(f"⚠️ No se pudo crear tarea de validación post-cambio de motor para #{task_id}: {_e_val}")
                         
                         # Verificación inmediata de siguientes tareas para avance continuo sin pausas
                         next_q = get_launched_queue()
@@ -458,6 +521,10 @@ def _runner_loop() -> None:
                         _log_event(f"⚠️ Motor {model_info['name']} devolvió código {res.get('returncode')}. Probando respaldo...")
                         # Si falló por error de modelo/red distinto de 429, intentar con el siguiente motor una vez
                         if len(tried_models) < 2:
+                            switched_from_models.append({
+                                "model": model_info["name"],
+                                "reason": f"fallo de ejecución (rc={res.get('returncode')})",
+                            })
                             continue
 
                         # Para evitar bloquear la cola completa, apartar esta tarea a pendientes y continuar con la siguiente
