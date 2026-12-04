@@ -49,7 +49,7 @@ DEFAULT_PROTOCOL_ITEMS = [
 DEFAULT_PROJECTS = [
     {
         "id": "gestion_proyectos",
-        "name": "Proyecto Robot Gestion",
+        "name": "Proyecto Gestión",
         "folder_name": "2026_Proyecto_RobotOrganizador",
         "category": "Orquestación General",
         "icon": "🤖",
@@ -546,7 +546,7 @@ DEFAULT_PROJECTS = [
     },
     {
         "id": "gestion_skills",
-        "name": "Proyecto Gestor de Skills",
+        "name": "Skills",
         "folder_name": "2026_Proyecto_Gestion_Skills",
         "category": "Utilidades & IA",
         "icon": "🧠",
