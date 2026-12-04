@@ -3586,6 +3586,227 @@ async function openProjectChangesModal() {
 }
 window.openProjectChangesModal = openProjectChangesModal;
 
+function _buildClientStatusDocFallback(projId, allTasks) {
+  const proj = (state.projects || []).find(p => p.id === projId) || {};
+  const tasks = Array.isArray(allTasks) ? allTasks : (allTasks && allTasks.tasks ? allTasks.tasks : []);
+  const completed = tasks.filter(t => t.status === 'completed');
+  const inProgress = tasks.filter(t => t.status === 'in_progress' || t.status === 'launched');
+  const pending = tasks.filter(t => t.status !== 'completed' && t.status !== 'in_progress' && t.status !== 'launched');
+  const total = tasks.length;
+  const pct = total ? Math.round((completed.length / total) * 100) : 0;
+
+  const recentMilestones = [...completed]
+    .sort((a, b) => String(b.completed_at || b.created_at || '').localeCompare(String(a.completed_at || a.created_at || '')) || (b.id - a.id))
+    .slice(0, 5)
+    .map(t => ({
+      id: t.id,
+      title: t.title,
+      outcome: (t.milestone_result || '').trim().slice(0, 180),
+      completed_at: t.completed_at || ''
+    }));
+
+  const prioRank = p => {
+    const v = String(p || 'media').toLowerCase();
+    if (v === 'alta' || v === 'high' || v === 'urgente') return 0;
+    if (v === 'media' || v === 'medium') return 1;
+    return 2;
+  };
+  const proposals = [...inProgress, ...pending]
+    .sort((a, b) => (a.status === 'in_progress' ? 0 : 1) - (b.status === 'in_progress' ? 0 : 1) || prioRank(a.priority) - prioRank(b.priority) || b.id - a.id)
+    .slice(0, 8)
+    .map(t => ({
+      source: `Tarea #${t.id} · ${t.status === 'in_progress' ? 'En curso' : 'Prioridad ' + (t.priority || 'media')}`,
+      title: t.title,
+      detail: (t.description || '').trim().slice(0, 160)
+    }));
+
+  const summary = (proj.description || '').trim() || `Proyecto ${proj.name || projId} gestionado en el ecosistema Robot Organizador.`;
+  const mdLines = [
+    `# Estado Actual — ${proj.name || projId}`,
+    '',
+    `## 1. Descripción Resumida y Alcance`,
+    summary,
+    '',
+    `## 2. Estado Actual`,
+    `- Progreso global: ${pct}% (${completed.length}/${total} tareas completadas)`,
+    `- En curso: ${inProgress.length} · Pendientes: ${pending.length}`,
+    '',
+    `## 3. Siguientes Propuestas de Mejora`,
+    ...(proposals.length ? proposals.map((p, i) => `${i + 1}. [${p.source}] **${p.title}**${p.detail ? ' — ' + p.detail : ''}`) : ['- Sin mejoras pendientes registradas.'])
+  ];
+
+  return {
+    success: true,
+    project_id: projId,
+    project_name: proj.name || projId,
+    doc_path: 'docs/ESTADO_ACTUAL.md',
+    updated_at: new Date().toLocaleString('es-ES'),
+    summary_scope: {
+      category: proj.category || 'General',
+      executive_summary: summary,
+      process_steps: [],
+      ecosystem_checks: {
+        GitHub: !!proj.git_url,
+        OneNote: !!proj.onenote_url,
+        NotebookLM: !!proj.notebooklm_url
+      }
+    },
+    status_metrics: {
+      total,
+      completed: completed.length,
+      in_progress: inProgress.length,
+      pending: pending.length,
+      completion_pct: pct
+    },
+    recent_milestones: recentMilestones,
+    recent_commits: [],
+    improvement_proposals: proposals,
+    links: {
+      service_url: proj.url || null,
+      git_url: _normalizeGitBaseUrl(proj.git_url) || null,
+      onenote_url: proj.onenote_url || null,
+      notebooklm_url: proj.notebooklm_url || null
+    },
+    markdown: mdLines.join('\n')
+  };
+}
+
+function _renderProjectStatusModal(data) {
+  const titleEl = document.getElementById('statusDocModalTitle');
+  const metaEl = document.getElementById('statusDocModalMeta');
+  const contentEl = document.getElementById('statusDocContent');
+  const mdEl = document.getElementById('statusDocMarkdownPreview');
+  const linksEl = document.getElementById('statusDocLinks');
+
+  const scope = data.summary_scope || {};
+  const metrics = data.status_metrics || {};
+  const recent = data.recent_milestones || [];
+  const commits = data.recent_commits || [];
+  const proposals = data.improvement_proposals || [];
+  const links = data.links || {};
+
+  titleEl.textContent = `📋 Estado Actual · ${data.project_name || data.project_id}`;
+  metaEl.textContent = `Actualizado: ${data.updated_at || 'Ahora'} · Categoría: ${scope.category || 'General'} · Archivo: docs/ESTADO_ACTUAL.md`;
+  mdEl.textContent = data.markdown || '';
+  window._lastStatusDocMarkdown = data.markdown || '';
+
+  const linkBtns = [];
+  if (links.service_url) linkBtns.push(`<a href="${escapeHtml(links.service_url)}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none;">🔗 Servicio</a>`);
+  if (links.git_url) linkBtns.push(`<a href="${escapeHtml(links.git_url)}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none;">🐙 GitHub</a>`);
+  if (links.onenote_url) linkBtns.push(`<a href="${escapeHtml(links.onenote_url)}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none;">📓 OneNote</a>`);
+  if (links.notebooklm_url) linkBtns.push(`<a href="${escapeHtml(links.notebooklm_url)}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none;">📘 NotebookLM</a>`);
+  linksEl.innerHTML = linkBtns.join('');
+
+  const ecoEntries = Object.entries(scope.ecosystem_checks || {});
+  const ecoBadges = ecoEntries.map(([k, ok]) =>
+    `<span style="display:inline-flex;align-items:center;gap:0.25rem;padding:0.2rem 0.5rem;border-radius:999px;font-size:0.72rem;background:${ok ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)'};color:${ok ? '#6ee7b7' : '#fcd34d'};border:1px solid ${ok ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)'};">${ok ? '✅' : '⚠️'} ${escapeHtml(k)}</span>`
+  ).join('');
+
+  const stepsHtml = (scope.process_steps && scope.process_steps.length)
+    ? `<div style="margin-top:0.65rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Alcance funcional (pasos del proceso):</strong><ol style="margin:0.35rem 0 0 1.2rem;padding:0;font-size:0.79rem;color:var(--text-secondary);display:grid;gap:0.2rem;">${scope.process_steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol></div>`
+    : '';
+
+  const recentHtml = recent.length
+    ? `<div style="margin-top:0.65rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Últimos hitos completados:</strong><ul style="margin:0.35rem 0 0 1.1rem;padding:0;font-size:0.79rem;color:var(--text-secondary);display:grid;gap:0.25rem;">${recent.map(r => `<li><strong>#${r.id} ${escapeHtml(r.title)}</strong>${r.outcome ? ` <span style="color:var(--text-muted);">— ${escapeHtml(r.outcome)}</span>` : ''}</li>`).join('')}</ul></div>`
+    : '<p style="margin:0.5rem 0 0;font-size:0.79rem;color:var(--text-muted);">Sin hitos completados aún.</p>';
+
+  const commitsHtml = commits.length
+    ? `<div style="margin-top:0.6rem;"><strong style="font-size:0.78rem;color:var(--text-white);">Últimos commits:</strong><ul style="margin:0.3rem 0 0 1.1rem;padding:0;font-size:0.76rem;color:var(--text-muted);display:grid;gap:0.2rem;">${commits.map(c => `<li><code>${escapeHtml(c.short)}</code> ${escapeHtml(c.subject)} (${escapeHtml(c.date)})</li>`).join('')}</ul></div>`
+    : '';
+
+  const proposalsHtml = proposals.length
+    ? `<ol style="margin:0.4rem 0 0 1.2rem;padding:0;display:grid;gap:0.45rem;font-size:0.81rem;">${proposals.map(p => `<li><span style="display:inline-block;padding:0.1rem 0.4rem;border-radius:4px;font-size:0.68rem;background:rgba(59,130,246,0.18);color:#93c5fd;margin-right:0.35rem;">${escapeHtml(p.source || 'Mejora')}</span><strong style="color:var(--text-white);">${escapeHtml(p.title)}</strong>${p.detail ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:0.15rem;">${escapeHtml(p.detail)}</div>` : ''}</li>`).join('')}</ol>`
+    : '<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#6ee7b7;">✅ No hay mejoras pendientes detectadas; proyecto al día.</p>';
+
+  contentEl.innerHTML = `
+    <div style="display:grid;gap:0.85rem;">
+      <section style="background:rgba(15,23,42,0.55);border:1px solid var(--border-subtle);border-radius:10px;padding:0.85rem 1rem;">
+        <h4 style="margin:0 0 0.45rem;font-size:0.9rem;color:#93c5fd;">1. Descripción Resumida y Alcance</h4>
+        <p style="margin:0;font-size:0.83rem;line-height:1.48;color:var(--text-secondary);">${escapeHtml(scope.executive_summary || '')}</p>
+        ${stepsHtml}
+        ${ecoBadges ? `<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.7rem;">${ecoBadges}</div>` : ''}
+      </section>
+
+      <section style="background:rgba(15,23,42,0.55);border:1px solid var(--border-subtle);border-radius:10px;padding:0.85rem 1rem;">
+        <h4 style="margin:0 0 0.5rem;font-size:0.9rem;color:#6ee7b7;">2. Estado Actual</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.5rem;">
+          <div style="background:rgba(0,0,0,0.28);padding:0.5rem 0.65rem;border-radius:8px;border:1px solid var(--border-subtle);">
+            <div style="font-size:0.68rem;color:var(--text-muted);">Progreso</div>
+            <div style="font-size:1.05rem;font-weight:700;color:#6ee7b7;">${metrics.completion_pct ?? 0}%</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.28);padding:0.5rem 0.65rem;border-radius:8px;border:1px solid var(--border-subtle);">
+            <div style="font-size:0.68rem;color:var(--text-muted);">Completadas</div>
+            <div style="font-size:1.05rem;font-weight:700;color:var(--text-white);">${metrics.completed ?? 0} / ${metrics.total ?? 0}</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.28);padding:0.5rem 0.65rem;border-radius:8px;border:1px solid var(--border-subtle);">
+            <div style="font-size:0.68rem;color:var(--text-muted);">En Curso</div>
+            <div style="font-size:1.05rem;font-weight:700;color:#93c5fd;">${metrics.in_progress ?? 0}</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.28);padding:0.5rem 0.65rem;border-radius:8px;border:1px solid var(--border-subtle);">
+            <div style="font-size:0.68rem;color:var(--text-muted);">Pendientes</div>
+            <div style="font-size:1.05rem;font-weight:700;color:#fcd34d;">${metrics.pending ?? 0}</div>
+          </div>
+        </div>
+        ${recentHtml}
+        ${commitsHtml}
+      </section>
+
+      <section style="background:rgba(15,23,42,0.55);border:1px solid var(--border-subtle);border-radius:10px;padding:0.85rem 1rem;">
+        <h4 style="margin:0 0 0.45rem;font-size:0.9rem;color:#fcd34d;">3. Siguientes Propuestas de Mejora</h4>
+        ${proposalsHtml}
+      </section>
+    </div>
+  `;
+}
+
+async function openProjectStatusModal(refresh = false) {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const modal = document.getElementById('statusDocModal');
+  const titleEl = document.getElementById('statusDocModalTitle');
+  const metaEl = document.getElementById('statusDocModalMeta');
+  const contentEl = document.getElementById('statusDocContent');
+  if (!modal) return;
+
+  titleEl.textContent = `📋 Estado Actual · ${projId}`;
+  metaEl.textContent = 'Generando documento ejecutivo...';
+  contentEl.innerHTML = '<span style="color:var(--text-muted);">Cargando estado actual, alcance y propuestas de mejora...</span>';
+  modal.classList.add('open');
+
+  try {
+    let data = null;
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/status-doc${refresh ? '?refresh=true' : ''}`);
+    if (res.ok) {
+      data = await res.json();
+    } else if (res.status === 404) {
+      const tRes = await fetch(`/api/projects/${encodeURIComponent(projId)}/tasks`);
+      if (!tRes.ok) throw new Error('HTTP ' + tRes.status);
+      const allTasks = await tRes.json();
+      data = _buildClientStatusDocFallback(projId, allTasks);
+    } else {
+      throw new Error('HTTP ' + res.status);
+    }
+    _renderProjectStatusModal(data);
+    if (refresh) {
+      showToast('✅ Documento de Estado Actual actualizado', 'success');
+    }
+  } catch (e) {
+    contentEl.innerHTML = `<span style="color:#f87171">Error cargando estado actual: ${escapeHtml(String(e.message || e))}</span>`;
+  }
+}
+window.openProjectStatusModal = openProjectStatusModal;
+
+async function copyProjectStatusMarkdown() {
+  const text = window._lastStatusDocMarkdown || document.getElementById('statusDocMarkdownPreview')?.textContent || '';
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 Documento Markdown copiado al portapapeles', 'success');
+  } catch (e) {
+    showToast('No se pudo copiar automáticamente al portapapeles', 'error');
+  }
+}
+window.copyProjectStatusMarkdown = copyProjectStatusMarkdown;
+
 // Close modals when clicking outside modal-dialog or on Escape key
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', (e) => {

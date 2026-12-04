@@ -193,6 +193,13 @@
               <span>Protocolo de 6 Pasos</span>
             </div>
           </div>
+          <div class="protocol-item" id="protocolStatusItem" onclick="openProjectStatusModal()" title="Ver documento ejecutivo con el estado actual, alcance resumido y siguientes propuestas de mejora">
+            <span class="protocol-item-icon">📋</span>
+            <div class="protocol-item-text">
+              <strong>Estado Actual</strong>
+              <span>Alcance, situación y mejoras</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -813,6 +820,44 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModal('changesModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Estado Actual del Proyecto -->
+  <div class="modal-overlay" id="statusDocModal">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 920px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="statusDocModalTitle">📋 Estado Actual del Proyecto</h3>
+          <small id="statusDocModalMeta" style="color: var(--text-muted); font-size: 0.78rem;">Cargando documento...</small>
+        </div>
+        <button class="modal-close" onclick="closeModal('statusDocModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-primary" onclick="openProjectStatusModal(true)" title="Regenerar y guardar docs/ESTADO_ACTUAL.md">
+              🔄 Actualizar Documento
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" onclick="copyProjectStatusMarkdown()" title="Copiar documento en formato Markdown">
+              📋 Copiar Markdown
+            </button>
+          </div>
+          <div id="statusDocLinks" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+        </div>
+
+        <div id="statusDocContent">
+          <span style="color:var(--text-muted);">Generando resumen ejecutivo del proyecto...</span>
+        </div>
+
+        <details style="margin-top:0.9rem; background:rgba(0,0,0,0.2); border:1px solid var(--border-subtle); border-radius:8px; padding:0.65rem 0.85rem;">
+          <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--text-white);">📄 Ver documento Markdown completo (docs/ESTADO_ACTUAL.md)</summary>
+          <pre id="statusDocMarkdownPreview" style="margin-top:0.6rem; white-space:pre-wrap; font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--text-muted); max-height:280px; overflow-y:auto;"></pre>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('statusDocModal')">Cerrar</button>
       </div>
     </div>
   </div>

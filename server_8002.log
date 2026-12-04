@@ -15103,3 +15103,111 @@ INFO:     127.0.0.1:57640 - "POST /api/tasks/310/check HTTP/1.1" 200 OK
 [18:49:54] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
 [18:49:55] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Robot Gestion' (Tarea #310).
 [18:49:55] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Robot Gestion' (Tarea #310)...
+[18:49:56] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:56] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (45s)...
+[18:49:58] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:49:59] [HITO] 📱 Hito #318 [plan] notificado por Telegram (éxito=True).
+[18:49:59] [PROGRESO] 📊 #318 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: Nuevo cuadrito Estado Actual en protocol-grid, modal visor de documento ejecutivo (alcance resumido, estado actual y siguientes propuestas de mejora), endpoint GET /api/projects/{id}/status-doc con generación de docs/ESTADO_ACTUAL.md y fallback cliente para servidor activo.
+INFO:     127.0.0.1:58673 - "PATCH /api/tasks/318/progress HTTP/1.1" 200 OK
+[18:50:00] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:02] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:04] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:06] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Robot Gestion' (Tarea #310).
+[18:50:06] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Robot Gestion' (Tarea #310)...
+[18:50:06] [HITO] 📱 Hito #318 [development] notificado por Telegram (éxito=True).
+[18:50:06] [PROGRESO] 📊 #318 (Agente) [50%] [development] Comienza el desarrollo: creación de app/services/project_status.py, endpoint /api/projects/{id}/status-doc en app/main.py, nuevo cuadrito Estado Actual y modal visor en index.html y app.js.
+INFO:     127.0.0.1:58816 - "PATCH /api/tasks/318/progress HTTP/1.1" 200 OK
+[18:50:07] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:09] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:10] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Robot Gestion'.
+[18:50:11] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #310 (20 archivos en commits).
+[18:50:11] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:11] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (60s)...
+[18:50:13] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:15] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:17] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:19] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:21] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:23] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:25] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:26] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (75s)...
+[18:50:27] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:29] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:32] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:34] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:36] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:38] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:40] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:41] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (90s)...
+[18:50:42] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:44] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:46] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:48] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:50] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:53] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:55] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:56] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (105s)...
+[18:50:57] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:50:59] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:01] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:03] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:05] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:07] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:09] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:11] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (120s)...
+[18:51:11] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:12] [HITO] 📱 Hito #318 [validation] notificado por Telegram (éxito=True).
+[18:51:12] [PROGRESO] 📊 #318 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: creación y ejecución de tests unitarios e integración para Estado Actual (servicio, endpoint FastAPI, HTML y JS).
+INFO:     127.0.0.1:60456 - "PATCH /api/tasks/318/progress HTTP/1.1" 200 OK
+[18:51:13] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:16] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:18] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:20] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:22] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:24] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:26] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:26] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (135s)...
+[18:51:28] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:30] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:32] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:34] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:37] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:39] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:41] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:41] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (150s)...
+[18:51:43] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:45] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:47] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:49] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:51] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:53] [RUNNER] ⏭️ Deduplicación activa: la tarea #318 ya está siendo ejecutada por otro worker.
+[18:51:56] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[18:51:56] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (165s)...
+[18:52:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] root agent idle; waiting for 1 background task(s) to finish
+[18:52:11] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #318 en segundo plano (180s)...
+ERROR:telegram_service:Error al enviar mensaje por Telegram: <urlopen error _ssl.c:1059: The handshake operation timed out>
+[18:52:13] [HITO] ✅ #318 completada [Proyecto Robot Gestion] -> Entre las partes que tenemos de cada proyecto, con todas las cosa
+[18:52:13] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Robot Gestion' (Tarea #318)...
+WARNING:task_protocol:Aviso al recargar módulos: cannot import name 'enqueue_motor_switch_validation_task' from 'app.services.execution_queue' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\execution_queue.py)
+INFO:     127.0.0.1:61417 - "POST /api/tasks/318/check HTTP/1.1" 200 OK
+[18:52:13] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha completado el desarrollo y la validación de la tarea **#318** (`2/2` tests pasando en `tests/test_project_status.py`). Se ha lanzado e
+[18:52:15] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#318** completada y cerrada formalmente (`completed`).
+[18:52:15] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios implementados
+[18:52:16] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Servicio de Estado Actual ([project_status.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/p
+[18:52:16] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **API Backend ([main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py#L396-L407)):** Añadido el
+[18:52:17] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Nuevo cuadrito y modal en UI ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/inde
+[18:52:17] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Mapa de proceso ([PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_PROYECTO.
+[18:52:17] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación
+[18:52:18] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Ejecutado `python -m pytest tests/test_project_status.py -v` en [test_project_status.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_
+[18:52:18] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Reportados los hitos 20%, 50%, 80% y cierre `POST /api/tasks/318/check` sin detener ni reiniciar el servidor en el puerto `8002`.
+[18:52:19] [RUNNER] ✅ Tarea #318 completada con éxito.
+[18:52:20] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+INFO:     127.0.0.1:61751 - "GET /static/css/style.css?v=1796406751 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61751 - "GET /static/js/app.js?v=1796406751 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61866 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61864 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61882 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61751 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61864 - "GET /api/projects/gestion_proyectos/status-doc HTTP/1.1" 404 Not Found
+[18:52:57] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Robot Gestion' (Tarea #318).
+[18:52:57] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Robot Gestion' (Tarea #318)...

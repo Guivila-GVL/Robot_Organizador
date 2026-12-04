@@ -393,6 +393,19 @@ async def get_project_architecture_image(project_id: str):
         return FileResponse(newest_img)
     raise HTTPException(status_code=404, detail="No hay imagen de arquitectura en /docs")
 
+@app.get("/api/projects/{project_id}/status-doc")
+async def get_project_status_doc(project_id: str, refresh: bool = False):
+    """Genera y devuelve el documento de Estado Actual del proyecto (alcance, situación y propuestas de mejora)."""
+    from app.services.project_status import build_project_status_document
+    conn = get_db_connection()
+    try:
+        res = build_project_status_document(project_id, conn, refresh=refresh)
+        if not res.get("success"):
+            raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+        return res
+    finally:
+        conn.close()
+
 @app.get("/api/projects/{project_id}/changes")
 async def get_project_changes(project_id: str, limit: int = 30):
     """Seguimiento de cambios: últimas tareas completadas con enlaces a GitHub, OneNote, Docs y detalle de commit."""

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [04/12/2026 18:51:55] ✅ Entre las partes que tenemos de cada proyecto, con todas las cosas
+
+- **ID Tarea:** `318`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de protocolo de app/templates/index.html y el modal visor (#statusDocModal) con renderizado ejecutivo y fallback cliente en app/static/js/app.js, además de actualizar docs/PROCESO_PROYECTO.md. Qué se debería ver y cómo debería quedar: En todos los proyectos, dentro del panel Protocolo y Gestión Centralizada junto a Documentación, OneNote, NotebookLM y Skills, aparece el cuadrito 📋 Estado Actual; al pulsarlo se abre un documento modal con 1) Descripción Resumida y Alcance, 2) Estado Actual (métricas, últimos hitos y commits) y 3) Siguientes Propuestas de Mejora priorizadas, con botones para regenerar/guardar docs/ESTADO_ACTUAL.md y copiar el Markdown. Validación: Ejecutado python -m pytest tests/test_project_status.py -v con 2/2 tests PASSED (generación de docs/ESTADO_ACTUAL.md, endpoint /api/projects/{id}/status-doc 200 y 404, y verificación de elementos en index.html y app.js).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [04/12/2026 18:49:04] ✅ Con el último motor
 
 - **ID Tarea:** `310`
