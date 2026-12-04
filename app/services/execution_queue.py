@@ -344,6 +344,7 @@ def update_task_progress(
     notified_set = set(s.strip() for s in raw_stages.split(",") if s.strip())
     telegram_sent = False
 
+    stage_is_new = bool(detected_stage) and detected_stage not in notified_set
     if detected_stage and detected_stage not in notified_set:
         should_notify = notify_telegram if notify_telegram is not None else True
         if should_notify:
@@ -391,6 +392,13 @@ def update_task_progress(
             INSERT INTO comments (task_id, author, text, created_at)
             VALUES (?, ?, ?, ?)
         """, (task_id, author, f"[{new_pct}%] {note.strip()}", now))
+    elif stage_is_new and detected_stage in ("plan", "development", "validation") and new_step:
+        # Trazabilidad del ciclo de vida (20% Plan -> 50% Desarrollo -> 80% Validación) en el historial
+        stage_labels = {"plan": "💡 Plan", "development": "⚙️ Desarrollo", "validation": "🧪 Validación"}
+        cursor.execute("""
+            INSERT INTO comments (task_id, author, text, created_at)
+            VALUES (?, 'Hito', ?, ?)
+        """, (task_id, f"[{new_pct}%] {stage_labels[detected_stage]}: {new_step}", now))
 
     conn.commit()
     conn.close()

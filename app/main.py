@@ -117,6 +117,7 @@ class TaskCreate(BaseModel):
     milestone_description: Optional[str] = ""
     parent_task_id: Optional[int] = None
     is_subtask: Optional[bool] = False
+    ai_proposal: Optional[str] = ""
 
 class TaskDecomposeItem(BaseModel):
     title: str
@@ -148,6 +149,7 @@ class TaskUpdate(BaseModel):
     milestone_target: Optional[str] = None
     milestone_description: Optional[str] = None
     milestone_result: Optional[str] = None
+    ai_proposal: Optional[str] = None
 
 class TaskLaunchRequest(BaseModel):
     title: Optional[str] = None
@@ -614,8 +616,8 @@ async def create_task(task_data: TaskCreate):
         INSERT INTO tasks (
             project_id, title, description, validation, priority, status,
             milestone_type, milestone_target, milestone_description,
-            order_index, parent_task_id, is_subtask, created_at
-        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?)
+            order_index, parent_task_id, is_subtask, created_at, ai_proposal
+        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         task_data.project_id,
         task_data.title,
@@ -628,9 +630,15 @@ async def create_task(task_data: TaskCreate):
         next_order,
         task_data.parent_task_id,
         1 if task_data.is_subtask else 0,
-        now
+        now,
+        task_data.ai_proposal or ""
     ))
     new_id = cursor.lastrowid
+    if (task_data.ai_proposal or "").strip():
+        cursor.execute(
+            "INSERT INTO comments (task_id, author, text, created_at) VALUES (?, 'Propuesta IA', ?, ?)",
+            (new_id, task_data.ai_proposal.strip(), now)
+        )
     conn.commit()
     conn.close()
     return {"success": True, "task_id": new_id}
@@ -640,10 +648,11 @@ async def smart_create_task_endpoint(req: SmartTaskCreate):
     import importlib
     import app.services.project_scanner as ps
     importlib.reload(ps)
-    structured = ps.smart_breakdown_task(req.prompt)
+    structured = ps.smart_breakdown_task(req.prompt, project_id=req.project_id)
     if not structured:
         raise HTTPException(status_code=400, detail="La descripción no puede estar vacía")
     val_text = structured.get("validation") or structured.get("milestone_description") or ""
+    proposal_md = (structured.get("proposal") or {}).get("markdown", "")
     task_obj = TaskCreate(
         project_id=req.project_id,
         title=structured["title"],
@@ -652,13 +661,58 @@ async def smart_create_task_endpoint(req: SmartTaskCreate):
         priority=structured["priority"],
         milestone_type=structured["milestone_type"],
         milestone_target=structured["milestone_target"],
-        milestone_description=val_text
+        milestone_description=val_text,
+        ai_proposal=proposal_md
     )
     res = await create_task(task_obj)
     if isinstance(res, dict) and res.get("success"):
         res["title"] = structured["title"]
         res["structured"] = structured
     return res
+
+@app.post("/api/tasks/analyze-proposal")
+async def analyze_proposal_endpoint(req: SmartTaskCreate):
+    """«Analizar con IA»: propuesta técnica + pasos + skills del catálogo 01_Skills + protocolo de cierre."""
+    import importlib
+    import app.services.project_scanner as ps
+    importlib.reload(ps)
+    structured = ps.smart_breakdown_task(req.prompt, project_id=req.project_id)
+    if not structured:
+        raise HTTPException(status_code=400, detail="La descripción no puede estar vacía")
+    return structured
+
+@app.get("/api/tasks/{task_id}/final-summary")
+async def get_task_final_summary(task_id: int, regenerate: bool = False):
+    import importlib
+    import app.services.final_summary as fs
+    importlib.reload(fs)
+    if regenerate:
+        res = fs.generate_and_persist_final_summary(task_id)
+        if not res.get("success"):
+            raise HTTPException(status_code=404, detail=res.get("error", "No se pudo generar"))
+        return {"success": True, "task_id": task_id, "markdown": res["markdown"]}
+    conn = get_db_connection()
+    row = conn.execute("SELECT final_summary FROM tasks WHERE id = ?", (task_id,)).fetchone()
+    conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Tarea no encontrada")
+    return {"success": True, "task_id": task_id, "markdown": row["final_summary"] or ""}
+
+@app.post("/api/files/open")
+async def open_local_file_endpoint(path: str):
+    """Abre en el equipo local un fichero del workspace (enlaces file:/// del Resumen Final)."""
+    from urllib.parse import unquote
+    raw = unquote(path or "")
+    if raw.lower().startswith("file:///"):
+        raw = raw[8:]
+    target = os.path.normpath(raw)
+    root = os.path.normpath(r"D:\OneDrive\04_Desarrollo_proyectos")
+    if not target.lower().startswith(root.lower()) or not os.path.exists(target):
+        raise HTTPException(status_code=404, detail="Fichero no encontrado dentro del workspace")
+    # Se muestra seleccionado en el Explorador (nunca se ejecuta: evita lanzar .py/.bat por asociación)
+    import subprocess as _sp
+    _sp.Popen(["explorer.exe", "/select,", target])
+    return {"success": True, "path": target}
 
 @app.post("/api/tasks/analyze-decomposition")
 async def analyze_decomposition_endpoint(req: SmartTaskCreate):
@@ -755,7 +809,7 @@ async def smart_breakdown_endpoint(req: SmartTaskCreate):
     import importlib
     import app.services.project_scanner as ps
     importlib.reload(ps)
-    structured = ps.smart_breakdown_task(req.prompt)
+    structured = ps.smart_breakdown_task(req.prompt, project_id=req.project_id)
     if not structured:
         raise HTTPException(status_code=400, detail="La descripción no puede estar vacía")
     return structured

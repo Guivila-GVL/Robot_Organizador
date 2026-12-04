@@ -2,7 +2,7 @@ import os
 import re
 import json
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from app.database import get_db_connection
 
 BASE_PROJECTS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -1168,11 +1168,38 @@ def analyze_task_decomposition(prompt: str, force_split_phases: bool = False) ->
     }
 
 
-def smart_breakdown_task(prompt: str) -> Dict[str, Any]:
+def _resolve_project_folder(project_id: Optional[str]) -> Optional[str]:
+    if not project_id:
+        return None
+    try:
+        from app.database import get_db_connection
+        conn = get_db_connection()
+        row = conn.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
+        conn.close()
+        return row["folder_path"] if row else None
+    except Exception:
+        return None
+
+
+def build_ai_proposal(prompt: str, project_id: Optional[str] = None, project_folder: Optional[str] = None,
+                      title: Optional[str] = None) -> Dict[str, Any]:
+    """«Analizar con IA»: propuesta + pasos + skills + protocolo de cierre (ver app/services/ai_proposal.py)."""
+    import importlib
+    import app.services.ai_proposal as ap
+    importlib.reload(ap)
+    folder = project_folder or _resolve_project_folder(project_id)
+    try:
+        return ap.build_task_proposal(prompt, project_folder=folder, title=title)
+    except Exception as e:
+        return {"error": str(e)}
+
+
+def smart_breakdown_task(prompt: str, project_id: Optional[str] = None, with_proposal: bool = True) -> Dict[str, Any]:
     """
     Desglosa una frase o idea en lenguaje natural en una tarea estructurada con
     título corto y enfocado mediante síntesis semántica, descripción completa,
     criterio de validación concreto, prioridad sugerida y análisis de descomposición en subtareas.
+    Incluye además la propuesta técnica estilo Antigravity («Analizar con IA»).
     """
     clean = prompt.strip()
     if not clean:
@@ -1183,6 +1210,8 @@ def smart_breakdown_task(prompt: str) -> Dict[str, Any]:
     atomic["is_complex"] = decomp.get("is_complex", False)
     atomic["reason"] = decomp.get("reason", "")
     atomic["subtasks"] = decomp.get("subtasks", [])
+    if with_proposal:
+        atomic["proposal"] = build_ai_proposal(clean, project_id=project_id, title=atomic.get("title"))
     return atomic
 
 

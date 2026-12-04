@@ -353,8 +353,20 @@
             <input type="text" id="formTitle" required placeholder="Ej: Integrar feedback de Telegram en el flujo">
           </div>
           <div class="form-group">
-            <label for="formDescription">📝 Descripción / Prompt de lo que quiero hacer *</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+              <label for="formDescription" style="margin:0;">📝 Descripción / Prompt de lo que quiero hacer *</label>
+              <button type="button" class="btn btn-xs btn-primary" id="btnAnalyzeWithAI" onclick="analyzeTaskWithAI()" title="Generar propuesta técnica, pasos secuenciales, skills globales aplicables y protocolo de cierre">
+                🧠 Analizar con IA
+              </button>
+            </div>
             <textarea id="formDescription" rows="3" placeholder="Detalles de lo que debe realizarse en el prompt..."></textarea>
+          </div>
+          <div class="form-group" id="proposalSectionGroup">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label for="formProposal" style="margin:0;">🧠 Propuesta Técnica Editable (Estrategia · Pasos · Skills · Protocolo)</label>
+            </div>
+            <div id="proposalSkillsChips" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-bottom:6px;"></div>
+            <textarea id="formProposal" rows="7" placeholder="Pulsa «🧠 Analizar con IA» para generar propuesta, pasos secuenciales, skills de 0000_Utilidades/01_Skills y protocolo de cierre..."></textarea>
           </div>
           <div class="form-group">
             <label for="formValidation" style="font-weight:600; color:var(--text-white);">🧪 Validación (Cómo se va a validar) *</label>

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [04/12/2026 18:40:58] ✅ Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram
+
+- **ID Tarea:** `307`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable #formProposal + #proposalSkillsChips en index.html y app.js), el Resumen Final de Implementación (app/services/final_summary.py, /api/tasks/{id}/final-summary, /api/files/open, renderMarkdownLite en app.js y estilos en style.css, trazabilidad 20/50/80/100% en execution_queue.py y captura de salida en queue_runner.py) y el mensaje enriquecido de Telegram al cierre en telegram_service.py (con límite de 4.096 caracteres). Qué se debería ver y cómo debería quedar: En el modal de Nueva/Editar Tarea de http://localhost:8002 aparece el botón «🧠 Analizar con IA» que rellena una propuesta técnica editable con estrategia, pasos secuenciales, skills globales de 0000_Utilidades/01_Skills y protocolo de cierre; en la ficha de cada tarea completada se muestra el bloque desplegable «📘 Resumen Final de Implementación» con enlaces clicables locales y a GitHub; y Telegram recibe el resumen detallado al cierre sin tocar el servidor :8002. Validación: 17/17 tests PASS en python -m pytest tests/test_ai_proposal_and_final_summary.py tests/test_telegram_milestones.py tests/test_project_changes.py -q, node --check app/static/js/app.js OK, py_compile OK, migración SQLite aplicada (ai_proposal, final_summary, agent_output) y verificación HTTP en vivo en http://127.0.0.1:8002/ (HTML_OK: True, JS_OK: True).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [01/12/2026 18:36:48] ✅ Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global
 
 - **ID Tarea:** `284`

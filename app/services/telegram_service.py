@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import html
 import logging
@@ -155,13 +156,134 @@ def format_queue_for_telegram(queue_data: Dict[str, Any]) -> str:
 
     return "\n".join(lines)
 
+TELEGRAM_MAX_CHARS = 4096
+_ALLOWED_TAGS_RE = re.compile(r"&lt;(/?)(b|i|u|s|code|pre)&gt;", re.IGNORECASE)
+_STATUS_ICON = {"A": "🆕", "M": "✏️", "D": "🗑️", "R": "🔀"}
+
+
+def sanitize_telegram_html(text: str) -> str:
+    """Escapa el texto libre conservando solo las etiquetas HTML simples soportadas por Telegram."""
+    escaped = html.escape(text or "", quote=False)
+    return _ALLOWED_TAGS_RE.sub(lambda m: f"<{m.group(1)}{m.group(2).lower()}>", escaped)
+
+
+def _strip_tags(text: str) -> str:
+    return re.sub(r"<[^>]+>", "", text or "")
+
+
+def _truncate_plain(text: str, limit: int) -> str:
+    text = text or ""
+    if len(text) <= limit:
+        return text
+    if limit <= 1:
+        return "…"[:max(limit, 0)]
+    cut = text[:limit - 1]
+    for sep in ("\n", ". ", " "):
+        pos = cut.rfind(sep)
+        if pos >= int(limit * 0.6):
+            cut = cut[:pos]
+            break
+    return cut.rstrip() + "…"
+
+
+def truncate_telegram_html(text: str, limit: int = TELEGRAM_MAX_CHARS) -> str:
+    """Garantiza el límite de Telegram; si hay que cortar, se eliminan etiquetas para no dejar HTML desbalanceado."""
+    if len(text or "") <= limit:
+        return text or ""
+    plain = html.unescape(_strip_tags(text))
+    out = html.escape(_truncate_plain(plain, limit - 40), quote=False)
+    while len(out) > limit - 2:
+        plain = plain[: max(0, len(plain) - (len(out) - limit) - 20)]
+        out = html.escape(_truncate_plain(plain, len(plain)), quote=False)
+    return out + "\n…"
+
+
+def format_changed_files_for_telegram(changes: Dict[str, Any], max_files: int = 10) -> str:
+    files: List[Dict[str, Any]] = []
+    seen = set()
+    for f in (changes.get("files") or []) + (changes.get("pending_files") or []):
+        if f.get("path") and f["path"] not in seen:
+            seen.add(f["path"])
+            files.append(f)
+    if not files:
+        return ""
+    lines = [f"📂 <b>Archivos clave ({len(files)}):</b>"]
+    for f in files[:max_files]:
+        icon = _STATUS_ICON.get(f.get("status", "M"), "✏️")
+        stats = f" (+{f['additions']}/-{f['deletions']})" if "additions" in f else ""
+        lines.append(f"{icon} <code>{html.escape(f['path'], quote=False)}</code>{stats}")
+    if len(files) > max_files:
+        lines.append(f"<i>… y {len(files) - max_files} archivo{'s' if len(files) - max_files > 1 else ''} más</i>")
+    return "\n".join(lines)
+
+
+def build_rich_completion_message(
+    project_name: str,
+    task_title: str,
+    result_text: str,
+    changes: Optional[Dict[str, Any]] = None,
+    protocol_summary: str = "",
+    queue_section: str = "",
+    task_id: Optional[int] = None,
+    tests: Optional[List[str]] = None,
+    limit: int = TELEGRAM_MAX_CHARS
+) -> str:
+    """
+    Mensaje de cierre (Hito 4 / 100%) enriquecido: qué se ha hecho, archivos clave, commit,
+    validación y checklist de protocolo, respetando el límite de 4.096 caracteres de Telegram.
+    """
+    changes = changes or {}
+    safe_project = html.escape(project_name or "Proyecto", quote=False)
+    safe_title = html.escape(task_title or "Tarea", quote=False)
+    id_badge = f" <i>(ID #{task_id})</i>" if task_id else ""
+    header = f"✅ <b>Hito Completado (100%): {safe_project}</b>\n\n📌 <b>Tarea:</b> {safe_title}{id_badge}"
+
+    if changes.get("commit_hash"):
+        short = html.escape(changes.get("commit_short") or changes["commit_hash"][:7], quote=False)
+        subj = html.escape(_truncate_plain(changes.get("commit_subject") or "", 90), quote=False)
+        link = f'<a href="{html.escape(changes["commit_url"])}">{short}</a>' if changes.get("commit_url") else f"<code>{short}</code>"
+        commit_line = f"🔀 <b>Commit:</b> {link} · {subj}"
+    elif changes.get("has_git"):
+        commit_line = "🔀 <b>Commit:</b> ⏳ se publica ahora en el commit del protocolo (push origin main)"
+    else:
+        commit_line = ""
+    tests_line = f"🧪 <b>Validación:</b> {html.escape(' · '.join(tests[:3]), quote=False)}" if tests else ""
+    protocol_block = sanitize_telegram_html(protocol_summary) if protocol_summary else ""
+    footer = "⏱ <i>Robot Organizador 2026</i>"
+
+    def _compose(result_html: str, files_html: str, queue_html: str) -> str:
+        blocks = [header, f"💬 <b>Qué se ha implementado:</b>\n{result_html}" if result_html else "",
+                  files_html, "\n".join(x for x in (commit_line, tests_line) if x), protocol_block, queue_html, footer]
+        return "\n\n".join(b for b in blocks if b)
+
+    result_html = sanitize_telegram_html(result_text)
+    for max_files, queue_html in ((10, queue_section), (10, ""), (6, ""), (3, "")):
+        files_html = format_changed_files_for_telegram(changes, max_files=max_files)
+        msg = _compose(result_html, files_html, queue_html)
+        if len(msg) <= limit:
+            return msg
+    # Recortar el resumen implementado (como texto plano para no romper el HTML) hasta encajar
+    files_html = format_changed_files_for_telegram(changes, max_files=3)
+    base_len = len(_compose("X", files_html, "")) - 1
+    budget = max(80, limit - base_len - 10)
+    plain = html.unescape(_strip_tags(result_text or ""))
+    short = html.escape(_truncate_plain(plain, budget), quote=False)
+    while len(short) > budget and budget > 20:
+        plain = plain[: len(plain) - (len(short) - budget) - 5]
+        short = html.escape(_truncate_plain(plain, len(plain)), quote=False)
+    return truncate_telegram_html(_compose(short, files_html, ""), limit)
+
+
 def notify_task_milestone(
     project_name: str,
     task_title: str,
     milestone_comment: str,
     image_path: Optional[str] = None,
     completed_task_id: Optional[int] = None,
-    next_tasks: Optional[List[Dict[str, Any]]] = None
+    next_tasks: Optional[List[Dict[str, Any]]] = None,
+    changes: Optional[Dict[str, Any]] = None,
+    protocol_summary: str = "",
+    tests: Optional[List[str]] = None
 ) -> Dict[str, Any]:
     enabled = get_setting("notify_telegram_enabled", "true").lower() == "true"
     if not enabled:
@@ -189,13 +311,25 @@ def notify_task_milestone(
     safe_project = html.escape(project_name, quote=False)
     safe_title = html.escape(task_title, quote=False)
 
-    caption = (
-        f"✅ <b>Hito Completado: {safe_project}</b>\n\n"
-        f"📌 <b>Tarea:</b> {safe_title}\n"
-        f"💬 <b>Resultado:</b>\n{milestone_comment}\n\n"
-        f"{queue_section}\n\n"
-        f"⏱ <i>Robot Organizador 2026</i>"
-    )
+    if changes is not None:
+        caption = build_rich_completion_message(
+            project_name=project_name,
+            task_title=task_title,
+            result_text=milestone_comment,
+            changes=changes,
+            protocol_summary=protocol_summary,
+            queue_section=queue_section,
+            task_id=completed_task_id,
+            tests=tests
+        )
+    else:
+        caption = truncate_telegram_html(
+            f"✅ <b>Hito Completado: {safe_project}</b>\n\n"
+            f"📌 <b>Tarea:</b> {safe_title}\n"
+            f"💬 <b>Resultado:</b>\n{milestone_comment}\n\n"
+            f"{queue_section}\n\n"
+            f"⏱ <i>Robot Organizador 2026</i>"
+        )
 
     result = {}
     if use_n8n:

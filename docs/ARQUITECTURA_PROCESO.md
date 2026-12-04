@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Robot Gestion
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 01/12/2026 18:37 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 47/47 tareas.
+> **Última revisión:** 04/12/2026 18:42 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 47/50 tareas.
 
 ## Esquema Visual del Proceso
 
@@ -22,8 +22,10 @@ flowchart TD
     P5 --> P6
     P7["Paso 7: Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale — [03_Gestion_Proyecto]"]
     P6 --> P7
+    P8["Paso 8: Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico — [03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote, 02_OneNote_Management, 04_NotebookLM_Antigravity]"]
+    P7 --> P8
     END_NODE(["✅ Cierre y Protocolo Centralizado (Docs · OneNote · NotebookLM · Git · Telegram)"])
-    P7 --> END_NODE
+    P8 --> END_NODE
 ```
 
 ## Desglose de Etapas, Componentes y Skills
@@ -37,6 +39,7 @@ flowchart TD
 | **Paso 5: Alertas Telegram y Hub de Servicios Locales** | Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema. | `app/services/telegram_service.py, app/services/service_hub.py` | `02_n8n_Antigravity` |
 | **Paso 6: Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff** | Muestra el historial de cambios implementados por proyecto priorizando el resultado técnico (`solution_summary`) y qué se debería ver / cómo debería quedar (`expected_behavior`) para confirmación directa del usuario (`POST /api/projects/{id}/changes/{task_id}/confirm`), junto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`), dejando la petición original colapsada como referencia secundaria. Persiste `commit_hash`, `commit_url`, `user_confirmed` y `user_confirmed_at` en SQLite. | `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js` | `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote` |
 | **Paso 7: Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale** | Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como PWA (`/mobile`) con 3 pestañas (`Crear` con IA y desglose, `Cola` con reordenación y lanzamiento, y `Avance` en vivo con Watchdog e historial) y auto-refresco inteligente cada 4 segundos. | `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json` | `03_Gestion_Proyecto` |
+| **Paso 8: Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico** | Al crear o editar tareas, «Analizar con IA» (`POST /api/tasks/analyze-proposal`, `/api/tasks/smart-create`, `/api/tasks/smart-breakdown`) genera una propuesta técnica editable con estrategia, plan de pasos secuenciales, skills globales detectadas dinámicamente en `0000_Utilidades/01_Skills/00_INDICE_SKILLS_Y_PATRONES.txt` y protocolo obligatorio de cierre. Al finalizar la tarea (`queue_runner.py` y `POST /api/tasks/{id}/check`), `final_summary.py` extrae los cambios reales de Git, persiste el «Resumen Final de Implementación» con enlaces clicables (`file:///` vía `/api/files/open` y GitHub) y trazabilidad `20% → 50% → 80% → 100%` en la ficha web (`app.js`/`index.html`), y `telegram_service.py` envía el resumen detallado de lo implementado respetando el límite de 4.096 caracteres. | `app/services/ai_proposal.py, app/services/final_summary.py, app/services/project_scanner.py, app/services/milestone_checker.py, app/services/queue_runner.py, app/services/telegram_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css` | `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote, 02_OneNote_Management, 04_NotebookLM_Antigravity` |
 
 ## Infografía / Esquema Gráfico (NotebookLM)
 

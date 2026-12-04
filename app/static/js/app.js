@@ -825,14 +825,29 @@ function renderTasksList() {
     // Comments list HTML
     let commentsListHtml = '';
     if (task.comments && task.comments.length > 0) {
-      commentsListHtml = task.comments.map(c => `
+      commentsListHtml = task.comments.map(c => {
+        const author = c.author || '';
+        if (author === 'Resumen Final' || author === 'Propuesta IA') {
+          const icon = author === 'Resumen Final' ? '📘' : '🧠';
+          return `
+        <details class="comment-bubble md-block ${author === 'Resumen Final' ? 'md-final' : 'md-proposal'}" ${author === 'Resumen Final' ? 'open' : ''}>
+          <summary><span class="comment-author">${icon} ${escapeHtml(author)}</span> <span class="comment-date">(${formatDate(c.created_at)})</span></summary>
+          <div class="md-content">${renderMarkdownLite(c.text)}</div>
+        </details>`;
+        }
+        return `
         <div class="comment-bubble">
-          <span class="comment-author">${c.author}:</span>
-          <span>${c.text}</span>
+          <span class="comment-author">${escapeHtml(author)}:</span>
+          <span class="md-inline">${renderMarkdownLite(c.text)}</span>
           <span class="comment-date">(${formatDate(c.created_at)})</span>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
+    const finalSummaryHtml = (task.final_summary && task.status === 'completed') ? `
+      <details class="task-final-summary">
+        <summary>📘 Resumen Final de Implementación (ciclo completo: petición → propuesta → 20/50/80/100% → cambios)</summary>
+        <div class="md-content">${renderMarkdownLite(task.final_summary)}</div>
+      </details>` : '';
 
     item.innerHTML = `
       <div class="task-main-row">
@@ -850,6 +865,7 @@ function renderTasksList() {
 
       ${trackerHtml}
       ${milestoneHtml}
+      ${finalSummaryHtml}
 
       <div class="task-footer">
         <div class="task-buttons-left">
@@ -1556,6 +1572,112 @@ async function synthesizeTitleFromModalDesc() {
 }
 window.synthesizeTitleFromModalDesc = synthesizeTitleFromModalDesc;
 
+// --------------------------------------------------------------------------
+// «ANALIZAR CON IA»: Propuesta + Pasos + Skills + Protocolo (estilo Antigravity)
+// --------------------------------------------------------------------------
+async function analyzeTaskWithAI() {
+  const descEl = document.getElementById('formDescription');
+  const prompt = (descEl ? descEl.value : '').trim();
+  if (!prompt) {
+    showToast('Escribe primero la petición en "Descripción / Prompt"', 'error');
+    return;
+  }
+  const body = JSON.stringify({ project_id: state.activeProjectId || 'gestion_proyectos', prompt });
+  showToast('🧠 Analizando con IA: propuesta, pasos, skills y protocolo...', 'info');
+  try {
+    let res = await fetch('/api/tasks/analyze-proposal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    if (res.status === 404 || res.status === 405) {
+      res = await fetch('/api/tasks/smart-breakdown', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    }
+    const data = await res.json();
+    const proposal = data && data.proposal;
+    if (!proposal || !proposal.markdown) {
+      showToast('No se pudo generar la propuesta', 'error');
+      return;
+    }
+    const titleEl = document.getElementById('formTitle');
+    if (titleEl && !titleEl.value.trim() && data.title) titleEl.value = data.title;
+    if (data.priority) document.getElementById('formPriority').value = data.priority;
+    const vEl = document.getElementById('formValidation');
+    if (vEl && !vEl.value.trim() && (data.validation || data.milestone_description)) {
+      vEl.value = data.validation || data.milestone_description;
+      const mdEl = document.getElementById('formMilestoneDesc');
+      if (mdEl) mdEl.value = vEl.value;
+    }
+    const pEl = document.getElementById('formProposal');
+    if (pEl) pEl.value = proposal.markdown;
+    const chips = document.getElementById('proposalSkillsChips');
+    if (chips) {
+      chips.innerHTML = (proposal.skills || []).map(s =>
+        `<span class="priority-tag" title="${escapeHtml(s.purpose || s.reason || '')}" style="background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.4);margin:2px;">🧠 ${escapeHtml(s.name)}</span>`
+      ).join('') + `<span style="font-size:.72rem;color:var(--text-muted);margin-left:6px;">${(proposal.steps || []).length} pasos · ${(proposal.protocol || []).length} puntos de protocolo</span>`;
+    }
+    showToast(`Propuesta generada: ${(proposal.steps || []).length} pasos y ${(proposal.skills || []).length} skills`, 'success');
+  } catch (err) {
+    console.error('Error en Analizar con IA:', err);
+    showToast('Error al analizar con IA', 'error');
+  }
+}
+window.analyzeTaskWithAI = analyzeTaskWithAI;
+
+// Markdown ligero y seguro para historial de tareas (encabezados, negrita, código, listas y enlaces)
+function renderMarkdownLite(src) {
+  let text = String(src || '').replace(/<\/?b>/gi, '**').replace(/<br\s*\/?>/gi, '\n');
+  const codeBlocks = [];
+  text = text.replace(/```([\s\S]*?)```/g, (_, code) => {
+    codeBlocks.push(`<pre class="md-pre">${escapeHtml(code.trim())}</pre>`);
+    return `\u0000${codeBlocks.length - 1}\u0000`;
+  });
+  const inline = (s) => {
+    let out = escapeHtml(s);
+    out = out.replace(/\[([^\]]+)\]\(((?:https?|file):\/\/[^\s)]+)\)/g, (_, label, url) => {
+      const isFile = url.startsWith('file:');
+      const attrs = isFile ? `data-local-file="${url}" title="Abrir en el equipo local"` : 'target="_blank" rel="noopener"';
+      return `<a href="${url}" ${attrs} class="md-link">${label}</a>`;
+    });
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    out = out.replace(/(^|[\s(])_([^_]+)_(?=[\s).,]|$)/g, '$1<i>$2</i>');
+    return out;
+  };
+  const lines = text.split(/\r?\n/);
+  const html = [];
+  let inList = false;
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const cb = line.match(/^\u0000(\d+)\u0000$/);
+    const li = line.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)$/);
+    if (li) {
+      if (!inList) { html.push('<ul class="md-list">'); inList = true; }
+      html.push(`<li>${inline(li[1].replace(/^\[( |x)\]\s*/i, (m, c) => (c.toLowerCase() === 'x' ? '✅ ' : '⬜ ')))}</li>`);
+      continue;
+    }
+    if (inList) { html.push('</ul>'); inList = false; }
+    if (cb) { html.push(codeBlocks[Number(cb[1])]); continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { html.push(`<div class="md-h md-h${h[1].length}">${inline(h[2])}</div>`); continue; }
+    html.push(line.trim() ? `<div>${inline(line)}</div>` : '<div class="md-gap"></div>');
+  }
+  if (inList) html.push('</ul>');
+  return html.join('');
+}
+window.renderMarkdownLite = renderMarkdownLite;
+
+// Los navegadores bloquean file:/// desde http: se abre el fichero vía backend (o se intenta directamente)
+document.addEventListener('click', async (ev) => {
+  const a = ev.target && ev.target.closest ? ev.target.closest('a[data-local-file]') : null;
+  if (!a) return;
+  ev.preventDefault();
+  const url = a.getAttribute('data-local-file');
+  try {
+    const res = await fetch(`/api/files/open?path=${encodeURIComponent(url)}`, { method: 'POST' });
+    if (res.ok) { showToast('📂 Fichero mostrado en el Explorador', 'success'); return; }
+  } catch (e) { /* fallback */ }
+  try { await navigator.clipboard.writeText(decodeURIComponent(url.replace('file:///', ''))); } catch (e) { /* noop */ }
+  window.open(url, '_blank');
+  showToast('Ruta local copiada al portapapeles', 'info');
+});
+
 function startVoiceDictation() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
@@ -1649,6 +1771,10 @@ function openTaskModal(task = null) {
   const formValEl = document.getElementById('formValidation');
   if (formValEl) formValEl.value = valText;
   document.getElementById('formMilestoneDesc').value = valText;
+  const proposalEl = document.getElementById('formProposal');
+  if (proposalEl) proposalEl.value = task ? (task.ai_proposal || '') : '';
+  const proposalSkillsEl = document.getElementById('proposalSkillsChips');
+  if (proposalSkillsEl) proposalSkillsEl.innerHTML = '';
 
   const btnModalDecomp = document.getElementById('btnModalDecompose');
   if (btnModalDecomp) {
@@ -1679,6 +1805,8 @@ async function saveTask() {
   const formValEl = document.getElementById('formValidation');
   const validation = formValEl ? formValEl.value.trim() : document.getElementById('formMilestoneDesc').value.trim();
   const milestone_description = validation;
+  const proposalInput = document.getElementById('formProposal');
+  const ai_proposal = proposalInput ? proposalInput.value.trim() : '';
 
   if (!title) {
     showToast('Por favor introduce un título para la tarea', 'error');
@@ -1693,7 +1821,8 @@ async function saveTask() {
     priority,
     milestone_type,
     milestone_target,
-    milestone_description
+    milestone_description,
+    ai_proposal
   };
 
   try {

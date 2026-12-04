@@ -117,17 +117,39 @@ def _pick_next_available_model(tried_models: List[str]) -> Optional[Dict[str, An
     return None
 
 
+def _attach_agent_output_to_summary(task_id: int, output: str) -> None:
+    """Incorpora la salida final de `agy` al Resumen Final de Implementación de la tarea (DB + UI)."""
+    if not output:
+        return
+    try:
+        import importlib
+        import app.services.final_summary as fs
+        if not hasattr(fs, "attach_agent_output"):
+            fs = importlib.reload(fs)
+        res = fs.attach_agent_output(task_id, output)
+        if res.get("success"):
+            _log_event(f"📘 Resumen Final de la tarea #{task_id} actualizado con la salida final del agente.")
+    except Exception as e:
+        _log_event(f"⚠️ No se pudo adjuntar la salida del agente al Resumen Final de #{task_id}: {e}")
+
+
 def _build_headless_prompt(task: Dict[str, Any]) -> str:
     folder = task.get("folder_path") or WORKSPACE_ROOT
     val_text = task.get("validation") or task.get("milestone_description") or task.get("milestone_target") or "Funcionamiento técnico validado"
     target_info = f" (Objetivo técnico: `{task['milestone_target']}`)" if task.get("milestone_target") else ""
+    proposal = (task.get("ai_proposal") or "").strip()
+    proposal_info = (
+        f"- Propuesta técnica aprobada (Analizar con IA: estrategia, pasos, skills y protocolo de cierre):\n{proposal[:3500]}\n"
+        if proposal else ""
+    )
     return (
         f"Ejecuta de principio a fin la siguiente tarea del proyecto '{task['project_name']}' "
         f"ubicado en `{folder}`:\n\n"
         f"- ID Tarea: {task['id']}\n"
         f"- Título: {task['title']}\n"
         f"- Descripción / Prompt: {task.get('description') or task['title']}\n"
-        f"- Validación (Cómo se va a validar): {val_text}{target_info}\n\n"
+        f"- Validación (Cómo se va a validar): {val_text}{target_info}\n"
+        f"{proposal_info}\n"
         f"Reglas de ejecución obligatorias:\n"
         f"1. Implementa los cambios necesarios en `{folder}` y valida el resultado ejecutando pruebas reales acordes a: `{val_text}`.\n"
         f"2. IMPORTANTE: NO detengas ni reinicies el servidor FastAPI del puerto 8002 (`pythonw.exe` / `uvicorn` de RobotOrganizador), "
@@ -403,6 +425,8 @@ def _runner_loop() -> None:
                                 refresh_quota_snapshot(reason=f"fin tarea #{task_id}", reprioritize=True)
                             except Exception:
                                 pass
+                        # Guardar la salida final del agente en el Resumen Final de Implementación de la tarea
+                        _attach_agent_output_to_summary(task_id, res.get("output") or "")
                         _log_event(f"✅ Tarea #{task_id} completada con éxito.")
                         
                         # Verificación inmediata de siguientes tareas para avance continuo sin pausas

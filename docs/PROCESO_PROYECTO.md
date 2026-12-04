@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 01/12/2026 18:30. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 04/12/2026 18:55. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
@@ -37,3 +37,8 @@
 - **Descripción:** Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como PWA (`/mobile`) con 3 pestañas (`Crear` con IA y desglose, `Cola` con reordenación y lanzamiento, y `Avance` en vivo con Watchdog e historial) y auto-refresco inteligente cada 4 segundos.
 - **Programas / Archivos:** `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
+
+## Paso 8: Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico
+- **Descripción:** Al crear o editar tareas, «Analizar con IA» (`POST /api/tasks/analyze-proposal`, `/api/tasks/smart-create`, `/api/tasks/smart-breakdown`) genera una propuesta técnica editable con estrategia, plan de pasos secuenciales, skills globales detectadas dinámicamente en `0000_Utilidades/01_Skills/00_INDICE_SKILLS_Y_PATRONES.txt` y protocolo obligatorio de cierre. Al finalizar la tarea (`queue_runner.py` y `POST /api/tasks/{id}/check`), `final_summary.py` extrae los cambios reales de Git, persiste el «Resumen Final de Implementación» con enlaces clicables (`file:///` vía `/api/files/open` y GitHub) y trazabilidad `20% → 50% → 80% → 100%` en la ficha web (`app.js`/`index.html`), y `telegram_service.py` envía el resumen detallado de lo implementado respetando el límite de 4.096 caracteres.
+- **Programas / Archivos:** `app/services/ai_proposal.py, app/services/final_summary.py, app/services/project_scanner.py, app/services/milestone_checker.py, app/services/queue_runner.py, app/services/telegram_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css`
+- **Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote, 02_OneNote_Management, 04_NotebookLM_Antigravity`

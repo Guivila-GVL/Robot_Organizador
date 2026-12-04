@@ -3539,3 +3539,98 @@ input:checked + .slider:before {
   font-size: 0.75rem;
 }
 
+
+/* -------------------------------------------------------------------------- */
+/* Propuesta IA, Resumen Final y Markdown ligero en ficha de tarea            */
+/* -------------------------------------------------------------------------- */
+.task-final-summary,
+.comment-bubble.md-block {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.task-final-summary > summary,
+.comment-bubble.md-block > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: #c7d2fe;
+  user-select: none;
+}
+
+.comment-bubble.md-final,
+.task-final-summary {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.comment-bubble.md-final > summary,
+.task-final-summary > summary {
+  color: #6ee7b7;
+}
+
+.md-content {
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  word-break: break-word;
+}
+
+.md-content .md-h {
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0.65rem 0 0.25rem 0;
+}
+
+.md-content .md-h1 { font-size: 0.96rem; color: #c4b5fd; }
+.md-content .md-h2 { font-size: 0.9rem; color: #93c5fd; }
+.md-content .md-h3 { font-size: 0.84rem; color: #6ee7b7; }
+.md-content .md-h4 { font-size: 0.82rem; color: #fcd34d; }
+
+.md-content .md-list {
+  margin: 0.25rem 0 0.4rem 1.2rem;
+  padding: 0;
+}
+
+.md-content .md-list li {
+  margin-bottom: 0.2rem;
+}
+
+.md-content code {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 4px;
+  padding: 0.05rem 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #93c5fd;
+}
+
+.md-content .md-pre {
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  margin: 0.35rem 0;
+}
+
+.md-content .md-link {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.md-content .md-link:hover {
+  color: #7dd3fc;
+}
+
+.md-content .md-gap {
+  height: 0.35rem;
+}

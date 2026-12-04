@@ -100,7 +100,10 @@ def init_db():
         "commit_hash TEXT DEFAULT ''",
         "commit_url TEXT DEFAULT ''",
         "user_confirmed INTEGER DEFAULT 0",
-        "user_confirmed_at TEXT DEFAULT NULL"
+        "user_confirmed_at TEXT DEFAULT NULL",
+        "ai_proposal TEXT DEFAULT ''",
+        "final_summary TEXT DEFAULT ''",
+        "agent_output TEXT DEFAULT ''"
     ]:
         try:
             cursor.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")

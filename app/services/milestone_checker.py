@@ -5,8 +5,21 @@ import urllib.request
 from datetime import datetime
 from typing import Dict, Any, Optional
 from app.database import get_db_connection
+import app.services.telegram_service as _tg_mod
+if not hasattr(_tg_mod, "build_rich_completion_message"):
+    # El servidor :8002 recarga este módulo en caliente; asegurar que telegram_service también está actualizado
+    import importlib as _importlib
+    _tg_mod = _importlib.reload(_tg_mod)
 from app.services.telegram_service import notify_task_milestone
 from app.services.activity_logger import log_activity
+
+
+def _final_summary_module():
+    import importlib
+    import app.services.final_summary as fs
+    if not hasattr(fs, "generate_and_persist_final_summary"):
+        fs = importlib.reload(fs)
+    return fs
 
 
 def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> None:
@@ -95,6 +108,17 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
         )
         conn.commit()
         conn.close()
+
+        # Resumen Final de Implementación definitivo (con el commit SHA del protocolo y enlaces a GitHub)
+        try:
+            fs_res = _final_summary_module().generate_and_persist_final_summary(
+                task_id, commit_hash=commit_hash or None, result_text=result_text
+            )
+            if fs_res.get("success"):
+                n_files = len(fs_res.get("changes", {}).get("files", []))
+                log_activity("PROTOCOLO", f"📘 Resumen Final de Implementación guardado en la tarea #{task_id} ({n_files} archivos en commits).")
+        except Exception as fe:
+            log_activity("PROTOCOLO", f"⚠️ No se pudo generar el Resumen Final de #{task_id}: {fe}")
     except Exception as e:
         log_activity("PROTOCOLO", f"⚠️ Error en protocolo asíncrono de tarea #{task_id}: {e}")
 
@@ -248,17 +272,27 @@ def _check_and_complete_task_impl(
         except Exception as e:
             protocol_res = {"error": str(e), "protocol_summary": f"Protocolo iniciado ({e})"}
 
-        # 4. Enviar notificación a Telegram de inmediato (incluyendo las siguientes tareas de la Cola Global)
-        tg_comment = result_text
-        if protocol_res.get("protocol_summary") and "Protocolo Verificado" not in result_text:
-            tg_comment += f"\n\n{protocol_res['protocol_summary']}"
+        # 4. Resumen Final preliminar (cambios reales del repo) + Telegram enriquecido de inmediato
+        changes: Dict[str, Any] = {}
+        tests: list = []
+        try:
+            fs = _final_summary_module()
+            fs_res = fs.generate_and_persist_final_summary(task_id, result_text=result_text)
+            changes = fs_res.get("changes") or {}
+            tests = fs.extract_test_results(result_text)
+        except Exception as e:
+            log_activity("PROTOCOLO", f"⚠️ Resumen Final preliminar no disponible para #{task_id}: {e}")
 
+        proto_for_tg = protocol_res.get("protocol_summary", "") if "Protocolo Verificado" not in result_text else ""
         tg_result = notify_task_milestone(
             project_name=task["project_name"],
             task_title=task["title"],
-            milestone_comment=tg_comment,
+            milestone_comment=result_text,
             image_path=image_path,
-            completed_task_id=task_id
+            completed_task_id=task_id,
+            changes=changes,
+            protocol_summary=proto_for_tg,
+            tests=tests
         )
         log_activity("HITO", f"✅ #{task_id} completada [{task['project_name']}] -> {task['title'][:65]}")
 
