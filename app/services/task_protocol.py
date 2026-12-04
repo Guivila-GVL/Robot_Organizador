@@ -80,6 +80,8 @@ def sync_onenote_project(project_id: str, force_next_steps: bool = False) -> Dic
         import importlib
         if "app.services.project_scanner" in sys.modules:
             importlib.reload(sys.modules["app.services.project_scanner"])
+        if "app.services.project_status" in sys.modules:
+            importlib.reload(sys.modules["app.services.project_status"])
         if "app.main" in sys.modules and "app.services.project_scanner" in sys.modules:
             sys.modules["app.main"].smart_breakdown_task = sys.modules["app.services.project_scanner"].smart_breakdown_task
         if "app.services.milestone_checker" in sys.modules:

@@ -1,53 +1,172 @@
-# Estado Actual — Proyecto Robot Gestion
+# Estado Actual — Proyecto Gestión
 
-> Actualizado: 04/12/2026 18:51 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 04/12/2026 19:14 | Categoría: **Orquestación General**
 
-## 1. Descripción Resumida y Alcance
+## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
-Centro de Mando, Gestión de Tareas Multi-Proyecto, Protocolos y Notificaciones Telegram Centro de Mando, Gestión de Tareas Multi-Proyecto y Notificaciones Automáticas a Telegram para el entorno de desarrollo local. Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos los proyectos (`Videos`, `Comentarista`, `Certificado Humano`, `Energía & Gráficos`, `Remoto`), verificar su cumplimiento y **enviar automáticamente una notificación a Telegram con el resumen y la captura o imagen del resultado** sin necesidad de estar sentado frente al ordenador.
+**Lema / Definición corta:** Centro de Mando, Gestión de Tareas Multi-Proyecto, Protocolos y Notificaciones Telegram
 
-**Alcance funcional (flujo principal):**
-1. Escaneo multi-proyecto y gestión de backlog
-2. Cola Global, Watchdog Multi-Motor, Selección Inteligente de Modelo y control de avance (20/50/80/100%)
-3. Sincronización automática con OneNote
-4. Revisión de Arquitectura del Proceso y Sincronización NotebookLM
-5. Alertas Telegram y Hub de Servicios Locales
-6. Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff
-7. Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale
-8. Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico
+### 1.1 Propósito, Visión y Objetivo del Proyecto
 
-**Piezas del ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM
+Centro de Mando, Gestión de Tareas Multi-Proyecto y Notificaciones Automáticas a Telegram para el entorno de desarrollo local.
+
+Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos los proyectos (`Videos`, `Comentarista`, `Certificado Humano`, `Energía & Gráficos`, `Remoto`), verificar su cumplimiento y **enviar automáticamente una notificación a Telegram con el resumen y la captura o imagen del resultado** sin necesidad de estar sentado frente al ordenador.
+
+**Especificaciones y puntos clave del proyecto:**
+- Robot Organizador: :8002 (Centro de Mando, Backlog, Hitos y Telegram)
+- VideoStudio AI: :8001 (Producción de Vídeos Cortos Narrativos)
+- Comentarista X: :8000 (Asistente Editorial con Grafana e IA)
+- n8n Automation: :5678 (Motor de Automatización y Webhooks)
+- Grafana: :3000 (Dashboards de Series Temporales de Energía)
+- TimescaleDB: :5432 (Base de Datos PostgreSQL / Series Temporales)
+- Certificado Humano: Producción (Plataforma de Auditoría Técnica de IA)
+
+### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
+
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **51 de 53 tareas completadas (96%)**, integrando en disco 19 módulos/archivos de código, 60 endpoints API, 9 etapas documentadas en el flujo de proceso, 28 suites de test (114 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#326 «Ser mucho más detallada»** (Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Seguimiento de la tarea** [Tarea #329 · En curso] (Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...). Además hay otras 1 líneas priorizadas en la hoja de mejora.
+
+### 1.3 Arquitectura, Stack y Piezas Conectadas
+
+- **Stack tecnológico detectado:** Python + FastAPI · Uvicorn ASGI · SQLite · n8n Workflows
+- **Servicio / URL principal:** http://localhost:8002 (Puerto `8002`)
+- **Ubicación local:** `D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador`
+- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM
+
+### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)
+
+**Módulos, servicios y lógica principal:**
+- `arranque_unificado_pc.py` — Define: is_port_open, wait_for_port, start_hidden_process, main
+- `lanzador_escritorio.py` — Define: is_port_open, start_hidden_process, main
+- `run_uvicorn_hidden.py` — Define: main
+- `app/database.py` — Define: get_db_path, get_db_connection, init_db
+- `app/main.py`
+- `app/services/activity_logger.py` — Define: log_activity, read_activity_logs
+- `app/services/ai_proposal.py` — Servicio «Analizar con IA» (estilo propuesta Antigravity)
+- `app/services/change_tracker.py`
+- `app/services/execution_queue.py` — Define: get_queue_file_path, is_synthetic_test_task, sync_execution_queue_file, launch_task
+- `app/services/final_summary.py`
+- `app/services/milestone_checker.py`
+- `app/services/model_selector.py` — Servicio de selección inteligente de motor IA según la complejidad de la tarea
+- `app/services/project_scanner.py`
+- `app/services/project_status.py`
+- `app/services/queue_runner.py`
+- `app/services/service_hub.py`
+- `app/services/task_protocol.py`
+- `app/services/telegram_service.py`
+- ... y 1 módulos/archivos de código adicionales en el repositorio.
+
+**APIs, endpoints y automatización:**
+- **API FastAPI (60 endpoints):** `GET /`, `GET /mobile`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc`, `POST /api/projects/{project_id}/status-note` (+48 rutas adicionales)
+- **Flujos de automatización n8n (1):** `n8n/flujo_robot_telegram.json`
+- **Scripts de arranque y operación:** `Iniciar_RobotOrganizador.bat`, `Iniciar_RobotOrganizador.vbs`
+
+**Interfaz de usuario, vistas y entregables:**
+- `app/static/css/mobile.css`
+- `app/static/css/style.css`
+- `app/static/js/app.js`
+- `app/static/js/mobile.js`
+- `app/templates/index.html`
+- `app/templates/mobile.html`
+
+**Documentación estructural y fases:**
+- **Documentos estratégicos y de arquitectura (4):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ESTRATEGIA_VERSION_MOVIL.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`
+
+**Validación técnica y pruebas automatizadas:**
+- `tests/test_activity_console_esios_tabs.py` (4 pruebas)
+- `tests/test_ai_proposal_and_final_summary.py` (7 pruebas)
+- `tests/test_completed_history_panel.py` (3 pruebas)
+- `tests/test_console_clear_order.py` (2 pruebas)
+- `tests/test_console_header_simplification.py` (3 pruebas)
+- `tests/test_jarvis_branding.py` (5 pruebas)
+- `tests/test_mobile_pwa.py` (4 pruebas)
+- `tests/test_mobile_strategy_doc.py` (3 pruebas)
+- `tests/test_mobile_version.py` (3 pruebas)
+- `tests/test_model_selection.py` (5 pruebas)
+- `tests/test_motor_switch_validation.py` (3 pruebas)
+- `tests/test_notebooklm_architecture_protocol.py` (6 pruebas)
+- ... (+16 archivos de test adicionales)
+- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
+
+### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
+
+1. **Escaneo multi-proyecto y gestión de backlog**
+   - *Qué hace:* Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
+   - *Archivos clave:* `app/services/project_scanner.py, app/database.py`
+   - *Skills aplicadas:* `03_Gestion_Proyecto`
+2. **Cola Global, Watchdog Multi-Motor, Selección Inteligente de Modelo y control de avance (20/50/80/100%)**
+   - *Qué hace:* Orquesta la ejecución de tareas en cola con deduplicación de hilos/tareas concurrentes, verificación pre-flight y exclusión de tareas sintéticas de test; evalúa la complejidad de cada tarea (`app/services/model_selector.py`) para proponer automáticamente el motor IA óptimo sin malgastar potencia en tareas ligeras (`proposed_model`, `selected_model`, `model_selection_reason`), permite modificar el motor propuesto antes de lanzar desde el modal de lanzamiento (`#launchTaskModel` + `POST /api/tasks/recommend-model` / `GET /api/tasks/{id}/recommend-model`), y ejecuta con preferencia por el motor elegido haciendo fallback automático ante agotamiento 429 en `queue_runner.py`.
+   - *Archivos clave:* `app/services/model_selector.py, app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/templates/index.html, app/static/js/app.js`
+   - *Skills aplicadas:* `03_Gestion_Proyecto`
+3. **Sincronización automática con OneNote**
+   - *Qué hace:* Actualiza '01. Resumen del Proyecto' y '02. Listado de Actividades' vía Microsoft Graph API.
+   - *Archivos clave:* `app/services/task_protocol.py`
+   - *Skills aplicadas:* `02_OneNote_Management`
+4. **Revisión de Arquitectura del Proceso y Sincronización NotebookLM**
+   - *Qué hace:* Regenera `docs/ARQUITECTURA_PROCESO.md` con el esquema visual Mermaid, consolida documentación/procesos/hitos (sin código fuente) y sincroniza el cuaderno de NotebookLM del proyecto al cerrar cada tarea.
+   - *Archivos clave:* `0000_Utilidades/04_NotebookLM/sync_notebooklm_proyectos.py, app/services/task_protocol.py, app/services/milestone_checker.py`
+   - *Skills aplicadas:* `04_NotebookLM_Antigravity, 03_Gestion_Proyecto`
+5. **Alertas Telegram y Hub de Servicios Locales**
+   - *Qué hace:* Envía resúmenes con capturas a Telegram y monitoriza/arranca los puertos del ecosistema.
+   - *Archivos clave:* `app/services/telegram_service.py, app/services/service_hub.py`
+   - *Skills aplicadas:* `02_n8n_Antigravity`
+6. **Seguimiento de Cambios con Trazabilidad Git, OneNote y Visor Diff**
+   - *Qué hace:* Muestra el historial de cambios implementados por proyecto priorizando el resultado técnico (`solution_summary`) y qué se debería ver / cómo debería quedar (`expected_behavior`) para confirmación directa del usuario (`POST /api/projects/{id}/changes/{task_id}/confirm`), junto con enlace directo al commit exacto en GitHub, acceso a OneNote y `docs/REGISTRO_HITOS.md`, estadísticas de archivos modificados y visor inline del diff técnico (`GET /api/projects/{id}/changes` y `/changes/{task_id}/diff`), dejando la petición original colapsada como referencia secundaria. Persiste `commit_hash`, `commit_url`, `user_confirmed` y `user_confirmed_at` en SQLite.
+   - *Archivos clave:* `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
+   - *Skills aplicadas:* `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
+7. **Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale**
+   - *Qué hace:* Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como PWA (`/mobile`) con 3 pestañas (`Crear` con IA y desglose, `Cola` con reordenación y lanzamiento, y `Avance` en vivo con Watchdog e historial) y auto-refresco inteligente cada 4 segundos.
+   - *Archivos clave:* `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json`
+   - *Skills aplicadas:* `03_Gestion_Proyecto`
+8. **Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico**
+   - *Qué hace:* Al crear o editar tareas, «Analizar con IA» (`POST /api/tasks/analyze-proposal`, `/api/tasks/smart-create`, `/api/tasks/smart-breakdown`) genera una propuesta técnica editable con estrategia, plan de pasos secuenciales, skills globales detectadas dinámicamente en `0000_Utilidades/01_Skills/00_INDICE_SKILLS_Y_PATRONES.txt` y protocolo obligatorio de cierre. Al finalizar la tarea (`queue_runner.py` y `POST /api/tasks/{id}/check`), `final_summary.py` extrae los cambios reales de Git, persiste el «Resumen Final de Implementación» con enlaces clicables (`file:///` vía `/api/files/open` y GitHub) y trazabilidad `20% → 50% → 80% → 100%` en la ficha web (`app.js`/`index.html`), y `telegram_service.py` envía el resumen detallado de lo implementado respetando el límite de 4.096 caracteres.
+   - *Archivos clave:* `app/services/ai_proposal.py, app/services/final_summary.py, app/services/project_scanner.py, app/services/milestone_checker.py, app/services/queue_runner.py, app/services/telegram_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css`
+   - *Skills aplicadas:* `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote, 02_OneNote_Management, 04_NotebookLM_Antigravity`
+9. **Dossier de Estado Actual Detallado y Vivo por Proyecto**
+   - *Qué hace:* Añade el cuadrito «Estado Actual» (`#protocolStatusItem`) en el panel de protocolo de todos los proyectos; al pulsarlo abre un modal amplio (`#statusDocModal`) que sirve un dossier ejecutivo vivo (`GET /api/projects/{id}/status-doc`, `POST /api/projects/{id}/status-note`, `POST /api/projects/status-doc/refresh-all`, persistido en `docs/ESTADO_ACTUAL.md` y snapshot JSON en `app/static/status_docs/{id}.json`). La Sección 1 incluye lema actual, comentario/nota ejecutiva editable por proyecto (`projects.status_note`), objetivo y visión completa sin truncar (priorizando español), especificaciones clave, diagnóstico directo «¿Qué tenemos consolidado ahora?» vs «¿Cuál debería ser el siguiente paso?», inventario real en vivo del repositorio por capas (módulos backend, endpoints API FastAPI/Next.js y flujos n8n, vistas/entregables, fases técnicas y suite de tests), mapa funcional detallado de `PROCESO_PROYECTO.md` y evolución viva incorporada con los últimos hitos. Se auto-regenera automáticamente en cada cierre de tarea (`milestone_checker.py`) y se registra en caliente en `:8002` sin reiniciar el servidor (`watchdog_service.py`).
+   - *Archivos clave:* `app/services/project_status.py, app/main.py, app/database.py, app/services/milestone_checker.py, app/services/task_protocol.py, app/services/watchdog_service.py, app/templates/index.html, app/static/js/app.js`
+   - *Skills aplicadas:* `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
+
+### 1.6 Evolución Incorporada con las Últimas Modificaciones
+
+- **#326 Ser mucho más detallada** (2026-12-04): Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
+- **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** (2026-12-04): Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
+- **#310 Con el último motor** (2026-12-04): en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
+- **#308 Habría que implementar algo para hacer esa selección y que luego** (2026-12-04): Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
+- **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** (2026-12-04): Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable...
+- **#284 Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global** (2026-12-01): Se diagnosticó que la tarea temporal de test (#284 'Tarea Temporal Test Deduplicacion') fue insertada con status='in_progress' directamente en la BD activa durante una ejecución de pytest y capturada por queue_runner antes de su...
+- **#273 Corregir actualización de modelo y porcentaje en Watchdog** (2026-12-01): Se ha compactado la barra lateral izquierda en index.html, app.js y style.css. Cada proyecto ahora se muestra en una fila compacta con su icono, nombre y un badge con el número de tareas pendientes o en progreso (total_tasks -...
+- **#272 ESTRATEGIA_VERSION_MOVIL** (2026-12-01): Se han ejecutado las Fases 1, 2 y 3 de docs/ESTRATEGIA_VERSION_MOVIL.md: (1) configurado --host 0.0.0.0 en arranque_unificado_pc.py, lanzador_escritorio.py y run_uvicorn_hidden.py para acceso LAN/Tailscale; (2) añadida la ruta GET...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 98% (49/50 tareas completadas)
-- **En curso / lanzadas:** 1
+- **Progreso global:** 96% (51/53 tareas completadas)
+- **En curso / lanzadas:** 2
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
-- **#310 Con el último motor** — Solución implementada: en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta...
-- **#308 Habría que implementar algo para hacer esa selección y que luego** — Solución implementada: Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo)...
-- **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** — Solución implementada: Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal,...
-- **#284 Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global** — Solución implementada: Se diagnosticó que la tarea temporal de test (#284 'Tarea Temporal Test Deduplicacion') fue insertada con status='in_progress' directamente en la BD...
-- **#273 Corregir actualización de modelo y porcentaje en Watchdog** — Solución implementada: Se ha compactado la barra lateral izquierda en index.html, app.js y style.css. Cada proyecto ahora se muestra en una fila compacta con su icono, nombre y...
+- **#326 Ser mucho más detallada** — Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
+- **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** — Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
+- **#310 Con el último motor** — en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
+- **#308 Habría que implementar algo para hacer esa selección y que luego** — Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
+- **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** — Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable...
 
 **Últimos cambios en Git:**
+- `8ceff54` feat(ui): sustituir boton Copiar Orden por panel navegable de Historico de Tareas Completadas (2026-12-04)
+- `de87e08` chore(ui): ajustar nombre corto a 'Proyecto Skills' (2026-12-04)
+- `eb3dc66` chore(ui): renombrar proyectos a nombres cortos ('Proyecto Gestión' y 'Skills') para barra lateral (2026-12-04)
+- `dd5fe06` feat(hito): Entre las partes que tenemos de cada proyecto, con todas las cosas [protocolo-completado] (2026-12-04)
+- `d8f9929` fix(queue_runner): preservar estado singleton ante importlib.reload y autodetener hilos duplicados sin spam (2026-12-04)
 - `dcc3867` feat(hito): Con el último motor [protocolo-completado] (2026-12-04)
-- `ffe910e` feat(hito): Habría que implementar algo para hacer esa selección y que luego [protocolo-completado] (2026-12-04)
-- `e7c2780` feat(hito): Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram [protocolo-completado] (2026-12-04)
-- `5304619` feat(hito): Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global [protocolo-completado] (2026-12-01)
-- `f55c348` feat(hito): Corregir actualización de modelo y porcentaje en Watchdog [protocolo-completado] (2026-12-01)
 
 ## 3. Siguientes Propuestas de Mejora
 
-1. [Tarea #318 · En curso] **Entre las partes que tenemos de cada proyecto, con todas las cosas** — Entre las partes que tenemos de cada proyecto, con todas las cosas generales que tenemos como la documentación, el OneNote, el NotebookLM, las skills, todo...
-2. [Documentación] ****Descripción:** Al crear o editar tareas, «Analizar con IA» (`POST /api/tasks/analyze-proposal`, `/api/tasks/smart-create`, `/api/tasks/smart-breakdown`) genera una propuesta técnica editable con estrategia, plan de pasos secuenciales, skills globales detectadas dinámicamente en `0000_Utilidades/01_Skills/00_INDICE_SKILLS_Y_PATRONES.txt` y protocolo obligatorio de cierre. Al finalizar la tarea (`queue_runner.py` y `POST /api/tasks/{id}/check`), `final_summary.py` extrae los cambios reales de Git, persiste el «Resumen Final de Implementación» con enlaces clicables (`file:///` vía `/api/files/open` y GitHub) y trazabilidad `20% → 50% → 80% → 100%` en la ficha web (`app.js`/`index.html`), y `telegram_service.py` envía el resumen detallado de lo implementado respetando el límite de 4.096 caracteres.**
-3. [Documentación] ****Programas / Archivos:** `app/services/ai_proposal.py, app/services/final_summary.py, app/services/project_scanner.py, app/services/milestone_checker.py, app/services/queue_runner.py, app/services/telegram_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css`**
-4. [Documentación] ****Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote, 02_OneNote_Management, 04_NotebookLM_Antigravity`**
+1. [Tarea #329 · En curso] **Seguimiento de la tarea** — Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...
+2. [Tarea #327 · En curso] **Proponer el mejor motor para** — Selección del mejor motor para cada tarea.  El objetivo de esta tarea es implementar la selección y que pueda seguirse y seleccionarse. Principalmente, que al lanzar una nueva tarea en...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!s034116d4b5224dafa4986de357c708cb&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Robot%20Gestion.one%7Cbd256708-76a9-412f-8083-34638eb029bd%2F02.%20Listado%20de%20Actividades%7Cec965ce0-580b-499d-8d2b-a9b87c543f86%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7C10a77eed-6f67-420a-9f9b-85693331854d%2F02.%20Listado%20de%20Actividades%7Cb632cc7c-137d-4a93-83b9-4643ccc7c3df%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

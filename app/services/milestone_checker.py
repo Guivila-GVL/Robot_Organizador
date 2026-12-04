@@ -57,7 +57,17 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
             nblm_summary = "⚠️ Arquitectura local revisada (NotebookLM pendiente)"
 
         log_activity("PROTOCOLO", f"🐙 Ejecutando Git commit & push para '{project_name}' (Tarea #{task_id})...")
+        try:
+            from app.services.project_status import refresh_project_status_safe
+            refresh_project_status_safe(project_id)
+        except Exception:
+            pass
         git_res = commit_and_push_git(project_folder, task_title)
+        try:
+            from app.services.project_status import refresh_project_status_safe
+            refresh_project_status_safe(project_id)
+        except Exception:
+            pass
         commit_hash = (git_res.get("commit_hash") or "").strip()
         commit_url = ""
         if commit_hash:
@@ -255,10 +265,15 @@ def _check_and_complete_task_impl(
         task_dict["completed_at"] = now
         task_dict["milestone_result"] = result_text
 
-        # 3. Actualizar docs/REGISTRO_HITOS.md al instante (operación en disco local < 20ms)
+        # 3. Actualizar docs/REGISTRO_HITOS.md y docs/ESTADO_ACTUAL.md al instante (operación en disco local)
         try:
             from app.services.task_protocol import update_project_docs, review_skills_adherence
             docs_res = update_project_docs(task["project_folder"], task["project_name"], task_dict, result_text)
+            try:
+                from app.services.project_status import refresh_project_status_safe
+                refresh_project_status_safe(task["project_id"])
+            except Exception:
+                pass
             skills_res = review_skills_adherence(task["project_id"], task["title"])
             protocol_summary = (
                 f"📋 PROTOCOLO DE CIERRE ACTIVADO:\n"

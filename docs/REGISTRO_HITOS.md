@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [04/12/2026 19:13:40] ✅ Ser mucho más detallada
+
+- **ID Tarea:** `326`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada cierre de tarea (app/services/milestone_checker.py, app/services/task_protocol.py) y su activación en caliente en :8002 sin reiniciar FastAPI (app/services/watchdog_service.py). Ahora cada proyecto conserva su lema corto arriba junto con un comentario/nota ejecutiva editable (POST /api/projects/{id}/status-note, columna status_note), seguido de: (1) Propósito, visión y objetivo completo sin recortes agresivos (priorizando español y especificaciones clave), (2) Diagnóstico ejecutivo directo («¿Qué tenemos consolidado ahora?» vs «¿Cuál debería ser el siguiente paso?»), (3) Arquitectura, stack tecnológico y contadores vivos del repositorio, (4) Inventario real en vivo por capas de todo lo que contiene hoy el proyecto (módulos/servicios backend con docstring, endpoints API FastAPI/Next.js y flujos n8n, vistas/entregables, fases técnicas y suite de tests), (5) Mapa funcional detallado paso a paso desde docs/PROCESO_PROYECTO.md (qué hace, archivos y skills), y (6) Evolución viva incorporada con las últimas modificaciones/hitos completados. Además se ha generado, revisado y sincronizado docs/ESTADO_ACTUAL.md y app/static/status_docs/{id}.json en los 8 proyectos del ecosistema. Qué se debería ver y cómo debería quedar: Al abrir cualquiera de los 8 proyectos en http://localhost:8002 y pulsar 📋 Estado Actual, se abre el dossier amplio con el lema, botón 💬 Comentario / Nota editable, tarjetas de diagnóstico «¿Qué tenemos consolidado ahora?» y «¿Cuál debería ser el siguiente paso?», narrativa completa del objetivo, inventario vivo de todos sus módulos/APIs/vistas/fases/tests, flujo paso a paso y evolución reciente que avanza sola con cada tarea completada. Validación: 13/13 tests PASSED en pytest (tests/test_project_status.py, tests/test_project_changes.py, tests/test_ai_proposal_and_final_summary.py), node --check app/static/js/app.js OK, py_compile OK, y verificación HTTP 200 OK en vivo en http://127.0.0.1:8002/api/projects/{id}/status-doc y /status-note para los 8 proyectos (9.177 a 19.786 caracteres por dossier) sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [04/12/2026 18:51:55] ✅ Entre las partes que tenemos de cada proyecto, con todas las cosas
 
 - **ID Tarea:** `318`

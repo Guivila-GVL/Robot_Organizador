@@ -874,3 +874,87 @@ def build_agent_prompt_for_task(task_id: int) -> Dict[str, Any]:
         "validation": validation_text,
         "prompt": prompt
     }
+
+
+def _ensure_live_status_routes() -> None:
+    """
+    Asegura que los endpoints de Estado Actual estén registrados en la instancia FastAPI en memoria
+    sin necesidad de reiniciar el servidor del puerto 8002.
+    """
+    try:
+        import sys
+        import importlib
+        from fastapi import Body, HTTPException
+        main_mod = sys.modules.get("app.main")
+        if not main_mod or not hasattr(main_mod, "app"):
+            return
+        live_app = main_mod.app
+        existing_paths = {getattr(r, "path", "") for r in getattr(live_app, "routes", [])}
+        changed = False
+
+        if "/api/projects/{project_id}/status-doc" not in existing_paths:
+            async def _hot_get_status_doc(project_id: str, refresh: bool = False):
+                import app.services.project_status as ps
+                ps = importlib.reload(ps)
+                conn = get_db_connection()
+                try:
+                    res = ps.build_project_status_document(project_id, conn, refresh=refresh)
+                    if not res.get("success"):
+                        raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+                    return res
+                finally:
+                    conn.close()
+
+            live_app.add_api_route(
+                "/api/projects/{project_id}/status-doc",
+                _hot_get_status_doc,
+                methods=["GET"],
+            )
+            changed = True
+
+        if "/api/projects/{project_id}/status-note" not in existing_paths:
+            async def _hot_save_status_note(project_id: str, payload: Dict[str, Any] = Body(default={})):
+                import app.services.project_status as ps
+                ps = importlib.reload(ps)
+                conn = get_db_connection()
+                try:
+                    note_val = (payload or {}).get("note", "") if isinstance(payload, dict) else ""
+                    res = ps.save_project_status_note(project_id, note_val or "", conn)
+                    if not res.get("success"):
+                        raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+                    return res
+                finally:
+                    conn.close()
+
+            live_app.add_api_route(
+                "/api/projects/{project_id}/status-note",
+                _hot_save_status_note,
+                methods=["POST"],
+            )
+            changed = True
+
+        if "/api/projects/status-doc/refresh-all" not in existing_paths:
+            async def _hot_refresh_all_status_docs():
+                import app.services.project_status as ps
+                ps = importlib.reload(ps)
+                conn = get_db_connection()
+                try:
+                    items = ps.refresh_all_projects_status_docs(conn=conn)
+                    return {"success": True, "count": len(items), "projects": [i.get("project_id") for i in items]}
+                finally:
+                    conn.close()
+
+            live_app.add_api_route(
+                "/api/projects/status-doc/refresh-all",
+                _hot_refresh_all_status_docs,
+                methods=["POST"],
+            )
+            changed = True
+
+        if changed:
+            live_app.openapi_schema = None
+    except Exception:
+        pass
+
+
+_ensure_live_status_routes()

@@ -37,13 +37,14 @@ def init_db():
     );
     """)
 
-    # Ensure order_index, onenote_url and notebooklm columns exist in projects
+    # Ensure order_index, onenote_url, notebooklm and status_note columns exist in projects
     for col_def in [
         "order_index INTEGER DEFAULT 0",
         "onenote_url TEXT DEFAULT NULL",
         "notebooklm_id TEXT DEFAULT NULL",
         "notebooklm_url TEXT DEFAULT NULL",
         "notebooklm_synced_at TEXT DEFAULT NULL",
+        "status_note TEXT DEFAULT ''",
     ]:
         try:
             cursor.execute(f"ALTER TABLE projects ADD COLUMN {col_def}")
