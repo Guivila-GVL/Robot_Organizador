@@ -81,6 +81,28 @@ if "RUNNER_STATE" not in globals() or not isinstance(globals().get("RUNNER_STATE
     }
 
 
+def _format_duration(seconds: float) -> str:
+    secs = max(0, int(round(seconds or 0)))
+    if secs < 60:
+        return f"{secs}s"
+    mins, rem_s = divmod(secs, 60)
+    if mins < 60:
+        return f"{mins}m {rem_s:02d}s"
+    hrs, rem_m = divmod(mins, 60)
+    return f"{hrs}h {rem_m:02d}m"
+
+
+_CLI_NOISE_PATTERNS = (
+    "warning: --mode auto is not available",
+    "root agent idle; waiting for",
+)
+
+
+def _is_cli_noise_line(line: str) -> bool:
+    low = (line or "").lower()
+    return any(p in low for p in _CLI_NOISE_PATTERNS)
+
+
 def _log_event(msg: str) -> None:
     line = log_activity("RUNNER", msg)
     RUNNER_STATE["last_log"] = line
@@ -298,18 +320,8 @@ def _run_single_task_with_model(
         )
         _active_process = proc
         output_lines: List[str] = []
-        hb_stop = threading.Event()
         start_ts = time.time()
-
-        def _heartbeat():
-            while not hb_stop.wait(15.0):
-                if proc.poll() is not None or RUNNER_STATE["stop_requested"]:
-                    break
-                elapsed_s = int(time.time() - start_ts)
-                _log_event(f"⏳ [{model_name}] Procesando tarea #{task_id} en segundo plano ({elapsed_s}s)...")
-
-        hb_thread = threading.Thread(target=_heartbeat, daemon=True)
-        hb_thread.start()
+        RUNNER_STATE["task_started_at"] = datetime.now().isoformat()
 
         if proc.stdout:
             for line in proc.stdout:
@@ -319,10 +331,11 @@ def _run_single_task_with_model(
                 clean_ln = line.strip()
                 if clean_ln:
                     output_lines.append(clean_ln)
-                    _log_event(f"[{model_name}] {clean_ln[:140]}")
+                    if not _is_cli_noise_line(clean_ln):
+                        _log_event(f"[{model_name}] {clean_ln[:140]}")
 
-        hb_stop.set()
         rc = proc.wait(timeout=30)
+        elapsed_s = int(time.time() - start_ts)
         _active_process = None
         full_output = "\n".join(output_lines)
         lower_out = full_output.lower()
@@ -336,6 +349,7 @@ def _run_single_task_with_model(
             "returncode": rc,
             "quota_error": is_quota_err,
             "invalid_model": is_invalid_model,
+            "elapsed_s": elapsed_s,
             "output": full_output[-1200:] if full_output else ""
         }
     except Exception as e:
@@ -499,7 +513,8 @@ def _runner_loop() -> None:
                                 pass
                         # Guardar la salida final del agente en el Resumen Final de Implementación de la tarea
                         _attach_agent_output_to_summary(task_id, res.get("output") or "")
-                        _log_event(f"✅ Tarea #{task_id} completada con éxito.")
+                        dur_str = _format_duration(res.get("elapsed_s", 0))
+                        _log_event(f"✅ Tarea #{task_id} completada en {dur_str} ({model_info['name']}).")
 
                         # Si hubo cambio de motor durante la ejecución, añadir tarea de validación integral con el último motor
                         if switched_from_models and not is_motor_switch_validation_task(task):
@@ -533,7 +548,8 @@ def _runner_loop() -> None:
                         remaining = next_q.get("tasks", [])
                         if remaining:
                             nxt = remaining[0]
-                            _log_event(f"🔄 Avanzando inmediatamente a la siguiente tarea: #{nxt['id']} [{nxt['project_name']}] {nxt['title'][:55]}...")
+                            nxt_model = nxt.get("selected_model") or nxt.get("proposed_model") or model_info["name"]
+                            _log_event(f"🔄 Comienza la siguiente tarea: #{nxt['id']} [{nxt['project_name']}] {nxt['title'][:55]} (motor: {nxt_model})...")
                         task_finished = True
                         break
                     else:

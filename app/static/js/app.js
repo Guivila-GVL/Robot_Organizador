@@ -721,6 +721,118 @@ function sortTasksForDisplay(tasksArray) {
   return copy;
 }
 
+const DEFAULT_OFFICIAL_MODELS = [
+  { name: 'Claude Opus 5.5 (Medium)', tier: 'Claude Opus · Máxima Profundidad', power_rank: 1, quota_remaining_pct: 100, is_exhausted: false },
+  { name: 'Claude Sonnet 5.5 (Medium)', tier: 'Claude Sonnet · Arquitectura y Código Preciso', power_rank: 2, quota_remaining_pct: 100, is_exhausted: false },
+  { name: 'Gemini 4 Hydrogen (Medium)', tier: 'Gemini 4 Hydrogen · Razonamiento Complejo', power_rank: 3, quota_remaining_pct: 100, is_exhausted: false },
+  { name: 'Gemini 4 Carbon (Medium)', tier: 'Gemini 4 Carbon · Equilibrio y Razonamiento', power_rank: 4, quota_remaining_pct: 100, is_exhausted: false },
+  { name: 'Gemini 4 Neon (High)', tier: 'Gemini 4 Neon High · Alta Capacidad', power_rank: 5, quota_remaining_pct: 100, is_exhausted: false },
+  { name: 'Gemini 4 Neon (Medium)', tier: 'Gemini 4 Neon Med · Rápido y Alta Autonomía', power_rank: 6, quota_remaining_pct: 100, is_exhausted: false },
+  { name: 'Gemini 4 Hydrogen (Low)', tier: 'Gemini 4 Hydrogen Low · Tarea Ligera', power_rank: 7, quota_remaining_pct: 100, is_exhausted: false }
+];
+
+function getAvailableModelsCatalog(overrideModels = null) {
+  if (Array.isArray(overrideModels) && overrideModels.length > 0) return overrideModels;
+  if (state.watchdogData && Array.isArray(state.watchdogData.models) && state.watchdogData.models.length > 0) {
+    return state.watchdogData.models;
+  }
+  return DEFAULT_OFFICIAL_MODELS;
+}
+
+function estimateClientModelForTask(task) {
+  const txt = `${task?.title || ''} ${task?.description || ''} ${task?.priority || ''}`.toLowerCase();
+  if (/arquitectura|concurrencia|threading|deadlock|migraci[óo]n|seguridad|oauth|neutr[óo]n|termohidr/.test(txt)) {
+    return { model: 'Claude Sonnet 5.5 (Medium)', reason: 'Complejidad Alta: arquitectura o integración profunda' };
+  }
+  if (/readme|markdown|\.md|color|css|icono|badge|typo|errata|texto/.test(txt)) {
+    return { model: 'Gemini 4 Neon (Medium)', reason: 'Complejidad Baja: tarea visual o documental (ahorra motores superiores)' };
+  }
+  if (/endpoint|fastapi|api|sqlite|modal|telegram|onenote|notebooklm|ffmpeg|esios/.test(txt)) {
+    return { model: 'Gemini 4 Hydrogen (Medium)', reason: 'Complejidad Media-Alta: implementación funcional sin gastar Opus/Sonnet' };
+  }
+  return { model: 'Gemini 4 Carbon (Medium)', reason: 'Complejidad Media: equilibrio potencia/autonomía' };
+}
+
+function buildInlineModelOptionsHtml(selectedModel, proposedModel, includeAutoOption = false) {
+  const catalog = getAvailableModelsCatalog();
+  const chosen = (selectedModel || proposedModel || '').trim();
+  const opts = [];
+  if (includeAutoOption) {
+    opts.push(`<option value="" ${!chosen ? 'selected' : ''}>✨ Automático (analizar tarea y proponer el mejor motor)</option>`);
+  }
+  const namesInCatalog = new Set(catalog.map(m => m.name));
+  if (chosen && !namesInCatalog.has(chosen)) {
+    opts.push(`<option value="${escapeHtml(chosen)}" selected>🤖 ${escapeHtml(chosen)}</option>`);
+  }
+  catalog.forEach(m => {
+    const pct = m.quota_remaining_pct !== undefined ? `${m.quota_remaining_pct}%` : '100%';
+    const statusTxt = m.is_exhausted ? 'AGOTADO' : `${pct}`;
+    const star = (proposedModel && m.name === proposedModel) ? ' ⭐ Propuesto' : '';
+    const isSel = chosen && m.name === chosen ? 'selected' : '';
+    opts.push(`<option value="${escapeHtml(m.name)}" ${isSel}>${escapeHtml(m.name)} (${statusTxt})${star}</option>`);
+  });
+  return opts.join('');
+}
+
+async function changeTaskModelInline(taskId, newModel, reevaluate = false) {
+  try {
+    const payload = reevaluate
+      ? { selected_model: 'auto', reevaluate: true, author: 'Usuario' }
+      : { selected_model: newModel, reevaluate: false, author: 'Usuario' };
+
+    let res = await fetch(`/api/tasks/${taskId}/model`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 404 || res.status === 405) {
+      res = await fetch(`/api/tasks/${taskId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ selected_model: reevaluate ? 'auto' : newModel })
+      });
+    }
+    const data = await res.json();
+    if (data && data.success) {
+      const updatedSelected = data.selected_model || newModel;
+      const updatedProposed = data.proposed_model || updatedSelected;
+      const updatedReason = data.model_selection_reason || data.reason || '';
+      const localTask = (state.tasks || []).find(t => t.id === taskId);
+      if (localTask) {
+        localTask.selected_model = updatedSelected;
+        if (updatedProposed) localTask.proposed_model = updatedProposed;
+        if (updatedReason) localTask.model_selection_reason = updatedReason;
+      }
+      if (state.lastQueueData && Array.isArray(state.lastQueueData.tasks)) {
+        const qt = state.lastQueueData.tasks.find(t => t.id === taskId);
+        if (qt) {
+          qt.selected_model = updatedSelected;
+          if (updatedProposed) qt.proposed_model = updatedProposed;
+          if (updatedReason) qt.model_selection_reason = updatedReason;
+        }
+      }
+      renderTasksList();
+      renderGlobalQueueLiveDetail(state.lastQueueData, state.telemetry);
+      const gqModal = document.getElementById('globalQueueModal');
+      if (gqModal && gqModal.classList.contains('open')) {
+        loadGlobalQueueModal();
+      }
+      showToast(
+        reevaluate
+          ? `🤖 Motor re-evaluado por IA: ${updatedSelected}`
+          : `🤖 Motor de la tarea #${taskId} cambiado a: ${updatedSelected}`,
+        'success'
+      );
+    } else {
+      showToast((data && data.error) || 'No se pudo actualizar el motor de la tarea', 'error');
+    }
+  } catch (err) {
+    console.error('Error al actualizar motor de la tarea:', err);
+    showToast('Error al modificar el motor de la tarea', 'error');
+  }
+}
+window.changeTaskModelInline = changeTaskModelInline;
+
 function renderTasksList() {
   tasksContainerEl.innerHTML = '';
 
@@ -853,6 +965,40 @@ function renderTasksList() {
         <div class="md-content">${renderMarkdownLite(task.final_summary)}</div>
       </details>` : '';
 
+    const fallbackEst = estimateClientModelForTask(task);
+    const taskProposedModel = (task.proposed_model || '').trim() || fallbackEst.model;
+    const taskSelectedModel = (task.selected_model || '').trim() || taskProposedModel;
+    const taskModelReason = (task.model_selection_reason || '').trim() || fallbackEst.reason;
+    const isModelOverridden = Boolean(taskSelectedModel && taskProposedModel && taskSelectedModel !== taskProposedModel);
+
+    const originPillHtml = isModelOverridden
+      ? `<span class="model-origin-pill manual" title="Modificado manualmente. El motor propuesto por IA era: ${escapeHtml(taskProposedModel)}">✏️ Elegido manual · IA propuso: ${escapeHtml(taskProposedModel)}</span>`
+      : `<span class="model-origin-pill proposed" title="Motor óptimo propuesto tras analizar la complejidad para no desaprovechar los mejores motores">✨ Propuesto IA</span>`;
+
+    const modelBarHtml = (isPending || isInProgress) ? `
+      <div class="task-model-bar">
+        <div class="task-model-info">
+          <span class="task-model-label">🤖 Motor IA:</span>
+          ${originPillHtml}
+          <span class="task-model-reason" title="${escapeHtml(taskModelReason)}">${escapeHtml(taskModelReason)}</span>
+        </div>
+        <div class="task-model-controls">
+          <select class="task-inline-model-select" aria-label="Seleccionar motor IA para tarea #${task.id}" onchange="changeTaskModelInline(${task.id}, this.value)" title="Cambiar el motor IA que ejecutará esta tarea">
+            ${buildInlineModelOptionsHtml(taskSelectedModel, taskProposedModel, false)}
+          </select>
+          <button type="button" class="btn btn-xs btn-outline" onclick="changeTaskModelInline(${task.id}, 'auto', true)" title="Re-analizar la tarea y aplicar el mejor motor propuesto por IA">🔄 IA</button>
+        </div>
+      </div>
+    ` : `
+      <div class="task-model-bar" style="opacity:0.86; padding:0.35rem 0.65rem;">
+        <div class="task-model-info">
+          <span class="task-model-label">🤖 Motor IA: <strong>${escapeHtml(taskSelectedModel)}</strong></span>
+          ${originPillHtml}
+          <span class="task-model-reason">${escapeHtml(taskModelReason)}</span>
+        </div>
+      </div>
+    `;
+
     item.innerHTML = `
       <div class="task-main-row">
         <div class="custom-checkbox ${isChecked ? 'checked' : ''}" onclick="toggleTaskCheck(${task.id}, ${isChecked})"></div>
@@ -862,12 +1008,13 @@ function renderTasksList() {
             <span class="task-title">${task.title}</span>
             ${task.is_subtask ? `<span class="priority-tag" style="background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4);">↳ Subtarea</span>` : ''}
             <span class="priority-tag priority-${task.priority}">${task.priority}</span>
-            ${(task.selected_model || task.proposed_model) ? `<span class="priority-tag" style="background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35);" title="${escapeHtml(task.model_selection_reason || 'Motor IA asignado')}">🤖 ${escapeHtml(task.selected_model || task.proposed_model)}</span>` : ''}
+            <span class="priority-tag" style="background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35);" title="${escapeHtml(taskModelReason)}">🤖 ${escapeHtml(taskSelectedModel)}</span>
           </div>
           ${task.description ? `<p class="task-desc">${task.description}</p>` : ''}
         </div>
       </div>
 
+      ${modelBarHtml}
       ${trackerHtml}
       ${milestoneHtml}
       ${finalSummaryHtml}
@@ -1228,7 +1375,8 @@ async function executeSingleSmartCreate(prompt) {
     if (data.success) {
       if (input) input.value = '';
       const createdTitle = data.title ? `"${data.title}"` : 'inteligente';
-      showToast(`¡Tarea creada: ${createdTitle}! Pulsa 🚀 Lanzar para arrancarla.`, 'success');
+      const proposedNote = data.proposed_model ? ` · 🤖 Motor propuesto: ${data.proposed_model}` : '';
+      showToast(`¡Tarea creada: ${createdTitle}!${proposedNote} (modificable en la tarjeta o al lanzar)`, 'success');
       switchFilterTab('pending');
       await loadTasks(state.activeProjectId);
       renderProjectsList(projectSearchEl.value.toLowerCase());
@@ -1309,6 +1457,10 @@ function renderDecompositionSubtasksList() {
     card.className = 'decomp-subtask-card';
     card.id = `decomp-subtask-card-${idx}`;
 
+    const stFallback = estimateClientModelForTask(st);
+    const stProposed = (st.proposed_model || '').trim() || stFallback.model;
+    const stSelected = (st.selected_model || '').trim() || stProposed;
+
     card.innerHTML = `
       <div class="decomp-subtask-header">
         <input type="checkbox" id="decomp-check-${idx}" checked onchange="handleDecompCheckChange(${idx})">
@@ -1318,13 +1470,17 @@ function renderDecompositionSubtasksList() {
       </div>
       <div class="decomp-subtask-body">
         <textarea class="decomp-desc-input" id="decomp-desc-${idx}" placeholder="Descripción y objetivos de la subtarea">${escapeHtml(st.description || '')}</textarea>
-        <div class="decomp-meta-row">
+        <div class="decomp-meta-row" style="flex-wrap:wrap; gap:0.5rem;">
           <label style="color:var(--text-muted);">Prioridad:</label>
           <select class="decomp-priority-select" id="decomp-prio-${idx}">
             <option value="baja" ${st.priority === 'baja' ? 'selected' : ''}>Baja</option>
             <option value="media" ${st.priority === 'media' || !st.priority ? 'selected' : ''}>Media</option>
             <option value="alta" ${st.priority === 'alta' ? 'selected' : ''}>Alta</option>
             <option value="urgente" ${st.priority === 'urgente' ? 'selected' : ''}>Urgente</option>
+          </select>
+          <label style="color:var(--text-muted);">🤖 Motor:</label>
+          <select class="task-inline-model-select" id="decomp-model-${idx}" title="${escapeHtml(st.model_selection_reason || stFallback.reason)}">
+            ${buildInlineModelOptionsHtml(stSelected, stProposed, false)}
           </select>
           <span style="color:var(--text-muted); font-size:0.75rem;">🎯 Hito: ${escapeHtml(st.milestone_type || 'manual')}</span>
         </div>
@@ -1391,6 +1547,7 @@ async function submitDecompositionCreate() {
       const titleInput = document.getElementById(`decomp-title-${idx}`);
       const descInput = document.getElementById(`decomp-desc-${idx}`);
       const prioSelect = document.getElementById(`decomp-prio-${idx}`);
+      const modelSelect = document.getElementById(`decomp-model-${idx}`);
 
       const valText = st.validation || st.milestone_description || `Verificar que '${titleInput ? titleInput.value.trim() : st.title}' funciona correctamente.`;
       items.push({
@@ -1400,7 +1557,10 @@ async function submitDecompositionCreate() {
         priority: prioSelect ? prioSelect.value : (st.priority || 'media'),
         milestone_type: st.milestone_type || 'manual',
         milestone_target: st.milestone_target || '',
-        milestone_description: valText
+        milestone_description: valText,
+        proposed_model: st.proposed_model || '',
+        selected_model: modelSelect ? modelSelect.value : (st.selected_model || st.proposed_model || ''),
+        model_selection_reason: st.model_selection_reason || ''
       });
     }
   });
@@ -1569,7 +1729,10 @@ async function synthesizeTitleFromModalDesc() {
         const mdEl = document.getElementById('formMilestoneDesc');
         if (mdEl) mdEl.value = valText;
       }
-      showToast(`Título sintetizado: "${data.title}"`, 'success');
+      if (data.proposed_model) {
+        _renderFormModelOptions(null, data.selected_model || data.proposed_model, data.proposed_model, data.model_selection_reason, false);
+      }
+      showToast(`Título sintetizado: "${data.title}"${data.proposed_model ? ` · 🤖 ${data.proposed_model}` : ''}`, 'success');
     }
   } catch (err) {
     showToast('Error al sintetizar título', 'error');
@@ -1617,7 +1780,14 @@ async function analyzeTaskWithAI() {
         `<span class="priority-tag" title="${escapeHtml(s.purpose || s.reason || '')}" style="background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.4);margin:2px;">🧠 ${escapeHtml(s.name)}</span>`
       ).join('') + `<span style="font-size:.72rem;color:var(--text-muted);margin-left:6px;">${(proposal.steps || []).length} pasos · ${(proposal.protocol || []).length} puntos de protocolo</span>`;
     }
-    showToast(`Propuesta generada: ${(proposal.steps || []).length} pasos y ${(proposal.skills || []).length} skills`, 'success');
+    const propModel = data.proposed_model || proposal.proposed_model || '';
+    const propReason = data.model_selection_reason || proposal.model_selection_reason || '';
+    if (propModel) {
+      _renderFormModelOptions(null, propModel, propModel, propReason, false);
+    } else {
+      await reevaluateFormTaskModel(true);
+    }
+    showToast(`Propuesta generada: ${(proposal.steps || []).length} pasos · 🤖 Motor propuesto: ${propModel || 'evaluado'}`, 'success');
   } catch (err) {
     console.error('Error en Analizar con IA:', err);
     showToast('Error al analizar con IA', 'error');
@@ -1764,6 +1934,97 @@ async function addComment(taskId) {
 // --------------------------------------------------------------------------
 // MODAL: NUEVA / EDITAR TAREA
 // --------------------------------------------------------------------------
+let _lastFormProposedModel = '';
+let _lastFormModelReason = '';
+
+function _renderFormModelOptions(availableModels, selectedModel, proposedModel, reason, includeAuto = true) {
+  const selectEl = document.getElementById('formTaskModel');
+  const reasonEl = document.getElementById('formModelReason');
+  if (!selectEl) return;
+
+  _lastFormProposedModel = proposedModel || '';
+  _lastFormModelReason = reason || '';
+
+  const models = getAvailableModelsCatalog(availableModels);
+  const chosen = (selectedModel || proposedModel || '').trim();
+  selectEl.innerHTML = '';
+
+  if (includeAuto) {
+    const autoOpt = document.createElement('option');
+    autoOpt.value = '';
+    autoOpt.textContent = '✨ Automático (analizar tarea al guardar y proponer el mejor motor)';
+    selectEl.appendChild(autoOpt);
+  }
+
+  const names = new Set(models.map(m => m.name));
+  if (chosen && !names.has(chosen)) {
+    const extraOpt = document.createElement('option');
+    extraOpt.value = chosen;
+    extraOpt.textContent = `🤖 ${chosen}`;
+    selectEl.appendChild(extraOpt);
+  }
+
+  models.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.name;
+    const pct = m.quota_remaining_pct !== undefined ? `${m.quota_remaining_pct}%` : '100%';
+    const statusTxt = m.is_exhausted ? 'AGOTADO' : `${pct} cuota`;
+    const star = (proposedModel && m.name === proposedModel) ? ' ⭐ Propuesto IA' : '';
+    opt.textContent = `${m.name} (${statusTxt})${star}`;
+    selectEl.appendChild(opt);
+  });
+
+  selectEl.value = chosen || '';
+  if (reasonEl) {
+    reasonEl.textContent = reason
+      ? `💡 ${reason}`
+      : 'Escribe el título o descripción y pulsa «🔄 Analizar Motor» (o déjalo en Automático para que JARVIS lo proponga al crear).';
+  }
+}
+
+async function reevaluateFormTaskModel(silent = false) {
+  const title = (document.getElementById('formTitle')?.value || '').trim();
+  const description = (document.getElementById('formDescription')?.value || '').trim();
+  const validation = (document.getElementById('formValidation')?.value || '').trim();
+  const priority = document.getElementById('formPriority')?.value || 'media';
+  const milestone_type = document.getElementById('formMilestoneType')?.value || 'manual';
+  const ai_proposal = (document.getElementById('formProposal')?.value || '').trim();
+
+  if (!title && !description) {
+    if (!silent) showToast('Escribe primero el título o la descripción para analizar qué motor conviene', 'info');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/tasks/recommend-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        project_id: state.activeProjectId || '',
+        title,
+        description,
+        validation,
+        priority,
+        milestone_type,
+        ai_proposal
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      _renderFormModelOptions(data.available_models, data.proposed_model, data.proposed_model, data.reason, false);
+      if (!silent) {
+        showToast(`🤖 Motor propuesto tras analizar la tarea: ${data.proposed_model}`, 'success');
+      }
+      return;
+    }
+  } catch (err) {
+    console.error('Error recomendando motor en formulario:', err);
+  }
+  const est = estimateClientModelForTask({ title, description, priority });
+  _renderFormModelOptions(null, est.model, est.model, est.reason, false);
+}
+window.reevaluateFormTaskModel = reevaluateFormTaskModel;
+
 function openTaskModal(task = null) {
   document.getElementById('formTaskId').value = task ? task.id : '';
   document.getElementById('modalTaskTitle').textContent = task ? 'Editar Tarea' : 'Nueva Tarea';
@@ -1780,6 +2041,24 @@ function openTaskModal(task = null) {
   if (proposalEl) proposalEl.value = task ? (task.ai_proposal || '') : '';
   const proposalSkillsEl = document.getElementById('proposalSkillsChips');
   if (proposalSkillsEl) proposalSkillsEl.innerHTML = '';
+
+  if (task) {
+    const est = estimateClientModelForTask(task);
+    const prop = (task.proposed_model || '').trim() || est.model;
+    const sel = (task.selected_model || '').trim() || prop;
+    const rsn = (task.model_selection_reason || '').trim() || est.reason;
+    _renderFormModelOptions(null, sel, prop, rsn, false);
+    fetch(`/api/tasks/${task.id}/recommend-model`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d && d.success) {
+          _renderFormModelOptions(d.available_models, d.selected_model || sel, d.proposed_model || prop, d.reason || rsn, false);
+        }
+      })
+      .catch(() => {});
+  } else {
+    _renderFormModelOptions(null, '', '', '', true);
+  }
 
   const btnModalDecomp = document.getElementById('btnModalDecompose');
   if (btnModalDecomp) {
@@ -1829,6 +2108,17 @@ async function saveTask() {
     milestone_description,
     ai_proposal
   };
+  const formModelSelect = document.getElementById('formTaskModel');
+  const chosenFormModel = formModelSelect ? formModelSelect.value.trim() : '';
+  if (chosenFormModel) {
+    payload.selected_model = chosenFormModel;
+  }
+  if (_lastFormProposedModel) {
+    payload.proposed_model = _lastFormProposedModel;
+  }
+  if (_lastFormModelReason) {
+    payload.model_selection_reason = _lastFormModelReason;
+  }
 
   try {
     let res;
@@ -1848,7 +2138,8 @@ async function saveTask() {
     const data = await res.json();
     if (data.success) {
       closeModal('taskModal');
-      showToast(taskId ? 'Tarea actualizada' : 'Tarea creada en Pendientes. Pulsa 🚀 Lanzar para arrancarla.', 'success');
+      const assignedNote = data.selected_model ? ` · 🤖 ${data.selected_model}` : '';
+      showToast(taskId ? `Tarea actualizada${assignedNote}` : `Tarea creada en Pendientes${assignedNote}. Pulsa 🚀 Lanzar para arrancarla.`, 'success');
       if (!taskId) {
         switchFilterTab('pending');
       }
@@ -2003,32 +2294,37 @@ function _renderLaunchModelOptions(availableModels, selectedModel, proposedModel
   const reasonEl = document.getElementById('launchModelReason');
   if (!selectEl) return;
 
-  const models = Array.isArray(availableModels) ? availableModels : [];
-  const chosen = selectedModel || proposedModel || '';
+  const models = getAvailableModelsCatalog(availableModels);
+  const chosen = (selectedModel || proposedModel || '').trim();
   selectEl.innerHTML = '';
 
-  if (models.length === 0 && chosen) {
+  const names = new Set(models.map(m => m.name));
+  if (chosen && !names.has(chosen)) {
     const opt = document.createElement('option');
     opt.value = chosen;
     opt.textContent = `🤖 ${chosen}`;
     selectEl.appendChild(opt);
-  } else {
-    models.forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = m.name;
-      const pct = m.quota_remaining_pct !== undefined ? `${m.quota_remaining_pct}%` : '--';
-      const statusTxt = m.is_exhausted ? 'AGOTADO' : `${pct} cuota`;
-      const star = (proposedModel && m.name === proposedModel) ? ' ⭐ Propuesto' : '';
-      opt.textContent = `${m.name} (${statusTxt})${star}`;
-      selectEl.appendChild(opt);
-    });
   }
+  models.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.name;
+    const pct = m.quota_remaining_pct !== undefined ? `${m.quota_remaining_pct}%` : '100%';
+    const statusTxt = m.is_exhausted ? 'AGOTADO' : `${pct} cuota`;
+    const star = (proposedModel && m.name === proposedModel) ? ' ⭐ Propuesto IA' : '';
+    opt.textContent = `${m.name} (${statusTxt})${star}`;
+    selectEl.appendChild(opt);
+  });
 
   if (chosen) {
     selectEl.value = chosen;
   }
   if (reasonEl) {
-    reasonEl.textContent = reason ? `💡 ${reason}` : 'Selecciona el motor IA que ejecutará esta tarea.';
+    const overrideNote = (chosen && proposedModel && chosen !== proposedModel)
+      ? ` [Modificado manualmente · Propuesto por IA: ${proposedModel}]`
+      : '';
+    reasonEl.textContent = reason
+      ? `💡 ${reason}${overrideNote}`
+      : 'Selecciona el motor IA que ejecutará esta tarea.';
   }
 }
 
@@ -2050,7 +2346,13 @@ async function _populateLaunchModelSelector(taskId, task) {
   } catch (e) {
     console.error(e);
   }
-  _renderLaunchModelOptions([], task.selected_model, task.proposed_model, task.model_selection_reason);
+  const fallbackEst = estimateClientModelForTask(task);
+  _renderLaunchModelOptions(
+    null,
+    task.selected_model || task.proposed_model || fallbackEst.model,
+    task.proposed_model || fallbackEst.model,
+    task.model_selection_reason || fallbackEst.reason
+  );
 }
 
 async function reevaluateLaunchModel() {
@@ -2064,7 +2366,14 @@ async function reevaluateLaunchModel() {
     const res = await fetch('/api/tasks/recommend-model', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, description, validation, priority, milestone_type })
+      body: JSON.stringify({
+        project_id: state.activeProjectId || '',
+        title,
+        description,
+        validation,
+        priority,
+        milestone_type
+      })
     });
     if (res.ok) {
       const data = await res.json();
@@ -2362,11 +2671,13 @@ function renderGlobalQueueLiveDetail(queueData, telemetryData) {
       const nextTask = upcomingTasks[0];
       const nextProj = state.projects && state.projects.find(p => p.name === nextTask.project_name || p.id === nextTask.project_id);
       const nextIcon = nextProj?.icon || '📁';
+      const nextModel = nextTask.selected_model || nextTask.proposed_model || '';
+      const nextModelBadge = nextModel ? ` · <span style="color:#c4b5fd;">🤖 ${escapeHtml(nextModel)}</span>` : '';
       const extraCount = upcomingTasks.length - 1;
       const extraText = extraCount > 0 ? ` <strong style="color:#a855f7;">(+${extraCount} más en espera)</strong>` : '';
       nextPreviewHtml = `
         <div class="queue-next-preview" title="Siguiente en cola: #${nextTask.id} - ${escapeHtml(nextTask.title)} (${escapeHtml(nextTask.project_name || '')})">
-          <span>⏭️ <b>Siguiente:</b> #${nextTask.id} ${escapeHtml(nextTask.title)} <small style="opacity:0.85;">[${nextIcon} ${escapeHtml(nextTask.project_name || '')}]</small>${extraText}</span>
+          <span>⏭️ <b>Siguiente:</b> #${nextTask.id} ${escapeHtml(nextTask.title)} <small style="opacity:0.85;">[${nextIcon} ${escapeHtml(nextTask.project_name || '')}]${nextModelBadge}</small>${extraText}</span>
         </div>
       `;
     }
@@ -2422,7 +2733,7 @@ function renderGlobalQueueLiveDetail(queueData, telemetryData) {
         </div>
         ${nextTask ? `
           <div class="queue-next-preview" style="text-align:left; border-left-color:#38bdf8;" title="${escapeHtml(nextTask.title)}">
-            <span>▶️ <b>Próxima a ejecutar:</b> #${nextTask.id} ${escapeHtml(nextTask.title)} <small style="opacity:0.85;">[${projIcon} ${escapeHtml(projName)}]</small>${moreText}</span>
+            <span>▶️ <b>Próxima a ejecutar:</b> #${nextTask.id} ${escapeHtml(nextTask.title)} <small style="opacity:0.85;">[${projIcon} ${escapeHtml(projName)}]${(nextTask.selected_model || nextTask.proposed_model) ? ` · <span style="color:#c4b5fd;">🤖 ${escapeHtml(nextTask.selected_model || nextTask.proposed_model)}</span>` : ''}</small>${moreText}</span>
           </div>
         ` : ''}
         <div style="font-size:0.68rem; color:#94a3b8; margin-top:0.35rem;">
@@ -2517,15 +2828,23 @@ async function loadGlobalQueueModal() {
       const isFirst = idx === 0;
       const isLast = idx === data.tasks.length - 1;
 
+      const tEst = estimateClientModelForTask(t);
+      const tProposed = (t.proposed_model || '').trim() || tEst.model;
+      const tSelected = (t.selected_model || '').trim() || tProposed;
+      const tReason = (t.model_selection_reason || '').trim() || tEst.reason;
+
       const row = document.createElement('div');
       row.className = 'global-queue-item';
       row.innerHTML = `
         <div class="gq-item-main">
           <div class="gq-order-badge">#${idx + 1}</div>
           <div class="gq-item-info">
-            <div class="gq-item-meta">
+            <div class="gq-item-meta" style="flex-wrap:wrap; gap:0.35rem;">
               <span class="gq-project-pill">${t.project_icon || '📁'} ${t.project_name}</span>
               <span class="priority-tag priority-${t.priority}">${t.priority}</span>
+              <select class="gq-model-select" aria-label="Motor IA tarea #${t.id}" onchange="changeTaskModelInline(${t.id}, this.value)" title="${escapeHtml(tReason)}">
+                ${buildInlineModelOptionsHtml(tSelected, tProposed, false)}
+              </select>
             </div>
             <div class="gq-item-title">${t.title}</div>
             <div class="gq-item-progress-row">
@@ -2966,7 +3285,19 @@ function renderConsoleTerminal() {
         contextLabel.title = 'Runner autónomo listo';
       }
     }
-    filtered = applyConsoleClearMark('runner', runLogs.map(l => (l || '').trim()).filter(Boolean)).slice(-30);
+    const cleanRunnerLogs = runLogs
+      .map(l => (l || '').trim())
+      .filter(l => {
+        if (!l) return false;
+        const low = l.toLowerCase();
+        // Ocultar heartbeats repetitivos cada 15s y avisos de sandbox sin valor operativo
+        if (low.includes('procesando tarea #') && low.includes('en segundo plano')) return false;
+        if (low.includes('warning: --mode auto is not available')) return false;
+        if (low.includes('root agent idle; waiting for')) return false;
+        return true;
+      })
+      .filter((l, idx, arr) => idx === 0 || l !== arr[idx - 1]);
+    filtered = applyConsoleClearMark('runner', cleanRunnerLogs).slice(-30);
     if (filtered.length === 0) {
       filtered = ['[RUNNER] En espera. No hay tareas en ejecución.'];
     }
