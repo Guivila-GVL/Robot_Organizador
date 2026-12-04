@@ -96,10 +96,24 @@ def get_runner_status() -> Dict[str, Any]:
     }
 
 
-def _pick_next_available_model(tried_models: List[str]) -> Optional[Dict[str, Any]]:
+def _pick_next_available_model(
+    tried_models: List[str],
+    preferred_model: Optional[str] = None
+) -> Optional[Dict[str, Any]]:
     canonical_tried = [canonical_model_name(t) for t in tried_models]
     wd = get_watchdog_status()
     models = wd.get("models", [])
+
+    # 0. Si la tarea tiene un motor propuesto/seleccionado y aún tiene cuota, usarlo primero
+    if preferred_model:
+        c_pref = canonical_model_name(preferred_model)
+        if c_pref not in canonical_tried:
+            for m in models:
+                if canonical_model_name(m["name"]) == c_pref:
+                    if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 0:
+                        return m
+                    break
+
     # 1. Preferir primero motores no agotados con cuota razonable (> 10%)
     for m in models:
         c_name = canonical_model_name(m["name"])
@@ -339,16 +353,19 @@ def _runner_loop() -> None:
             task_finished = False
 
             try:
-                # Revisar disponibilidad actual y situar arriba los modelos más potentes antes de iniciar la tarea
-                try:
-                    reprio = reprioritize_models_by_power(reason=f"inicio tarea #{task_id}")
-                    if reprio.get("changed") and reprio.get("top_model"):
-                        _log_event(f"🔝 Secuencia de modelos priorizada por potencia (#1: {reprio['top_model']}).")
-                except Exception:
-                    pass
+                # Determinar motor adecuado para esta tarea (seleccionado por usuario o propuesto por complejidad)
+                raw_selected = (task.get("selected_model") or task.get("proposed_model") or "").strip()
+                if raw_selected:
+                    preferred_model = canonical_model_name(raw_selected)
+                    _log_event(f"🎯 Motor asignado para tarea #{task_id}: {preferred_model}.")
+                else:
+                    from app.services.model_selector import recommend_model_for_task
+                    rec = recommend_model_for_task(task, prefer_available=True)
+                    preferred_model = rec["proposed_model"]
+                    _log_event(f"🧠 Motor propuesto automáticamente para tarea #{task_id}: {preferred_model} ({rec['reason']}).")
 
                 while not RUNNER_STATE["stop_requested"]:
-                    model_info = _pick_next_available_model(tried_models)
+                    model_info = _pick_next_available_model(tried_models, preferred_model=preferred_model)
                     if not model_info:
                         _log_event("⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.")
                         update_task_progress(

@@ -14816,3 +14816,66 @@ ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Co
 [18:42:14] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Robot Gestion): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [18:42:14] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Robot Gestion' (Tarea #307)...
 [18:42:18] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (60s)...
+[18:42:27] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Robot Gestion' (Tarea #307).
+[18:42:27] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Robot Gestion' (Tarea #307)...
+[18:42:33] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (75s)...
+[18:42:34] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Robot Gestion'.
+[18:42:45] [HITO] 📱 Hito #308 [plan] notificado por Telegram (éxito=True).
+[18:42:45] [PROGRESO] 📊 #308 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: servicio model_selector.py para evaluar complejidad de cada tarea y proponer motor IA adecuado, soporte en BD/API (proposed_model, selected_model), selector editable en modal de lanzamiento y preferencia de motor en queue_runner.py
+INFO:     127.0.0.1:50256 - "PATCH /api/tasks/308/progress HTTP/1.1" 200 OK
+[18:42:48] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (90s)...
+[18:42:49] [HITO] 📱 Hito #308 [development] notificado por Telegram (éxito=True).
+[18:42:50] [PROGRESO] 📊 #308 (Agente) [50%] [development] Comienza el desarrollo: creando app/services/model_selector.py, actualizando database.py, execution_queue.py, queue_runner.py, main.py y la interfaz de lanzamiento (index.html/app.js)
+INFO:     127.0.0.1:50336 - "PATCH /api/tasks/308/progress HTTP/1.1" 200 OK
+[18:43:03] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (105s)...
+[18:43:18] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (120s)...
+[18:43:33] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (135s)...
+[18:43:48] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (150s)...
+[18:44:03] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (165s)...
+INFO:     127.0.0.1:51607 - "POST /api/tasks/322/analyze-breakdown HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "POST /api/tasks/decompose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51612 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+[18:44:18] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (180s)...
+[18:44:27] [HITO] 📱 Hito #308 [validation] notificado por Telegram (éxito=True).
+[18:44:27] [PROGRESO] 📊 #308 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando tests unitarios de model_selector, endpoints API, queue_runner e integración UI
+INFO:     127.0.0.1:51989 - "PATCH /api/tasks/308/progress HTTP/1.1" 200 OK
+[18:44:33] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (195s)...
+[18:44:48] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #308 en segundo plano (210s)...
+[18:44:51] [HITO] ✅ #308 completada [Proyecto Robot Gestion] -> Habría que implementar algo para hacer esa selección y que luego
+[18:44:51] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Robot Gestion' (Tarea #308)...
+INFO:     127.0.0.1:52415 - "POST /api/tasks/308/check HTTP/1.1" 200 OK
+[18:44:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha implementado y validado la **selección inteligente de motor IA por tarea** y su **modificación previa al lanzamiento** para la tarea *
+[18:44:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[18:44:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **Motor de evaluación de complejidad ([model_selector.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/
+[18:44:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `recommend_model_for_task(...)` puntúa la tarea según título, descripción, validación, prioridad y tipo de hito, proponiendo el motor adec
+[18:44:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Base de datos y API ([database.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/database.py), [main.p
+[18:44:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadidas las columnas `proposed_model`, `selected_model` y `model_selection_reason` en `tasks`.
+[18:44:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `POST /api/tasks` calcula y persiste automáticamente la propuesta al crear la tarea.
+[18:44:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Nuevos endpoints `POST /api/tasks/recommend-model` y `GET /api/tasks/{task_id}/recommend-model` que devuelven la recomendación, el motivo
+[18:44:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `POST /api/tasks/{task_id}/launch` y `PUT /api/tasks/{task_id}` aceptan `selected_model` para permitir modificar el motor antes de lanzar.
+[18:45:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Cola Global y Worker ([execution_queue.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/exec
+[18:45:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `_pick_next_available_model` prioriza el `selected_model` / `proposed_model` de la tarea si tiene cuota disponible, manteniendo el fallbac
+[18:45:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] 4. **Interfaz Web y Documentación ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/ind
+[18:45:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Las tarjetas de tarea muestran el badge `🤖 <motor>` asignado.
+[18:45:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - El modal **Preparar y Lanzar a Ejecución** (`#launchModal`) incluye el selector editable `#launchTaskModel` (con cuota % y marca `⭐ Propue
+[18:45:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y cierre
+[18:45:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Ejecutados `python -m pytest tests/test_model_selection.py tests/test_watchdog_model_quota.py tests/test_queue_deduplication_isolation.py
+[18:45:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos 20%, 50%, 80% reportados y tarea **#308** cerrada vía `POST /api/tasks/308/check` con protocolo de cierre activado y notificación a
+[18:45:02] [RUNNER] ✅ Tarea #308 completada con éxito.
+[18:45:02] [RUNNER] 🔄 Avanzando inmediatamente a la siguiente tarea: #309 [Proyecto Remoto] Revisar qué es lo que tenemos hasta ahora...
+[18:45:03] [RUNNER] 🚀 Ejecutando tarea #309 con motor: Claude Opus 5.5 (Medium) (claude-opus-5-5-medium)
+[18:45:03] [PROGRESO] 📊 #309 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Opus 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Opus 5.5 (Medium).
+[18:45:04] [RUNNER] [Claude Opus 5.5 (Medium)] warning: --mode auto is not available: sandboxing on Windows requires Windows 11 24H2 or later with the August 2026 or later update: process
+[18:45:08] [RUNNER] [Claude Opus 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 4h44m42s.
+[18:45:08] [RUNNER] [Claude Opus 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[18:45:09] [RUNNER] ⚠️ Claude Opus 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[18:45:09] [RUNNER] 🚀 Ejecutando tarea #309 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[18:45:09] [PROGRESO] 📊 #309 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[18:45:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] warning: --mode auto is not available: sandboxing on Windows requires Windows 11 24H2 or later with the August 2026 or later update: process
+[18:45:25] [RUNNER] ⏳ [Gemini 4 Hydrogen (Medium)] Procesando tarea #309 en segundo plano (15s)...
+[18:45:30] [RUNNER] ▶️ Lanzando ejecución automática de 3 tarea(s) en secuencia...
+INFO:     127.0.0.1:53515 - "POST /api/queue/run HTTP/1.1" 200 OK
+[18:45:30] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[18:45:30] [RUNNER] ⏭️ Deduplicación activa: la tarea #309 ya está siendo ejecutada por otro worker.
+[18:45:31] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Robot Gestion' (Tarea #308).
+[18:45:31] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Robot Gestion' (Tarea #308)...

@@ -118,6 +118,9 @@ class TaskCreate(BaseModel):
     parent_task_id: Optional[int] = None
     is_subtask: Optional[bool] = False
     ai_proposal: Optional[str] = ""
+    proposed_model: Optional[str] = ""
+    selected_model: Optional[str] = ""
+    model_selection_reason: Optional[str] = ""
 
 class TaskDecomposeItem(BaseModel):
     title: str
@@ -150,6 +153,9 @@ class TaskUpdate(BaseModel):
     milestone_description: Optional[str] = None
     milestone_result: Optional[str] = None
     ai_proposal: Optional[str] = None
+    proposed_model: Optional[str] = None
+    selected_model: Optional[str] = None
+    model_selection_reason: Optional[str] = None
 
 class TaskLaunchRequest(BaseModel):
     title: Optional[str] = None
@@ -159,6 +165,15 @@ class TaskLaunchRequest(BaseModel):
     milestone_type: Optional[str] = None
     milestone_target: Optional[str] = None
     milestone_description: Optional[str] = None
+    selected_model: Optional[str] = None
+
+class ModelRecommendRequest(BaseModel):
+    title: Optional[str] = ""
+    description: Optional[str] = ""
+    validation: Optional[str] = ""
+    priority: Optional[str] = "media"
+    milestone_type: Optional[str] = "manual"
+    ai_proposal: Optional[str] = ""
 
 class CommentCreate(BaseModel):
     text: str
@@ -612,12 +627,29 @@ async def create_task(task_data: TaskCreate):
     val_text = (task_data.validation or task_data.milestone_description or "").strip()
     m_desc = val_text if val_text else (task_data.milestone_description or "")
 
+    from app.services.model_selector import recommend_model_for_task
+    from app.services.watchdog_service import canonical_model_name
+
+    rec = recommend_model_for_task(
+        title=task_data.title,
+        description=task_data.description or "",
+        validation=val_text,
+        priority=task_data.priority or "media",
+        milestone_type=task_data.milestone_type or "manual",
+        ai_proposal=task_data.ai_proposal or "",
+        prefer_available=True,
+    )
+    proposed_model = canonical_model_name(task_data.proposed_model) if (task_data.proposed_model or "").strip() else rec["proposed_model"]
+    selected_model = canonical_model_name(task_data.selected_model) if (task_data.selected_model or "").strip() else proposed_model
+    model_reason = (task_data.model_selection_reason or "").strip() or rec["reason"]
+
     cursor.execute("""
         INSERT INTO tasks (
             project_id, title, description, validation, priority, status,
             milestone_type, milestone_target, milestone_description,
-            order_index, parent_task_id, is_subtask, created_at, ai_proposal
-        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?)
+            order_index, parent_task_id, is_subtask, created_at, ai_proposal,
+            proposed_model, selected_model, model_selection_reason
+        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         task_data.project_id,
         task_data.title,
@@ -631,7 +663,10 @@ async def create_task(task_data: TaskCreate):
         task_data.parent_task_id,
         1 if task_data.is_subtask else 0,
         now,
-        task_data.ai_proposal or ""
+        task_data.ai_proposal or "",
+        proposed_model,
+        selected_model,
+        model_reason
     ))
     new_id = cursor.lastrowid
     if (task_data.ai_proposal or "").strip():
@@ -641,7 +676,13 @@ async def create_task(task_data: TaskCreate):
         )
     conn.commit()
     conn.close()
-    return {"success": True, "task_id": new_id}
+    return {
+        "success": True,
+        "task_id": new_id,
+        "proposed_model": proposed_model,
+        "selected_model": selected_model,
+        "model_selection_reason": model_reason,
+    }
 
 @app.post("/api/tasks/smart-create")
 async def smart_create_task_endpoint(req: SmartTaskCreate):
@@ -833,6 +874,12 @@ async def update_task(task_id: int, updates: TaskUpdate):
         data["milestone_description"] = data["validation"]
     elif "milestone_description" in data and "validation" not in data:
         data["validation"] = data["milestone_description"]
+    if "selected_model" in data and data["selected_model"]:
+        from app.services.watchdog_service import canonical_model_name
+        data["selected_model"] = canonical_model_name(data["selected_model"])
+    if "proposed_model" in data and data["proposed_model"]:
+        from app.services.watchdog_service import canonical_model_name
+        data["proposed_model"] = canonical_model_name(data["proposed_model"])
 
     fields = []
     values = []
@@ -979,6 +1026,53 @@ async def get_task_endpoint(task_id: int):
 async def get_task_agent_prompt(task_id: int):
     return build_agent_prompt_for_task(task_id)
 
+@app.post("/api/tasks/recommend-model")
+async def recommend_model_endpoint(req: ModelRecommendRequest):
+    from app.services.model_selector import recommend_model_for_task
+    from app.services.watchdog_service import get_watchdog_status
+    rec = recommend_model_for_task(
+        title=req.title or "",
+        description=req.description or "",
+        validation=req.validation or "",
+        priority=req.priority or "media",
+        milestone_type=req.milestone_type or "manual",
+        ai_proposal=req.ai_proposal or "",
+        prefer_available=True,
+    )
+    wd = get_watchdog_status()
+    return {
+        "success": True,
+        **rec,
+        "available_models": wd.get("models", []),
+    }
+
+@app.get("/api/tasks/{task_id}/recommend-model")
+async def get_task_recommended_model(task_id: int):
+    conn = get_db_connection()
+    row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+    conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Tarea no encontrada")
+    task = dict(row)
+    from app.services.model_selector import recommend_model_for_task
+    from app.services.watchdog_service import get_watchdog_status
+    rec = recommend_model_for_task(task, prefer_available=True)
+    wd = get_watchdog_status()
+    proposed = (task.get("proposed_model") or "").strip() or rec["proposed_model"]
+    selected = (task.get("selected_model") or "").strip() or proposed
+    reason = (task.get("model_selection_reason") or "").strip() or rec["reason"]
+    return {
+        "success": True,
+        "task_id": task_id,
+        "proposed_model": proposed,
+        "selected_model": selected,
+        "reason": reason,
+        "complexity_level": rec["complexity_level"],
+        "complexity_label": rec["complexity_label"],
+        "complexity_score": rec["complexity_score"],
+        "available_models": wd.get("models", []),
+    }
+
 @app.post("/api/tasks/{task_id}/launch")
 async def launch_task_endpoint(task_id: int, req: Optional[TaskLaunchRequest] = None):
     kwargs = {}
@@ -995,6 +1089,10 @@ async def launch_task_endpoint(task_id: int, req: Optional[TaskLaunchRequest] = 
             kwargs["milestone_type"] = req.milestone_type
         if req.milestone_target is not None:
             kwargs["milestone_target"] = req.milestone_target.strip()
+        if req.priority is not None and req.priority.strip():
+            kwargs["priority"] = req.priority.strip()
+        if req.selected_model is not None and req.selected_model.strip():
+            kwargs["selected_model"] = req.selected_model.strip()
     return launch_task(task_id, **kwargs)
 
 @app.post("/api/tasks/{task_id}/pause")

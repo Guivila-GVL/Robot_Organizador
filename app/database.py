@@ -103,7 +103,10 @@ def init_db():
         "user_confirmed_at TEXT DEFAULT NULL",
         "ai_proposal TEXT DEFAULT ''",
         "final_summary TEXT DEFAULT ''",
-        "agent_output TEXT DEFAULT ''"
+        "agent_output TEXT DEFAULT ''",
+        "proposed_model TEXT DEFAULT ''",
+        "selected_model TEXT DEFAULT ''",
+        "model_selection_reason TEXT DEFAULT ''"
     ]:
         try:
             cursor.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")

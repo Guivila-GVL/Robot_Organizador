@@ -455,6 +455,16 @@
               </select>
             </div>
           </div>
+          <div class="form-group" style="margin-top:0.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+              <label for="launchTaskModel" style="margin:0; font-weight:600; color:var(--text-white);">🤖 Motor IA Propuesto / Seleccionado</label>
+              <button type="button" class="btn btn-secondary btn-small" id="btnReevaluateModel" title="Re-evaluar el motor óptimo según el título, prompt y validación actuales">🔄 Re-evaluar</button>
+            </div>
+            <select id="launchTaskModel">
+              <option value="">Automático (según complejidad)</option>
+            </select>
+            <p class="field-help" id="launchModelReason" style="margin-top:0.3rem;">Evaluando complejidad de la tarea...</p>
+          </div>
         </form>
       </div>
       <div class="modal-footer">

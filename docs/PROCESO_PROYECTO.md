@@ -8,9 +8,9 @@
 - **Programas / Archivos:** `app/services/project_scanner.py, app/database.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
-## Paso 2: Cola Global, Watchdog Multi-Motor y control de avance (20/50/80/100%)
-- **Descripción:** Orquesta la ejecución de tareas en cola con deduplicación de hilos/tareas concurrentes, verificación pre-flight y exclusión de tareas sintéticas de test, controla los hitos del ciclo de vida con deduplicación de alertas por etapa y gestiona las cuotas de motores IA priorizando automáticamente los modelos más potentes disponibles (Opus → Sonnet → Hydrogen → Carbon → Neon) al iniciar JARVIS, al finalizar cada tarea y ante recuperaciones de cuota.
-- **Programas / Archivos:** `app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py`
+## Paso 2: Cola Global, Watchdog Multi-Motor, Selección Inteligente de Modelo y control de avance (20/50/80/100%)
+- **Descripción:** Orquesta la ejecución de tareas en cola con deduplicación de hilos/tareas concurrentes, verificación pre-flight y exclusión de tareas sintéticas de test; evalúa la complejidad de cada tarea (`app/services/model_selector.py`) para proponer automáticamente el motor IA óptimo sin malgastar potencia en tareas ligeras (`proposed_model`, `selected_model`, `model_selection_reason`), permite modificar el motor propuesto antes de lanzar desde el modal de lanzamiento (`#launchTaskModel` + `POST /api/tasks/recommend-model` / `GET /api/tasks/{id}/recommend-model`), y ejecuta con preferencia por el motor elegido haciendo fallback automático ante agotamiento 429 en `queue_runner.py`.
+- **Programas / Archivos:** `app/services/model_selector.py, app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/templates/index.html, app/static/js/app.js`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
 ## Paso 3: Sincronización automática con OneNote

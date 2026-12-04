@@ -143,6 +143,10 @@ function initEventListeners() {
   if (btnConfirmLaunch) {
     btnConfirmLaunch.addEventListener('click', confirmLaunchTask);
   }
+  const btnReevaluateModel = document.getElementById('btnReevaluateModel');
+  if (btnReevaluateModel) {
+    btnReevaluateModel.addEventListener('click', reevaluateLaunchModel);
+  }
 
   // Smart Quick Task
   const smartInput = document.getElementById('smartTaskInput');
@@ -858,6 +862,7 @@ function renderTasksList() {
             <span class="task-title">${task.title}</span>
             ${task.is_subtask ? `<span class="priority-tag" style="background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4);">↳ Subtarea</span>` : ''}
             <span class="priority-tag priority-${task.priority}">${task.priority}</span>
+            ${(task.selected_model || task.proposed_model) ? `<span class="priority-tag" style="background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.35);" title="${escapeHtml(task.model_selection_reason || 'Motor IA asignado')}">🤖 ${escapeHtml(task.selected_model || task.proposed_model)}</span>` : ''}
           </div>
           ${task.description ? `<p class="task-desc">${task.description}</p>` : ''}
         </div>
@@ -1987,8 +1992,88 @@ async function openLaunchModal(taskId) {
   const mTypeEl = document.getElementById('launchTaskMilestoneType');
   if (mTypeEl) mTypeEl.value = task.milestone_type || 'manual';
 
+  await _populateLaunchModelSelector(task.id, task);
+
   const modal = document.getElementById('launchModal');
   if (modal) modal.classList.add('open');
+}
+
+function _renderLaunchModelOptions(availableModels, selectedModel, proposedModel, reason) {
+  const selectEl = document.getElementById('launchTaskModel');
+  const reasonEl = document.getElementById('launchModelReason');
+  if (!selectEl) return;
+
+  const models = Array.isArray(availableModels) ? availableModels : [];
+  const chosen = selectedModel || proposedModel || '';
+  selectEl.innerHTML = '';
+
+  if (models.length === 0 && chosen) {
+    const opt = document.createElement('option');
+    opt.value = chosen;
+    opt.textContent = `🤖 ${chosen}`;
+    selectEl.appendChild(opt);
+  } else {
+    models.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.name;
+      const pct = m.quota_remaining_pct !== undefined ? `${m.quota_remaining_pct}%` : '--';
+      const statusTxt = m.is_exhausted ? 'AGOTADO' : `${pct} cuota`;
+      const star = (proposedModel && m.name === proposedModel) ? ' ⭐ Propuesto' : '';
+      opt.textContent = `${m.name} (${statusTxt})${star}`;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  if (chosen) {
+    selectEl.value = chosen;
+  }
+  if (reasonEl) {
+    reasonEl.textContent = reason ? `💡 ${reason}` : 'Selecciona el motor IA que ejecutará esta tarea.';
+  }
+}
+
+async function _populateLaunchModelSelector(taskId, task) {
+  const reasonEl = document.getElementById('launchModelReason');
+  if (reasonEl) reasonEl.textContent = 'Evaluando complejidad de la tarea...';
+  try {
+    const res = await fetch(`/api/tasks/${taskId}/recommend-model`);
+    if (res.ok) {
+      const data = await res.json();
+      _renderLaunchModelOptions(
+        data.available_models,
+        data.selected_model || task.selected_model,
+        data.proposed_model || task.proposed_model,
+        data.reason || task.model_selection_reason
+      );
+      return;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  _renderLaunchModelOptions([], task.selected_model, task.proposed_model, task.model_selection_reason);
+}
+
+async function reevaluateLaunchModel() {
+  const title = document.getElementById('launchTaskTitle').value.trim();
+  const description = document.getElementById('launchTaskPrompt').value.trim();
+  const validation = document.getElementById('launchTaskValidation').value.trim();
+  const priority = document.getElementById('launchTaskPriority') ? document.getElementById('launchTaskPriority').value : 'media';
+  const milestone_type = document.getElementById('launchTaskMilestoneType') ? document.getElementById('launchTaskMilestoneType').value : 'manual';
+
+  try {
+    const res = await fetch('/api/tasks/recommend-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, description, validation, priority, milestone_type })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      _renderLaunchModelOptions(data.available_models, data.proposed_model, data.proposed_model, data.reason);
+      showToast(`🤖 Motor re-evaluado: ${data.proposed_model}`, 'info');
+    }
+  } catch (e) {
+    showToast('Error al re-evaluar motor IA', 'error');
+  }
 }
 
 async function confirmLaunchTask() {
@@ -1998,6 +2083,7 @@ async function confirmLaunchTask() {
   const validation = document.getElementById('launchTaskValidation').value.trim();
   const priority = document.getElementById('launchTaskPriority') ? document.getElementById('launchTaskPriority').value : 'media';
   const milestone_type = document.getElementById('launchTaskMilestoneType') ? document.getElementById('launchTaskMilestoneType').value : 'manual';
+  const selected_model = document.getElementById('launchTaskModel') ? document.getElementById('launchTaskModel').value : '';
 
   if (!title) {
     showToast('El título no puede estar vacío', 'error');
@@ -2018,7 +2104,8 @@ async function confirmLaunchTask() {
     validation,
     milestone_description: validation,
     priority,
-    milestone_type
+    milestone_type,
+    selected_model
   };
 
   try {
@@ -2030,7 +2117,8 @@ async function confirmLaunchTask() {
     const data = await res.json();
     if (data.success) {
       closeModal('launchModal');
-      showToast(`🚀 Tarea #${taskId} guardada y subida a la Cola Global (#${data.queue_order || 'en secuencia'})`, 'success');
+      const modelNote = data.selected_model ? ` · 🤖 ${data.selected_model}` : '';
+      showToast(`🚀 Tarea #${taskId} guardada y subida a la Cola Global (#${data.queue_order || 'en secuencia'}${modelNote})`, 'success');
       await loadTasks(state.activeProjectId);
       renderProjectsList(projectSearchEl.value.toLowerCase());
       await refreshGlobalQueueBadge();

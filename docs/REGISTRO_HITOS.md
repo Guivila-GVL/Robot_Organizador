@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [04/12/2026 18:44:51] ✅ Habría que implementar algo para hacer esa selección y que luego
+
+- **ID Tarea:** `308`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han añadido los campos proposed_model, selected_model y model_selection_reason en SQLite (app/database.py) y endpoints /api/tasks/recommend-model y /api/tasks/{id}/recommend-model en app/main.py. En app/services/execution_queue.py y app/services/queue_runner.py el worker prioriza el modelo seleccionado/propuesto por tarea antes de recurrir a fallbacks por cuota. En la UI (app/templates/index.html y app/static/js/app.js) las tarjetas muestran el motor asignado y el modal de lanzamiento permite revisar la recomendación, re-evaluarla y modificar el motor antes de subir la tarea a la Cola Global. Qué se debería ver y cómo debería quedar: Al pulsar 🚀 Lanzar Tarea en cualquier tarea pendiente, aparece el desplegable 🤖 Motor IA Propuesto / Seleccionado con la propuesta automática, el motivo de complejidad, la cuota disponible de cada motor y el botón 🔄 Re-evaluar para cambiarlo antes de pulsar Subir a Ejecución. Validación: Ejecutada suite pytest (tests/test_model_selection.py, tests/test_watchdog_model_quota.py y tests/test_queue_deduplication_isolation.py) con 18/18 tests en verde.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [04/12/2026 18:40:58] ✅ Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram
 
 - **ID Tarea:** `307`

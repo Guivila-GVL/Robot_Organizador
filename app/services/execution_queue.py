@@ -100,6 +100,7 @@ def sync_execution_queue_file() -> str:
                 f"## #{idx}. [{t['project_name']}] {t['title']} (ID `{t['id']}`)",
                 f"- **Proyecto / Carpeta:** `{t['folder_path']}`",
                 f"- **Prioridad:** {t['priority'].upper()} | **Progreso:** `{pct}%` — *{step}*",
+                f"- **Motor IA asignado:** `{t.get('selected_model') or t.get('proposed_model') or 'Automático'}`",
                 f"- **Descripción:** {t['description'] or 'Sin descripción adicional'}",
                 f"- **Criterio de éxito ({t['milestone_type']}):** {t['milestone_description'] or t['milestone_target'] or 'Validación técnica estándar'}",
                 ""
@@ -130,7 +131,9 @@ def launch_task(
     description: Optional[str] = None,
     validation: Optional[str] = None,
     milestone_type: Optional[str] = None,
-    milestone_target: Optional[str] = None
+    milestone_target: Optional[str] = None,
+    priority: Optional[str] = None,
+    selected_model: Optional[str] = None
 ) -> Dict[str, Any]:
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -157,6 +160,32 @@ def launch_task(
     update_val = validation.strip() if validation is not None else (task["validation"] if "validation" in task.keys() and task["validation"] else (task["milestone_description"] or ""))
     update_mtype = milestone_type if milestone_type else (task["milestone_type"] or "manual")
     update_mtarget = milestone_target.strip() if milestone_target is not None else (task["milestone_target"] or "")
+    update_priority = priority.strip() if priority and priority.strip() else (task["priority"] or "media")
+
+    from app.services.model_selector import recommend_model_for_task
+    from app.services.watchdog_service import canonical_model_name
+
+    existing_proposed = (task["proposed_model"] if "proposed_model" in task.keys() else "") or ""
+    existing_reason = (task["model_selection_reason"] if "model_selection_reason" in task.keys() else "") or ""
+    existing_selected = (task["selected_model"] if "selected_model" in task.keys() else "") or ""
+
+    rec = recommend_model_for_task(
+        title=update_title,
+        description=update_desc,
+        validation=update_val,
+        priority=update_priority,
+        milestone_type=update_mtype,
+        ai_proposal=(task["ai_proposal"] if "ai_proposal" in task.keys() else "") or "",
+        prefer_available=True,
+    )
+    final_proposed = existing_proposed.strip() or rec["proposed_model"]
+    final_reason = existing_reason.strip() or rec["reason"]
+    if selected_model and selected_model.strip():
+        final_selected = canonical_model_name(selected_model.strip())
+    elif existing_selected.strip():
+        final_selected = canonical_model_name(existing_selected.strip())
+    else:
+        final_selected = final_proposed
 
     cursor.execute("""
         UPDATE tasks
@@ -166,23 +195,31 @@ def launch_task(
             milestone_description = ?,
             milestone_type = ?,
             milestone_target = ?,
+            priority = ?,
+            proposed_model = ?,
+            selected_model = ?,
+            model_selection_reason = ?,
             status = 'in_progress',
             progress_pct = ?,
             current_step = ?,
             queue_order = ?,
             launched_at = COALESCE(launched_at, ?)
         WHERE id = ?
-    """, (update_title, update_desc, update_val, update_val, update_mtype, update_mtarget, new_pct, step_text, final_q, now, task_id))
+    """, (
+        update_title, update_desc, update_val, update_val, update_mtype, update_mtarget,
+        update_priority, final_proposed, final_selected, final_reason,
+        new_pct, step_text, final_q, now, task_id
+    ))
 
     cursor.execute("""
         INSERT INTO comments (task_id, author, text, created_at)
         VALUES (?, 'Sistema', ?, ?)
-    """, (task_id, "🚀 Tarea lanzada a 'En Progreso' y añadida a la Cola Global.", now))
+    """, (task_id, f"🚀 Tarea lanzada a 'En Progreso' y añadida a la Cola Global (Motor IA: {final_selected}).", now))
 
     conn.commit()
     conn.close()
 
-    log_activity("TAREA", f"🚀 #{task_id} lanzada a En Progreso: {update_title[:70]}")
+    log_activity("TAREA", f"🚀 #{task_id} lanzada a En Progreso [{final_selected}]: {update_title[:70]}")
     queue_path = sync_execution_queue_file()
     return {
         "success": True,
@@ -190,6 +227,10 @@ def launch_task(
         "title": update_title,
         "description": update_desc,
         "validation": update_val,
+        "priority": update_priority,
+        "proposed_model": final_proposed,
+        "selected_model": final_selected,
+        "model_selection_reason": final_reason,
         "status": "in_progress",
         "progress_pct": new_pct,
         "queue_order": final_q,
