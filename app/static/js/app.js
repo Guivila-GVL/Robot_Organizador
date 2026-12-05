@@ -524,7 +524,8 @@ const SIDEBAR_SHORT_NAMES = {
   remoto: 'Pro. Remoto',
   gestion_skills: 'Pro. Skills',
   reactor: 'Pro. Reactor',
-  automatizacion: 'Pro. Automatización'
+  automatizacion: 'Pro. Automatización',
+  organizador: 'Pro. Organizador'
 };
 
 function formatSidebarProjectName(project) {

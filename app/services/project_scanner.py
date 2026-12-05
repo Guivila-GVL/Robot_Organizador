@@ -607,6 +607,30 @@ DEFAULT_PROJECTS = [
                 "milestone_result": ""
             }
         ]
+    },
+    {
+        "id": "organizador",
+        "name": "Proyecto Organizador",
+        "folder_name": "2026_Proyecto_Organizador",
+        "category": "Familia & Productividad",
+        "icon": "👨‍👩‍👧‍👦",
+        "color": "#f59e0b",
+        "port": 8006,
+        "url": "http://127.0.0.1:8006",
+        "order_index": 9,
+        "description": "Organizador familiar de tareas diarias, calendario escolar (cole/sin cole), recompensas y Outlook para Papá, Mamá, Paula y Guille",
+        "tasks": [
+            {
+                "title": "Fase 1: Alta oficial de Proyecto Organizador (estructura, GitHub, OneNote y NotebookLM)",
+                "description": "Inicializar 2026_Proyecto_Organizador con estructura estándar, plan maestro, repositorio privado Guivila-GVL/Proyecto_Organizador, alta en JARVIS (:8002), OneNote y NotebookLM.",
+                "priority": "alta",
+                "status": "in_progress",
+                "milestone_type": "file_exists",
+                "milestone_target": "docs/PROCESO_PROYECTO.md",
+                "milestone_description": "Proyecto Organizador dado de alta con docs, GitHub privado, OneNote y NotebookLM sincronizados.",
+                "milestone_result": ""
+            }
+        ]
     }
 ]
 
