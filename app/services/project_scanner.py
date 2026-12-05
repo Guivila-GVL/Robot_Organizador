@@ -521,26 +521,6 @@ DEFAULT_PROJECTS = [
                 "milestone_description": "Guía de implementación en 5 fases y automatización lista para ejecutar.",
                 "milestone_result": "Hoja de ruta documentada en docs/02_Hoja_de_Ruta_Implementacion.md y repositorio Git inicializado.",
                 "completed_at": "2026-11-08T14:12:00"
-            },
-            {
-                "title": "Instalar y Enlazar Red Tailscale",
-                "description": "Configurar Tailscale en el PC anfitrión para acceder a Grafana, n8n y apps web desde el móvil.",
-                "priority": "alta",
-                "status": "pending",
-                "milestone_type": "manual",
-                "milestone_target": "",
-                "milestone_description": "Dispositivos conectados en la red privada de Tailscale.",
-                "milestone_result": ""
-            },
-            {
-                "title": "Activar Servidor de Escritorio Remoto RDP",
-                "description": "Ejecutar activar_escritorio_remoto.bat para permitir conexión fluida desde tablet con teclado.",
-                "priority": "media",
-                "status": "pending",
-                "milestone_type": "manual",
-                "milestone_target": "",
-                "milestone_description": "Acceso por RDP validado desde la red local o Tailscale.",
-                "milestone_result": ""
             }
         ]
     },
@@ -708,46 +688,49 @@ def scan_and_seed_projects(force_reset: bool = False):
         if force_reset:
             cursor.execute("DELETE FROM tasks WHERE project_id = ?", (p["id"],))
 
-        for idx, t in enumerate(p["tasks"]):
-            cursor.execute(
-                "SELECT id, status, completed_at FROM tasks WHERE project_id = ? AND LOWER(TRIM(title)) = LOWER(TRIM(?))",
-                (p["id"], t["title"])
-            )
-            existing_task = cursor.fetchone()
-            t_completed_at = t.get("completed_at") or (now if t["status"] == "completed" else None)
-            if not existing_task:
-                cursor.execute("""
-                INSERT INTO tasks (
-                    project_id, title, description, priority, status,
-                    milestone_type, milestone_target, milestone_description,
-                    milestone_result, order_index, created_at, completed_at
+        # Solo sembrar tareas iniciales al crear un proyecto por primera vez o en force_reset,
+        # para no resucitar tareas que el usuario haya eliminado voluntariamente tras reiniciar.
+        if not existing_project or force_reset:
+            for idx, t in enumerate(p["tasks"]):
+                cursor.execute(
+                    "SELECT id, status, completed_at FROM tasks WHERE project_id = ? AND LOWER(TRIM(title)) = LOWER(TRIM(?))",
+                    (p["id"], t["title"])
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    p["id"],
-                    t["title"],
-                    t["description"],
-                    t["priority"],
-                    t["status"],
-                    t["milestone_type"],
-                    t["milestone_target"],
-                    t["milestone_description"],
-                    t["milestone_result"],
-                    idx,
-                    now,
-                    t_completed_at
-                ))
-            else:
-                if t.get("completed_at") and not existing_task["completed_at"]:
-                    cursor.execute(
-                        "UPDATE tasks SET order_index = ?, completed_at = ? WHERE id = ?",
-                        (idx, t["completed_at"], existing_task["id"])
+                existing_task = cursor.fetchone()
+                t_completed_at = t.get("completed_at") or (now if t["status"] == "completed" else None)
+                if not existing_task:
+                    cursor.execute("""
+                    INSERT INTO tasks (
+                        project_id, title, description, priority, status,
+                        milestone_type, milestone_target, milestone_description,
+                        milestone_result, order_index, created_at, completed_at
                     )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        p["id"],
+                        t["title"],
+                        t["description"],
+                        t["priority"],
+                        t["status"],
+                        t["milestone_type"],
+                        t["milestone_target"],
+                        t["milestone_description"],
+                        t["milestone_result"],
+                        idx,
+                        now,
+                        t_completed_at
+                    ))
                 else:
-                    cursor.execute(
-                        "UPDATE tasks SET order_index = ? WHERE id = ?",
-                        (idx, existing_task["id"])
-                    )
+                    if t.get("completed_at") and not existing_task["completed_at"]:
+                        cursor.execute(
+                            "UPDATE tasks SET order_index = ?, completed_at = ? WHERE id = ?",
+                            (idx, t["completed_at"], existing_task["id"])
+                        )
+                    else:
+                        cursor.execute(
+                            "UPDATE tasks SET order_index = ? WHERE id = ?",
+                            (idx, existing_task["id"])
+                        )
 
     conn.commit()
     try:
