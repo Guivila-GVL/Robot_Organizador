@@ -15760,3 +15760,147 @@ INFO:     127.0.0.1:62003 - "POST /api/tasks/329/check HTTP/1.1" 200 OK
 [13:39:06] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
 [13:39:35] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #329).
 [13:39:35] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #329)...
+[13:39:44] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #329).
+[13:39:44] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #329)...
+[13:39:49] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[13:39:51] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #329 (37 archivos en commits).
+INFO:     127.0.0.1:63023 - "GET /static/css/style.css?v=1796474411 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63208 - "GET /static/js/app.js?v=1796474411 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63023 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63263 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63269 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63213 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63212 - "GET /static/css/style.css?v=1796474414 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63213 - "GET /static/js/app.js?v=1796474414 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63208 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63263 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63326 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63213 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[13:47:25] [HITO] 📱 Hito #335 [plan] notificado por Telegram (éxito=True).
+[13:47:25] [PROGRESO] 📊 #335 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: fijar red ecosistema_net en docker-compose.yml de Proyecto Energía sin reiniciar BD/Grafana, limpiar 03_Automatizacion_n8n dejando README_MIGRADO.md, actualizar docs en ambos proyectos y cerrar Paso 4.
+INFO:     127.0.0.1:52834 - "PATCH /api/tasks/335/progress HTTP/1.1" 200 OK
+[13:48:03] [HITO] 📱 Hito #335 [development] notificado por Telegram (éxito=True).
+[13:48:03] [PROGRESO] 📊 #335 (Agente) [50%] [development] Comienza el desarrollo: docker-compose.yml de Proyecto Energía actualizado con ecosistema_net, limpiando 03_Automatizacion_n8n y actualizando docs en ambos proyectos.
+INFO:     127.0.0.1:53451 - "PATCH /api/tasks/335/progress HTTP/1.1" 200 OK
+[13:48:33] [HITO] 📱 Hito #335 [validation] notificado por Telegram (éxito=True).
+[13:48:33] [PROGRESO] 📊 #335 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: docker compose config en ambos proyectos y suite unittest 7/7.
+INFO:     127.0.0.1:53997 - "PATCH /api/tasks/335/progress HTTP/1.1" 200 OK
+[13:48:56] [HITO] ✅ #335 completada [Proyecto Automatización] -> Paso 4: Limpieza final de 03_Automatizacion_n8n en Proyecto Energ
+[13:48:56] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Automatización' (Tarea #335)...
+INFO:     127.0.0.1:54414 - "POST /api/tasks/335/check HTTP/1.1" 200 OK
+[13:49:38] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Automatización' (Tarea #335).
+[13:49:38] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Automatización' (Tarea #335)...
+[13:49:57] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Automatización' (Tarea #335).
+[13:49:57] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Automatización' (Tarea #335)...
+[13:50:00] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Automatización'.
+[13:50:01] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #335 (5 archivos en commits).
+INFO:     127.0.0.1:63813 - "GET /static/css/style.css?v=1796475732 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63720 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63808 - "GET /static/js/app.js?v=1796475732 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63885 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63895 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63891 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50609 - "DELETE /api/tasks/330 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50610 - "DELETE /api/tasks/331 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54245 - "GET /static/css/style.css?v=1796476255 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54323 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54321 - "GET /static/js/app.js?v=1796476255 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54360 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54370 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54365 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54658 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54659 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+[14:11:36] [MOTOR] 🧠 Tarea #365 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Complejidad Media-Alta)
+INFO:     127.0.0.1:54865 - "POST /api/tasks HTTP/1.1" 200 OK
+[14:11:36] [MOTOR] 🧠 Tarea #366 analizada -> Motor propuesto: Claude Sonnet 5.5 (Medium) (Complejidad Alta)
+INFO:     127.0.0.1:54884 - "POST /api/tasks HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+INFO:     100.93.70.66:0 - "GET /mobile/ HTTP/1.1" 307 Temporary Redirect
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796476820 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796476820 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/style.css?v=1796476862 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/app.js?v=1796476862 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796476935 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796476935 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/app.js?v=1796477046 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/style.css?v=1796477046 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796477050 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796477050 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+[14:24:53] [TAREA] 🚀 #365 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos
+INFO:     127.0.0.1:59525 - "POST /api/tasks/365/launch HTTP/1.1" 200 OK
+[14:24:53] [TAREA] 🚀 #366 lanzada a En Progreso [Claude Sonnet 5.5 (Medium)]: Workflow n8n: Control bidireccional de JARVIS (:8002) desde Telegram (
+INFO:     127.0.0.1:59527 - "POST /api/tasks/366/launch HTTP/1.1" 200 OK
+[14:24:54] [RUNNER] ▶️ Lanzando ejecución automática de 2 tarea(s) en secuencia...
+INFO:     127.0.0.1:59528 - "POST /api/queue/run HTTP/1.1" 200 OK
+[14:24:54] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[14:24:54] [RUNNER] 🎯 Motor asignado para tarea #365: Gemini 4 Hydrogen (Medium).
+[14:24:54] [RUNNER] 🚀 Ejecutando tarea #365 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[14:24:54] [PROGRESO] 📊 #365 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[14:25:39] [HITO] 📱 Hito #365 [plan] notificado por Telegram (éxito=True).
+[14:25:39] [PROGRESO] 📊 #365 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: iconos PNG 192/512 + sw-mobile.js para WebAPK, 4.ª pestaña Proyectos con nombres cortos y Estado Actual, acceso a Histórico de completadas, Analizar con IA en Crear y limpieza de heartbeats 15s en log en vivo.
+INFO:     127.0.0.1:60171 - "PATCH /api/tasks/365/progress HTTP/1.1" 200 OK
+[14:25:49] [HITO] 📱 Hito #365 [development] notificado por Telegram (éxito=True).
+[14:25:49] [PROGRESO] 📊 #365 (Agente) [50%] [development] Comienza el desarrollo: generando iconos PWA 192x192 y 512x512, sw-mobile.js, pestaña Proyectos, Histórico y Analizar con IA en /mobile.
+INFO:     127.0.0.1:60329 - "PATCH /api/tasks/365/progress HTTP/1.1" 200 OK
+[14:27:06] [HITO] 📱 Hito #365 [validation] notificado por Telegram (éxito=True).
+[14:27:06] [PROGRESO] 📊 #365 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando pytest sobre la PWA móvil (/mobile, manifest, sw-mobile.js, Proyectos, Histórico y Analizar con IA).
+INFO:     127.0.0.1:61873 - "PATCH /api/tasks/365/progress HTTP/1.1" 200 OK
+[14:28:02] [HITO] ✅ #365 completada [Proyecto Gestión] -> Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proy
+[14:28:02] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #365)...
+INFO:     127.0.0.1:62999 - "POST /api/tasks/365/check HTTP/1.1" 200 OK
+[14:28:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#365** completada y cerrada (`completed`) sin detener ni reiniciar el servidor `:8002`.
+[14:28:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Resumen de cambios implementados
+[14:28:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **4.ª pestaña `📁 Proyectos` en `/mobile`** ([mobile.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/
+[14:28:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Grid compacto con los nombres cortos (`Pro. Gestión`, `Pro. Vídeos`, `Pro. Comentarista`, `Pro. Energía`, `Pro. Certificado Humano`, `Pro.
+[14:28:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Al seleccionar un proyecto se muestran sus tareas pendientes/en progreso (con lanzamiento rápido a cola), su **Estado Actual** vía `/api/p
+[14:28:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Subvista `📜 Histórico` de tareas completadas**:
+[14:28:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Accesible desde la pestaña `📁 Proyectos` y desde `📊 Avance` (`#btn-goto-history`), reutilizando `/api/tasks/completed-history` con fallbac
+[14:28:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **«Analizar con IA» en `➕ Crear` y limpieza del log en vivo**:
+[14:28:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Botón `🧠 Analizar con IA` (`POST /api/tasks/analyze-proposal`) con previsualización de título, chips de skills, pasos y propuesta completa
+[14:28:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Filtrado en `mobile.js` (`isNoisyRunnerLog`, `cleanRunnerLogs`) para eliminar los heartbeats repetitivos cada 15 s y avisos de sandbox sin
+[14:28:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] 4. **PWA Android-ready (WebAPK)**:
+[14:28:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Generados [icon-192.png](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/icons/icon-192.png) y [icon
+[14:28:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Creado [sw-mobile.js](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/sw-mobile.js) y expuesto en `/
+[14:28:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y cierre
+[14:28:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests:** `pytest tests/test_mobile_pwa.py tests/test_mobile_version.py tests/test_mobile_strategy_doc.py tests/test_model_selection.py -
+[14:28:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Documentación y Git:** Actualizado [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs
+[14:28:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Hitos y cierre:** Reportados hitos 20%, 50%, 80% y cierre 100% en `/api/tasks/365/check`.
+[14:28:08] [RUNNER] 📘 Resumen Final de la tarea #365 actualizado con la salida final del agente.
+[14:28:08] [RUNNER] ✅ Tarea #365 completada en 3m 13s (Gemini 4 Hydrogen (Medium)).
+[14:28:08] [RUNNER] 🔄 Comienza la siguiente tarea: #366 [Proyecto Automatización] Workflow n8n: Control bidireccional de JARVIS (:8002) d (motor: Claude Sonnet 5.5 (Medium))...
+[14:28:09] [RUNNER] 🎯 Motor asignado para tarea #366: Claude Sonnet 5.5 (Medium).
+[14:28:09] [RUNNER] 🚀 Ejecutando tarea #366 con motor: Claude Sonnet 5.5 (Medium) (claude-sonnet-5-5-medium)
+[14:28:13] [PROGRESO] 📊 #366 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Sonnet 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Sonnet 5.5 (Medium).
+[14:28:23] [HITO] 📱 Hito #366 [plan] notificado por Telegram (éxito=True).
+[14:28:23] [PROGRESO] 📊 #366 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: workflow n8n con Telegram Trigger, Switch por comando y HTTP Request a host.docker.internal:8002, rama de voz con Whisper
+INFO:     127.0.0.1:63523 - "PATCH /api/tasks/366/progress HTTP/1.1" 200 OK
+C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\openapi\utils.py:303: UserWarning: Duplicate Operation ID _hot_update_task_model_api_tasks__task_id__model_patch for function _hot_update_task_model at D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py
+  warnings.warn(message, stacklevel=1)
+INFO:     127.0.0.1:63842 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63792 - "GET /api/tasks/completed-history?limit=150 HTTP/1.1" 200 OK
+[14:28:46] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #365).
+[14:28:46] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #365)...

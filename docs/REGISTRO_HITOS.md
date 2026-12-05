@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [05/12/2026 14:28:00] ✅ Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA
+
+- **ID Tarea:** `365`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de creación; subvista 📜 Histórico de tareas completadas (/api/tasks/completed-history + fallback) con propuesta inicial, resumen implementado y enlaces clicables; integración de 🧠 Analizar con IA en la pestaña ➕ Crear (/api/tasks/analyze-proposal); limpieza de heartbeats repetitivos cada 15s en el log en vivo; y activos WebAPK para Chrome Android (iconos 192x192 y 512x512 en manifest-mobile.json + /sw-mobile.js con Service-Worker-Allowed: /mobile). Qué se debería ver y cómo debería quedar: Al abrir /mobile desde móvil o tablet Android sobre HTTPS Tailscale, aparece la barra inferior de 4 pestañas (Crear, Cola, Avance, Proyectos), el botón de análisis IA en Crear, el histórico de tareas completadas y la opción de Chrome para instalar la app como WebAPK. Validación: 17/17 tests PASS (test_mobile_pwa.py, test_mobile_version.py, test_mobile_strategy_doc.py, test_model_selection.py) y push a origin main (commit 1ed1498) sin reiniciar :8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [05/12/2026 13:38:56] ✅ Seguimiento de la tarea
 
 - **ID Tarea:** `329`

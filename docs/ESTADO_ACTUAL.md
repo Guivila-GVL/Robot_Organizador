@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 05/12/2026 13:39 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 05/12/2026 14:29 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -23,7 +23,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **53 de 53 tareas completadas (100%)**, integrando en disco 19 módulos/archivos de código, 64 endpoints API, 9 etapas documentadas en el flujo de proceso, 29 suites de test (120 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#329 «Seguimiento de la tarea»** (Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...)
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **54 de 54 tareas completadas (100%)**, integrando en disco 19 módulos/archivos de código, 65 endpoints API, 9 etapas documentadas en el flujo de proceso, 30 suites de test (121 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#365 «Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA»** (Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...)
 - **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
@@ -57,11 +57,12 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - ... y 1 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
-- **API FastAPI (64 endpoints):** `GET /`, `GET /mobile`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc`, `POST /api/projects/{project_id}/status-note` (+52 rutas adicionales)
+- **API FastAPI (65 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc` (+53 rutas adicionales)
 - **Flujos de automatización n8n (1):** `n8n/flujo_robot_telegram.json`
 - **Scripts de arranque y operación:** `Iniciar_RobotOrganizador.bat`, `Iniciar_RobotOrganizador.vbs`
 
 **Interfaz de usuario, vistas y entregables:**
+- `app/static/sw-mobile.js`
 - `app/static/css/mobile.css`
 - `app/static/css/style.css`
 - `app/static/js/app.js`
@@ -84,8 +85,8 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
 - `tests/test_motor_switch_validation.py` (3 pruebas)
-- `tests/test_notebooklm_architecture_protocol.py` (6 pruebas)
-- ... (+17 archivos de test adicionales)
+- `tests/test_no_resurrect_deleted_tasks.py` (1 pruebas)
+- ... (+18 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -115,8 +116,8 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
    - *Archivos clave:* `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
    - *Skills aplicadas:* `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
 7. **Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale**
-   - *Qué hace:* Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como PWA (`/mobile`) con 3 pestañas (`Crear` con IA y desglose, `Cola` con reordenación y lanzamiento, y `Avance` en vivo con Watchdog e historial) y auto-refresco inteligente cada 4 segundos.
-   - *Archivos clave:* `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json`
+   - *Qué hace:* Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como WebAPK en Chrome Android (`/mobile` + `/sw-mobile.js` + iconos 192×192 y 512×512 en `manifest-mobile.json`) con 4 pestañas (`Crear` con «Analizar con IA», selector de motor y desglose; `Cola` con reordenación y lanzamiento; `Avance` en vivo con log filtrado sin spam cada 15s y Watchdog; y `Proyectos` con nombres cortos, badge de pendientes, Estado Actual y subvista `Histórico` de tareas completadas) y auto-refresco inteligente cada 4 segundos.
+   - *Archivos clave:* `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json, app/static/sw-mobile.js, app/static/icons/icon-192.png, app/static/icons/icon-512.png`
    - *Skills aplicadas:* `03_Gestion_Proyecto`
 8. **Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico**
    - *Qué hace:* Al crear o editar tareas, «Analizar con IA» (`POST /api/tasks/analyze-proposal`, `/api/tasks/smart-create`, `/api/tasks/smart-breakdown`) genera una propuesta técnica editable con estrategia, plan de pasos secuenciales, skills globales detectadas dinámicamente en `0000_Utilidades/01_Skills/00_INDICE_SKILLS_Y_PATRONES.txt` y protocolo obligatorio de cierre. Al finalizar la tarea (`queue_runner.py` y `POST /api/tasks/{id}/check`), `final_summary.py` extrae los cambios reales de Git, persiste el «Resumen Final de Implementación» con enlaces clicables (`file:///` vía `/api/files/open` y GitHub) y trazabilidad `20% → 50% → 80% → 100%` en la ficha web (`app.js`/`index.html`), y `telegram_service.py` envía el resumen detallado de lo implementado respetando el límite de 4.096 caracteres.
@@ -129,6 +130,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** (2026-12-05): Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
 - **#329 Seguimiento de la tarea** (2026-12-05): Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
 - **#327 Proponer el mejor motor para** (2026-12-05): Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** (2026-12-04): Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
@@ -136,29 +138,28 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - **#310 Con el último motor** (2026-12-04): en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
 - **#308 Habría que implementar algo para hacer esa selección y que luego** (2026-12-04): Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
 - **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** (2026-12-04): Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable...
-- **#284 Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global** (2026-12-01): Se diagnosticó que la tarea temporal de test (#284 'Tarea Temporal Test Deduplicacion') fue insertada con status='in_progress' directamente en la BD activa durante una ejecución de pytest y capturada por queue_runner antes de su...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (53/53 tareas completadas)
+- **Progreso global:** 100% (54/54 tareas completadas)
 - **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** — Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
 - **#329 Seguimiento de la tarea** — Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
 - **#327 Proponer el mejor motor para** — Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** — Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** — Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
-- **#310 Con el último motor** — en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
 
 **Últimos cambios en Git:**
+- `1ed1498` feat(mobile): PWA Android WebAPK, pestana Proyectos, Historico y Analizar con IA (#365) (2026-12-05)
+- `1da594b` fix(scanner): no resucitar tareas eliminadas al reiniciar servidor y retirar pendientes obsoletas de Remoto (2026-12-05)
+- `732f6b8` chore(ui): abreviar nombres de proyectos en barra lateral con prefijo 'Pro.' (2026-12-05)
+- `ff2d4c6` feat(hito): Seguimiento de la tarea [protocolo-completado] (2026-12-05)
 - `4bccd9a` feat(hito): Proponer el mejor motor para [protocolo-completado] (2026-12-05)
 - `ccabd66` feat(projects): dar de alta Proyecto Automatizacion (id=automatizacion, n8n :5678) (2026-12-05)
-- `d8e0db3` feat(runner): eliminar spam cada 15s y mostrar solo inicio, duracion al finalizar y siguiente tarea con motor (2026-12-04)
-- `c1bff1f` feat(hito): Ser mucho más detallada [protocolo-completado] (2026-12-04)
-- `8ceff54` feat(ui): sustituir boton Copiar Orden por panel navegable de Historico de Tareas Completadas (2026-12-04)
-- `de87e08` chore(ui): ajustar nombre corto a 'Proyecto Skills' (2026-12-04)
 
 ## 3. Siguientes Propuestas de Mejora
 
@@ -167,5 +168,5 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C0aab5a31-8de9-4843-9684-43feca012cfb%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7C4fd7447e-cdde-461f-8634-5a866f2c2be4%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139
