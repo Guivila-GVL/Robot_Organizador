@@ -603,6 +603,30 @@ DEFAULT_PROJECTS = [
                 "milestone_result": ""
             }
         ]
+    },
+    {
+        "id": "automatizacion",
+        "name": "Proyecto Automatización",
+        "folder_name": "2026_Proyecto_Automatizacion",
+        "category": "Automatización y Robots",
+        "icon": "🤖",
+        "color": "#06b6d4",
+        "port": 5678,
+        "url": "http://127.0.0.1:5678",
+        "order_index": 8,
+        "description": "Hub central de automatización, flujos n8n (:5678), webhooks y robots transversales del ecosistema",
+        "tasks": [
+            {
+                "title": "Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM)",
+                "description": "Inicializar 2026_Proyecto_Automatizacion con estructura estándar (/docker, /n8n/workflows/{energia,videos,redes_sociales,sistema}, /n8n/scripts, /n8n/backups, /bots, /docs, /validacion, /tests), repositorio privado Guivila-GVL/Proyecto_Automatizacion, sección OneNote, cuaderno NotebookLM y alta en Proyecto Gestión.",
+                "priority": "alta",
+                "status": "in_progress",
+                "milestone_type": "file_exists",
+                "milestone_target": "docs/PROCESO_PROYECTO.md",
+                "milestone_description": "Carpeta 2026_Proyecto_Automatizacion creada, repo privado en GitHub, ficha en :8002, OneNote y NotebookLM sincronizados.",
+                "milestone_result": ""
+            }
+        ]
     }
 ]
 
@@ -1045,10 +1069,10 @@ def synthesize_smart_title(prompt: str) -> str:
 
 
 
-def _build_atomic_task(prompt: str) -> Dict[str, Any]:
+def _build_atomic_task(prompt: str, project_id: Optional[str] = None) -> Dict[str, Any]:
     """
     Construye la representación atómica de una tarea individual con título sintetizado,
-    prioridad y criterio de validación.
+    prioridad, criterio de validación y recomendación automática del mejor motor IA.
     """
     clean = prompt.strip()
     if not clean:
@@ -1080,6 +1104,31 @@ def _build_atomic_task(prompt: str) -> Dict[str, Any]:
         milestone_type = "file_exists"
         milestone_desc = f"Comprobar que el archivo resultante existe en disco con contenido válido."
 
+    proposed_model = ""
+    model_reason = ""
+    complexity_level = "media"
+    complexity_label = "Complejidad Media"
+    complexity_score = 25
+    try:
+        from app.services.model_selector import recommend_model_for_task
+        rec = recommend_model_for_task(
+            title=title,
+            description=description,
+            validation=milestone_desc,
+            priority=priority,
+            milestone_type=milestone_type,
+            project_id=project_id or "",
+            project_folder=_resolve_project_folder(project_id) if project_id else None,
+            prefer_available=True,
+        )
+        proposed_model = rec.get("proposed_model", "")
+        model_reason = rec.get("reason", "")
+        complexity_level = rec.get("complexity_level", "media")
+        complexity_label = rec.get("complexity_label", "Complejidad Media")
+        complexity_score = rec.get("complexity_score", 25)
+    except Exception:
+        pass
+
     return {
         "title": title,
         "description": description,
@@ -1087,11 +1136,17 @@ def _build_atomic_task(prompt: str) -> Dict[str, Any]:
         "milestone_type": milestone_type,
         "milestone_target": milestone_target,
         "milestone_description": milestone_desc,
-        "validation": milestone_desc
+        "validation": milestone_desc,
+        "proposed_model": proposed_model,
+        "selected_model": proposed_model,
+        "model_selection_reason": model_reason,
+        "complexity_level": complexity_level,
+        "complexity_label": complexity_label,
+        "complexity_score": complexity_score,
     }
 
 
-def analyze_task_decomposition(prompt: str, force_split_phases: bool = False) -> Dict[str, Any]:
+def analyze_task_decomposition(prompt: str, force_split_phases: bool = False, project_id: Optional[str] = None) -> Dict[str, Any]:
     """
     Analiza si una tarea solicitada es compleja o extensa y propone su desglose
     en subtareas independientes para seguimiento granular y trazabilidad.
@@ -1146,22 +1201,24 @@ def analyze_task_decomposition(prompt: str, force_split_phases: bool = False) ->
     if is_complex and len(candidate_parts) >= 2:
         subtasks = []
         for part in candidate_parts:
-            st = _build_atomic_task(part)
+            st = _build_atomic_task(part, project_id=project_id)
             if st and st.get("title"):
                 subtasks.append(st)
 
         if len(subtasks) >= 2:
             return {
                 "is_complex": True,
+                "should_decompose": True,
                 "reason": f"Se han detectado {len(subtasks)} fases o subtareas diferenciadas en la solicitud.",
                 "original_prompt": clean,
                 "subtasks": subtasks
             }
 
     # Si es simple o atómica
-    single_st = _build_atomic_task(clean)
+    single_st = _build_atomic_task(clean, project_id=project_id)
     return {
         "is_complex": False,
+        "should_decompose": False,
         "reason": "La tarea es concisa y de alcance atómico.",
         "original_prompt": clean,
         "subtasks": [single_st] if single_st else []
@@ -1198,20 +1255,43 @@ def smart_breakdown_task(prompt: str, project_id: Optional[str] = None, with_pro
     """
     Desglosa una frase o idea en lenguaje natural en una tarea estructurada con
     título corto y enfocado mediante síntesis semántica, descripción completa,
-    criterio de validación concreto, prioridad sugerida y análisis de descomposición en subtareas.
+    criterio de validación concreto, prioridad sugerida, motor IA propuesto y análisis de descomposición en subtareas.
     Incluye además la propuesta técnica estilo Antigravity («Analizar con IA»).
     """
     clean = prompt.strip()
     if not clean:
         return {}
-    atomic = _build_atomic_task(clean)
-    decomp = analyze_task_decomposition(clean, force_split_phases=False)
+    atomic = _build_atomic_task(clean, project_id=project_id)
+    decomp = analyze_task_decomposition(clean, force_split_phases=False, project_id=project_id)
 
     atomic["is_complex"] = decomp.get("is_complex", False)
     atomic["reason"] = decomp.get("reason", "")
     atomic["subtasks"] = decomp.get("subtasks", [])
     if with_proposal:
-        atomic["proposal"] = build_ai_proposal(clean, project_id=project_id, title=atomic.get("title"))
+        proposal = build_ai_proposal(clean, project_id=project_id, title=atomic.get("title"))
+        atomic["proposal"] = proposal
+        # Si la propuesta enriqueció el análisis con ficheros reales del proyecto, refrescar motor propuesto
+        try:
+            from app.services.model_selector import recommend_model_for_task
+            rec = recommend_model_for_task(
+                title=atomic.get("title") or "",
+                description=clean,
+                validation=atomic.get("validation") or "",
+                priority=atomic.get("priority") or "media",
+                milestone_type=atomic.get("milestone_type") or "manual",
+                ai_proposal=(proposal or {}).get("markdown", ""),
+                project_id=project_id or "",
+                project_folder=_resolve_project_folder(project_id) if project_id else None,
+                prefer_available=True,
+            )
+            atomic["proposed_model"] = rec["proposed_model"]
+            atomic["selected_model"] = rec["proposed_model"]
+            atomic["model_selection_reason"] = rec["reason"]
+            atomic["complexity_level"] = rec["complexity_level"]
+            atomic["complexity_label"] = rec["complexity_label"]
+            atomic["complexity_score"] = rec["complexity_score"]
+        except Exception:
+            pass
     return atomic
 
 
