@@ -2839,6 +2839,131 @@ input:checked + .slider:before {
   word-break: break-word;
 }
 
+.queue-live-checklist-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 7px;
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.queue-live-checklist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.task-check-counter {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 0.06rem 0.42rem;
+}
+
+.task-check-scope {
+  font-size: 0.69rem;
+  color: #cbd5e1;
+  line-height: 1.32;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 2px solid #38bdf8;
+  padding: 0.24rem 0.45rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.task-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.task-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.42rem;
+  padding: 0.18rem 0.25rem;
+  border-radius: 5px;
+  transition: background 0.15s ease;
+}
+
+.task-check-item.active {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.task-check-icon {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.task-check-icon.done {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+}
+
+.task-check-icon.active {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  animation: pulse 1.6s infinite;
+}
+
+.task-check-icon.pending {
+  color: #64748b;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  font-size: 0.58rem;
+}
+
+.task-check-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.task-check-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.task-check-item.done .task-check-title {
+  color: #a7f3d0;
+}
+
+.task-check-item.active .task-check-title {
+  color: #f8fafc;
+}
+
+.task-check-item.pending .task-check-title {
+  color: #64748b;
+}
+
+.task-check-sub {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  line-height: 1.28;
+  margin-top: 0.08rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
 .queue-live-progress-row {
   display: flex;
   align-items: center;

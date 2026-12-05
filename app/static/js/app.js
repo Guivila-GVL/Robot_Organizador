@@ -2822,6 +2822,95 @@ async function refreshGlobalQueueBadge() {
   }
 }
 
+function cleanTaskStepText(raw) {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/^\[\d{2}:\d{2}:\d{2}\]\s*(\[RUNNER\])?\s*/i, '')
+    .replace(/^\[\d{1,3}%\]\s*(?:💡\s*Plan:|⚙️\s*Desarrollo:|🧪\s*Validación:)?\s*/i, '')
+    .replace(/^(?:Ya se ha pensado en cómo implementarlo|Comienza el desarrollo|Ha acabado el desarrollo y ahora comienza la validación)\s*:\s*/i, '')
+    .trim();
+}
+
+function buildTaskChecklistHtml(activeTask, pct, stepText) {
+  const summaries = activeTask.stage_summaries || {};
+  const isCompleted = activeTask.status === 'completed' || pct >= 100;
+
+  const steps = [
+    {
+      key: 'plan',
+      label: 'Planificación',
+      fallback: 'Analizar código y definir estrategia',
+      state: isCompleted || pct >= 50 ? 'done' : 'active'
+    },
+    {
+      key: 'development',
+      label: 'Desarrollo',
+      fallback: 'Editar archivos e implementar cambios',
+      state: isCompleted || pct >= 80 ? 'done' : (pct >= 50 ? 'active' : 'pending')
+    },
+    {
+      key: 'validation',
+      label: 'Validación',
+      fallback: 'Ejecutar pruebas y verificar objetivo',
+      state: isCompleted || pct >= 95 ? 'done' : (pct >= 80 ? 'active' : 'pending')
+    },
+    {
+      key: 'check',
+      label: 'Check y cierre',
+      fallback: 'Docs, OneNote, GitHub, Skills y Telegram',
+      state: isCompleted ? 'done' : (pct >= 95 ? 'active' : 'pending')
+    }
+  ];
+
+  const doneCount = steps.filter(s => s.state === 'done').length;
+  const scopeRaw = (activeTask.milestone_description || activeTask.description || '').trim();
+  const scopeClean = scopeRaw.replace(/\s+/g, ' ');
+  const scopeShort = scopeClean.length > 125 ? `${scopeClean.slice(0, 122)}…` : scopeClean;
+
+  const itemsHtml = steps.map(s => {
+    const icon = s.state === 'done'
+      ? '<span class="task-check-icon done">✓</span>'
+      : (s.state === 'active'
+          ? '<span class="task-check-icon active">●</span>'
+          : '<span class="task-check-icon pending">○</span>');
+
+    let detail = cleanTaskStepText(summaries[s.key] || '');
+    if (!detail && s.state === 'active') {
+      const cleanedCurrent = cleanTaskStepText(stepText);
+      if (cleanedCurrent && !/^Ejecutando con /i.test(cleanedCurrent) && !/^Ejecutando tarea autónoma/i.test(cleanedCurrent)) {
+        detail = cleanedCurrent;
+      }
+    }
+    const subText = detail || (s.state === 'active' ? s.fallback : '');
+    const subHtml = subText
+      ? `<div class="task-check-sub" title="${escapeHtml(subText)}">${escapeHtml(subText)}</div>`
+      : '';
+
+    return `
+      <div class="task-check-item ${s.state}">
+        ${icon}
+        <div class="task-check-body">
+          <div class="task-check-title">${escapeHtml(s.label)}</div>
+          ${subHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="queue-live-checklist-box">
+      <div class="queue-live-checklist-header">
+        <span class="queue-live-step-label">✅ Seguimiento de la tarea</span>
+        <span class="task-check-counter">${doneCount}/${steps.length}</span>
+      </div>
+      ${scopeShort ? `<div class="task-check-scope" title="${escapeHtml(scopeClean)}">🎯 ${escapeHtml(scopeShort)}</div>` : ''}
+      <div class="task-check-list">
+        ${itemsHtml}
+      </div>
+    </div>
+  `;
+}
+
 function renderGlobalQueueLiveDetail(queueData, telemetryData) {
   const container = document.getElementById('queueLiveDetail');
   if (!container) return;
@@ -2918,10 +3007,7 @@ function renderGlobalQueueLiveDetail(queueData, telemetryData) {
         <div class="queue-live-task-title" title="${escapeHtml(activeTask.title)}">
           ${escapeHtml(activeTask.title)}
         </div>
-        <div class="queue-live-step-box">
-          <span class="queue-live-step-label">⚡ Detalle en tiempo real:</span>
-          <span class="queue-live-step-text">${escapeHtml(stepText)}</span>
-        </div>
+        ${buildTaskChecklistHtml(activeTask, pct, stepText)}
         <div class="queue-live-progress-row">
           <span style="font-size:0.68rem; color:#94a3b8;">Progreso de la tarea</span>
           <span class="active-task-pct">${pct}%</span>

@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 05/12/2026 13:37 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 05/12/2026 13:39 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -23,8 +23,8 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **52 de 53 tareas completadas (98%)**, integrando en disco 19 módulos/archivos de código, 64 endpoints API, 9 etapas documentadas en el flujo de proceso, 29 suites de test (120 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#327 «Proponer el mejor motor para»** (Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** **Seguimiento de la tarea** [Tarea #329 · En curso] (Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **53 de 53 tareas completadas (100%)**, integrando en disco 19 módulos/archivos de código, 64 endpoints API, 9 etapas documentadas en el flujo de proceso, 29 suites de test (120 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#329 «Seguimiento de la tarea»** (Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -129,6 +129,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#329 Seguimiento de la tarea** (2026-12-05): Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
 - **#327 Proponer el mejor motor para** (2026-12-05): Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** (2026-12-04): Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** (2026-12-04): Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
@@ -136,36 +137,35 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - **#308 Habría que implementar algo para hacer esa selección y que luego** (2026-12-04): Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
 - **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** (2026-12-04): Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable...
 - **#284 Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global** (2026-12-01): Se diagnosticó que la tarea temporal de test (#284 'Tarea Temporal Test Deduplicacion') fue insertada con status='in_progress' directamente en la BD activa durante una ejecución de pytest y capturada por queue_runner antes de su...
-- **#273 Corregir actualización de modelo y porcentaje en Watchdog** (2026-12-01): Se ha compactado la barra lateral izquierda en index.html, app.js y style.css. Cada proyecto ahora se muestra en una fila compacta con su icono, nombre y un badge con el número de tareas pendientes o en progreso (total_tasks -...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 98% (52/53 tareas completadas)
-- **En curso / lanzadas:** 1
+- **Progreso global:** 100% (53/53 tareas completadas)
+- **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#329 Seguimiento de la tarea** — Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
 - **#327 Proponer el mejor motor para** — Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** — Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** — Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
 - **#310 Con el último motor** — en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
-- **#308 Habría que implementar algo para hacer esa selección y que luego** — Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
 
 **Últimos cambios en Git:**
+- `4bccd9a` feat(hito): Proponer el mejor motor para [protocolo-completado] (2026-12-05)
 - `ccabd66` feat(projects): dar de alta Proyecto Automatizacion (id=automatizacion, n8n :5678) (2026-12-05)
 - `d8e0db3` feat(runner): eliminar spam cada 15s y mostrar solo inicio, duracion al finalizar y siguiente tarea con motor (2026-12-04)
 - `c1bff1f` feat(hito): Ser mucho más detallada [protocolo-completado] (2026-12-04)
 - `8ceff54` feat(ui): sustituir boton Copiar Orden por panel navegable de Historico de Tareas Completadas (2026-12-04)
 - `de87e08` chore(ui): ajustar nombre corto a 'Proyecto Skills' (2026-12-04)
-- `eb3dc66` chore(ui): renombrar proyectos a nombres cortos ('Proyecto Gestión' y 'Skills') para barra lateral (2026-12-04)
 
 ## 3. Siguientes Propuestas de Mejora
 
-1. [Tarea #329 · En curso] **Seguimiento de la tarea** — Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...
+- Sin mejoras pendientes registradas; proyecto al día.
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F%7Cd2f45c0d-b2f4-4f4f-8380-56425b10e979%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C0aab5a31-8de9-4843-9684-43feca012cfb%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

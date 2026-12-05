@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [05/12/2026 13:38:56] ✅ Seguimiento de la tarea
+
+- **ID Tarea:** `329`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css) respaldado por stage_summaries en get_launched_queue (app/services/execution_queue.py). Muestra el objetivo simplificado de la tarea y las 4 fases (Planificación, Desarrollo, Validación y Check y cierre) con icono de estado (✓, ●, ○), contador X/4 y el resumen limpio de cada hito. Qué se debería ver y cómo debería quedar: Al ejecutar una tarea en JARVIS, en la tarjeta superior derecha aparecerá la sección Seguimiento de la tarea con el contador de fases completadas, el objetivo resumido y el checklist paso a paso debajo, complementando la consola ACTIVIDAD JARVIS inferior. Validación: py_compile de execution_queue.py, comprobación directa de get_launched_queue() devolviendo stage_summaries para la tarea 329, node --check de app.js sin errores y verificación HTTP de /static/js/app.js y /static/css/style.css en el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [05/12/2026 13:36:27] ✅ Proponer el mejor motor para
 
 - **ID Tarea:** `327`

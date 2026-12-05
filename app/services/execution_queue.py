@@ -535,6 +535,31 @@ def get_launched_queue(project_id: Optional[str] = None) -> Dict[str, Any]:
     cursor.execute(query, tuple(params))
     tasks = [dict(r) for r in cursor.fetchall()]
 
+    if tasks:
+        task_ids = [t["id"] for t in tasks]
+        placeholders = ",".join("?" for _ in task_ids)
+        cursor.execute(
+            f"SELECT task_id, text FROM comments WHERE task_id IN ({placeholders}) ORDER BY id ASC",
+            tuple(task_ids),
+        )
+        summaries_by_task: Dict[int, Dict[str, str]] = {}
+        for c in cursor.fetchall():
+            tid = c["task_id"]
+            txt = (c["text"] or "").strip()
+            stage_key = None
+            if "[20%]" in txt or "💡 Plan" in txt:
+                stage_key = "plan"
+            elif "[50%]" in txt or "⚙️ Desarrollo" in txt:
+                stage_key = "development"
+            elif "[80%]" in txt or "🧪 Validación" in txt:
+                stage_key = "validation"
+            elif "[95%]" in txt or "[100%]" in txt or "protocolo de cierre" in txt.lower():
+                stage_key = "check"
+            if stage_key:
+                summaries_by_task.setdefault(tid, {})[stage_key] = txt
+        for t in tasks:
+            t["stage_summaries"] = summaries_by_task.get(t["id"], {})
+
     cursor.execute(f"SELECT COUNT(*) as total FROM tasks t WHERE t.status = 'in_progress' {SYNTHETIC_TASK_FILTER_SQL}")
     total_global = cursor.fetchone()["total"]
 

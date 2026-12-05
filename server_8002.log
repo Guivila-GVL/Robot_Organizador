@@ -15723,3 +15723,40 @@ INFO:     127.0.0.1:59144 - "POST /api/tasks/327/check HTTP/1.1" 200 OK
 [13:36:54] [PROGRESO] 📊 #329 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
 [13:37:22] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #327).
 [13:37:22] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #327)...
+[13:37:37] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #327).
+[13:37:37] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #327)...
+[13:37:44] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[13:37:46] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #327 (37 archivos en commits).
+[13:37:55] [HITO] 📱 Hito #329 [plan] notificado por Telegram (éxito=True).
+[13:37:55] [PROGRESO] 📊 #329 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: reemplazar Detalle en tiempo real por un checklist visual estilo Antigravity con las fases de la tarea (Planificación, Desarrollo, Validación y Cierre/Check) y resumen simplificado del avance.
+INFO:     127.0.0.1:60947 - "PATCH /api/tasks/329/progress HTTP/1.1" 200 OK
+[13:38:09] [HITO] 📱 Hito #329 [development] notificado por Telegram (éxito=True).
+[13:38:09] [PROGRESO] 📊 #329 (Agente) [50%] [development] Comienza el desarrollo: añadiendo resumen de hitos por fase en execution_queue.py y rediseñando renderGlobalQueueLiveDetail en app.js y style.css con checklist estilo Antigravity.
+INFO:     127.0.0.1:61186 - "PATCH /api/tasks/329/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61335 - "GET /api/tasks/completed-history?limit=150 HTTP/1.1" 200 OK
+[13:38:39] [HITO] 📱 Hito #329 [validation] notificado por Telegram (éxito=True).
+[13:38:39] [PROGRESO] 📊 #329 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: verificando sintaxis JS/Python, respuesta de /api/queue y renderizado del checklist.
+INFO:     127.0.0.1:61726 - "PATCH /api/tasks/329/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61930 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61931 - "GET /static/css/style.css HTTP/1.1" 200 OK
+[13:38:57] [HITO] ✅ #329 completada [Proyecto Gestión] -> Seguimiento de la tarea
+[13:38:57] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #329)...
+INFO:     127.0.0.1:62003 - "POST /api/tasks/329/check HTTP/1.1" 200 OK
+[13:39:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha completado y cerrado la tarea **#329 — Seguimiento de la tarea** en `2026_Proyecto_RobotOrganizador`:
+[13:39:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[13:39:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Backend ([execution_queue.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/execution_queue.py
+[13:39:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Frontend ([app.js](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/js/app.js#L2825-L2913) y [app.j
+[13:39:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Contador de fases completadas (`X/4`).
+[13:39:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Objetivo simplificado de la tarea (`🎯 ...`).
+[13:39:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Checklist visual de 4 pasos (**Planificación**, **Desarrollo**, **Validación** y **Check y cierre**) con iconos de estado (`✓`, `●`, `○`)
+[13:39:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Estilos ([style.css](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/css/style.css#L2842-L2965)):*
+[13:39:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y cierre
+[13:39:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m py_compile` sobre `execution_queue.py` y ejecución directa de `get_launched_queue()` verificando `stage_summaries` para la tare
+[13:39:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `node --check` sobre `app.js`: sin errores de sintaxis.
+[13:39:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Verificación HTTP sobre `http://127.0.0.1:8002/static/js/app.js` y `/static/css/style.css`: ambos activos servidos con los cambios.
+[13:39:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos reportados (`20%`, `50%`, `80%`) y tarea cerrada con `POST /api/tasks/329/check` (`new_status: "completed"`, protocolo de cierre y n
+[13:39:05] [RUNNER] 📘 Resumen Final de la tarea #329 actualizado con la salida final del agente.
+[13:39:05] [RUNNER] ✅ Tarea #329 completada en 2m 09s (Gemini 4 Hydrogen (Medium)).
+[13:39:06] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[13:39:35] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #329).
+[13:39:35] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #329)...
