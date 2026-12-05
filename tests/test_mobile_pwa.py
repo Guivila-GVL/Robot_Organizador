@@ -21,8 +21,21 @@ def test_mobile_route_serves_pwa_html():
     assert "/static/manifest-mobile.json" in html
     assert "/static/css/mobile.css" in html
     assert "/static/js/mobile.js" in html
-    for elem_id in ("panel-create", "panel-queue", "panel-progress", "btn-smart-create", "btn-advance"):
-        assert elem_id in html
+    for elem_id in (
+        "panel-create",
+        "panel-queue",
+        "panel-progress",
+        "panel-projects",
+        "btn-smart-create",
+        "btn-analyze-proposal",
+        "m-proposal-preview",
+        "m-projects-grid",
+        "m-project-detail",
+        "m-completed-history-list",
+        "btn-advance",
+        'data-tab="projects"',
+    ):
+        assert elem_id in html, f"Falta {elem_id} en /mobile"
 
 
 def test_mobile_static_assets_and_manifest_are_served():
@@ -30,16 +43,43 @@ def test_mobile_static_assets_and_manifest_are_served():
     assert manifest_resp.status_code == 200
     manifest = json.loads(manifest_resp.text)
     assert manifest["start_url"] == "/mobile"
+    assert manifest["scope"] == "/mobile"
     assert manifest["display"] == "standalone"
+
+    sizes = {icon.get("sizes") for icon in manifest.get("icons", [])}
+    assert "192x192" in sizes, "manifest-mobile.json debe incluir icono 192x192 para WebAPK"
+    assert "512x512" in sizes, "manifest-mobile.json debe incluir icono 512x512 para WebAPK"
+
+    for icon_url in ("/static/icons/icon-192.png", "/static/icons/icon-512.png"):
+        icon_resp = client.get(icon_url)
+        assert icon_resp.status_code == 200
+        assert icon_resp.headers.get("content-type", "").startswith("image/png")
+
+    sw_resp = client.get("/sw-mobile.js")
+    assert sw_resp.status_code == 200
+    assert "javascript" in sw_resp.headers.get("content-type", "")
+    assert sw_resp.headers.get("service-worker-allowed") == "/mobile"
+    assert "jarvis-mobile" in sw_resp.text
 
     css_resp = client.get("/static/css/mobile.css")
     assert css_resp.status_code == 200
     assert ".m-bottom-nav" in css_resp.text
+    assert ".m-projects-grid" in css_resp.text
 
     js_resp = client.get("/static/js/mobile.js")
     assert js_resp.status_code == 200
-    assert "/api/tasks/smart-create" in js_resp.text
-    assert "/api/queue/advance" in js_resp.text
+    for expected_js in (
+        "/api/tasks/smart-create",
+        "/api/queue/advance",
+        "/api/tasks/analyze-proposal",
+        "/api/tasks/completed-history",
+        "status-doc",
+        "isNoisyRunnerLog",
+        "serviceWorker.register",
+        "Pro. Gestión",
+        "Pro. Automatización",
+    ):
+        assert expected_js in js_resp.text, f"Falta {expected_js} en mobile.js"
 
 
 def test_mobile_js_references_real_api_routes():

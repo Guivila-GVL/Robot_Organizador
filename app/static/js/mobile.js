@@ -4,6 +4,46 @@
   let pendingSubtasks = null;
   let pendingPrompt = "";
   let pendingProjectId = "";
+  let cachedProjects = [];
+  let selectedDetailProjectId = "";
+  let completedHistoryItems = [];
+  let analyzedProposalData = null;
+
+  const PROJECT_SHORT_NAMES = {
+    gestion_proyectos: "Pro. Gestión",
+    videos: "Pro. Vídeos",
+    comentarista: "Pro. Comentarista",
+    energia_graficos: "Pro. Energía",
+    certificado_humano: "Pro. Certificado Humano",
+    remoto: "Pro. Remoto",
+    gestion_skills: "Pro. Skills",
+    reactor: "Pro. Reactor",
+    automatizacion: "Pro. Automatización",
+  };
+
+  function formatShortProjectName(project) {
+    if (!project) return "";
+    if (PROJECT_SHORT_NAMES[project.id]) return PROJECT_SHORT_NAMES[project.id];
+    const raw = String(project.name || project.id || "").trim();
+    if (/^proyecto\s+/i.test(raw)) return raw.replace(/^proyecto\s+/i, "Pro. ");
+    return raw.startsWith("Pro. ") ? raw : `Pro. ${raw}`;
+  }
+
+  function isNoisyRunnerLog(line) {
+    const low = String(line || "").trim().toLowerCase();
+    if (!low) return true;
+    if (low.includes("procesando tarea #") && low.includes("en segundo plano")) return true;
+    if (low.includes("warning: --mode auto is not available")) return true;
+    if (low.includes("root agent idle; waiting for")) return true;
+    return false;
+  }
+
+  function cleanRunnerLogs(lines) {
+    return (lines || [])
+      .map((l) => String(typeof l === "string" ? l : l?.message || l?.title || "").trim())
+      .filter((l) => !isNoisyRunnerLog(l))
+      .filter((l, idx, arr) => idx === 0 || l !== arr[idx - 1]);
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -63,29 +103,285 @@
       panel.classList.toggle("active", panel.id === `panel-${tabName}`);
     });
     localStorage.setItem("jarvis_mobile_tab", tabName);
+    if (tabName === "projects") {
+      if (!cachedProjects.length) {
+        loadProjects().catch(() => {});
+      } else {
+        renderProjectsGrid(cachedProjects);
+      }
+    }
+  }
+
+  function switchProjectsSubview(subview) {
+    const isHist = subview === "history";
+    $("subtab-projects")?.classList.toggle("active", !isHist);
+    $("subtab-history")?.classList.toggle("active", isHist);
+    $("m-projects-view")?.classList.toggle("hidden", isHist);
+    $("m-history-view")?.classList.toggle("hidden", !isHist);
+    if (isHist) {
+      loadCompletedHistory(false).catch(() => {});
+    }
   }
 
   // Projects & Pending Tasks
   async function loadProjects() {
     const sel = $("m-project-select");
-    if (!sel) return;
     const projects = await apiFetch("/api/projects");
+    cachedProjects = Array.isArray(projects) ? projects : [];
     const saved = localStorage.getItem("jarvis_mobile_project");
-    sel.innerHTML = projects
-      .map(
-        (p) =>
-          `<option value="${escapeHtml(p.id)}">${escapeHtml(p.icon || "📁")} ${escapeHtml(
-            p.name
-          )} (${p.completed_tasks || 0}/${p.total_tasks || 0})</option>`
-      )
+    if (sel) {
+      sel.innerHTML = cachedProjects
+        .map(
+          (p) =>
+            `<option value="${escapeHtml(p.id)}">${escapeHtml(p.icon || "📁")} ${escapeHtml(
+              formatShortProjectName(p)
+            )} (${p.completed_tasks || 0}/${p.total_tasks || 0})</option>`
+        )
+        .join("");
+      if (saved && cachedProjects.some((p) => String(p.id) === saved)) {
+        sel.value = saved;
+      }
+      if (sel.value) {
+        localStorage.setItem("jarvis_mobile_project", sel.value);
+        await loadPendingTasks(sel.value);
+      }
+    }
+    renderProjectsGrid(cachedProjects);
+  }
+
+  function renderProjectsGrid(projects) {
+    const grid = $("m-projects-grid");
+    if (!grid) return;
+    const list = projects || cachedProjects || [];
+    if (!list.length) {
+      grid.innerHTML = `<div class="m-empty">No hay proyectos disponibles.</div>`;
+      return;
+    }
+    grid.innerHTML = list
+      .map((p) => {
+        const pendingCount = Number(p.pending_tasks || 0) + Number(p.in_progress_tasks || 0);
+        const activeCls = String(p.id) === String(selectedDetailProjectId) ? " active" : "";
+        const badgeCls = pendingCount === 0 ? " zero" : "";
+        return `
+          <button type="button" class="m-proj-card${activeCls}" data-proj-detail-id="${escapeHtml(p.id)}">
+            <div class="m-proj-card-top">
+              <span class="m-proj-icon">${escapeHtml(p.icon || "📁")}</span>
+              <span class="m-proj-badge${badgeCls}">${pendingCount} pend.</span>
+            </div>
+            <div class="m-proj-name">${escapeHtml(formatShortProjectName(p))}</div>
+            <div class="m-proj-meta">${p.completed_tasks || 0}/${p.total_tasks || 0} completadas</div>
+          </button>`;
+      })
       .join("");
-    if (saved && projects.some((p) => String(p.id) === saved)) {
-      sel.value = saved;
+  }
+
+  async function selectProjectDetail(projectId) {
+    selectedDetailProjectId = projectId;
+    renderProjectsGrid(cachedProjects);
+    const detail = $("m-project-detail");
+    const titleEl = $("m-proj-detail-title");
+    const statusBox = $("m-proj-status-box");
+    const tasksBox = $("m-proj-detail-tasks");
+    if (!detail || !statusBox || !tasksBox) return;
+
+    const proj = cachedProjects.find((p) => String(p.id) === String(projectId));
+    if (titleEl) {
+      titleEl.textContent = `${proj?.icon || "📁"} ${formatShortProjectName(proj || { id: projectId })}`;
     }
-    if (sel.value) {
-      localStorage.setItem("jarvis_mobile_project", sel.value);
-      await loadPendingTasks(sel.value);
+    detail.classList.remove("hidden");
+    statusBox.innerHTML = `<div class="m-muted">Cargando Estado Actual...</div>`;
+    tasksBox.innerHTML = `<div class="m-empty">Cargando tareas...</div>`;
+
+    // 1. Estado Actual (/api/projects/{id}/status-doc con fallback a static json + tasks)
+    let statusDoc = null;
+    let projectTasks = [];
+    try {
+      const tData = await apiFetch(`/api/projects/${encodeURIComponent(projectId)}/tasks`);
+      projectTasks = Array.isArray(tData) ? tData : tData.tasks || [];
+    } catch {
+      projectTasks = [];
     }
+
+    try {
+      statusDoc = await apiFetch(`/api/projects/${encodeURIComponent(projectId)}/status-doc`);
+    } catch {
+      try {
+        const sRes = await fetch(`/static/status_docs/${encodeURIComponent(projectId)}.json?t=${Date.now()}`);
+        if (sRes.ok) statusDoc = await sRes.json();
+      } catch {
+        statusDoc = null;
+      }
+    }
+
+    if (statusDoc) {
+      const nowTxt = statusDoc.what_we_have_now || statusDoc.summary || "";
+      const nextTxt = statusDoc.next_steps || "";
+      const mdSnippet = !nowTxt && statusDoc.markdown ? statusDoc.markdown.slice(0, 420) : "";
+      statusBox.innerHTML = `
+        <h4>📋 Estado Actual</h4>
+        ${nowTxt ? `<p>${escapeHtml(nowTxt)}</p>` : ""}
+        ${nextTxt ? `<h4>🎯 Siguientes pasos</h4><p>${escapeHtml(nextTxt)}</p>` : ""}
+        ${mdSnippet ? `<p>${escapeHtml(mdSnippet)}</p>` : ""}
+      `;
+    } else {
+      const completed = projectTasks.filter((t) => t.status === "completed").length;
+      const pending = projectTasks.filter((t) => t.status === "pending" || t.status === "in_progress").length;
+      statusBox.innerHTML = `<h4>📋 Estado Actual</h4><p>${completed} completadas · ${pending} pendientes/en curso.</p>`;
+    }
+
+    // 2. Tareas pendientes / en progreso del proyecto
+    const activeTasks = projectTasks.filter((t) => t.status === "pending" || t.status === "in_progress");
+    if (!activeTasks.length) {
+      tasksBox.innerHTML = `<div class="m-empty">Sin tareas pendientes ni en progreso en este proyecto.</div>`;
+    } else {
+      tasksBox.innerHTML = activeTasks
+        .slice(0, 20)
+        .map((t) => {
+          const prop = t.proposed_model || "Gemini 4 Carbon (Medium)";
+          const sel = t.selected_model || prop;
+          const isProg = t.status === "in_progress";
+          return `
+            <div class="m-queue-card ${isProg ? "in-progress" : ""}">
+              <div class="m-q-head">
+                <span class="m-q-badge ${escapeHtml(t.status)}">#${t.id} · ${
+                  isProg ? `En curso ${t.progress_pct || 0}%` : escapeHtml(t.priority || "media")
+                }</span>
+                <span class="m-q-project">${escapeHtml(sel)}</span>
+              </div>
+              <div class="m-q-title">${escapeHtml(t.title)}</div>
+              ${
+                !isProg
+                  ? `<div class="m-q-actions"><button type="button" class="m-btn m-btn-primary" data-launch-id="${t.id}">🚀 Lanzar a Cola</button></div>`
+                  : ""
+              }
+            </div>`;
+        })
+        .join("");
+    }
+    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function extractClickableLinks(task) {
+    const urls = new Set();
+    const sources = [task.github_url, task.onenote_url, task.docs_url, task.final_summary];
+    (task.comments || []).forEach((c) => sources.push(c.content || c.comment || ""));
+    sources.forEach((src) => {
+      if (!src) return;
+      const matches = String(src).match(/https?:\/\/[^\s)>"'\]<]+/g) || [];
+      matches.forEach((u) => urls.add(u.replace(/[.,;]+$/, "")));
+    });
+    return Array.from(urls).slice(0, 6);
+  }
+
+  function renderCompletedHistory() {
+    const listEl = $("m-completed-history-list");
+    const filterEl = $("m-completed-project-filter");
+    if (!listEl) return;
+    const selectedProj = filterEl ? filterEl.value : "all";
+    const filtered =
+      selectedProj === "all"
+        ? completedHistoryItems
+        : completedHistoryItems.filter((t) => String(t.project_id) === String(selectedProj));
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="m-empty">No hay tareas completadas para mostrar.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .slice(0, 50)
+      .map((t) => {
+        const projLabel = formatShortProjectName({ id: t.project_id, name: t.project_name || t.project_id });
+        const dateStr = (t.completed_at || t.created_at || "").slice(0, 16).replace("T", " ");
+        const propText = (t.proposal || t.description || "").trim();
+        const lastComment =
+          t.comments && t.comments.length
+            ? t.comments[t.comments.length - 1].content || t.comments[t.comments.length - 1].comment || ""
+            : "";
+        const finalText = (t.final_summary || lastComment || "Completada sin resumen adicional.").trim();
+        const links = extractClickableLinks(t);
+
+        return `
+          <article class="m-history-card">
+            <div class="m-q-head">
+              <span class="m-q-badge">#${t.id} · ${escapeHtml(projLabel)}</span>
+              <span class="m-q-project">${escapeHtml(dateStr)}</span>
+            </div>
+            <div class="m-q-title">${escapeHtml(t.title)}</div>
+            ${
+              propText
+                ? `<div class="m-history-section"><span class="m-history-section-label">Propuesta inicial</span>${escapeHtml(
+                    propText.slice(0, 260)
+                  )}${propText.length > 260 ? "…" : ""}</div>`
+                : ""
+            }
+            <div class="m-history-section"><span class="m-history-section-label">Resumen implementado</span>${escapeHtml(
+              finalText.slice(0, 340)
+            )}${finalText.length > 340 ? "…" : ""}</div>
+            ${
+              links.length
+                ? `<div class="m-history-links">${links
+                    .map((u) => {
+                      const label = u.includes("github.com")
+                        ? "🔗 GitHub"
+                        : u.includes("onenote") || u.includes("1drv.ms")
+                        ? "📓 OneNote"
+                        : "🌐 Enlace";
+                      return `<a class="m-link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+                    })
+                    .join("")}</div>`
+                : ""
+            }
+          </article>`;
+      })
+      .join("");
+  }
+
+  async function loadCompletedHistory(forceRefresh = false) {
+    const listEl = $("m-completed-history-list");
+    if (listEl && (forceRefresh || !completedHistoryItems.length)) {
+      listEl.innerHTML = `<div class="m-empty">Cargando histórico...</div>`;
+    }
+    let tasks = [];
+    try {
+      const data = await apiFetch("/api/tasks/completed-history?limit=80");
+      tasks = Array.isArray(data.tasks) ? data.tasks : [];
+    } catch {
+      const projects = cachedProjects.length ? cachedProjects : await apiFetch("/api/projects").catch(() => []);
+      const allByProj = await Promise.all(
+        projects.map(async (p) => {
+          try {
+            const pts = await apiFetch(`/api/projects/${encodeURIComponent(p.id)}/tasks`);
+            return (Array.isArray(pts) ? pts : [])
+              .filter((t) => t.status === "completed")
+              .map((t) => ({ ...t, project_name: p.name, project_icon: p.icon || "📁" }));
+          } catch {
+            return [];
+          }
+        })
+      );
+      tasks = allByProj.flat().sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || "") || b.id - a.id);
+    }
+
+    completedHistoryItems = tasks;
+    const filterEl = $("m-completed-project-filter");
+    if (filterEl) {
+      const prev = filterEl.value || "all";
+      const projMap = new Map();
+      tasks.forEach((t) => {
+        if (t.project_id && !projMap.has(t.project_id)) {
+          projMap.set(t.project_id, formatShortProjectName({ id: t.project_id, name: t.project_name || t.project_id }));
+        }
+      });
+      filterEl.innerHTML =
+        `<option value="all">Todos los proyectos (${tasks.length})</option>` +
+        Array.from(projMap.entries())
+          .sort((a, b) => a[1].localeCompare(b[1]))
+          .map(([pid, pname]) => `<option value="${escapeHtml(pid)}">${escapeHtml(pname)}</option>`)
+          .join("");
+      if (prev !== "all" && projMap.has(prev)) filterEl.value = prev;
+    }
+    renderCompletedHistory();
   }
 
   const DEFAULT_MOBILE_MODELS = [
@@ -212,19 +508,71 @@
     }
   }
 
+  async function analyzeProposalWithAI() {
+    const projectId = $("m-project-select")?.value || "gestion_proyectos";
+    const prompt = ($("m-task-prompt")?.value || "").trim();
+    if (!prompt) return showToast("Escribe o dicta una idea primero", "error");
+
+    const btn = $("btn-analyze-proposal");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "⏳ Analizando...";
+    }
+    try {
+      const data = await apiFetch("/api/tasks/analyze-proposal", {
+        method: "POST",
+        body: JSON.stringify({ project_id: projectId, prompt }),
+      });
+      const proposal = data?.proposal;
+      if (!proposal || !proposal.markdown) {
+        return showToast("No se pudo generar la propuesta", "error");
+      }
+      analyzedProposalData = data;
+      $("m-proposal-title").textContent = data.title || prompt.slice(0, 80);
+      $("m-proposal-skills").innerHTML = (proposal.skills || [])
+        .map((s) => `<span class="m-skill-chip">🧠 ${escapeHtml(s.name)}</span>`)
+        .join("");
+      $("m-proposal-steps").innerHTML = (proposal.steps || [])
+        .map((st) => `<li>${escapeHtml(typeof st === "string" ? st : st.title || st.step || "")}</li>`)
+        .join("");
+      $("m-proposal-raw").textContent = proposal.markdown;
+      $("m-proposal-preview").classList.remove("hidden");
+
+      if (data.proposed_model && !mobileCreateManualOverride) {
+        const sel = $("m-create-model-select");
+        if (sel) sel.innerHTML = buildMobileModelOptions("", data.proposed_model, true);
+        const rsn = $("m-create-model-reason");
+        if (rsn && data.model_selection_reason) rsn.textContent = `💡 ${data.model_selection_reason}`;
+      }
+      showToast(`🧠 Propuesta lista (${(proposal.steps || []).length} pasos)`);
+    } catch (err) {
+      showToast(`❌ ${err.message}`, "error");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "🧠 Analizar con IA";
+      }
+    }
+  }
+
   // Smart Create & Decomposition
   async function createSingleTask(projectId, prompt, autoLaunch) {
     const chosenCreateModel = mobileCreateManualOverride
       ? ($("m-create-model-select")?.value || "").trim()
       : "";
+    const payload = {
+      project_id: projectId,
+      prompt,
+      selected_model: chosenCreateModel,
+      auto_launch: Boolean(autoLaunch),
+    };
+    if (analyzedProposalData?.proposal?.markdown) {
+      payload.proposal = analyzedProposalData.proposal.markdown;
+      if (analyzedProposalData.title) payload.title = analyzedProposalData.title;
+    }
     const res = await apiFetch("/api/tasks/smart-create", {
       method: "POST",
-      body: JSON.stringify({
-        project_id: projectId,
-        prompt,
-        selected_model: chosenCreateModel,
-        auto_launch: Boolean(autoLaunch),
-      }),
+      body: JSON.stringify(payload),
     });
     if (autoLaunch && !res.launched && res.task_id) {
       await apiFetch(`/api/tasks/${res.task_id}/launch`, {
@@ -233,6 +581,8 @@
       });
     }
     $("m-task-prompt").value = "";
+    analyzedProposalData = null;
+    $("m-proposal-preview")?.classList.add("hidden");
     resetMobileCreateModelBox();
     $("m-decompose-preview").classList.add("hidden");
     pendingSubtasks = null;
@@ -436,16 +786,14 @@
   function renderHistory(runner) {
     const container = $("m-history-list");
     if (!container || !runner) return;
-    const items = (runner.history || []).slice(-6).reverse();
+    const cleaned = cleanRunnerLogs(runner.history || []);
+    const items = cleaned.slice(-6).reverse();
     if (!items.length) {
       container.innerHTML = `<div class="m-empty">Sin ejecuciones recientes en esta sesión.</div>`;
       return;
     }
     container.innerHTML = items
-      .map((item) => {
-        const text = typeof item === "string" ? item : item.message || item.title || JSON.stringify(item);
-        return `<div class="m-history-row">${escapeHtml(text)}</div>`;
-      })
+      .map((text) => `<div class="m-history-row">${escapeHtml(text)}</div>`)
       .join("");
   }
 
@@ -479,14 +827,19 @@
       $("m-live-task-name").textContent = activeTask
         ? `#${activeTask.id} · ${activeTask.title}`
         : "Sin tareas en la Cola Global";
+      const cleanHist = cleanRunnerLogs(runner.history || []);
+      const lastCleanLog = !isNoisyRunnerLog(runner.last_log)
+        ? runner.last_log
+        : cleanHist[cleanHist.length - 1] || "";
+
       $("m-live-step").textContent =
         (activeTask && activeTask.current_step) ||
-        runner.last_log ||
+        lastCleanLog ||
         "Pulsa «Avanzar» para iniciar la cola global.";
       $("m-subtitle").textContent = wd.active_model
         ? `${wd.active_model} · ${wd.quota_remaining_pct ?? "--"}%`
         : "Mando a distancia";
-      $("m-runner-log").textContent = runner.last_log || "Sin actividad reciente.";
+      $("m-runner-log").textContent = lastCleanLog || "En espera. Sin eventos operativos recientes.";
 
       updateMilestones(pct, activeTask ? activeTask.status : "");
       renderQueue(tasks);
@@ -526,8 +879,12 @@
   // Event Wiring
   function init() {
     const savedTab = localStorage.getItem("jarvis_mobile_tab");
-    if (savedTab && ["create", "queue", "progress"].includes(savedTab)) {
+    if (savedTab && ["create", "queue", "progress", "projects"].includes(savedTab)) {
       switchTab(savedTab);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw-mobile.js", { scope: "/mobile" }).catch(() => {});
     }
 
     document.querySelectorAll(".m-nav-btn").forEach((btn) => {
@@ -559,6 +916,35 @@
     if (btnMAnalyze) {
       btnMAnalyze.addEventListener("click", () => refreshMobileCreateModelPreview(true));
     }
+
+    $("btn-analyze-proposal")?.addEventListener("click", analyzeProposalWithAI);
+    $("btn-close-proposal")?.addEventListener("click", () => {
+      $("m-proposal-preview")?.classList.add("hidden");
+    });
+    $("subtab-projects")?.addEventListener("click", () => switchProjectsSubview("projects"));
+    $("subtab-history")?.addEventListener("click", () => switchProjectsSubview("history"));
+    $("btn-goto-history")?.addEventListener("click", () => {
+      switchTab("projects");
+      switchProjectsSubview("history");
+    });
+    $("btn-refresh-projects")?.addEventListener("click", async () => {
+      await loadProjects();
+      if (selectedDetailProjectId) await selectProjectDetail(selectedDetailProjectId);
+      showToast("🔄 Proyectos actualizados");
+    });
+    $("btn-proj-quick-create")?.addEventListener("click", () => {
+      if (!selectedDetailProjectId) return;
+      const sel = $("m-project-select");
+      if (sel) {
+        sel.value = selectedDetailProjectId;
+        localStorage.setItem("jarvis_mobile_project", selectedDetailProjectId);
+        loadPendingTasks(selectedDetailProjectId);
+      }
+      switchTab("create");
+      $("m-task-prompt")?.focus();
+    });
+    $("btn-refresh-completed-history")?.addEventListener("click", () => loadCompletedHistory(true));
+    $("m-completed-project-filter")?.addEventListener("change", renderCompletedHistory);
 
     $("btn-smart-create").addEventListener("click", handleSmartCreate);
     $("btn-confirm-decompose").addEventListener("click", confirmDecompose);
@@ -633,6 +1019,12 @@
 
       if (e.target.closest("[data-advance-btn]")) {
         triggerRunnerAction("/api/queue/advance", "▶ Cola global iniciada");
+        return;
+      }
+
+      const projBtn = e.target.closest("[data-proj-detail-id]");
+      if (projBtn) {
+        selectProjectDetail(projBtn.dataset.projDetailId);
       }
     });
 

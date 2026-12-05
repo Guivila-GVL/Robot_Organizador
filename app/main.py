@@ -250,6 +250,21 @@ async def read_mobile(request: Request):
         "v": int(datetime.now().timestamp())
     })
 
+
+@app.get("/sw-mobile.js")
+async def read_mobile_sw():
+    sw_path = os.path.join(STATIC_DIR, "sw-mobile.js")
+    if not os.path.isfile(sw_path):
+        raise HTTPException(status_code=404, detail="sw-mobile.js no encontrado")
+    return FileResponse(
+        sw_path,
+        media_type="application/javascript",
+        headers={
+            "Service-Worker-Allowed": "/mobile",
+            "Cache-Control": "no-cache",
+        },
+    )
+
 @app.get("/api/projects")
 async def get_projects():
     conn = get_db_connection()

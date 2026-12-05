@@ -9,7 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="JARVIS Móvil">
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="apple-touch-icon" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
   <link rel="manifest" href="/static/manifest-mobile.json">
   <title>JARVIS Móvil · Mando a Distancia</title>
   <link rel="stylesheet" href="/static/css/mobile.css?v={{ v }}">
@@ -93,9 +94,29 @@
           </label>
         </div>
 
-        <button type="button" class="m-btn m-btn-ai m-btn-block" id="btn-smart-create">
-          ✨ Crear con IA
-        </button>
+        <div class="m-create-actions">
+          <button type="button" class="m-btn m-btn-ghost" id="btn-analyze-proposal">
+            🧠 Analizar con IA
+          </button>
+          <button type="button" class="m-btn m-btn-ai" id="btn-smart-create">
+            ✨ Crear con IA
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Proposal Preview Card -->
+      <div class="m-card hidden" id="m-proposal-preview">
+        <div class="m-section-head">
+          <h3 class="m-card-title">🧠 Propuesta técnica IA</h3>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-close-proposal" aria-label="Cerrar propuesta">✕</button>
+        </div>
+        <div class="m-proposal-title" id="m-proposal-title"></div>
+        <div class="m-skills-chips" id="m-proposal-skills"></div>
+        <ol class="m-proposal-steps" id="m-proposal-steps"></ol>
+        <details class="m-proposal-details">
+          <summary>Ver propuesta completa</summary>
+          <pre class="m-proposal-raw" id="m-proposal-raw"></pre>
+        </details>
       </div>
 
       <!-- Decomposition Preview Card -->
@@ -164,9 +185,61 @@
       </div>
 
       <div class="m-card">
-        <h3 class="m-card-title">✅ Historial Reciente</h3>
+        <div class="m-section-head">
+          <h3 class="m-card-title">✅ Actividad Reciente</h3>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-goto-history">📜 Histórico</button>
+        </div>
         <div id="m-history-list" class="m-history-list">
           <div class="m-empty">Sin ejecuciones recientes en esta sesión.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROYECTOS & HISTÓRICO -->
+    <section class="m-tab-panel" id="panel-projects" role="tabpanel">
+      <div class="m-subtabs" role="tablist" aria-label="Vista de proyectos o histórico">
+        <button type="button" class="m-subtab-btn active" id="subtab-projects" data-subview="projects">📁 Proyectos</button>
+        <button type="button" class="m-subtab-btn" id="subtab-history" data-subview="history">📜 Histórico</button>
+      </div>
+
+      <!-- Subvista Proyectos -->
+      <div id="m-projects-view">
+        <div class="m-section-head">
+          <h2 class="m-card-title">📁 Todos los Proyectos</h2>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-refresh-projects">🔄</button>
+        </div>
+        <div id="m-projects-grid" class="m-projects-grid">
+          <div class="m-empty">Cargando proyectos...</div>
+        </div>
+
+        <div id="m-project-detail" class="m-card hidden m-mt">
+          <div class="m-section-head">
+            <h3 class="m-card-title" id="m-proj-detail-title">Proyecto</h3>
+            <button type="button" class="m-btn m-btn-sm m-btn-primary" id="btn-proj-quick-create">➕ Crear tarea</button>
+          </div>
+          <div class="m-proj-status-box" id="m-proj-status-box">
+            <div class="m-muted">Cargando Estado Actual...</div>
+          </div>
+          <div class="m-section-head m-mt">
+            <h4 class="m-card-title" style="font-size:14px;">⏳ Pendientes y en curso</h4>
+          </div>
+          <div id="m-proj-detail-tasks" class="m-queue-list">
+            <div class="m-empty">Sin tareas activas.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subvista Histórico -->
+      <div id="m-history-view" class="hidden">
+        <div class="m-section-head">
+          <h2 class="m-card-title">📜 Histórico Completadas</h2>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-refresh-completed-history">🔄</button>
+        </div>
+        <select id="m-completed-project-filter" class="m-select m-select-compact" aria-label="Filtrar histórico por proyecto">
+          <option value="all">Todos los proyectos</option>
+        </select>
+        <div id="m-completed-history-list" class="m-queue-list m-mt">
+          <div class="m-empty">Pulsa para cargar el histórico...</div>
         </div>
       </div>
     </section>
@@ -185,6 +258,10 @@
     <button type="button" class="m-nav-btn" data-tab="progress" role="tab" aria-selected="false">
       <span class="m-nav-icon">📊</span>
       <span class="m-nav-label">Avance</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-tab="projects" role="tab" aria-selected="false">
+      <span class="m-nav-icon">📁</span>
+      <span class="m-nav-label">Proyectos</span>
     </button>
   </nav>
 

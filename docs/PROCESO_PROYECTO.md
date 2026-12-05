@@ -34,8 +34,8 @@
 - **Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
 
 ## Paso 7: Versión Móvil PWA (`/mobile`) y Acceso LAN/Tailscale
-- **Descripción:** Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como PWA (`/mobile`) con 3 pestañas (`Crear` con IA y desglose, `Cola` con reordenación y lanzamiento, y `Avance` en vivo con Watchdog e historial) y auto-refresco inteligente cada 4 segundos.
-- **Programas / Archivos:** `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json`
+- **Descripción:** Expone el servidor FastAPI en `0.0.0.0:8002` desde los lanzadores para acceso seguro desde LAN/Tailscale y ofrece una interfaz dedicada mobile-first e instalable como WebAPK en Chrome Android (`/mobile` + `/sw-mobile.js` + iconos 192×192 y 512×512 en `manifest-mobile.json`) con 4 pestañas (`Crear` con «Analizar con IA», selector de motor y desglose; `Cola` con reordenación y lanzamiento; `Avance` en vivo con log filtrado sin spam cada 15s y Watchdog; y `Proyectos` con nombres cortos, badge de pendientes, Estado Actual y subvista `Histórico` de tareas completadas) y auto-refresco inteligente cada 4 segundos.
+- **Programas / Archivos:** `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json, app/static/sw-mobile.js, app/static/icons/icon-192.png, app/static/icons/icon-512.png`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
 ## Paso 8: Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico
