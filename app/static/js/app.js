@@ -515,11 +515,34 @@ async function loadProjects() {
   }
 }
 
+const SIDEBAR_SHORT_NAMES = {
+  gestion_proyectos: 'Pro. Gestión',
+  videos: 'Pro. Vídeos',
+  comentarista: 'Pro. Comentarista',
+  energia_graficos: 'Pro. Energía',
+  certificado_humano: 'Pro. Certificado Humano',
+  remoto: 'Pro. Remoto',
+  gestion_skills: 'Pro. Skills',
+  reactor: 'Pro. Reactor',
+  automatizacion: 'Pro. Automatización'
+};
+
+function formatSidebarProjectName(project) {
+  if (!project) return '';
+  if (SIDEBAR_SHORT_NAMES[project.id]) return SIDEBAR_SHORT_NAMES[project.id];
+  const raw = String(project.name || '').trim();
+  if (/^proyecto\s+/i.test(raw)) {
+    return raw.replace(/^proyecto\s+/i, 'Pro. ');
+  }
+  return `Pro. ${raw}`;
+}
+
 function renderProjectsList(searchQuery = '') {
   projectsListEl.innerHTML = '';
 
   const filtered = state.projects.filter(p => 
     p.name.toLowerCase().includes(searchQuery) || 
+    formatSidebarProjectName(p).toLowerCase().includes(searchQuery) ||
     p.category.toLowerCase().includes(searchQuery) ||
     p.description.toLowerCase().includes(searchQuery)
   );
@@ -531,6 +554,7 @@ function renderProjectsList(searchQuery = '') {
 
   filtered.forEach(p => {
     const pendingCount = Math.max(0, (p.total_tasks || 0) - (p.completed_tasks || 0));
+    const displayName = formatSidebarProjectName(p);
     const card = document.createElement('div');
     card.className = `project-card ${p.id === state.activeProjectId ? 'active' : ''}`;
     card.title = `${p.name} · ${p.category} · ${pendingCount} tarea(s) pendiente(s) o en progreso`;
@@ -540,7 +564,7 @@ function renderProjectsList(searchQuery = '') {
       <div class="project-card-row">
         <div class="card-title-group">
           <span class="card-icon">${p.icon}</span>
-          <span class="card-name">${p.name}</span>
+          <span class="card-name">${displayName}</span>
         </div>
         <span class="card-pending-badge ${pendingCount > 0 ? 'has-pending' : 'no-pending'}">${pendingCount} pend.</span>
       </div>
