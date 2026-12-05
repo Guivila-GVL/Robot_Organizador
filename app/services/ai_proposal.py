@@ -306,9 +306,28 @@ def build_task_proposal(prompt: str, project_folder: Optional[str] = None, title
     for i, st in enumerate(steps, 1):
         st["number"] = i
 
+    # --- Recomendación inteligente de motor IA (sin desaprovechar motores potentes) ---
+    model_rec: Dict[str, Any] = {}
+    try:
+        from app.services.model_selector import recommend_model_for_task
+        model_rec = recommend_model_for_task(
+            title=title or "",
+            description=clean,
+            project_folder=project_folder,
+            prefer_available=True,
+        )
+    except Exception:
+        model_rec = {}
+
     # --- Markdown editable ---
-    md: List[str] = [f"# 🧠 Propuesta IA — {title}", "", "## 1. Propuesta y Estrategia Técnica", strategy, "",
-                     "## 2. Plan de Pasos Secuenciales"]
+    md: List[str] = [f"# 🧠 Propuesta IA — {title}", ""]
+    if model_rec.get("proposed_model"):
+        md += [
+            f"> 🤖 **Motor IA Propuesto:** `{model_rec['proposed_model']}` — _{model_rec.get('reason', '')}_",
+            "",
+        ]
+    md += ["## 1. Propuesta y Estrategia Técnica", strategy, "",
+           "## 2. Plan de Pasos Secuenciales"]
     for st in steps:
         md.append(f"{st['number']}. {st['title']}{_fmt_files(st['files'])}")
     md += ["", "## 3. Skills Globales Aplicables"]
@@ -332,6 +351,9 @@ def build_task_proposal(prompt: str, project_folder: Optional[str] = None, title
         "skills": skills,
         "skills_catalog_size": len(catalog),
         "protocol": protocol,
+        "model_recommendation": model_rec,
+        "proposed_model": model_rec.get("proposed_model", ""),
+        "model_selection_reason": model_rec.get("reason", ""),
         "markdown": markdown,
     }
 

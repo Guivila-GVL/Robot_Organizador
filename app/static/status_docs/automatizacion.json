@@ -1,0 +1,197 @@
+{
+  "success": true,
+  "project_id": "automatizacion",
+  "project_name": "Proyecto Automatización",
+  "doc_path": "D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Automatizacion\\docs\\ESTADO_ACTUAL.md",
+  "updated_at": "05/12/2026 13:32",
+  "summary_scope": {
+    "category": "Automatización y Robots",
+    "port": 5678,
+    "folder_path": "D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Automatizacion",
+    "headline": "Hub central de automatización, flujos n8n (:5678), webhooks y robots transversales del ecosistema",
+    "custom_note": "",
+    "executive_summary": "Hub central de automatización, flujos n8n (:5678), webhooks y robots transversales del ecosistema. **Hub central de automatización, flujos `n8n`, webhooks y robots transversales del ecosistema Guillermo Vidal.** **Puerto principal n8n:** `http://127.0.0.1:5678` · **Red compartida:** `ecosistema_net` **Gestor de Proyectos:** `Proyecto Automatización` (`id: automatizacion`) · **GitHub:** `Guivila-GVL/Proyecto_Automatizacion` Centralizar y desacoplar toda la capa de **automatización, orquestación de flujos (`n8n`) y bots transversales** del ecosistema en un proyecto propio, independiente de los proyectos de dominio (`Proyecto Energía`, `Proyecto Videos`, `Proyecto Reactor`, etc.):",
+    "objective_paragraphs": [
+      "**Hub central de automatización, flujos `n8n`, webhooks y robots transversales del ecosistema Guillermo Vidal.** **Puerto principal n8n:** `http://127.0.0.1:5678` · **Red compartida:** `ecosistema_net` **Gestor de Proyectos:** `Proyecto Automatización` (`id: automatizacion`) · **GitHub:** `Guivila-GVL/Proyecto_Automatizacion`",
+      "Centralizar y desacoplar toda la capa de **automatización, orquestación de flujos (`n8n`) y bots transversales** del ecosistema en un proyecto propio, independiente de los proyectos de dominio (`Proyecto Energía`, `Proyecto Videos`, `Proyecto Reactor`, etc.):"
+    ],
+    "key_highlights": [
+      "Orquestación n8n (:5678): gestión ordenada de workflows por dominio (energia/, videos/, redes_sociales/, sistema/), backups automatizados y control de versiones JSON.",
+      "Desacoplamiento limpio de Proyecto Energía: separación de n8n-python-local respecto a la pila de datos (timescaledb-db + grafana-local) mediante red Docker compartida, manteniendo cero caídas y 100% de compatibilidad con los flujos actuales.",
+      "Robots y webhooks transversales (bots/): espacio unificado para nuevos bots de Telegram, disparadores programados y conectores entre servicios locales."
+    ],
+    "process_steps": [
+      "Gestión de infraestructura `n8n` y contenedores",
+      "Diseño, versionado y clasificación de workflows `n8n`",
+      "Backups automáticos y restauración de flujos",
+      "Bots transversales y validación continua"
+    ],
+    "detailed_process_steps": [
+      {
+        "step_num": "1",
+        "title": "Gestión de infraestructura `n8n` y contenedores",
+        "description": "Arranque, monitorización de salud (`:5678`) y conexión a la red compartida `ecosistema_net` con servicios locales (`timescaledb-db`, `grafana-local`, `host.docker.internal`).",
+        "files": "docker/docker-compose.yml",
+        "skills": "02_n8n_Antigravity"
+      },
+      {
+        "step_num": "2",
+        "title": "Diseño, versionado y clasificación de workflows `n8n`",
+        "description": "Organización modular de flujos JSON por dominio (`energia/`, `videos/`, `redes_sociales/`, `sistema/`), diseño de triggers, webhooks y nodos Code/HTTP.",
+        "files": "n8n/workflows/`, `n8n/scripts/",
+        "skills": "02_n8n_Antigravity"
+      },
+      {
+        "step_num": "3",
+        "title": "Backups automáticos y restauración de flujos",
+        "description": "Copias de seguridad periódicas de workflows y configuración de `n8n` antes de cualquier cambio mayor.",
+        "files": "n8n/scripts/backup_n8n.py`, `n8n/backups/",
+        "skills": "02_n8n_Antigravity`, `03_Gestion_Proyecto"
+      },
+      {
+        "step_num": "4",
+        "title": "Bots transversales y validación continua",
+        "description": "Ejecución de bots auxiliares (`bots/`), verificación automática de estructura/JSON/conectividad (`tests/`) y sincronización documental GitHub ↔ OneNote ↔ NotebookLM.",
+        "files": "bots/`, `tests/`, `docs/",
+        "skills": "03_Gestion_Proyecto`, `05_Alta_Nuevo_Proyecto`, `06_Alineacion_GitHub_OneNote"
+      }
+    ],
+    "content_inventory": {
+      "tech_stack": [
+        "n8n Workflows"
+      ],
+      "launchers": [],
+      "backend_modules": [
+        "`n8n/scripts/backup_n8n.py` — Backup automático de workflows de n8n (Docker + PostgreSQL) para Proyecto Automatización",
+        "`n8n/scripts/diagnostico_credenciales_n8n.py` — Diagnóstico de solo lectura de credenciales Google OAuth2 y errores EAUTH en n8n"
+      ],
+      "api_and_automation": [
+        "**Flujos de automatización n8n (8):** `n8n/backups/workflows_live_20261205_132057.json`, `n8n/workflows/energia/flujo_noticias_nuclear_v2.json`, `n8n/workflows/energia/workflow_actualizacion.json`, `n8n/workflows/energia/workflow_diario_array.json`, `n8n/workflows/energia/workflow_enrutador_telegram.json`, `n8n/workflows/energia/workflow_grafana.json`, `n8n/workflows/energia/workflow_prueba_telegram.json`, `n8n/workflows/sistema/Prueba_Limpia_Docker_y_Comandos_CGl7AssJaJIZAjlM.json`"
+      ],
+      "frontend_and_deliverables": [],
+      "docs_and_phases": [
+        "**Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`"
+      ],
+      "tests_and_validation": [
+        "`tests/test_docker_desacoplado.py` (2 pruebas)",
+        "`tests/test_estructura_base.py` (2 pruebas)",
+        "`tests/test_workflows_n8n.py` (3 pruebas)",
+        "`validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)"
+      ],
+      "counts": {
+        "code_files": 2,
+        "api_endpoints": 0,
+        "ui_views": 0,
+        "doc_files": 7,
+        "test_files": 3,
+        "test_cases": 7
+      }
+    },
+    "living_evolution": [
+      {
+        "id": 334,
+        "title": "Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net",
+        "outcome": "Paso 3 completado en modo Blue/Green: nuevo contenedor n8n-automatizacion (:5678) en docker/docker-compose.yml sobre red compartida ecosistema_net con volumen clonado C:/Users/guill/n8n_automatizacion_data. Verificado en vivo: healthz...",
+        "completed_at": "2026-12-05T13:31:12.282876"
+      },
+      {
+        "id": 333,
+        "title": "Paso 2: Backup completo de n8n y migración ordenada de 03_Automatizacion_n8n desde Proyecto Energía",
+        "outcome": "Paso 2 completado: backup en vivo de 19 workflows desde n8n-python-local (:5678) en n8n/backups/workflows_live_20261205_132057.json, 6 workflows de Energia + 1 de Sistema migrados a n8n/workflows/, backup_n8n.py actualizado a...",
+        "completed_at": "2026-12-05T13:22:01.507953"
+      },
+      {
+        "id": 332,
+        "title": "Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM)",
+        "outcome": "Paso 1 completado bajo Skill 05_Alta_Nuevo_Proyecto: carpeta 2026_Proyecto_Automatizacion inicializada con estructura modular (docker, n8n/workflows/{energia,videos,redes_sociales,sistema}, n8n/scripts, n8n/backups, bots, docs,...",
+        "completed_at": "2026-12-05T13:18:47.134132"
+      }
+    ],
+    "executive_diagnosis": {
+      "what_we_have_now": "Proyecto Automatización cuenta actualmente con **3 de 4 tareas completadas (75%)**, integrando en disco 2 módulos/archivos de código, 4 etapas documentadas en el flujo de proceso, 3 suites de test (7 pruebas), con punto de acceso operativo en `http://127.0.0.1:5678`. La última modificación consolidada es **#334 «Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net»** (Paso 3 completado en modo Blue/Green: nuevo contenedor n8n-automatizacion (:5678) en docker/docker-compose.yml sobre red compartida ecosistema_net con volumen clonado C:/Users/guill/n8n_automatizacion_data. Verificado en vivo: healthz...)",
+      "recommended_next_step": "**Paso 4: Limpieza final de 03_Automatizacion_n8n en Proyecto Energía y actualización documental** [Tarea #335 · Prioridad Media] (1. Tras validar en producción que el Paso 3 funciona al 100%, limpiar la carpeta duplicada `03_Automatizacion_n8n` en `2026_Proyecto_Energia_Graficos` dejando únicamente un...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%."
+    },
+    "ecosystem_checks": {
+      "README.md": true,
+      "PROCESO_PROYECTO.md": true,
+      "ARQUITECTURA_PROCESO.md": true,
+      "REGISTRO_HITOS.md": true,
+      "GitHub": true,
+      "OneNote": true,
+      "NotebookLM": true
+    }
+  },
+  "status_metrics": {
+    "total": 4,
+    "completed": 3,
+    "in_progress": 0,
+    "pending": 1,
+    "completion_pct": 75
+  },
+  "recent_milestones": [
+    {
+      "id": 334,
+      "title": "Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net",
+      "outcome": "Paso 3 completado en modo Blue/Green: nuevo contenedor n8n-automatizacion (:5678) en docker/docker-compose.yml sobre red compartida ecosistema_net con volumen clonado C:/Users/guill/n8n_automatizacion_data. Verificado en vivo: healthz...",
+      "completed_at": "2026-12-05T13:31:12.282876"
+    },
+    {
+      "id": 333,
+      "title": "Paso 2: Backup completo de n8n y migración ordenada de 03_Automatizacion_n8n desde Proyecto Energía",
+      "outcome": "Paso 2 completado: backup en vivo de 19 workflows desde n8n-python-local (:5678) en n8n/backups/workflows_live_20261205_132057.json, 6 workflows de Energia + 1 de Sistema migrados a n8n/workflows/, backup_n8n.py actualizado a...",
+      "completed_at": "2026-12-05T13:22:01.507953"
+    },
+    {
+      "id": 332,
+      "title": "Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM)",
+      "outcome": "Paso 1 completado bajo Skill 05_Alta_Nuevo_Proyecto: carpeta 2026_Proyecto_Automatizacion inicializada con estructura modular (docker, n8n/workflows/{energia,videos,redes_sociales,sistema}, n8n/scripts, n8n/backups, bots, docs,...",
+      "completed_at": "2026-12-05T13:18:47.134132"
+    }
+  ],
+  "recent_commits": [
+    {
+      "short": "c04c6d7",
+      "subject": "feat(hito): Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net [protocolo-completado]",
+      "date": "2026-12-05"
+    },
+    {
+      "short": "2812519",
+      "subject": "feat(docker): Paso 3 contenedor nuevo n8n-automatizacion sobre red ecosistema_net con backup intacto (7/7 tests PASS)",
+      "date": "2026-12-05"
+    },
+    {
+      "short": "58e2a8b",
+      "subject": "feat(hito): Paso 2: Backup completo de n8n y migración ordenada de 03_Automatizacion_n8n desde Proyecto Energía [protocolo-completado]",
+      "date": "2026-12-05"
+    },
+    {
+      "short": "a005438",
+      "subject": "feat(n8n): Paso 2 backup en vivo de 19 workflows y migracion limpia desde Proyecto Energia (5/5 tests PASS)",
+      "date": "2026-12-05"
+    },
+    {
+      "short": "2174619",
+      "subject": "feat(hito): Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM) [protocolo-completado]",
+      "date": "2026-12-05"
+    },
+    {
+      "short": "6fb5282",
+      "subject": "chore(init): alta oficial de Proyecto Automatizacion (Skill 05_Alta_Nuevo_Proyecto)",
+      "date": "2026-12-05"
+    }
+  ],
+  "improvement_proposals": [
+    {
+      "source": "Tarea #335 · Prioridad Media",
+      "title": "Paso 4: Limpieza final de 03_Automatizacion_n8n en Proyecto Energía y actualización documental",
+      "detail": "1. Tras validar en producción que el Paso 3 funciona al 100%, limpiar la carpeta duplicada `03_Automatizacion_n8n` en `2026_Proyecto_Energia_Graficos` dejando únicamente un..."
+    }
+  ],
+  "links": {
+    "service_url": "http://127.0.0.1:5678",
+    "git_url": "https://github.com/Guivila-GVL/Proyecto_Automatizacion",
+    "onenote_url": "https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!s54e50d5a13ab4b228b9e9bd4c5877c7c&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Automatizaci%C3%B3n.one%7C1e0158d6-a5d2-46b2-89a8-eab93ac1a02c%2F%7C87290d98-a5b8-4197-992c-32338570bbe0%2F%29",
+    "notebooklm_url": "https://notebook.google.com/notebook/af4d23dd-fe1b-4d0c-b14f-39cca3291642"
+  },
+  "markdown": "# Estado Actual — Proyecto Automatización\n\n> Actualizado automáticamente: 05/12/2026 13:33 | Categoría: **Automatización y Robots**\n\n## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)\n\n**Lema / Definición corta:** Hub central de automatización, flujos n8n (:5678), webhooks y robots transversales del ecosistema\n\n### 1.1 Propósito, Visión y Objetivo del Proyecto\n\n**Hub central de automatización, flujos `n8n`, webhooks y robots transversales del ecosistema Guillermo Vidal.** **Puerto principal n8n:** `http://127.0.0.1:5678` · **Red compartida:** `ecosistema_net` **Gestor de Proyectos:** `Proyecto Automatización` (`id: automatizacion`) · **GitHub:** `Guivila-GVL/Proyecto_Automatizacion`\n\nCentralizar y desacoplar toda la capa de **automatización, orquestación de flujos (`n8n`) y bots transversales** del ecosistema en un proyecto propio, independiente de los proyectos de dominio (`Proyecto Energía`, `Proyecto Videos`, `Proyecto Reactor`, etc.):\n\n**Especificaciones y puntos clave del proyecto:**\n- Orquestación n8n (:5678): gestión ordenada de workflows por dominio (energia/, videos/, redes_sociales/, sistema/), backups automatizados y control de versiones JSON.\n- Desacoplamiento limpio de Proyecto Energía: separación de n8n-python-local respecto a la pila de datos (timescaledb-db + grafana-local) mediante red Docker compartida, manteniendo cero caídas y 100% de compatibilidad con los flujos actuales.\n- Robots y webhooks transversales (bots/): espacio unificado para nuevos bots de Telegram, disparadores programados y conectores entre servicios locales.\n\n### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso\n\n- **¿Qué tenemos consolidado hoy?:** Proyecto Automatización cuenta actualmente con **3 de 4 tareas completadas (75%)**, integrando en disco 2 módulos/archivos de código, 4 etapas documentadas en el flujo de proceso, 3 suites de test (7 pruebas), con punto de acceso operativo en `http://127.0.0.1:5678`. La última modificación consolidada es **#334 «Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net»** (Paso 3 completado en modo Blue/Green: nuevo contenedor n8n-automatizacion (:5678) en docker/docker-compose.yml sobre red compartida ecosistema_net con volumen clonado C:/Users/guill/n8n_automatizacion_data. Verificado en vivo: healthz...)\n- **¿Cuál debería ser el siguiente paso inmediato?:** **Paso 4: Limpieza final de 03_Automatizacion_n8n en Proyecto Energía y actualización documental** [Tarea #335 · Prioridad Media] (1. Tras validar en producción que el Paso 3 funciona al 100%, limpiar la carpeta duplicada `03_Automatizacion_n8n` en `2026_Proyecto_Energia_Graficos` dejando únicamente un...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.\n\n### 1.3 Arquitectura, Stack y Piezas Conectadas\n\n- **Stack tecnológico detectado:** n8n Workflows\n- **Servicio / URL principal:** http://127.0.0.1:5678 (Puerto `5678`)\n- **Ubicación local:** `D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Automatizacion`\n- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM\n\n### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)\n\n**Módulos, servicios y lógica principal:**\n- `n8n/scripts/backup_n8n.py` — Backup automático de workflows de n8n (Docker + PostgreSQL) para Proyecto Automatización\n- `n8n/scripts/diagnostico_credenciales_n8n.py` — Diagnóstico de solo lectura de credenciales Google OAuth2 y errores EAUTH en n8n\n\n**APIs, endpoints y automatización:**\n- **Flujos de automatización n8n (8):** `n8n/backups/workflows_live_20261205_132057.json`, `n8n/workflows/energia/flujo_noticias_nuclear_v2.json`, `n8n/workflows/energia/workflow_actualizacion.json`, `n8n/workflows/energia/workflow_diario_array.json`, `n8n/workflows/energia/workflow_enrutador_telegram.json`, `n8n/workflows/energia/workflow_grafana.json`, `n8n/workflows/energia/workflow_prueba_telegram.json`, `n8n/workflows/sistema/Prueba_Limpia_Docker_y_Comandos_CGl7AssJaJIZAjlM.json`\n\n**Documentación estructural y fases:**\n- **Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`\n\n**Validación técnica y pruebas automatizadas:**\n- `tests/test_docker_desacoplado.py` (2 pruebas)\n- `tests/test_estructura_base.py` (2 pruebas)\n- `tests/test_workflows_n8n.py` (3 pruebas)\n- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)\n\n### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)\n\n1. **Gestión de infraestructura `n8n` y contenedores**\n   - *Qué hace:* Arranque, monitorización de salud (`:5678`) y conexión a la red compartida `ecosistema_net` con servicios locales (`timescaledb-db`, `grafana-local`, `host.docker.internal`).\n   - *Archivos clave:* `docker/docker-compose.yml`\n   - *Skills aplicadas:* `02_n8n_Antigravity`\n2. **Diseño, versionado y clasificación de workflows `n8n`**\n   - *Qué hace:* Organización modular de flujos JSON por dominio (`energia/`, `videos/`, `redes_sociales/`, `sistema/`), diseño de triggers, webhooks y nodos Code/HTTP.\n   - *Archivos clave:* `n8n/workflows/`, `n8n/scripts/`\n   - *Skills aplicadas:* `02_n8n_Antigravity`\n3. **Backups automáticos y restauración de flujos**\n   - *Qué hace:* Copias de seguridad periódicas de workflows y configuración de `n8n` antes de cualquier cambio mayor.\n   - *Archivos clave:* `n8n/scripts/backup_n8n.py`, `n8n/backups/`\n   - *Skills aplicadas:* `02_n8n_Antigravity`, `03_Gestion_Proyecto`\n4. **Bots transversales y validación continua**\n   - *Qué hace:* Ejecución de bots auxiliares (`bots/`), verificación automática de estructura/JSON/conectividad (`tests/`) y sincronización documental GitHub ↔ OneNote ↔ NotebookLM.\n   - *Archivos clave:* `bots/`, `tests/`, `docs/`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `05_Alta_Nuevo_Proyecto`, `06_Alineacion_GitHub_OneNote`\n\n### 1.6 Evolución Incorporada con las Últimas Modificaciones\n\n- **#334 Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net** (2026-12-05): Paso 3 completado en modo Blue/Green: nuevo contenedor n8n-automatizacion (:5678) en docker/docker-compose.yml sobre red compartida ecosistema_net con volumen clonado C:/Users/guill/n8n_automatizacion_data. Verificado en vivo: healthz...\n- **#333 Paso 2: Backup completo de n8n y migración ordenada de 03_Automatizacion_n8n desde Proyecto Energía** (2026-12-05): Paso 2 completado: backup en vivo de 19 workflows desde n8n-python-local (:5678) en n8n/backups/workflows_live_20261205_132057.json, 6 workflows de Energia + 1 de Sistema migrados a n8n/workflows/, backup_n8n.py actualizado a...\n- **#332 Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM)** (2026-12-05): Paso 1 completado bajo Skill 05_Alta_Nuevo_Proyecto: carpeta 2026_Proyecto_Automatizacion inicializada con estructura modular (docker, n8n/workflows/{energia,videos,redes_sociales,sistema}, n8n/scripts, n8n/backups, bots, docs,...\n\n## 2. Estado Actual\n\n- **Progreso global:** 75% (3/4 tareas completadas)\n- **En curso / lanzadas:** 0\n- **Pendientes en backlog:** 1\n- **Servicio activo:** http://127.0.0.1:5678\n\n**Últimos hitos completados:**\n- **#334 Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net** — Paso 3 completado en modo Blue/Green: nuevo contenedor n8n-automatizacion (:5678) en docker/docker-compose.yml sobre red compartida ecosistema_net con volumen clonado C:/Users/guill/n8n_automatizacion_data. Verificado en vivo: healthz...\n- **#333 Paso 2: Backup completo de n8n y migración ordenada de 03_Automatizacion_n8n desde Proyecto Energía** — Paso 2 completado: backup en vivo de 19 workflows desde n8n-python-local (:5678) en n8n/backups/workflows_live_20261205_132057.json, 6 workflows de Energia + 1 de Sistema migrados a n8n/workflows/, backup_n8n.py actualizado a...\n- **#332 Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM)** — Paso 1 completado bajo Skill 05_Alta_Nuevo_Proyecto: carpeta 2026_Proyecto_Automatizacion inicializada con estructura modular (docker, n8n/workflows/{energia,videos,redes_sociales,sistema}, n8n/scripts, n8n/backups, bots, docs,...\n\n**Últimos cambios en Git:**\n- `c04c6d7` feat(hito): Paso 3: Desacoplar contenedor n8n (:5678) en docker-compose propio con red compartida ecosistema_net [protocolo-completado] (2026-12-05)\n- `2812519` feat(docker): Paso 3 contenedor nuevo n8n-automatizacion sobre red ecosistema_net con backup intacto (7/7 tests PASS) (2026-12-05)\n- `58e2a8b` feat(hito): Paso 2: Backup completo de n8n y migración ordenada de 03_Automatizacion_n8n desde Proyecto Energía [protocolo-completado] (2026-12-05)\n- `a005438` feat(n8n): Paso 2 backup en vivo de 19 workflows y migracion limpia desde Proyecto Energia (5/5 tests PASS) (2026-12-05)\n- `2174619` feat(hito): Paso 1: Alta oficial de Proyecto Automatización (estructura, GitHub, OneNote y NotebookLM) [protocolo-completado] (2026-12-05)\n- `6fb5282` chore(init): alta oficial de Proyecto Automatizacion (Skill 05_Alta_Nuevo_Proyecto) (2026-12-05)\n\n## 3. Siguientes Propuestas de Mejora\n\n1. [Tarea #335 · Prioridad Media] **Paso 4: Limpieza final de 03_Automatizacion_n8n en Proyecto Energía y actualización documental** — 1. Tras validar en producción que el Paso 3 funciona al 100%, limpiar la carpeta duplicada `03_Automatizacion_n8n` en `2026_Proyecto_Energia_Graficos` dejando únicamente un...\n\n## 4. Referencias Rápidas\n\n- GitHub: https://github.com/Guivila-GVL/Proyecto_Automatizacion\n- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!s54e50d5a13ab4b228b9e9bd4c5877c7c&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Automatizaci%C3%B3n.one%7C1e0158d6-a5d2-46b2-89a8-eab93ac1a02c%2F%7C87290d98-a5b8-4197-992c-32338570bbe0%2F%29\n- NotebookLM: https://notebook.google.com/notebook/af4d23dd-fe1b-4d0c-b14f-39cca3291642\n"
+}

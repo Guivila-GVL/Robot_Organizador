@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [05/12/2026 13:36:27] ✅ Proponer el mejor motor para
+
+- **ID Tarea:** `327`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir, escanear, desglosar o lanzar cualquier tarea (/api/tasks, /api/tasks/smart-create, /api/tasks/intake, /api/tasks/decompose, /api/projects/rescan), el gestor analiza su alcance técnico real frente a entregables rutinarios y propone el motor óptimo de los 7 niveles oficiales (reservando Claude Opus 5.5 y Claude Sonnet 5.5 para arquitectura/código complejo y asignando Hydrogen/Carbon/Neon a tareas funcionales, operativas o documentales), permitiendo modificarlo en caliente (PATCH /api/tasks/{id}/model) y seguirlo en todo su ciclo de vida (/api/models/tasks-overview, Resumen Final, Histórico y Telegram). Qué se debería ver y cómo debería quedar: Al escribir o dictar una tarea en la barra rápida de cualquier proyecto aparece en vivo la barra de análisis con complejidad, justificación de ahorro, selector de motor (#quickTaskModelSelect) y botón Crear y Lanzar; en cada tarjeta de tarea (Pendientes/En Progreso), en el panel lateral de Cola, en el modal de Secuencia Global, en los modales de Crear/Editar y Lanzar y en la PWA móvil (/mobile) se ve el motor propuesto por IA (✨ Propuesto IA o ✏️ Elegido manual) y puede cambiarse en un clic o re-evaluarse con 🔄 IA; en Tareas Completadas, Histórico y Resumen Final queda trazado el motor propuesto frente al ejecutado. Validación: 34 passed en pytest (test_model_selection.py, test_task_decomposition.py, test_motor_switch_validation.py, test_mobile_version.py, test_completed_history_panel.py, test_ai_proposal_and_final_summary.py), node --check OK en app.js/mobile.js y validación HTTP E2E real sobre http://127.0.0.1:8002 verificando creación, propuesta no derrochadora, modificación inline, re-evaluación automática y cobertura del 100% de tareas sin reiniciar el servidor.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [04/12/2026 19:13:40] ✅ Ser mucho más detallada
 
 - **ID Tarea:** `326`

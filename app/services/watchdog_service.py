@@ -854,37 +854,65 @@ def build_agent_prompt_for_task(task_id: int) -> Dict[str, Any]:
     if not row:
         return {"success": False, "error": "Tarea no encontrada"}
 
-    target_info = f"\n- Validación automática ({row['milestone_type']}): `{row['milestone_target']}`" if row["milestone_target"] else ""
-    validation_text = row["validation"] if ("validation" in row.keys() and row["validation"]) else (row["milestone_description"] or "Funcionamiento técnico validado y sin errores.")
+    row_dict = dict(row)
+    target_info = f"\n- Validación automática ({row_dict['milestone_type']}): `{row_dict['milestone_target']}`" if row_dict.get("milestone_target") else ""
+    validation_text = row_dict.get("validation") or row_dict.get("milestone_description") or "Funcionamiento técnico validado y sin errores."
+
+    proposed_m = (row_dict.get("proposed_model") or "").strip()
+    selected_m = (row_dict.get("selected_model") or "").strip()
+    reason_m = (row_dict.get("model_selection_reason") or "").strip()
+    if not proposed_m:
+        try:
+            from app.services.model_selector import recommend_model_for_task
+            rec = recommend_model_for_task(row_dict, prefer_available=True)
+            proposed_m = rec["proposed_model"]
+            selected_m = selected_m or proposed_m
+            reason_m = reason_m or rec["reason"]
+        except Exception:
+            proposed_m = "Gemini 4 Carbon (Medium)"
+            selected_m = selected_m or proposed_m
+
+    motor_line = f"- **Motor IA recomendado/seleccionado:** `{selected_m or proposed_m}`"
+    if reason_m:
+        motor_line += f" _({reason_m})_"
 
     prompt = (
-        f"Vamos a ejecutar la siguiente tarea del proyecto **{row['project_name']}** (`{row['folder_name']}`):\n\n"
-        f"### 🎯 Tarea: {row['title']}\n"
-        f"- **Descripción / Prompt:** {row['description'] or 'Implementar y verificar la funcionalidad indicada.'}\n"
-        f"- **Prioridad:** {row['priority'].upper()}\n"
+        f"Vamos a ejecutar la siguiente tarea del proyecto **{row_dict['project_name']}** (`{row_dict['folder_name']}`):\n\n"
+        f"### 🎯 Tarea: {row_dict['title']}\n"
+        f"- **Descripción / Prompt:** {row_dict.get('description') or 'Implementar y verificar la funcionalidad indicada.'}\n"
+        f"- **Prioridad:** {(row_dict.get('priority') or 'media').upper()}\n"
+        f"{motor_line}\n"
         f"- **Validación (Cómo se va a validar):** {validation_text}{target_info}\n\n"
-        f"Al terminar, verifica el funcionamiento técnico siguiendo la validación definida y actualiza el estado de la tarea (ID `{row['id']}`) en el Robot Organizador."
+        f"Al terminar, verifica el funcionamiento técnico siguiendo la validación definida y actualiza el estado de la tarea (ID `{row_dict['id']}`) en el Robot Organizador."
     )
 
     return {
         "success": True,
-        "task_id": row["id"],
-        "title": row["title"],
-        "description": row["description"] or "",
+        "task_id": row_dict["id"],
+        "title": row_dict["title"],
+        "description": row_dict.get("description") or "",
         "validation": validation_text,
+        "proposed_model": proposed_m,
+        "selected_model": selected_m or proposed_m,
+        "model_selection_reason": reason_m,
         "prompt": prompt
     }
 
 
+_LIVE_MOTOR_PATCH_VER = 5
+
+
 def _ensure_live_status_routes() -> None:
     """
-    Asegura que los endpoints de Estado Actual estén registrados en la instancia FastAPI en memoria
-    sin necesidad de reiniciar el servidor del puerto 8002.
+    Asegura que tanto los endpoints de Estado Actual como el sistema completo de análisis,
+    propuesta y modificación de motor IA por tarea estén activos en la instancia FastAPI
+    en memoria (:8002) y en SQLite sin necesidad de reiniciar el servidor.
     """
     try:
         import sys
         import importlib
         from fastapi import Body, HTTPException
+        from fastapi.routing import APIRoute
         main_mod = sys.modules.get("app.main")
         if not main_mod or not hasattr(main_mod, "app"):
             return
@@ -949,6 +977,439 @@ def _ensure_live_status_routes() -> None:
                 _hot_refresh_all_status_docs,
                 methods=["POST"],
             )
+            changed = True
+
+        # Parche en caliente para selección/propuesta/modificación de motor IA sin necesidad de reiniciar :8002
+        current_ver = getattr(getattr(live_app, "state", None), "_motor_patch_ver", 0)
+        if current_ver < _LIVE_MOTOR_PATCH_VER:
+            import app.database as db_mod
+            import app.services.model_selector as ms_mod
+            import app.services.ai_proposal as ap_mod
+            import app.services.project_scanner as ps_mod
+            import app.services.execution_queue as eq_mod
+            import app.services.final_summary as fs_mod
+            import app.services.telegram_service as tg_mod
+
+            db_mod = importlib.reload(db_mod)
+            ms_mod = importlib.reload(ms_mod)
+            ap_mod = importlib.reload(ap_mod)
+            ps_mod = importlib.reload(ps_mod)
+            eq_mod = importlib.reload(eq_mod)
+            fs_mod = importlib.reload(fs_mod)
+            tg_mod = importlib.reload(tg_mod)
+            db_mod.init_db()
+            ms_mod.recalibrate_pending_unmodified_models()
+
+            # Actualizar referencias directas en main_mod
+            main_mod.launch_task = eq_mod.launch_task
+            main_mod.pause_task = eq_mod.pause_task
+            main_mod.get_launched_queue = eq_mod.get_launched_queue
+            main_mod.reorder_queue_task = eq_mod.reorder_queue_task
+            main_mod.scan_and_seed_projects = ps_mod.scan_and_seed_projects
+
+            def _upsert_route(path: str, endpoint, methods: List[str], before_dynamic_task: bool = False) -> None:
+                mset = {m.upper() for m in methods}
+                replaced = False
+                for i, r in enumerate(list(live_app.routes)):
+                    r_path = getattr(r, "path", "")
+                    r_methods = set(getattr(r, "methods", set()) or set())
+                    if r_path == path and (r_methods & mset):
+                        live_app.routes[i] = APIRoute(path, endpoint, methods=list(mset))
+                        replaced = True
+                        break
+                if not replaced:
+                    new_route = APIRoute(path, endpoint, methods=list(mset))
+                    if before_dynamic_task:
+                        dyn_idx = next(
+                            (i for i, r in enumerate(live_app.routes) if getattr(r, "path", "").startswith("/api/tasks/{")),
+                            len(live_app.routes),
+                        )
+                        live_app.routes.insert(dyn_idx, new_route)
+                    else:
+                        live_app.routes.append(new_route)
+
+            async def _hot_recommend_model(payload: Dict[str, Any] = Body(default={})):
+                import app.services.model_selector as _ms
+                _ms = importlib.reload(_ms)
+                p = payload or {}
+                proj_folder = None
+                pid = p.get("project_id") or ""
+                if pid:
+                    c = get_db_connection()
+                    pr = c.execute("SELECT folder_path FROM projects WHERE id = ?", (pid,)).fetchone()
+                    c.close()
+                    if pr:
+                        proj_folder = pr["folder_path"]
+                rec = _ms.recommend_model_for_task(
+                    title=p.get("title") or "",
+                    description=p.get("description") or "",
+                    validation=p.get("validation") or "",
+                    priority=p.get("priority") or "media",
+                    milestone_type=p.get("milestone_type") or "manual",
+                    ai_proposal=p.get("ai_proposal") or "",
+                    project_id=pid,
+                    project_folder=proj_folder,
+                    prefer_available=True,
+                )
+                wd = get_watchdog_status()
+                return {"success": True, **rec, "available_models": wd.get("models", [])}
+
+            async def _hot_get_task_recommend(task_id: int):
+                import app.services.model_selector as _ms
+                _ms = importlib.reload(_ms)
+                c = get_db_connection()
+                row = c.execute(
+                    "SELECT t.*, p.folder_path FROM tasks t LEFT JOIN projects p ON p.id = t.project_id WHERE t.id = ?",
+                    (task_id,),
+                ).fetchone()
+                if not row:
+                    c.close()
+                    raise HTTPException(status_code=404, detail="Tarea no encontrada")
+                t = dict(row)
+                rec = _ms.recommend_model_for_task(t, prefer_available=True)
+                wd = get_watchdog_status()
+                prop = (t.get("proposed_model") or "").strip() or rec["proposed_model"]
+                sel = (t.get("selected_model") or "").strip() or prop
+                rsn = (t.get("model_selection_reason") or "").strip() or rec["reason"]
+                if not (t.get("proposed_model") or "").strip() or not (t.get("selected_model") or "").strip():
+                    c.execute(
+                        "UPDATE tasks SET proposed_model = ?, selected_model = ?, model_selection_reason = ? WHERE id = ?",
+                        (prop, sel, rsn, task_id),
+                    )
+                    c.commit()
+                c.close()
+                return {
+                    "success": True,
+                    "task_id": task_id,
+                    "proposed_model": prop,
+                    "selected_model": sel,
+                    "is_overridden": (sel != prop),
+                    "reason": rsn,
+                    "complexity_level": rec["complexity_level"],
+                    "complexity_label": rec["complexity_label"],
+                    "complexity_score": rec["complexity_score"],
+                    "scopes": rec.get("scopes", []),
+                    "available_models": wd.get("models", []),
+                }
+
+            async def _hot_update_task_model(task_id: int, payload: Dict[str, Any] = Body(default={})):
+                import app.services.model_selector as _ms
+                _ms = importlib.reload(_ms)
+                p = payload or {}
+                res = _ms.update_task_model_selection(
+                    task_id=task_id,
+                    selected_model=p.get("selected_model", ""),
+                    reevaluate=bool(p.get("reevaluate", False)),
+                    author=p.get("author") or "Usuario",
+                )
+                if not res.get("success"):
+                    raise HTTPException(status_code=404, detail=res.get("error", "Tarea no encontrada"))
+                return res
+
+            async def _hot_create_task(payload: Dict[str, Any] = Body(default={})):
+                import app.services.model_selector as _ms
+                from app.services.activity_logger import log_activity
+                _ms = importlib.reload(_ms)
+                p = payload or {}
+                project_id = (p.get("project_id") or "").strip()
+                title = (p.get("title") or "").strip()
+                if not project_id or not title:
+                    raise HTTPException(status_code=400, detail="project_id y title son obligatorios")
+                c = get_db_connection()
+                cur = c.cursor()
+                now_iso = datetime.now().isoformat()
+                next_order = cur.execute(
+                    "SELECT COALESCE(MAX(order_index), 0) + 1 as next_order FROM tasks WHERE project_id = ?",
+                    (project_id,),
+                ).fetchone()["next_order"]
+                pr = cur.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
+                proj_folder = pr["folder_path"] if pr else None
+                val_text = (p.get("validation") or p.get("milestone_description") or "").strip()
+                m_desc = val_text if val_text else (p.get("milestone_description") or "")
+                rec = _ms.recommend_model_for_task(
+                    title=title,
+                    description=p.get("description") or "",
+                    validation=val_text,
+                    priority=p.get("priority") or "media",
+                    milestone_type=p.get("milestone_type") or "manual",
+                    ai_proposal=p.get("ai_proposal") or "",
+                    project_id=project_id,
+                    project_folder=proj_folder,
+                    prefer_available=True,
+                )
+                prop = canonical_model_name(p["proposed_model"]) if (p.get("proposed_model") or "").strip() else rec["proposed_model"]
+                sel = canonical_model_name(p["selected_model"]) if (p.get("selected_model") or "").strip() else prop
+                rsn = (p.get("model_selection_reason") or "").strip() or rec["reason"]
+                cur.execute(
+                    """
+                    INSERT INTO tasks (
+                        project_id, title, description, validation, priority, status,
+                        milestone_type, milestone_target, milestone_description,
+                        order_index, parent_task_id, is_subtask, created_at, ai_proposal,
+                        proposed_model, selected_model, model_selection_reason
+                    ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        project_id, title, p.get("description") or "", val_text,
+                        p.get("priority") or "media", p.get("milestone_type") or "manual",
+                        p.get("milestone_target") or "", m_desc, next_order,
+                        p.get("parent_task_id"), 1 if p.get("is_subtask") else 0,
+                        now_iso, p.get("ai_proposal") or "", prop, sel, rsn,
+                    ),
+                )
+                new_id = cur.lastrowid
+                if (p.get("ai_proposal") or "").strip():
+                    cur.execute(
+                        "INSERT INTO comments (task_id, author, text, created_at) VALUES (?, 'Propuesta IA', ?, ?)",
+                        (new_id, p["ai_proposal"].strip(), now_iso),
+                    )
+                c.commit()
+                c.close()
+                log_activity("MOTOR", f"🧠 Tarea #{new_id} analizada -> Motor propuesto: {prop} ({rec['complexity_label']})")
+                return {
+                    "success": True,
+                    "task_id": new_id,
+                    "proposed_model": prop,
+                    "selected_model": sel,
+                    "is_overridden": (sel != prop),
+                    "model_selection_reason": rsn,
+                    "complexity_level": rec["complexity_level"],
+                    "complexity_label": rec["complexity_label"],
+                    "complexity_score": rec["complexity_score"],
+                }
+
+            async def _hot_smart_create(payload: Dict[str, Any] = Body(default={})):
+                import app.services.project_scanner as _ps
+                import app.services.execution_queue as _eq
+                _ps = importlib.reload(_ps)
+                _eq = importlib.reload(_eq)
+                p = payload or {}
+                prompt = (p.get("prompt") or "").strip()
+                project_id = (p.get("project_id") or "").strip()
+                structured = _ps.smart_breakdown_task(prompt, project_id=project_id)
+                if not structured:
+                    raise HTTPException(status_code=400, detail="La descripción no puede estar vacía")
+                val_text = structured.get("validation") or structured.get("milestone_description") or ""
+                proposal_md = (structured.get("proposal") or {}).get("markdown", "")
+                raw_override = (p.get("selected_model") or "").strip()
+                chosen_sel = (
+                    raw_override
+                    if (raw_override and raw_override.lower() not in ("auto", "automatico", "automático", "recommended"))
+                    else (structured.get("selected_model") or "")
+                )
+                res = await _hot_create_task({
+                    "project_id": project_id,
+                    "title": structured["title"],
+                    "description": structured["description"],
+                    "validation": val_text,
+                    "priority": structured["priority"],
+                    "milestone_type": structured["milestone_type"],
+                    "milestone_target": structured["milestone_target"],
+                    "milestone_description": val_text,
+                    "ai_proposal": proposal_md,
+                    "proposed_model": structured.get("proposed_model") or "",
+                    "selected_model": chosen_sel,
+                    "model_selection_reason": structured.get("model_selection_reason") or "",
+                })
+                res["title"] = structured["title"]
+                res["structured"] = structured
+                if p.get("auto_launch") and res.get("task_id"):
+                    launch_res = _eq.launch_task(res["task_id"], selected_model=res.get("selected_model"))
+                    res["launched"] = bool(launch_res.get("success"))
+                    res["queue_order"] = launch_res.get("queue_order")
+                return res
+
+            async def _hot_models_tasks_overview(project_id: Optional[str] = None, recalibrate_pending: bool = False):
+                import app.services.model_selector as _ms
+                _ms = importlib.reload(_ms)
+                recalibrated = _ms.recalibrate_pending_unmodified_models() if recalibrate_pending else 0
+                overview = _ms.get_tasks_model_overview(project_id=project_id)
+                overview["recalibrated_pending"] = recalibrated
+                return overview
+
+            async def _hot_analyze_proposal(payload: Dict[str, Any] = Body(default={})):
+                import app.services.project_scanner as _ps
+                _ps = importlib.reload(_ps)
+                p = payload or {}
+                structured = _ps.smart_breakdown_task(p.get("prompt") or "", project_id=p.get("project_id"))
+                if not structured:
+                    raise HTTPException(status_code=400, detail="La descripción no puede estar vacía")
+                return structured
+
+            async def _hot_decompose(payload: Dict[str, Any] = Body(default={})):
+                import app.services.model_selector as _ms
+                _ms = importlib.reload(_ms)
+                p = payload or {}
+                subtasks = p.get("subtasks") or []
+                project_id = p.get("project_id") or ""
+                if not subtasks:
+                    raise HTTPException(status_code=400, detail="No se proporcionaron subtareas")
+                c = get_db_connection()
+                cur = c.cursor()
+                now_iso = datetime.now().isoformat()
+                current_order = cur.execute(
+                    "SELECT COALESCE(MAX(order_index), 0) as max_order FROM tasks WHERE project_id = ?",
+                    (project_id,),
+                ).fetchone()["max_order"]
+                pr = cur.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
+                proj_folder = pr["folder_path"] if pr else None
+                created_ids, created_titles, created_models = [], [], []
+                for st in subtasks:
+                    current_order += 1
+                    st_title = st.get("title") or "Subtarea"
+                    val_text = (st.get("validation") or st.get("milestone_description") or f"Verificar que '{st_title}' funciona correctamente y cumple con el objetivo descrito.").strip()
+                    rec = _ms.recommend_model_for_task(
+                        title=st_title,
+                        description=st.get("description") or "",
+                        validation=val_text,
+                        priority=st.get("priority") or "media",
+                        milestone_type=st.get("milestone_type") or "manual",
+                        project_id=project_id,
+                        project_folder=proj_folder,
+                        prefer_available=True,
+                    )
+                    prop_m = canonical_model_name(st["proposed_model"]) if (st.get("proposed_model") or "").strip() else rec["proposed_model"]
+                    sel_m = canonical_model_name(st["selected_model"]) if (st.get("selected_model") or "").strip() else prop_m
+                    rsn_m = (st.get("model_selection_reason") or "").strip() or rec["reason"]
+                    cur.execute(
+                        """
+                        INSERT INTO tasks (
+                            project_id, title, description, validation, priority, status,
+                            milestone_type, milestone_target, milestone_description,
+                            order_index, parent_task_id, is_subtask, created_at,
+                            proposed_model, selected_model, model_selection_reason
+                        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+                        """,
+                        (
+                            project_id, st_title, st.get("description") or "", val_text,
+                            st.get("priority") or "media", st.get("milestone_type") or "manual",
+                            st.get("milestone_target") or "", val_text, current_order,
+                            p.get("parent_task_id"), now_iso, prop_m, sel_m, rsn_m,
+                        ),
+                    )
+                    created_ids.append(cur.lastrowid)
+                    created_titles.append(st_title)
+                    created_models.append(sel_m)
+                if p.get("parent_task_id") and p.get("archive_parent"):
+                    cur.execute(
+                        "UPDATE tasks SET status = 'completed', completed_at = ?, current_step = ?, milestone_result = ? WHERE id = ?",
+                        (
+                            now_iso,
+                            f"Desglosada en {len(created_ids)} subtareas autónomas (IDs: {', '.join(map(str, created_ids))})",
+                            f"Tarea dividida con éxito en {len(created_ids)} subtareas para ejecución granular.",
+                            p["parent_task_id"],
+                        ),
+                    )
+                c.commit()
+                c.close()
+                return {
+                    "success": True,
+                    "created_count": len(created_ids),
+                    "created_ids": created_ids,
+                    "task_ids": created_ids,
+                    "titles": created_titles,
+                    "proposed_models": created_models,
+                    "parent_task_id": p.get("parent_task_id"),
+                }
+
+            async def _hot_update_task(task_id: int, payload: Dict[str, Any] = Body(default={})):
+                import app.services.model_selector as _ms
+                _ms = importlib.reload(_ms)
+                allowed = {
+                    "title", "description", "validation", "priority", "status",
+                    "milestone_type", "milestone_target", "milestone_description",
+                    "milestone_result", "ai_proposal", "proposed_model",
+                    "selected_model", "model_selection_reason",
+                }
+                data = {k: v for k, v in (payload or {}).items() if k in allowed and v is not None}
+                c = get_db_connection()
+                cur = c.cursor()
+                ex_row = cur.execute(
+                    "SELECT t.*, p.folder_path FROM tasks t LEFT JOIN projects p ON p.id = t.project_id WHERE t.id = ?",
+                    (task_id,),
+                ).fetchone()
+                existing = dict(ex_row) if ex_row else {}
+                if "validation" in data and "milestone_description" not in data:
+                    data["milestone_description"] = data["validation"]
+                elif "milestone_description" in data and "validation" not in data:
+                    data["validation"] = data["milestone_description"]
+                raw_sel = (data.get("selected_model") or "").strip() if "selected_model" in data else None
+                if raw_sel is not None:
+                    if raw_sel.lower() in ("", "auto", "automatico", "automático", "recommended"):
+                        data.pop("selected_model", None)
+                        raw_sel = "auto"
+                    else:
+                        data["selected_model"] = canonical_model_name(raw_sel)
+                if "proposed_model" in data and data["proposed_model"]:
+                    data["proposed_model"] = canonical_model_name(data["proposed_model"])
+                if (existing and any(k in data for k in ("title", "description", "validation", "priority", "milestone_type", "ai_proposal"))) or raw_sel == "auto":
+                    rec = _ms.recommend_model_for_task({**existing, **data}, prefer_available=True)
+                    if "proposed_model" not in data or not data["proposed_model"]:
+                        data["proposed_model"] = rec["proposed_model"]
+                    if "model_selection_reason" not in data or not data["model_selection_reason"]:
+                        data["model_selection_reason"] = rec["reason"]
+                    prev_prop = (existing.get("proposed_model") or "").strip()
+                    prev_sel = (existing.get("selected_model") or "").strip()
+                    was_overridden = bool(prev_sel and prev_prop and prev_sel != prev_prop)
+                    if raw_sel == "auto" or ("selected_model" not in data and not was_overridden):
+                        data["selected_model"] = data["proposed_model"]
+                if not data:
+                    c.close()
+                    return {"success": True, "message": "Nada que actualizar"}
+                fields = [f"{k} = ?" for k in data]
+                vals = list(data.values()) + [task_id]
+                cur.execute(f"UPDATE tasks SET {', '.join(fields)} WHERE id = ?", tuple(vals))
+                c.commit()
+                upd = cur.execute("SELECT proposed_model, selected_model, model_selection_reason, status FROM tasks WHERE id = ?", (task_id,)).fetchone()
+                c.close()
+                if upd and upd["status"] == "in_progress":
+                    try:
+                        eq_mod.sync_execution_queue_file()
+                    except Exception:
+                        pass
+                return {
+                    "success": True,
+                    "proposed_model": upd["proposed_model"] if upd else "",
+                    "selected_model": upd["selected_model"] if upd else "",
+                    "model_selection_reason": upd["model_selection_reason"] if upd else "",
+                }
+
+            async def _hot_launch_task(task_id: int, payload: Optional[Dict[str, Any]] = Body(default=None)):
+                import app.services.execution_queue as _eq
+                _eq = importlib.reload(_eq)
+                p = payload or {}
+                kwargs: Dict[str, Any] = {}
+                if p.get("title") and str(p["title"]).strip():
+                    kwargs["title"] = str(p["title"]).strip()
+                if p.get("description") is not None:
+                    kwargs["description"] = str(p["description"]).strip()
+                if p.get("validation") is not None:
+                    kwargs["validation"] = str(p["validation"]).strip()
+                elif p.get("milestone_description") is not None:
+                    kwargs["validation"] = str(p["milestone_description"]).strip()
+                if p.get("milestone_type") is not None:
+                    kwargs["milestone_type"] = p["milestone_type"]
+                if p.get("milestone_target") is not None:
+                    kwargs["milestone_target"] = str(p["milestone_target"]).strip()
+                if p.get("priority") and str(p["priority"]).strip():
+                    kwargs["priority"] = str(p["priority"]).strip()
+                if p.get("selected_model") and str(p["selected_model"]).strip():
+                    kwargs["selected_model"] = str(p["selected_model"]).strip()
+                return _eq.launch_task(task_id, **kwargs)
+
+            _upsert_route("/api/models/tasks-overview", _hot_models_tasks_overview, ["GET"])
+            _upsert_route("/api/tasks/recommend-model", _hot_recommend_model, ["POST"], before_dynamic_task=True)
+            _upsert_route("/api/tasks/analyze-proposal", _hot_analyze_proposal, ["POST"], before_dynamic_task=True)
+            _upsert_route("/api/tasks", _hot_create_task, ["POST"])
+            _upsert_route("/api/tasks/smart-create", _hot_smart_create, ["POST"], before_dynamic_task=True)
+            _upsert_route("/api/tasks/intake", _hot_smart_create, ["POST"], before_dynamic_task=True)
+            _upsert_route("/api/tasks/decompose", _hot_decompose, ["POST"], before_dynamic_task=True)
+            _upsert_route("/api/tasks/{task_id}/recommend-model", _hot_get_task_recommend, ["GET"])
+            _upsert_route("/api/tasks/{task_id}/model", _hot_update_task_model, ["PATCH", "POST"])
+            _upsert_route("/api/tasks/{task_id}", _hot_update_task, ["PUT"])
+            _upsert_route("/api/tasks/{task_id}/launch", _hot_launch_task, ["POST"])
+
+            live_app.state._motor_patch_ver = _LIVE_MOTOR_PATCH_VER
             changed = True
 
         if changed:

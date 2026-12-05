@@ -88,6 +88,88 @@
     }
   }
 
+  const DEFAULT_MOBILE_MODELS = [
+    "Claude Opus 5.5 (Medium)",
+    "Claude Sonnet 5.5 (Medium)",
+    "Gemini 4 Hydrogen (Medium)",
+    "Gemini 4 Carbon (Medium)",
+    "Gemini 4 Neon (High)",
+    "Gemini 4 Neon (Medium)",
+    "Gemini 4 Hydrogen (Low)",
+  ];
+  let cachedWatchdogModels = [];
+  let mobileCreateManualOverride = false;
+  let mobileCreatePreviewTimer = null;
+
+  function buildMobileModelOptions(selected, proposed, includeAuto = false) {
+    const models = cachedWatchdogModels.length
+      ? cachedWatchdogModels.map((m) => m.name)
+      : DEFAULT_MOBILE_MODELS;
+    const chosen = selected || proposed || "Gemini 4 Carbon (Medium)";
+    const list = models.includes(chosen) ? models : [chosen, ...models];
+    const autoHtml = includeAuto
+      ? `<option value=""${!selected ? " selected" : ""}>✨ Propuesto IA: ${escapeHtml(proposed || chosen)}</option>`
+      : "";
+    return (
+      autoHtml +
+      list
+        .map((name) => {
+          const star = proposed && name === proposed ? " ⭐" : "";
+          const sel = (!includeAuto || selected) && name === chosen ? " selected" : "";
+          return `<option value="${escapeHtml(name)}"${sel}>🤖 ${escapeHtml(name)}${star}</option>`;
+        })
+        .join("")
+    );
+  }
+
+  function resetMobileCreateModelBox() {
+    mobileCreateManualOverride = false;
+    const sel = $("m-create-model-select");
+    const rsn = $("m-create-model-reason");
+    if (sel) {
+      sel.innerHTML = `<option value="">✨ Automático (analizar tarea y proponer el mejor motor)</option>`;
+      sel.value = "";
+    }
+    if (rsn) {
+      rsn.textContent = "Al escribir la tarea se analizará su complejidad para no desaprovechar los mejores motores.";
+    }
+  }
+
+  async function refreshMobileCreateModelPreview(forceResetOverride = false) {
+    const prompt = ($("m-task-prompt")?.value || "").trim();
+    const projectId = $("m-project-select")?.value || "";
+    const sel = $("m-create-model-select");
+    const rsn = $("m-create-model-reason");
+    if (!sel) return;
+    if (!prompt) {
+      resetMobileCreateModelBox();
+      return;
+    }
+    if (forceResetOverride) mobileCreateManualOverride = false;
+    const manualChosen = mobileCreateManualOverride ? sel.value : "";
+    try {
+      const rec = await apiFetch("/api/tasks/recommend-model", {
+        method: "POST",
+        body: JSON.stringify({
+          project_id: projectId,
+          title: prompt.slice(0, 90),
+          description: prompt,
+          priority: "media",
+        }),
+      });
+      if (rec.available_models && rec.available_models.length) {
+        cachedWatchdogModels = rec.available_models;
+      }
+      const prop = rec.proposed_model || "Gemini 4 Carbon (Medium)";
+      sel.innerHTML = buildMobileModelOptions(manualChosen, prop, true);
+      if (rsn) {
+        rsn.textContent = `💡 ${rec.reason || prop}`;
+      }
+    } catch {
+      // ignore offline preview error
+    }
+  }
+
   async function loadPendingTasks(projectId) {
     const container = $("m-pending-list");
     if (!container || !projectId) return;
@@ -102,16 +184,27 @@
       container.innerHTML = pending
         .slice(0, 20)
         .map(
-          (t) => `
+          (t) => {
+            const prop = t.proposed_model || "Gemini 4 Carbon (Medium)";
+            const sel = t.selected_model || prop;
+            return `
           <div class="m-queue-card">
             <div class="m-q-head">
               <span class="m-q-badge">#${t.id} · ${escapeHtml(t.priority || "media")}</span>
+              <span class="m-q-project">${sel !== prop ? "✏️ Modificado" : "✨ Propuesto IA"}</span>
             </div>
             <div class="m-q-title">${escapeHtml(t.title)}</div>
+            <div class="m-model-picker-row">
+              <select class="m-model-select-inline" data-model-task-id="${t.id}" aria-label="Motor tarea #${t.id}">
+                ${buildMobileModelOptions(sel, prop)}
+              </select>
+            </div>
+            ${t.model_selection_reason ? `<div class="m-model-reason-hint">💡 ${escapeHtml(t.model_selection_reason)}</div>` : ""}
             <div class="m-q-actions">
               <button type="button" class="m-btn m-btn-primary" data-launch-id="${t.id}">🚀 Lanzar a Cola</button>
             </div>
-          </div>`
+          </div>`;
+          }
         )
         .join("");
     } catch {
@@ -121,20 +214,34 @@
 
   // Smart Create & Decomposition
   async function createSingleTask(projectId, prompt, autoLaunch) {
+    const chosenCreateModel = mobileCreateManualOverride
+      ? ($("m-create-model-select")?.value || "").trim()
+      : "";
     const res = await apiFetch("/api/tasks/smart-create", {
       method: "POST",
-      body: JSON.stringify({ project_id: projectId, prompt }),
+      body: JSON.stringify({
+        project_id: projectId,
+        prompt,
+        selected_model: chosenCreateModel,
+        auto_launch: Boolean(autoLaunch),
+      }),
     });
-    if (autoLaunch && res.task_id) {
-      await apiFetch(`/api/tasks/${res.task_id}/launch`, { method: "POST", body: "{}" });
+    if (autoLaunch && !res.launched && res.task_id) {
+      await apiFetch(`/api/tasks/${res.task_id}/launch`, {
+        method: "POST",
+        body: JSON.stringify({ selected_model: chosenCreateModel || res.selected_model || res.proposed_model || "" }),
+      });
     }
     $("m-task-prompt").value = "";
+    resetMobileCreateModelBox();
     $("m-decompose-preview").classList.add("hidden");
     pendingSubtasks = null;
+    const activeM = res.selected_model || res.proposed_model || "";
+    const mHint = activeM ? ` · 🤖 ${activeM}` : "";
     showToast(
       autoLaunch
-        ? `✅ Tarea #${res.task_id} creada y lanzada a la cola`
-        : `✅ Tarea #${res.task_id} creada`
+        ? `✅ Tarea #${res.task_id} creada y lanzada${mHint}`
+        : `✅ Tarea #${res.task_id} creada${mHint}`
     );
     await Promise.all([refreshLiveState(), loadPendingTasks(projectId)]);
     if (autoLaunch) switchTab("queue");
@@ -168,11 +275,20 @@
             analysis.reason || `Se proponen ${subtasks.length} subtareas ordenadas.`;
           $("m-subtask-list").innerHTML = subtasks
             .map(
-              (st, idx) => `
+              (st, idx) => {
+                const stProp = st.proposed_model || "Gemini 4 Carbon (Medium)";
+                const stSel = st.selected_model || stProp;
+                return `
               <li class="m-subtask-item">
                 <div class="m-subtask-title">${idx + 1}. ${escapeHtml(st.title)}</div>
                 <div class="m-subtask-desc">${escapeHtml(st.description || "")}</div>
-              </li>`
+                <div class="m-model-picker-row">
+                  <select class="m-model-select-inline" data-subtask-model-idx="${idx}" aria-label="Motor subtarea ${idx + 1}">
+                    ${buildMobileModelOptions(stSel, stProp, false)}
+                  </select>
+                </div>
+              </li>`;
+              }
             )
             .join("");
           $("m-decompose-preview").classList.remove("hidden");
@@ -195,12 +311,19 @@
     const btn = $("btn-confirm-decompose");
     btn.disabled = true;
     try {
+      const subtasksWithModels = pendingSubtasks.map((st, idx) => {
+        const picker = document.querySelector(`[data-subtask-model-idx="${idx}"]`);
+        return {
+          ...st,
+          selected_model: picker ? picker.value : st.selected_model || st.proposed_model || "",
+        };
+      });
       const res = await apiFetch("/api/tasks/decompose", {
         method: "POST",
         body: JSON.stringify({
           project_id: pendingProjectId,
           original_prompt: pendingPrompt,
-          subtasks: pendingSubtasks,
+          subtasks: subtasksWithModels,
         }),
       });
       const ids = res.created_ids || res.task_ids || [];
@@ -249,7 +372,10 @@
     }
     list.innerHTML = tasks
       .map(
-        (t, idx) => `
+        (t, idx) => {
+          const prop = t.proposed_model || "Gemini 4 Carbon (Medium)";
+          const sel = t.selected_model || prop;
+          return `
         <div class="m-queue-card ${t.status === "in_progress" ? "in-progress" : ""}">
           <div class="m-q-head">
             <span class="m-q-badge ${escapeHtml(t.status)}">#${t.id} · ${
@@ -260,6 +386,11 @@
         )}</span>
           </div>
           <div class="m-q-title">${escapeHtml(t.title)}</div>
+          <div class="m-model-picker-row">
+            <select class="m-model-select-inline" data-model-task-id="${t.id}" aria-label="Motor tarea #${t.id}">
+              ${buildMobileModelOptions(sel, prop)}
+            </select>
+          </div>
           <div class="m-q-actions">
             <button type="button" class="m-btn m-btn-ghost" data-move-id="${t.id}" data-dir="up" ${
           idx === 0 ? "disabled" : ""
@@ -269,7 +400,8 @@
         }>⬇</button>
             <button type="button" class="m-btn m-btn-primary" data-advance-btn="1">▶ Avanzar</button>
           </div>
-        </div>`
+        </div>`;
+        }
       )
       .join("");
   }
@@ -278,6 +410,7 @@
     const container = $("m-models-list");
     if (!container || !wd) return;
     const models = wd.models || [];
+    if (models.length) cachedWatchdogModels = models;
     if (!models.length) {
       container.innerHTML = `<div class="m-empty">${escapeHtml(wd.label || "Sin datos de cuota")}</div>`;
       return;
@@ -377,7 +510,7 @@
   function startPolling() {
     stopPolling();
     pollTimer = setInterval(() => {
-      if (document.visibilityState === "visible") {
+      if (!document.hidden && document.visibilityState === "visible") {
         refreshLiveState();
       }
     }, POLL_MS);
@@ -404,7 +537,28 @@
     $("m-project-select").addEventListener("change", (e) => {
       localStorage.setItem("jarvis_mobile_project", e.target.value);
       loadPendingTasks(e.target.value);
+      if (($("m-task-prompt")?.value || "").trim()) {
+        refreshMobileCreateModelPreview(false);
+      }
     });
+
+    const mPromptEl = $("m-task-prompt");
+    if (mPromptEl) {
+      mPromptEl.addEventListener("input", () => {
+        clearTimeout(mobileCreatePreviewTimer);
+        mobileCreatePreviewTimer = setTimeout(() => refreshMobileCreateModelPreview(false), 320);
+      });
+    }
+    const mCreateSel = $("m-create-model-select");
+    if (mCreateSel) {
+      mCreateSel.addEventListener("change", (e) => {
+        mobileCreateManualOverride = Boolean(e.target.value);
+      });
+    }
+    const btnMAnalyze = $("btn-m-analyze-model");
+    if (btnMAnalyze) {
+      btnMAnalyze.addEventListener("click", () => refreshMobileCreateModelPreview(true));
+    }
 
     $("btn-smart-create").addEventListener("click", handleSmartCreate);
     $("btn-confirm-decompose").addEventListener("click", confirmDecompose);
@@ -479,6 +633,24 @@
 
       if (e.target.closest("[data-advance-btn]")) {
         triggerRunnerAction("/api/queue/advance", "▶ Cola global iniciada");
+      }
+    });
+
+    document.addEventListener("change", async (e) => {
+      const modelSel = e.target.closest("[data-model-task-id]");
+      if (!modelSel) return;
+      const taskId = modelSel.dataset.modelTaskId;
+      const selectedModel = modelSel.value;
+      try {
+        await apiFetch(`/api/tasks/${taskId}/model`, {
+          method: "PATCH",
+          body: JSON.stringify({ selected_model: selectedModel, author: "Móvil" }),
+        });
+        showToast(`🤖 Tarea #${taskId} → ${selectedModel}`);
+        const pid = $("m-project-select").value;
+        await Promise.all([refreshLiveState(), pid ? loadPendingTasks(pid) : Promise.resolve()]);
+      } catch (err) {
+        showToast(`❌ ${err.message}`, "error");
       }
     });
 

@@ -145,17 +145,57 @@ function initEventListeners() {
   }
   const btnReevaluateModel = document.getElementById('btnReevaluateModel');
   if (btnReevaluateModel) {
-    btnReevaluateModel.addEventListener('click', reevaluateLaunchModel);
+    btnReevaluateModel.addEventListener('click', () => {
+      _launchModelManuallyChanged = false;
+      reevaluateLaunchModel();
+    });
   }
+  const launchModelSelect = document.getElementById('launchTaskModel');
+  if (launchModelSelect) {
+    launchModelSelect.addEventListener('change', (e) => {
+      _launchModelManuallyChanged = Boolean(e.target.value && e.target.value !== 'auto');
+    });
+  }
+  ['launchTaskTitle', 'launchTaskPrompt', 'launchTaskValidation', 'launchTaskPriority', 'launchTaskMilestoneType'].forEach(fid => {
+    const el = document.getElementById(fid);
+    if (el) {
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', scheduleLaunchModelAutoRefresh);
+    }
+  });
+
+  // Form Task Modal live motor analysis
+  const formModelSelectEl = document.getElementById('formTaskModel');
+  if (formModelSelectEl) {
+    formModelSelectEl.addEventListener('change', (e) => {
+      _formModelManuallyChanged = Boolean(e.target.value && e.target.value !== 'auto');
+    });
+  }
+  ['formTitle', 'formDescription', 'formValidation', 'formPriority', 'formMilestoneType'].forEach(fid => {
+    const el = document.getElementById(fid);
+    if (el) {
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', scheduleFormModelAutoRefresh);
+    }
+  });
 
   // Smart Quick Task
   const smartInput = document.getElementById('smartTaskInput');
   const btnSmart = document.getElementById('btnSmartCreateTask');
+  const btnSmartLaunch = document.getElementById('btnSmartCreateAndLaunch');
+  const quickModelSelect = document.getElementById('quickTaskModelSelect');
+  if (quickModelSelect) {
+    quickModelSelect.addEventListener('change', (e) => {
+      _quickModelManuallyChanged = Boolean(e.target.value);
+    });
+  }
   if (smartInput && btnSmart) {
-    btnSmart.addEventListener('click', createSmartTask);
+    btnSmart.addEventListener('click', () => createSmartTask(false));
+    if (btnSmartLaunch) {
+      btnSmartLaunch.addEventListener('click', () => createSmartTask(true));
+    }
+    smartInput.addEventListener('input', scheduleQuickMotorPreview);
     smartInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
-        createSmartTask();
+        createSmartTask(false);
       }
     });
   }
@@ -567,6 +607,9 @@ function selectProject(projectId) {
 
   loadTasks(projectId);
   updateActivityConsole();
+  if (document.getElementById('smartTaskInput')?.value.trim()) {
+    scheduleQuickMotorPreview();
+  }
 }
 
 async function rescanProjects() {
@@ -1359,27 +1402,139 @@ function analyzeDecompositionInClient(prompt, forceSplitPhases = false) {
   };
 }
 
-async function executeSingleSmartCreate(prompt) {
+let _quickPreviewTimer = null;
+let _quickModelManuallyChanged = false;
+let _quickLastProposedModel = '';
+
+function resetQuickMotorPreview() {
+  _quickModelManuallyChanged = false;
+  _quickLastProposedModel = '';
+  const bar = document.getElementById('quickMotorPreviewBar');
+  const sel = document.getElementById('quickTaskModelSelect');
+  if (sel) {
+    sel.innerHTML = '<option value="">✨ Automático (propuesto por IA)</option>';
+    sel.value = '';
+  }
+  if (bar) bar.style.display = 'none';
+}
+
+function _renderQuickMotorPreview(data) {
+  const bar = document.getElementById('quickMotorPreviewBar');
+  const badge = document.getElementById('quickMotorComplexityBadge');
+  const reasonEl = document.getElementById('quickMotorReasonText');
+  const sel = document.getElementById('quickTaskModelSelect');
+  if (!bar || !sel) return;
+
+  const proposed = (data.proposed_model || 'Gemini 4 Carbon (Medium)').trim();
+  _quickLastProposedModel = proposed;
+  const label = data.complexity_label || 'Complejidad evaluada';
+  const score = data.complexity_score !== undefined ? ` (${data.complexity_score}/100)` : '';
+  const prevManual = _quickModelManuallyChanged ? sel.value : '';
+
+  if (badge) {
+    badge.textContent = `🧠 ${label}${score}`;
+  }
+  if (reasonEl) {
+    reasonEl.textContent = data.reason || `Motor óptimo propuesto: ${proposed}`;
+  }
+
+  const catalog = getAvailableModelsCatalog(data.available_models);
+  const opts = [`<option value="" ${!prevManual ? 'selected' : ''}>✨ Propuesto IA: ${escapeHtml(proposed)}</option>`];
+  catalog.forEach(m => {
+    const pct = m.quota_remaining_pct !== undefined ? `${m.quota_remaining_pct}%` : '100%';
+    const statusTxt = m.is_exhausted ? 'AGOTADO' : `${pct}`;
+    const star = m.name === proposed ? ' ⭐' : '';
+    const isSel = prevManual && m.name === prevManual ? 'selected' : '';
+    opts.push(`<option value="${escapeHtml(m.name)}" ${isSel}>${escapeHtml(m.name)} (${statusTxt})${star}</option>`);
+  });
+  sel.innerHTML = opts.join('');
+  bar.style.display = 'flex';
+}
+
+function scheduleQuickMotorPreview() {
   const input = document.getElementById('smartTaskInput');
+  const text = (input ? input.value : '').trim();
+  if (!text) {
+    if (_quickPreviewTimer) clearTimeout(_quickPreviewTimer);
+    resetQuickMotorPreview();
+    return;
+  }
+  // Previsualización inmediata en cliente seguida de evaluación exacta en servidor
+  const localEst = estimateClientModelForTask({ title: text, description: text, priority: 'media' });
+  if (!_quickLastProposedModel) {
+    _renderQuickMotorPreview({
+      proposed_model: localEst.model,
+      complexity_label: 'Analizando...',
+      reason: localEst.reason
+    });
+  }
+  if (_quickPreviewTimer) clearTimeout(_quickPreviewTimer);
+  _quickPreviewTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/tasks/recommend-model', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          project_id: state.activeProjectId || '',
+          title: text.slice(0, 90),
+          description: text,
+          priority: 'media'
+        })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (document.getElementById('smartTaskInput')?.value.trim()) {
+          _renderQuickMotorPreview(d);
+        }
+      }
+    } catch (_) {}
+  }, 260);
+}
+window.scheduleQuickMotorPreview = scheduleQuickMotorPreview;
+
+async function executeSingleSmartCreate(prompt, autoLaunch = false) {
+  const input = document.getElementById('smartTaskInput');
+  const quickSel = document.getElementById('quickTaskModelSelect');
+  const chosenQuickModel = (_quickModelManuallyChanged && quickSel && quickSel.value) ? quickSel.value.trim() : '';
   try {
-    showToast('Estructurando tarea con IA...', 'info');
+    showToast(autoLaunch ? 'Analizando tarea, asignando motor y subiendo a Cola Global...' : 'Estructurando tarea y proponiendo el mejor motor con IA...', 'info');
     const res = await fetch('/api/tasks/smart-create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         project_id: state.activeProjectId,
-        prompt: prompt
+        prompt: prompt,
+        selected_model: chosenQuickModel,
+        auto_launch: Boolean(autoLaunch)
       })
     });
     const data = await res.json();
     if (data.success) {
       if (input) input.value = '';
+      resetQuickMotorPreview();
+      if (autoLaunch && !data.launched && data.task_id) {
+        await fetch(`/api/tasks/${data.task_id}/launch`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ selected_model: chosenQuickModel || data.selected_model || data.proposed_model || '' })
+        });
+        data.launched = true;
+      }
       const createdTitle = data.title ? `"${data.title}"` : 'inteligente';
-      const proposedNote = data.proposed_model ? ` · 🤖 Motor propuesto: ${data.proposed_model}` : '';
-      showToast(`¡Tarea creada: ${createdTitle}!${proposedNote} (modificable en la tarjeta o al lanzar)`, 'success');
-      switchFilterTab('pending');
+      const activeM = data.selected_model || data.proposed_model || '';
+      const proposedNote = activeM ? ` · 🤖 Motor: ${activeM}` : '';
+      showToast(
+        data.launched
+          ? `🚀 Tarea creada y lanzada a Cola Global: ${createdTitle}${proposedNote}`
+          : `¡Tarea creada: ${createdTitle}!${proposedNote} (modificable en la tarjeta o al lanzar)`,
+        'success'
+      );
+      switchFilterTab(data.launched ? 'in_progress' : 'pending');
       await loadTasks(state.activeProjectId);
       renderProjectsList(projectSearchEl.value.toLowerCase());
+      if (data.launched) {
+        await refreshGlobalQueueBadge();
+      }
     } else {
       showToast(`Error al crear tarea: ${data.detail || 'desconocido'}`, 'error');
     }
@@ -1389,7 +1544,7 @@ async function executeSingleSmartCreate(prompt) {
   }
 }
 
-async function createSmartTask() {
+async function createSmartTask(autoLaunch = false) {
   const input = document.getElementById('smartTaskInput');
   const prompt = input.value.trim();
   if (!prompt) {
@@ -1402,10 +1557,13 @@ async function createSmartTask() {
   }
 
   // Se crea directamente como una sola tarea atómica y estructurada para todos los proyectos,
-  // sin proponer desglose automático de subtareas al crear nuevas tareas.
-  // La división en subtareas de tareas complejas se realiza bajo demanda mediante 'Desglosar'.
+  // pasando por el analizador de complejidad para proponer el mejor motor IA sin malgastar los superiores.
   try {
-    await executeSingleSmartCreate(prompt);
+    if (autoLaunch) {
+      await executeSingleSmartCreate(prompt, true);
+    } else {
+      await executeSingleSmartCreate(prompt);
+    }
   } catch (err) {
     console.error('Error al crear tarea:', err);
     showToast('Error al crear la tarea', 'error');
@@ -1872,6 +2030,7 @@ function startVoiceDictation() {
   recognition.onresult = (event) => {
     const transcript = event.results[0][0].transcript;
     document.getElementById('smartTaskInput').value = transcript;
+    scheduleQuickMotorPreview();
     showToast(`Detectado: "${transcript}"`, 'success');
     btnMic.classList.remove('recording');
   };
@@ -1936,6 +2095,31 @@ async function addComment(taskId) {
 // --------------------------------------------------------------------------
 let _lastFormProposedModel = '';
 let _lastFormModelReason = '';
+let _formModelManuallyChanged = false;
+let _formAutoRefreshTimer = null;
+let _formInitialContentSig = '';
+
+function _getFormContentSig() {
+  return [
+    (document.getElementById('formTitle')?.value || '').trim(),
+    (document.getElementById('formDescription')?.value || '').trim(),
+    (document.getElementById('formValidation')?.value || '').trim(),
+    document.getElementById('formPriority')?.value || 'media',
+    document.getElementById('formMilestoneType')?.value || 'manual'
+  ].join('|');
+}
+
+function scheduleFormModelAutoRefresh() {
+  if (_formModelManuallyChanged) return;
+  if (_formAutoRefreshTimer) clearTimeout(_formAutoRefreshTimer);
+  _formAutoRefreshTimer = setTimeout(() => {
+    const title = (document.getElementById('formTitle')?.value || '').trim();
+    const description = (document.getElementById('formDescription')?.value || '').trim();
+    if (title || description) {
+      reevaluateFormTaskModel(true);
+    }
+  }, 380);
+}
 
 function _renderFormModelOptions(availableModels, selectedModel, proposedModel, reason, includeAuto = true) {
   const selectEl = document.getElementById('formTaskModel');
@@ -1949,12 +2133,12 @@ function _renderFormModelOptions(availableModels, selectedModel, proposedModel, 
   const chosen = (selectedModel || proposedModel || '').trim();
   selectEl.innerHTML = '';
 
-  if (includeAuto) {
-    const autoOpt = document.createElement('option');
-    autoOpt.value = '';
-    autoOpt.textContent = '✨ Automático (analizar tarea al guardar y proponer el mejor motor)';
-    selectEl.appendChild(autoOpt);
-  }
+  const autoOpt = document.createElement('option');
+  autoOpt.value = includeAuto ? '' : 'auto';
+  autoOpt.textContent = proposedModel
+    ? `✨ Automático (propuesto IA: ${proposedModel})`
+    : '✨ Automático (analizar tarea al guardar y proponer el mejor motor)';
+  selectEl.appendChild(autoOpt);
 
   const names = new Set(models.map(m => m.name));
   if (chosen && !names.has(chosen)) {
@@ -1974,10 +2158,12 @@ function _renderFormModelOptions(availableModels, selectedModel, proposedModel, 
     selectEl.appendChild(opt);
   });
 
-  selectEl.value = chosen || '';
+  selectEl.value = chosen || (includeAuto ? '' : 'auto');
   if (reasonEl) {
+    const isOver = Boolean(chosen && proposedModel && chosen !== proposedModel);
+    const overNote = isOver ? ` [✏️ Elegido manual · IA propuso: ${proposedModel}]` : '';
     reasonEl.textContent = reason
-      ? `💡 ${reason}`
+      ? `💡 ${reason}${overNote}`
       : 'Escribe el título o descripción y pulsa «🔄 Analizar Motor» (o déjalo en Automático para que JARVIS lo proponga al crear).';
   }
 }
@@ -1993,6 +2179,9 @@ async function reevaluateFormTaskModel(silent = false) {
   if (!title && !description) {
     if (!silent) showToast('Escribe primero el título o la descripción para analizar qué motor conviene', 'info');
     return;
+  }
+  if (!silent) {
+    _formModelManuallyChanged = false;
   }
 
   try {
@@ -2012,6 +2201,7 @@ async function reevaluateFormTaskModel(silent = false) {
     if (res.ok) {
       const data = await res.json();
       _renderFormModelOptions(data.available_models, data.proposed_model, data.proposed_model, data.reason, false);
+      _formInitialContentSig = _getFormContentSig();
       if (!silent) {
         showToast(`🤖 Motor propuesto tras analizar la tarea: ${data.proposed_model}`, 'success');
       }
@@ -2042,11 +2232,13 @@ function openTaskModal(task = null) {
   const proposalSkillsEl = document.getElementById('proposalSkillsChips');
   if (proposalSkillsEl) proposalSkillsEl.innerHTML = '';
 
+  _formInitialContentSig = _getFormContentSig();
   if (task) {
     const est = estimateClientModelForTask(task);
     const prop = (task.proposed_model || '').trim() || est.model;
     const sel = (task.selected_model || '').trim() || prop;
     const rsn = (task.model_selection_reason || '').trim() || est.reason;
+    _formModelManuallyChanged = Boolean(sel && prop && sel !== prop);
     _renderFormModelOptions(null, sel, prop, rsn, false);
     fetch(`/api/tasks/${task.id}/recommend-model`)
       .then(r => (r.ok ? r.json() : null))
@@ -2057,6 +2249,7 @@ function openTaskModal(task = null) {
       })
       .catch(() => {});
   } else {
+    _formModelManuallyChanged = false;
     _renderFormModelOptions(null, '', '', '', true);
   }
 
@@ -2110,14 +2303,19 @@ async function saveTask() {
   };
   const formModelSelect = document.getElementById('formTaskModel');
   const chosenFormModel = formModelSelect ? formModelSelect.value.trim() : '';
-  if (chosenFormModel) {
+  const contentChangedSinceOpen = (_getFormContentSig() !== _formInitialContentSig);
+  if (chosenFormModel === 'auto') {
+    payload.selected_model = 'auto';
+  } else if (chosenFormModel && (_formModelManuallyChanged || !contentChangedSinceOpen)) {
     payload.selected_model = chosenFormModel;
   }
-  if (_lastFormProposedModel) {
-    payload.proposed_model = _lastFormProposedModel;
-  }
-  if (_lastFormModelReason) {
-    payload.model_selection_reason = _lastFormModelReason;
+  if (!contentChangedSinceOpen && chosenFormModel !== 'auto') {
+    if (_lastFormProposedModel) {
+      payload.proposed_model = _lastFormProposedModel;
+    }
+    if (_lastFormModelReason) {
+      payload.model_selection_reason = _lastFormModelReason;
+    }
   }
 
   try {
@@ -2283,10 +2481,24 @@ async function openLaunchModal(taskId) {
   const mTypeEl = document.getElementById('launchTaskMilestoneType');
   if (mTypeEl) mTypeEl.value = task.milestone_type || 'manual';
 
+  const propInit = (task.proposed_model || '').trim();
+  const selInit = (task.selected_model || '').trim();
+  _launchModelManuallyChanged = Boolean(selInit && propInit && selInit !== propInit);
   await _populateLaunchModelSelector(task.id, task);
 
   const modal = document.getElementById('launchModal');
   if (modal) modal.classList.add('open');
+}
+
+let _launchModelManuallyChanged = false;
+let _launchAutoRefreshTimer = null;
+
+function scheduleLaunchModelAutoRefresh() {
+  if (_launchModelManuallyChanged) return;
+  if (_launchAutoRefreshTimer) clearTimeout(_launchAutoRefreshTimer);
+  _launchAutoRefreshTimer = setTimeout(() => {
+    reevaluateLaunchModel(true);
+  }, 380);
 }
 
 function _renderLaunchModelOptions(availableModels, selectedModel, proposedModel, reason) {
@@ -2297,6 +2509,13 @@ function _renderLaunchModelOptions(availableModels, selectedModel, proposedModel
   const models = getAvailableModelsCatalog(availableModels);
   const chosen = (selectedModel || proposedModel || '').trim();
   selectEl.innerHTML = '';
+
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.textContent = proposedModel
+    ? `✨ Automático (propuesto IA: ${proposedModel})`
+    : '✨ Automático (según análisis IA)';
+  selectEl.appendChild(autoOpt);
 
   const names = new Set(models.map(m => m.name));
   if (chosen && !names.has(chosen)) {
@@ -2320,7 +2539,7 @@ function _renderLaunchModelOptions(availableModels, selectedModel, proposedModel
   }
   if (reasonEl) {
     const overrideNote = (chosen && proposedModel && chosen !== proposedModel)
-      ? ` [Modificado manualmente · Propuesto por IA: ${proposedModel}]`
+      ? ` [✏️ Modificado manualmente · Propuesto por IA: ${proposedModel}]`
       : '';
     reasonEl.textContent = reason
       ? `💡 ${reason}${overrideNote}`
@@ -2355,7 +2574,7 @@ async function _populateLaunchModelSelector(taskId, task) {
   );
 }
 
-async function reevaluateLaunchModel() {
+async function reevaluateLaunchModel(silent = false) {
   const title = document.getElementById('launchTaskTitle').value.trim();
   const description = document.getElementById('launchTaskPrompt').value.trim();
   const validation = document.getElementById('launchTaskValidation').value.trim();
@@ -2378,10 +2597,12 @@ async function reevaluateLaunchModel() {
     if (res.ok) {
       const data = await res.json();
       _renderLaunchModelOptions(data.available_models, data.proposed_model, data.proposed_model, data.reason);
-      showToast(`🤖 Motor re-evaluado: ${data.proposed_model}`, 'info');
+      if (!silent) {
+        showToast(`🤖 Motor re-evaluado: ${data.proposed_model}`, 'info');
+      }
     }
   } catch (e) {
-    showToast('Error al re-evaluar motor IA', 'error');
+    if (!silent) showToast('Error al re-evaluar motor IA', 'error');
   }
 }
 
@@ -2653,7 +2874,11 @@ function renderGlobalQueueLiveDetail(queueData, telemetryData) {
     // Limpiar timestamp del log si viene con formato [12:00:00] [RUNNER]
     stepText = stepText.replace(/^\[\d{2}:\d{2}:\d{2}\]\s*(\[RUNNER\])?\s*/i, '');
 
-    const modelName = runner.current_model || 'Gemini 3.8 Flash (Medium)';
+    const modelName = runner.current_model || activeTask.selected_model || activeTask.proposed_model || 'Gemini 4 Carbon (Medium)';
+    const activeProposed = (activeTask.proposed_model || '').trim();
+    const activeOriginTag = (activeProposed && modelName !== activeProposed)
+      ? `<span class="model-origin-pill manual" title="Propuesto IA: ${escapeHtml(activeProposed)}">✏️ Manual</span>`
+      : `<span class="model-origin-pill proposed">✨ IA</span>`;
 
     let elapsedStr = '';
     if (runner.started_at) {
@@ -2705,7 +2930,7 @@ function renderGlobalQueueLiveDetail(queueData, telemetryData) {
           <div class="active-task-bar-fill" style="width: ${pct}%;"></div>
         </div>
         <div class="queue-live-meta-row">
-          <span>🤖 ${escapeHtml(modelName)}</span>
+          <span style="display:inline-flex; align-items:center; gap:0.3rem; flex-wrap:wrap;">🤖 ${escapeHtml(modelName)} ${activeOriginTag}</span>
           ${elapsedStr ? `<span>⏱️ ${elapsedStr}</span>` : '<span>⚡ En marcha</span>'}
           <span style="color:#34d399; font-weight:600;">● Ejecutando</span>
         </div>
@@ -2733,7 +2958,13 @@ function renderGlobalQueueLiveDetail(queueData, telemetryData) {
         </div>
         ${nextTask ? `
           <div class="queue-next-preview" style="text-align:left; border-left-color:#38bdf8;" title="${escapeHtml(nextTask.title)}">
-            <span>▶️ <b>Próxima a ejecutar:</b> #${nextTask.id} ${escapeHtml(nextTask.title)} <small style="opacity:0.85;">[${projIcon} ${escapeHtml(projName)}]${(nextTask.selected_model || nextTask.proposed_model) ? ` · <span style="color:#c4b5fd;">🤖 ${escapeHtml(nextTask.selected_model || nextTask.proposed_model)}</span>` : ''}</small>${moreText}</span>
+            <span>▶️ <b>Próxima a ejecutar:</b> #${nextTask.id} ${escapeHtml(nextTask.title)} <small style="opacity:0.85;">[${projIcon} ${escapeHtml(projName)}]</small>${moreText}</span>
+            <div style="margin-top:0.35rem; display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+              <span style="font-size:0.68rem; color:#c4b5fd; font-weight:600;">🤖 Motor:</span>
+              <select class="gq-model-select" style="font-size:0.7rem; padding:0.18rem 0.4rem; max-width:210px;" aria-label="Cambiar motor próxima tarea #${nextTask.id}" onchange="changeTaskModelInline(${nextTask.id}, this.value)" title="${escapeHtml(nextTask.model_selection_reason || 'Cambiar motor IA asignado')}">
+                ${buildInlineModelOptionsHtml(nextTask.selected_model || nextTask.proposed_model || '', nextTask.proposed_model || '', false)}
+              </select>
+            </div>
           </div>
         ` : ''}
         <div style="font-size:0.68rem; color:#94a3b8; margin-top:0.35rem;">
@@ -2832,6 +3063,10 @@ async function loadGlobalQueueModal() {
       const tProposed = (t.proposed_model || '').trim() || tEst.model;
       const tSelected = (t.selected_model || '').trim() || tProposed;
       const tReason = (t.model_selection_reason || '').trim() || tEst.reason;
+      const tIsOverridden = Boolean(tSelected && tProposed && tSelected !== tProposed);
+      const tOriginPill = tIsOverridden
+        ? `<span class="model-origin-pill manual" title="Propuesto por IA: ${escapeHtml(tProposed)}">✏️ Manual</span>`
+        : `<span class="model-origin-pill proposed" title="Motor óptimo propuesto tras analizar complejidad">✨ Propuesto IA</span>`;
 
       const row = document.createElement('div');
       row.className = 'global-queue-item';
@@ -2842,11 +3077,14 @@ async function loadGlobalQueueModal() {
             <div class="gq-item-meta" style="flex-wrap:wrap; gap:0.35rem;">
               <span class="gq-project-pill">${t.project_icon || '📁'} ${t.project_name}</span>
               <span class="priority-tag priority-${t.priority}">${t.priority}</span>
+              ${tOriginPill}
               <select class="gq-model-select" aria-label="Motor IA tarea #${t.id}" onchange="changeTaskModelInline(${t.id}, this.value)" title="${escapeHtml(tReason)}">
                 ${buildInlineModelOptionsHtml(tSelected, tProposed, false)}
               </select>
+              <button type="button" class="btn btn-xs btn-outline" onclick="changeTaskModelInline(${t.id}, 'auto', true)" title="Re-evaluar automáticamente el mejor motor para esta tarea">🔄 IA</button>
             </div>
             <div class="gq-item-title">${t.title}</div>
+            <div style="font-size:0.71rem; color:var(--text-muted); margin-bottom:0.2rem;">💡 ${escapeHtml(tReason)}</div>
             <div class="gq-item-progress-row">
               <div class="gq-mini-bar-bg">
                 <div class="gq-mini-bar-fill" style="width: ${pct}%;"></div>
@@ -4479,6 +4717,9 @@ function renderCompletedHistoryList() {
       t.project_name || '',
       t.description || '',
       t.validation || '',
+      t.proposed_model || '',
+      t.selected_model || '',
+      t.model_selection_reason || '',
       t.final_summary || '',
       t.milestone_result || ''
     ].join(' ').toLowerCase();
@@ -4499,6 +4740,12 @@ function renderCompletedHistoryList() {
     const comments = Array.isArray(t.comments) ? t.comments : [];
     const safeRenderMd = (txt) => (typeof renderMarkdownLite === 'function' ? renderMarkdownLite(txt) : escapeHtml(txt).replace(/\n/g, '<br/>'));
 
+    const hEst = estimateClientModelForTask(t);
+    const hProposed = (t.proposed_model || '').trim() || hEst.model;
+    const hSelected = (t.selected_model || '').trim() || hProposed;
+    const hReason = (t.model_selection_reason || '').trim() || hEst.reason;
+    const hOverridden = Boolean(hSelected && hProposed && hSelected !== hProposed);
+
     let detailHtml = '';
     if (isExpanded) {
       const proposalHtml = t.description
@@ -4507,6 +4754,12 @@ function renderCompletedHistoryList() {
       const validationHtml = (t.validation || t.milestone_description)
         ? `<div class="history-subbox"><strong>✅ Criterio de validación:</strong> ${escapeHtml(t.validation || t.milestone_description)}</div>`
         : '';
+      const motorHistoryBox = `
+        <div class="history-subbox" style="border-left-color:#a78bfa; background:rgba(139,92,246,0.09);">
+          <strong>🤖 Motor IA:</strong> ${escapeHtml(hSelected)}
+          ${hOverridden ? ` <em>(✏️ elegido manualmente · IA propuso: ${escapeHtml(hProposed)})</em>` : ' <em>(✨ propuesto por IA)</em>'}
+          ${hReason ? `<br><span style="color:var(--text-muted); font-size:0.73rem;">💡 ${escapeHtml(hReason)}</span>` : ''}
+        </div>`;
       const implText = t.final_summary || t.milestone_result || (comments.length ? comments[comments.length - 1].content : '');
       const implHtml = implText
         ? `<div class="md-content">${safeRenderMd(implText)}</div>`
@@ -4521,6 +4774,7 @@ function renderCompletedHistoryList() {
             <div class="history-section-title">📝 Qué se proponía</div>
             ${proposalHtml}
             ${validationHtml}
+            ${motorHistoryBox}
           </div>
           <div class="history-detail-section history-detail-impl">
             <div class="history-section-title">🚀 Cómo acabó y qué se implementó</div>
@@ -4538,6 +4792,7 @@ function renderCompletedHistoryList() {
             <div class="history-card-badges">
               <span class="history-proj-badge">${escapeHtml(t.project_icon || '📁')} ${escapeHtml(t.project_name || t.project_id)}</span>
               <span class="history-id-badge">#${t.id}</span>
+              <span class="history-motor-badge" title="${escapeHtml(hReason)}">🤖 ${escapeHtml(hSelected)}</span>
               <span class="history-date-badge">✅ ${escapeHtml(dateStr)}</span>
             </div>
             <div class="history-card-title">${escapeHtml(t.title || 'Sin título')}</div>

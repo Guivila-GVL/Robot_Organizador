@@ -211,12 +211,27 @@
             <input type="text" id="smartTaskInput" placeholder="Añade una tarea rápida en lenguaje natural... (Ej: 'Crear exportador de resúmenes en PDF y comprobar que se guarde en /docs')">
             <button class="btn btn-icon-only btn-mic" id="btnVoiceInput" title="Dictar tarea por voz">🎙️</button>
           </div>
-          <button class="btn btn-primary" id="btnSmartCreateTask">
+          <button class="btn btn-primary" id="btnSmartCreateTask" title="Analizar la tarea con IA, proponer el mejor motor y crearla en Pendientes">
             <span class="btn-icon">⚡</span> Crear con IA
+          </button>
+          <button class="btn btn-launch" id="btnSmartCreateAndLaunch" title="Analizar la tarea, asignar el motor propuesto/seleccionado y subirla directo a la Cola Global">
+            <span class="btn-icon">🚀</span> Crear y Lanzar
           </button>
           <button class="btn btn-secondary" id="btnNewTask" title="Abrir formulario detallado">
             <span>➕ Formulario</span>
           </button>
+        </div>
+        <div class="quick-motor-preview-bar" id="quickMotorPreviewBar" style="display:none;">
+          <div class="quick-motor-info">
+            <span class="quick-motor-badge" id="quickMotorComplexityBadge">🧠 Analizando tarea...</span>
+            <span class="quick-motor-reason" id="quickMotorReasonText">Evaluando complejidad para proponer el motor óptimo sin desaprovechar los mejores...</span>
+          </div>
+          <div class="quick-motor-controls">
+            <label for="quickTaskModelSelect" class="quick-motor-select-label">🤖 Motor:</label>
+            <select id="quickTaskModelSelect" class="task-inline-model-select" title="Motor propuesto por IA para esta tarea (puedes cambiarlo aquí o después en la tarjeta)">
+              <option value="">✨ Automático (propuesto por IA)</option>
+            </select>
+          </div>
         </div>
       </section>
 
@@ -403,11 +418,22 @@
             <label for="formMilestoneTarget">Objetivo Técnico Específico (URL / Archivo / Comando)</label>
             <input type="text" id="formMilestoneTarget" placeholder="Ej: http://127.0.0.1:8001 o app/output.mp4">
           </div>
+          <div class="form-group" id="formModelGroup" style="margin-top:0.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+              <label for="formTaskModel" style="margin:0; font-weight:600; color:var(--text-white);">🤖 Motor IA Propuesto / Seleccionado</label>
+              <button type="button" class="btn btn-secondary btn-small" id="btnFormRecommendModel" onclick="reevaluateFormTaskModel()" title="Analizar la tarea y proponer el mejor motor sin desaprovechar los más potentes">🔄 Analizar Motor</button>
+            </div>
+            <select id="formTaskModel">
+              <option value="">✨ Automático (analizar tarea y proponer el mejor motor)</option>
+            </select>
+            <p class="field-help" id="formModelReason" style="margin-top:0.3rem;">JARVIS analizará en qué consiste la tarea y propondrá el motor óptimo para no malgastar los más potentes.</p>
+          </div>
           <!-- Campo oculto para compatibilidad con código existente -->
           <input type="hidden" id="formMilestoneDesc">
         </form>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnModalDecompose" style="display:none; margin-right:auto;" title="Dividir esta tarea en subtareas con motor IA específico para cada una">🧩 Desglosar en Subtareas</button>
         <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancelar</button>
         <button class="btn btn-primary" id="btnSaveTask">Guardar Tarea</button>
       </div>

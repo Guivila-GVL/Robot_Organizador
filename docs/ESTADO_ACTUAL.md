@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 04/12/2026 19:14 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 05/12/2026 13:37 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -23,8 +23,8 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **51 de 53 tareas completadas (96%)**, integrando en disco 19 módulos/archivos de código, 60 endpoints API, 9 etapas documentadas en el flujo de proceso, 28 suites de test (114 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#326 «Ser mucho más detallada»** (Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** **Seguimiento de la tarea** [Tarea #329 · En curso] (Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...). Además hay otras 1 líneas priorizadas en la hoja de mejora.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **52 de 53 tareas completadas (98%)**, integrando en disco 19 módulos/archivos de código, 64 endpoints API, 9 etapas documentadas en el flujo de proceso, 29 suites de test (120 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#327 «Proponer el mejor motor para»** (Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Seguimiento de la tarea** [Tarea #329 · En curso] (Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -47,7 +47,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `app/services/execution_queue.py` — Define: get_queue_file_path, is_synthetic_test_task, sync_execution_queue_file, launch_task
 - `app/services/final_summary.py`
 - `app/services/milestone_checker.py`
-- `app/services/model_selector.py` — Servicio de selección inteligente de motor IA según la complejidad de la tarea
+- `app/services/model_selector.py` — Servicio de análisis y selección inteligente de motor IA para cada tarea
 - `app/services/project_scanner.py`
 - `app/services/project_status.py`
 - `app/services/queue_runner.py`
@@ -57,7 +57,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - ... y 1 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
-- **API FastAPI (60 endpoints):** `GET /`, `GET /mobile`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc`, `POST /api/projects/{project_id}/status-note` (+48 rutas adicionales)
+- **API FastAPI (64 endpoints):** `GET /`, `GET /mobile`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc`, `POST /api/projects/{project_id}/status-note` (+52 rutas adicionales)
 - **Flujos de automatización n8n (1):** `n8n/flujo_robot_telegram.json`
 - **Scripts de arranque y operación:** `Iniciar_RobotOrganizador.bat`, `Iniciar_RobotOrganizador.vbs`
 
@@ -82,10 +82,10 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `tests/test_mobile_pwa.py` (4 pruebas)
 - `tests/test_mobile_strategy_doc.py` (3 pruebas)
 - `tests/test_mobile_version.py` (3 pruebas)
-- `tests/test_model_selection.py` (5 pruebas)
+- `tests/test_model_selection.py` (7 pruebas)
 - `tests/test_motor_switch_validation.py` (3 pruebas)
 - `tests/test_notebooklm_architecture_protocol.py` (6 pruebas)
-- ... (+16 archivos de test adicionales)
+- ... (+17 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -94,9 +94,9 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
    - *Qué hace:* Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
    - *Archivos clave:* `app/services/project_scanner.py, app/database.py`
    - *Skills aplicadas:* `03_Gestion_Proyecto`
-2. **Cola Global, Watchdog Multi-Motor, Selección Inteligente de Modelo y control de avance (20/50/80/100%)**
-   - *Qué hace:* Orquesta la ejecución de tareas en cola con deduplicación de hilos/tareas concurrentes, verificación pre-flight y exclusión de tareas sintéticas de test; evalúa la complejidad de cada tarea (`app/services/model_selector.py`) para proponer automáticamente el motor IA óptimo sin malgastar potencia en tareas ligeras (`proposed_model`, `selected_model`, `model_selection_reason`), permite modificar el motor propuesto antes de lanzar desde el modal de lanzamiento (`#launchTaskModel` + `POST /api/tasks/recommend-model` / `GET /api/tasks/{id}/recommend-model`), y ejecuta con preferencia por el motor elegido haciendo fallback automático ante agotamiento 429 en `queue_runner.py`.
-   - *Archivos clave:* `app/services/model_selector.py, app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/templates/index.html, app/static/js/app.js`
+2. **Cola Global, Watchdog Multi-Motor, Selección Inteligente de Motor por Tarea y control de avance (20/50/80/100%)**
+   - *Qué hace:* Al crear, ingerir, escanear, desglosar o lanzar cualquier tarea en cualquiera de los 9 proyectos activos (`POST /api/tasks`, `/api/tasks/smart-create`, `/api/tasks/intake`, `/api/tasks/analyze-proposal`, `/api/tasks/decompose`, `/api/projects/rescan`), `app/services/model_selector.py` analiza automáticamente en qué consiste la tarea (capas de código reales vs entregables rutinarios del ecosistema, ficheros detectados, dominio técnico del proyecto, extensión, prioridad y criterio de validación) y propone uno de los 7 motores oficiales (`Claude Opus 5.5`, `Claude Sonnet 5.5`, `Gemini 4 Hydrogen Medium`, `Gemini 4 Carbon Medium`, `Gemini 4 Neon High`, `Gemini 4 Neon Medium`, `Gemini 4 Hydrogen Low`) para no desaprovechar los motores más potentes en tareas ligeras, documentales u operativas (`proposed_model`, `selected_model`, `model_selection_reason`), incluyendo backfill retroactivo, recalibración de pendientes (`recalibrate_pending_unmodified_models`) y panel/endpoint de seguimiento global (`GET /api/models/tasks-overview`). El motor propuesto y su justificación se previsualizan en vivo al escribir en la barra rápida (`#quickMotorPreviewBar` + `#quickTaskModelSelect` + `#btnSmartCreateAndLaunch`), pueden seguirse en tarjetas, Cola lateral, Cola Global, Histórico, Resumen Final y Telegram, y pueden modificarse en un clic en cualquier momento (`.task-inline-model-select` → `PATCH /api/tasks/{id}/model`), en modales (`#formTaskModel`, `#launchTaskModel`) y en la PWA móvil (`/mobile`), activándose en caliente sobre `:8002` sin reiniciar FastAPI (`watchdog_service.py`) y ejecutándose con preferencia por el motor elegido y fallback automático ante 429 en `queue_runner.py`.
+   - *Archivos clave:* `app/services/model_selector.py, app/services/ai_proposal.py, app/services/project_scanner.py, app/services/execution_queue.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/services/final_summary.py, app/services/telegram_service.py, app/database.py, app/main.py, app/templates/index.html, app/templates/mobile.html, app/static/js/app.js, app/static/css/style.css, app/static/js/mobile.js, app/static/css/mobile.css`
    - *Skills aplicadas:* `03_Gestion_Proyecto`
 3. **Sincronización automática con OneNote**
    - *Qué hace:* Actualiza '01. Resumen del Proyecto' y '02. Listado de Actividades' vía Microsoft Graph API.
@@ -129,6 +129,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#327 Proponer el mejor motor para** (2026-12-05): Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** (2026-12-04): Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** (2026-12-04): Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
 - **#310 Con el último motor** (2026-12-04): en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
@@ -136,37 +137,35 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** (2026-12-04): Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable...
 - **#284 Blindaje de deduplicación y aislamiento de tareas temporales de test en Cola Global** (2026-12-01): Se diagnosticó que la tarea temporal de test (#284 'Tarea Temporal Test Deduplicacion') fue insertada con status='in_progress' directamente en la BD activa durante una ejecución de pytest y capturada por queue_runner antes de su...
 - **#273 Corregir actualización de modelo y porcentaje en Watchdog** (2026-12-01): Se ha compactado la barra lateral izquierda en index.html, app.js y style.css. Cada proyecto ahora se muestra en una fila compacta con su icono, nombre y un badge con el número de tareas pendientes o en progreso (total_tasks -...
-- **#272 ESTRATEGIA_VERSION_MOVIL** (2026-12-01): Se han ejecutado las Fases 1, 2 y 3 de docs/ESTRATEGIA_VERSION_MOVIL.md: (1) configurado --host 0.0.0.0 en arranque_unificado_pc.py, lanzador_escritorio.py y run_uvicorn_hidden.py para acceso LAN/Tailscale; (2) añadida la ruta GET...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 96% (51/53 tareas completadas)
-- **En curso / lanzadas:** 2
+- **Progreso global:** 98% (52/53 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#327 Proponer el mejor motor para** — Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** — Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** — Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
 - **#310 Con el último motor** — en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
 - **#308 Habría que implementar algo para hacer esa selección y que luego** — Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
-- **#307 Mejorar «Analizar con IA» (propuesta + pasos + skills + protocolo) y Resumen Final rico en tarea y Telegram** — Se ha completado e integrado el flujo de «Analizar con IA» (app/services/ai_proposal.py, project_scanner.py, /api/tasks/analyze-proposal, /api/tasks/smart-create, /api/tasks/smart-breakdown, botón #btnAnalyzeWithAI y textarea editable...
 
 **Últimos cambios en Git:**
+- `ccabd66` feat(projects): dar de alta Proyecto Automatizacion (id=automatizacion, n8n :5678) (2026-12-05)
+- `d8e0db3` feat(runner): eliminar spam cada 15s y mostrar solo inicio, duracion al finalizar y siguiente tarea con motor (2026-12-04)
+- `c1bff1f` feat(hito): Ser mucho más detallada [protocolo-completado] (2026-12-04)
 - `8ceff54` feat(ui): sustituir boton Copiar Orden por panel navegable de Historico de Tareas Completadas (2026-12-04)
 - `de87e08` chore(ui): ajustar nombre corto a 'Proyecto Skills' (2026-12-04)
 - `eb3dc66` chore(ui): renombrar proyectos a nombres cortos ('Proyecto Gestión' y 'Skills') para barra lateral (2026-12-04)
-- `dd5fe06` feat(hito): Entre las partes que tenemos de cada proyecto, con todas las cosas [protocolo-completado] (2026-12-04)
-- `d8f9929` fix(queue_runner): preservar estado singleton ante importlib.reload y autodetener hilos duplicados sin spam (2026-12-04)
-- `dcc3867` feat(hito): Con el último motor [protocolo-completado] (2026-12-04)
 
 ## 3. Siguientes Propuestas de Mejora
 
 1. [Tarea #329 · En curso] **Seguimiento de la tarea** — Seguimiento de la tarea. En la parte de la derecha, donde tenemos el proyecto de gestión de proyectos, JARVIS, tenemos el seguimiento de lo que está haciendo y hay una cosa que pone...
-2. [Tarea #327 · En curso] **Proponer el mejor motor para** — Selección del mejor motor para cada tarea.  El objetivo de esta tarea es implementar la selección y que pueda seguirse y seleccionarse. Principalmente, que al lanzar una nueva tarea en...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7C10a77eed-6f67-420a-9f9b-85693331854d%2F02.%20Listado%20de%20Actividades%7Cb632cc7c-137d-4a93-83b9-4643ccc7c3df%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F%7Cd2f45c0d-b2f4-4f4f-8380-56425b10e979%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

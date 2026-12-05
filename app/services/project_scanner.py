@@ -750,6 +750,11 @@ def scan_and_seed_projects(force_reset: bool = False):
                     )
 
     conn.commit()
+    try:
+        from app.services.model_selector import backfill_missing_task_models
+        backfill_missing_task_models(conn)
+    except Exception:
+        pass
     conn.close()
     return {"success": True, "message": "Proyectos, protocolos y tareas actualizados con éxito"}
 

@@ -154,6 +154,11 @@ def init_db():
         cursor.execute("INSERT INTO settings (key, value) VALUES ('notify_via_n8n', 'false')")
 
     conn.commit()
+    try:
+        from app.services.model_selector import backfill_missing_task_models
+        backfill_missing_task_models(conn)
+    except Exception:
+        pass
     conn.close()
 
 if __name__ == "__main__":

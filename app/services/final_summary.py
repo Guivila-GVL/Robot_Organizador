@@ -209,6 +209,19 @@ def build_final_summary_markdown(task: Dict[str, Any], comments: List[Dict[str, 
 
     md += ["### 📝 Petición original", (task.get("description") or task.get("title") or "").strip()[:1500], ""]
 
+    prop_model = (task.get("proposed_model") or "").strip()
+    sel_model = (task.get("selected_model") or prop_model).strip()
+    model_reason = (task.get("model_selection_reason") or "").strip()
+    if prop_model or sel_model:
+        md.append("### 🤖 Motor IA (Propuesta y Selección)")
+        if prop_model and sel_model and prop_model != sel_model:
+            md.append(f"- **Motor seleccionado para ejecución:** `{sel_model}` _(✏️ modificado manualmente; motor propuesto por IA: `{prop_model}`)_")
+        else:
+            md.append(f"- **Motor propuesto y ejecutado:** `{sel_model or prop_model}` _(✨ propuesto automáticamente tras analizar la tarea)_")
+        if model_reason:
+            md.append(f"- **Análisis de complejidad y ahorro:** {model_reason}")
+        md.append("")
+
     proposal = (task.get("ai_proposal") or "").strip()
     if proposal:
         try:

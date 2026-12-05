@@ -145,10 +145,12 @@ def format_queue_for_telegram(queue_data: Dict[str, Any]) -> str:
         icon = "▶️" if idx == 1 else "⏳"
         p_badge = ""
         p_val = (t.get("priority") or "").lower()
-        if p_val == "alta":
+        if p_val in ("alta", "urgente"):
             p_badge = " 🔥"
+        motor_name = (t.get("selected_model") or t.get("proposed_model") or "").strip()
+        motor_badge = f" · 🤖 <code>{html.escape(motor_name, quote=False)}</code>" if motor_name else ""
 
-        lines.append(f"{icon} <b>#{idx} [{safe_proj}]</b> {safe_title}{p_badge} <i>(ID #{t['id']})</i>")
+        lines.append(f"{icon} <b>#{idx} [{safe_proj}]</b> {safe_title}{p_badge} <i>(ID #{t['id']})</i>{motor_badge}")
 
     remaining = total_in_queue - len(tasks)
     if remaining > 0:

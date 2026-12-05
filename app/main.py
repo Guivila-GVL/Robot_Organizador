@@ -97,6 +97,11 @@ def startup_event():
     init_db()
     scan_and_seed_projects()
     try:
+        from app.services.model_selector import recalibrate_pending_unmodified_models
+        recalibrate_pending_unmodified_models()
+    except Exception:
+        pass
+    try:
         from app.services.watchdog_service import refresh_quota_snapshot
         wd = refresh_quota_snapshot(reason="inicio JARVIS", reprioritize=True)
         top_m = wd["models"][0]["name"] if wd.get("models") else wd.get("active_model")
@@ -130,6 +135,9 @@ class TaskDecomposeItem(BaseModel):
     milestone_type: Optional[str] = "manual"
     milestone_target: Optional[str] = ""
     milestone_description: Optional[str] = ""
+    proposed_model: Optional[str] = ""
+    selected_model: Optional[str] = ""
+    model_selection_reason: Optional[str] = ""
 
 class TaskDecomposeRequest(BaseModel):
     project_id: str
@@ -141,6 +149,8 @@ class TaskDecomposeRequest(BaseModel):
 class SmartTaskCreate(BaseModel):
     project_id: str
     prompt: str
+    selected_model: Optional[str] = ""
+    auto_launch: Optional[bool] = False
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
@@ -168,12 +178,18 @@ class TaskLaunchRequest(BaseModel):
     selected_model: Optional[str] = None
 
 class ModelRecommendRequest(BaseModel):
+    project_id: Optional[str] = ""
     title: Optional[str] = ""
     description: Optional[str] = ""
     validation: Optional[str] = ""
     priority: Optional[str] = "media"
     milestone_type: Optional[str] = "manual"
     ai_proposal: Optional[str] = ""
+
+class ModelUpdateRequest(BaseModel):
+    selected_model: Optional[str] = ""
+    reevaluate: Optional[bool] = False
+    author: Optional[str] = "Usuario"
 
 class CommentCreate(BaseModel):
     text: str
@@ -495,6 +511,9 @@ async def get_project_changes(project_id: str, limit: int = 30):
                 "user_confirmed_at": t.get("user_confirmed_at"),
                 "result_image_url": t.get("result_image_url") or "",
                 "priority": t.get("priority"),
+                "proposed_model": t.get("proposed_model") or "",
+                "selected_model": t.get("selected_model") or t.get("proposed_model") or "",
+                "model_selection_reason": t.get("model_selection_reason") or "",
                 "created_at": t.get("created_at"),
                 "completed_at": t.get("completed_at"),
                 "duration_min": duration_min,
@@ -580,6 +599,9 @@ async def get_project_change_diff(project_id: str, task_id: int, max_lines: int 
             "summary": summary,
             "solution_summary": outcome["solution_summary"],
             "expected_behavior": outcome["expected_behavior"],
+            "proposed_model": t.get("proposed_model") or "",
+            "selected_model": t.get("selected_model") or t.get("proposed_model") or "",
+            "model_selection_reason": t.get("model_selection_reason") or "",
             "user_confirmed": bool(t.get("user_confirmed")),
             "user_confirmed_at": t.get("user_confirmed_at"),
             "completed_at": t.get("completed_at"),
@@ -709,6 +731,8 @@ async def create_task(task_data: TaskCreate):
 
     cursor.execute("SELECT COALESCE(MAX(order_index), 0) + 1 as next_order FROM tasks WHERE project_id = ?", (task_data.project_id,))
     next_order = cursor.fetchone()["next_order"]
+    proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (task_data.project_id,)).fetchone()
+    proj_folder = proj_row["folder_path"] if proj_row else None
 
     val_text = (task_data.validation or task_data.milestone_description or "").strip()
     m_desc = val_text if val_text else (task_data.milestone_description or "")
@@ -723,6 +747,8 @@ async def create_task(task_data: TaskCreate):
         priority=task_data.priority or "media",
         milestone_type=task_data.milestone_type or "manual",
         ai_proposal=task_data.ai_proposal or "",
+        project_id=task_data.project_id or "",
+        project_folder=proj_folder,
         prefer_available=True,
     )
     proposed_model = canonical_model_name(task_data.proposed_model) if (task_data.proposed_model or "").strip() else rec["proposed_model"]
@@ -762,15 +788,21 @@ async def create_task(task_data: TaskCreate):
         )
     conn.commit()
     conn.close()
+    log_activity("MOTOR", f"🧠 Tarea #{new_id} analizada -> Motor propuesto: {proposed_model} ({rec['complexity_label']})")
     return {
         "success": True,
         "task_id": new_id,
         "proposed_model": proposed_model,
         "selected_model": selected_model,
+        "is_overridden": (selected_model != proposed_model),
         "model_selection_reason": model_reason,
+        "complexity_level": rec["complexity_level"],
+        "complexity_label": rec["complexity_label"],
+        "complexity_score": rec["complexity_score"],
     }
 
 @app.post("/api/tasks/smart-create")
+@app.post("/api/tasks/intake")
 async def smart_create_task_endpoint(req: SmartTaskCreate):
     import importlib
     import app.services.project_scanner as ps
@@ -780,6 +812,12 @@ async def smart_create_task_endpoint(req: SmartTaskCreate):
         raise HTTPException(status_code=400, detail="La descripción no puede estar vacía")
     val_text = structured.get("validation") or structured.get("milestone_description") or ""
     proposal_md = (structured.get("proposal") or {}).get("markdown", "")
+    raw_override = (req.selected_model or "").strip()
+    chosen_sel = (
+        raw_override
+        if (raw_override and raw_override.lower() not in ("auto", "automatico", "automático", "recommended"))
+        else (structured.get("selected_model") or "")
+    )
     task_obj = TaskCreate(
         project_id=req.project_id,
         title=structured["title"],
@@ -789,12 +827,19 @@ async def smart_create_task_endpoint(req: SmartTaskCreate):
         milestone_type=structured["milestone_type"],
         milestone_target=structured["milestone_target"],
         milestone_description=val_text,
-        ai_proposal=proposal_md
+        ai_proposal=proposal_md,
+        proposed_model=structured.get("proposed_model") or "",
+        selected_model=chosen_sel,
+        model_selection_reason=structured.get("model_selection_reason") or "",
     )
     res = await create_task(task_obj)
     if isinstance(res, dict) and res.get("success"):
         res["title"] = structured["title"]
         res["structured"] = structured
+        if req.auto_launch and res.get("task_id"):
+            launch_res = launch_task(res["task_id"], selected_model=res.get("selected_model"))
+            res["launched"] = bool(launch_res.get("success"))
+            res["queue_order"] = launch_res.get("queue_order")
     return res
 
 @app.post("/api/tasks/analyze-proposal")
@@ -846,7 +891,7 @@ async def analyze_decomposition_endpoint(req: SmartTaskCreate):
     import importlib
     import app.services.project_scanner as ps
     importlib.reload(ps)
-    res = ps.analyze_task_decomposition(req.prompt)
+    res = ps.analyze_task_decomposition(req.prompt, project_id=req.project_id)
     return res
 
 @app.post("/api/tasks/{task_id}/analyze-breakdown")
@@ -862,7 +907,7 @@ async def task_analyze_breakdown_endpoint(task_id: int):
     if not row:
         raise HTTPException(status_code=404, detail="Tarea no encontrada")
     text_to_analyze = f"{row['title']}. {row['description'] or ''}".strip()
-    res = ps.analyze_task_decomposition(text_to_analyze, force_split_phases=True)
+    res = ps.analyze_task_decomposition(text_to_analyze, force_split_phases=True, project_id=row["project_id"])
     res["task_id"] = task_id
     res["project_id"] = row["project_id"]
     return res
@@ -877,18 +922,38 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
 
     cursor.execute("SELECT COALESCE(MAX(order_index), 0) as max_order FROM tasks WHERE project_id = ?", (req.project_id,))
     current_order = cursor.fetchone()["max_order"]
+    proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (req.project_id,)).fetchone()
+    proj_folder = proj_row["folder_path"] if proj_row else None
+
+    from app.services.model_selector import recommend_model_for_task
+    from app.services.watchdog_service import canonical_model_name
 
     created_ids = []
     created_titles = []
+    created_models = []
     for idx, st in enumerate(req.subtasks):
         current_order += 1
         val_text = (st.validation or st.milestone_description or f"Verificar que '{st.title}' funciona correctamente y cumple con el objetivo descrito.").strip()
+        rec = recommend_model_for_task(
+            title=st.title,
+            description=st.description or "",
+            validation=val_text,
+            priority=st.priority or "media",
+            milestone_type=st.milestone_type or "manual",
+            project_id=req.project_id,
+            project_folder=proj_folder,
+            prefer_available=True,
+        )
+        prop_m = canonical_model_name(st.proposed_model) if (st.proposed_model or "").strip() else rec["proposed_model"]
+        sel_m = canonical_model_name(st.selected_model) if (st.selected_model or "").strip() else prop_m
+        rsn_m = (st.model_selection_reason or "").strip() or rec["reason"]
         cursor.execute("""
             INSERT INTO tasks (
                 project_id, title, description, validation, priority, status,
                 milestone_type, milestone_target, milestone_description,
-                order_index, parent_task_id, is_subtask, created_at
-            ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 1, ?)
+                order_index, parent_task_id, is_subtask, created_at,
+                proposed_model, selected_model, model_selection_reason
+            ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
         """, (
             req.project_id,
             st.title,
@@ -900,10 +965,14 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
             val_text,
             current_order,
             req.parent_task_id,
-            now
+            now,
+            prop_m,
+            sel_m,
+            rsn_m,
         ))
         created_ids.append(cursor.lastrowid)
         created_titles.append(st.title)
+        created_models.append(sel_m)
 
     if req.parent_task_id and req.archive_parent:
         subtasks_count = len(created_ids)
@@ -926,8 +995,10 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
     return {
         "success": True,
         "created_count": len(created_ids),
+        "created_ids": created_ids,
         "task_ids": created_ids,
         "titles": created_titles,
+        "proposed_models": created_models,
         "parent_task_id": req.parent_task_id
     }
 
@@ -954,18 +1025,43 @@ async def get_project_protocols(project_id: str):
 async def update_task(task_id: int, updates: TaskUpdate):
     conn = get_db_connection()
     cursor = conn.cursor()
+    existing_row = cursor.execute(
+        "SELECT t.*, p.folder_path FROM tasks t LEFT JOIN projects p ON p.id = t.project_id WHERE t.id = ?",
+        (task_id,),
+    ).fetchone()
+    existing = dict(existing_row) if existing_row else {}
 
     data = updates.dict(exclude_unset=True)
     if "validation" in data and "milestone_description" not in data:
         data["milestone_description"] = data["validation"]
     elif "milestone_description" in data and "validation" not in data:
         data["validation"] = data["milestone_description"]
-    if "selected_model" in data and data["selected_model"]:
-        from app.services.watchdog_service import canonical_model_name
-        data["selected_model"] = canonical_model_name(data["selected_model"])
+
+    from app.services.watchdog_service import canonical_model_name
+    from app.services.model_selector import recommend_model_for_task
+
+    raw_sel = (data.get("selected_model") or "").strip() if "selected_model" in data else None
+    if raw_sel is not None:
+        if raw_sel.lower() in ("", "auto", "automatico", "automático", "recommended"):
+            data.pop("selected_model", None)
+            raw_sel = "auto"
+        else:
+            data["selected_model"] = canonical_model_name(raw_sel)
     if "proposed_model" in data and data["proposed_model"]:
-        from app.services.watchdog_service import canonical_model_name
         data["proposed_model"] = canonical_model_name(data["proposed_model"])
+
+    if existing and any(k in data for k in ("title", "description", "validation", "priority", "milestone_type", "ai_proposal")) or raw_sel == "auto":
+        merged = {**existing, **data}
+        rec = recommend_model_for_task(merged, prefer_available=True)
+        if "proposed_model" not in data or not data["proposed_model"]:
+            data["proposed_model"] = rec["proposed_model"]
+        if "model_selection_reason" not in data or not data["model_selection_reason"]:
+            data["model_selection_reason"] = rec["reason"]
+        prev_prop = (existing.get("proposed_model") or "").strip()
+        prev_sel = (existing.get("selected_model") or "").strip()
+        was_overridden = bool(prev_sel and prev_prop and prev_sel != prev_prop)
+        if raw_sel == "auto" or ("selected_model" not in data and not was_overridden):
+            data["selected_model"] = data["proposed_model"]
 
     fields = []
     values = []
@@ -980,8 +1076,20 @@ async def update_task(task_id: int, updates: TaskUpdate):
     values.append(task_id)
     cursor.execute(f"UPDATE tasks SET {', '.join(fields)} WHERE id = ?", tuple(values))
     conn.commit()
+    updated_row = cursor.execute("SELECT proposed_model, selected_model, model_selection_reason, status FROM tasks WHERE id = ?", (task_id,)).fetchone()
     conn.close()
-    return {"success": True}
+    if updated_row and updated_row["status"] == "in_progress":
+        try:
+            from app.services.execution_queue import sync_execution_queue_file
+            sync_execution_queue_file()
+        except Exception:
+            pass
+    return {
+        "success": True,
+        "proposed_model": updated_row["proposed_model"] if updated_row else "",
+        "selected_model": updated_row["selected_model"] if updated_row else "",
+        "model_selection_reason": updated_row["model_selection_reason"] if updated_row else "",
+    }
 
 @app.delete("/api/tasks/{task_id}")
 async def delete_task(task_id: int):
@@ -1112,17 +1220,40 @@ async def get_task_endpoint(task_id: int):
 async def get_task_agent_prompt(task_id: int):
     return build_agent_prompt_for_task(task_id)
 
+@app.get("/api/models/tasks-overview")
+async def get_models_tasks_overview_endpoint(project_id: Optional[str] = None, recalibrate_pending: bool = False):
+    import importlib
+    import app.services.model_selector as ms
+    ms = importlib.reload(ms)
+    recalibrated = 0
+    if recalibrate_pending:
+        recalibrated = ms.recalibrate_pending_unmodified_models()
+    overview = ms.get_tasks_model_overview(project_id=project_id)
+    overview["recalibrated_pending"] = recalibrated
+    return overview
+
 @app.post("/api/tasks/recommend-model")
 async def recommend_model_endpoint(req: ModelRecommendRequest):
-    from app.services.model_selector import recommend_model_for_task
+    import importlib
+    import app.services.model_selector as ms
+    ms = importlib.reload(ms)
     from app.services.watchdog_service import get_watchdog_status
-    rec = recommend_model_for_task(
+    proj_folder = None
+    if req.project_id:
+        conn = get_db_connection()
+        pr = conn.execute("SELECT folder_path FROM projects WHERE id = ?", (req.project_id,)).fetchone()
+        conn.close()
+        if pr:
+            proj_folder = pr["folder_path"]
+    rec = ms.recommend_model_for_task(
         title=req.title or "",
         description=req.description or "",
         validation=req.validation or "",
         priority=req.priority or "media",
         milestone_type=req.milestone_type or "manual",
         ai_proposal=req.ai_proposal or "",
+        project_id=req.project_id or "",
+        project_folder=proj_folder,
         prefer_available=True,
     )
     wd = get_watchdog_status()
@@ -1135,9 +1266,12 @@ async def recommend_model_endpoint(req: ModelRecommendRequest):
 @app.get("/api/tasks/{task_id}/recommend-model")
 async def get_task_recommended_model(task_id: int):
     conn = get_db_connection()
-    row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
-    conn.close()
+    row = conn.execute(
+        "SELECT t.*, p.folder_path FROM tasks t LEFT JOIN projects p ON p.id = t.project_id WHERE t.id = ?",
+        (task_id,),
+    ).fetchone()
     if not row:
+        conn.close()
         raise HTTPException(status_code=404, detail="Tarea no encontrada")
     task = dict(row)
     from app.services.model_selector import recommend_model_for_task
@@ -1147,17 +1281,43 @@ async def get_task_recommended_model(task_id: int):
     proposed = (task.get("proposed_model") or "").strip() or rec["proposed_model"]
     selected = (task.get("selected_model") or "").strip() or proposed
     reason = (task.get("model_selection_reason") or "").strip() or rec["reason"]
+    if not (task.get("proposed_model") or "").strip() or not (task.get("selected_model") or "").strip():
+        try:
+            conn.execute(
+                "UPDATE tasks SET proposed_model = ?, selected_model = ?, model_selection_reason = ? WHERE id = ?",
+                (proposed, selected, reason, task_id),
+            )
+            conn.commit()
+        except Exception:
+            pass
+    conn.close()
     return {
         "success": True,
         "task_id": task_id,
         "proposed_model": proposed,
         "selected_model": selected,
+        "is_overridden": (selected != proposed),
         "reason": reason,
         "complexity_level": rec["complexity_level"],
         "complexity_label": rec["complexity_label"],
         "complexity_score": rec["complexity_score"],
+        "scopes": rec.get("scopes", []),
         "available_models": wd.get("models", []),
     }
+
+@app.patch("/api/tasks/{task_id}/model")
+@app.post("/api/tasks/{task_id}/model")
+async def update_task_model_endpoint(task_id: int, req: ModelUpdateRequest):
+    from app.services.model_selector import update_task_model_selection
+    res = update_task_model_selection(
+        task_id=task_id,
+        selected_model=req.selected_model,
+        reevaluate=bool(req.reevaluate),
+        author=req.author or "Usuario",
+    )
+    if not res.get("success"):
+        raise HTTPException(status_code=404, detail=res.get("error", "Tarea no encontrada"))
+    return res
 
 @app.post("/api/tasks/{task_id}/launch")
 async def launch_task_endpoint(task_id: int, req: Optional[TaskLaunchRequest] = None):

@@ -71,6 +71,17 @@
         <label class="m-label" for="m-task-prompt">Idea o instrucción (puedes dictar con el micrófono del teclado)</label>
         <textarea id="m-task-prompt" class="m-textarea" rows="5" placeholder="Ej: Añadir filtro por fecha en el informe mensual y validarlo con pruebas..."></textarea>
 
+        <div class="m-create-model-box" id="m-create-model-box">
+          <div class="m-create-model-head">
+            <label class="m-label" for="m-create-model-select" style="margin:0;">🤖 Motor IA propuesto / seleccionado</label>
+            <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-m-analyze-model" title="Re-evaluar el mejor motor para esta tarea">🔄 IA</button>
+          </div>
+          <select id="m-create-model-select" class="m-select m-select-compact">
+            <option value="">✨ Automático (analizar tarea y proponer el mejor motor)</option>
+          </select>
+          <div class="m-model-reason-hint" id="m-create-model-reason">Al escribir la tarea se analizará su complejidad para no desaprovechar los mejores motores.</div>
+        </div>
+
         <div class="m-toggles">
           <label class="m-toggle-row">
             <input type="checkbox" id="m-toggle-decompose" checked>

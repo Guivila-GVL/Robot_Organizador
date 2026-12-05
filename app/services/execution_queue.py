@@ -165,9 +165,17 @@ def launch_task(
     from app.services.model_selector import recommend_model_for_task
     from app.services.watchdog_service import canonical_model_name
 
+    proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (task["project_id"],)).fetchone()
+    proj_folder = proj_row["folder_path"] if proj_row else None
+
     existing_proposed = (task["proposed_model"] if "proposed_model" in task.keys() else "") or ""
     existing_reason = (task["model_selection_reason"] if "model_selection_reason" in task.keys() else "") or ""
     existing_selected = (task["selected_model"] if "selected_model" in task.keys() else "") or ""
+
+    content_changed = (
+        update_title != (task["title"] or "")
+        or update_desc != (task["description"] or "")
+    )
 
     rec = recommend_model_for_task(
         title=update_title,
@@ -176,12 +184,16 @@ def launch_task(
         priority=update_priority,
         milestone_type=update_mtype,
         ai_proposal=(task["ai_proposal"] if "ai_proposal" in task.keys() else "") or "",
+        project_id=task["project_id"] or "",
+        project_folder=proj_folder,
         prefer_available=True,
     )
-    final_proposed = existing_proposed.strip() or rec["proposed_model"]
-    final_reason = existing_reason.strip() or rec["reason"]
-    if selected_model and selected_model.strip():
+    final_proposed = rec["proposed_model"] if (content_changed or not existing_proposed.strip()) else existing_proposed.strip()
+    final_reason = rec["reason"] if (content_changed or not existing_reason.strip()) else existing_reason.strip()
+    if selected_model and selected_model.strip() and selected_model.strip().lower() not in ("auto", "automatico", "automático"):
         final_selected = canonical_model_name(selected_model.strip())
+    elif selected_model and selected_model.strip().lower() in ("auto", "automatico", "automático"):
+        final_selected = final_proposed
     elif existing_selected.strip():
         final_selected = canonical_model_name(existing_selected.strip())
     else:
@@ -476,6 +488,7 @@ def get_next_global_queue_tasks(exclude_task_id: Optional[int] = None, limit: in
 
     query = f"""
         SELECT t.id, t.title, t.priority, t.progress_pct, t.current_step,
+               t.proposed_model, t.selected_model, t.model_selection_reason,
                COALESCE(t.queue_order, 0) as queue_order,
                p.name as project_name, p.folder_name, p.icon as project_icon
         FROM tasks t
@@ -545,8 +558,10 @@ def get_launched_queue(project_id: Optional[str] = None) -> Dict[str, Any]:
         ]
         for idx, t in enumerate(tasks, 1):
             target_info = f" | Target: `{t['milestone_target']}`" if t.get("milestone_target") else ""
+            assigned_m = t.get("selected_model") or t.get("proposed_model") or "Automático"
             lines.append(
                 f"{idx}. **[{t['project_name']}]** (`{t['folder_name']}`) — **{t['title']}** (ID `{t['id']}`)\n"
+                f"   - Motor IA asignado: `{assigned_m}`\n"
                 f"   - Descripción: {t['description'] or 'Implementar funcionalidad solicitada.'}\n"
                 f"   - Criterio de éxito: {t['milestone_description'] or 'Validación funcional completa.'}{target_info}"
             )
