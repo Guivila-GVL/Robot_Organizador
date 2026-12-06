@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 16:39:48] ✅ Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global
+
+- **ID Tarea:** `383`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at expira o hay PLANNER_RESPONSE posterior al marcado, seguimiento de paused_by_quota en app/services/queue_runner.py para distinguir pausa por 429 de pausa manual, notificaciones Telegram (notify_quota_recovered y notify_queue_resumed_after_quota) en app/services/telegram_service.py con % de cuota y tareas en cola/pendientes, y arranque automático + endpoints en app/main.py. Qué se debería ver y cómo debería quedar: Cuando un modelo agotado por 429 recupera cuota (o se limpia un falso positivo), Telegram recibe el aviso con los motores disponibles (%) y el listado de tareas pendientes/en cola, y si la Cola Global estaba pausada por 429 con tareas in_progress, se reanuda automáticamente notificando la tarea reanudada. Validación: 24 tests unitarios PASS (test_watchdog_quota_recovery.py, test_watchdog_model_quota.py, test_quota_refresh_after_task.py, test_queue_runner_reload_singleton.py, test_telegram_milestones.py) sin reiniciar :8002 y push a GitHub (commit aa55db0).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 11:37:39] ✅ Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están
 
 - **ID Tarea:** `373`

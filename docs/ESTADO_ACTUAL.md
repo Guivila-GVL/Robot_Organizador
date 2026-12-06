@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 06/12/2026 11:38 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 06/12/2026 16:40 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -23,8 +23,8 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **55 de 56 tareas completadas (98%)**, integrando en disco 20 módulos/archivos de código, 71 endpoints API, 9 etapas documentadas en el flujo de proceso, 31 suites de test (127 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#373 «Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están»** (Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** **Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** [Tarea #383 · En curso] (Implementar en `2026_Proyecto_RobotOrganizador` (`watchdog_service.py`, `queue_runner.py`, `telegram_service.py` y `app/main.py`) un monitor periódico de recuperación de cuota de modelos...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **56 de 56 tareas completadas (100%)**, integrando en disco 20 módulos/archivos de código, 73 endpoints API, 9 etapas documentadas en el flujo de proceso, 32 suites de test (131 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#383 «Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global»** (Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -40,7 +40,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `lanzador_escritorio.py` — Define: is_port_open, start_hidden_process, main
 - `run_uvicorn_hidden.py` — Define: main
 - `app/database.py` — Define: get_db_path, get_db_connection, init_db
-- `app/main.py`
+- `app/main.py` — Define: startup_event, TaskCreate, TaskDecomposeItem, TaskDecomposeRequest
 - `app/services/activity_logger.py` — Define: log_activity, read_activity_logs
 - `app/services/ai_proposal.py` — Servicio «Analizar con IA» (estilo propuesta Antigravity)
 - `app/services/change_tracker.py`
@@ -57,7 +57,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - ... y 2 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
-- **API FastAPI (71 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc` (+59 rutas adicionales)
+- **API FastAPI (73 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc` (+61 rutas adicionales)
 - **Flujos de automatización n8n (1):** `n8n/flujo_robot_telegram.json`
 - **Scripts de arranque y operación:** `Iniciar_RobotOrganizador.bat`, `Iniciar_RobotOrganizador.vbs`
 
@@ -86,7 +86,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
 - `tests/test_motor_switch_validation.py` (3 pruebas)
-- ... (+19 archivos de test adicionales)
+- ... (+20 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -130,6 +130,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#383 Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** (2026-12-06): Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...
 - **#373 Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están** (2026-12-06): Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...
 - **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** (2026-12-05): Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
 - **#329 Seguimiento de la tarea** (2026-12-05): Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
@@ -137,36 +138,35 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - **#326 Ser mucho más detallada** (2026-12-04): Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** (2026-12-04): Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
 - **#310 Con el último motor** (2026-12-04): en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
-- **#308 Habría que implementar algo para hacer esa selección y que luego** (2026-12-04): Se ha creado app/services/model_selector.py para evaluar automáticamente la complejidad de cada tarea (título, descripción, validación, prioridad, tipo) y proponer el motor IA óptimo sin malgastar potencia en tareas ligeras. Se han...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 98% (55/56 tareas completadas)
-- **En curso / lanzadas:** 1
+- **Progreso global:** 100% (56/56 tareas completadas)
+- **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#383 Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** — Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...
 - **#373 Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están** — Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...
 - **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** — Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
 - **#329 Seguimiento de la tarea** — Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
 - **#327 Proponer el mejor motor para** — Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
-- **#326 Ser mucho más detallada** — Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 
 **Últimos cambios en Git:**
+- `aa55db0` feat(watchdog): monitor de recuperacion de cuota, aviso Telegram y reanudacion automatica de Cola Global (#383) (2026-12-06)
+- `ccf3f38` feat(hito): Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están [protocolo-completado] (2026-12-06)
 - `3a8d442` feat(mobile): General del Proyecto completo e interactivo en JARVIS Movil (#373) (2026-12-06)
 - `1b83b07` feat(projects): dar de alta Proyecto Organizador Familiar (id=organizador, Pro. Organizador, :8006) (2026-12-05)
 - `0d3db40` feat(hito): Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA [protocolo-completado] (2026-12-05)
 - `1ed1498` feat(mobile): PWA Android WebAPK, pestana Proyectos, Historico y Analizar con IA (#365) (2026-12-05)
-- `1da594b` fix(scanner): no resucitar tareas eliminadas al reiniciar servidor y retirar pendientes obsoletas de Remoto (2026-12-05)
-- `732f6b8` chore(ui): abreviar nombres de proyectos en barra lateral con prefijo 'Pro.' (2026-12-05)
 
 ## 3. Siguientes Propuestas de Mejora
 
-1. [Tarea #383 · En curso] **Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** — Implementar en `2026_Proyecto_RobotOrganizador` (`watchdog_service.py`, `queue_runner.py`, `telegram_service.py` y `app/main.py`) un monitor periódico de recuperación de cuota de modelos...
+- Sin mejoras pendientes registradas; proyecto al día.
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7Cbc39fe21-4d80-4f4a-b9bc-ac9c30c6afff%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C22bd878f-ecc6-4df1-b7d8-4cb6322b198a%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

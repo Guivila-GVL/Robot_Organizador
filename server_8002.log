@@ -16380,3 +16380,390 @@ INFO:     127.0.0.1:58339 - "POST /api/tasks/373/check HTTP/1.1" 200 OK
 [11:38:15] [PROGRESO] 📊 #380 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
 [11:38:25] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #373).
 [11:38:25] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #373)...
+[11:38:38] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #373).
+[11:38:38] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #373)...
+[11:38:43] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[11:38:44] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #373 (29 archivos en commits).
+[11:40:31] [HITO] 📱 Hito #380 [plan] notificado por Telegram (éxito=True).
+[11:40:31] [PROGRESO] 📊 #380 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: añadir estado pending_approval en tareas, rol admin para Papá (is_admin=1), tabla task_approvals, servicio app/services/approval_service.py con endpoints /api/approvals, /approve y /reject, y bandeja de confirmaciones con badge en tiempo real en la interfaz PWA.
+INFO:     127.0.0.1:62425 - "PATCH /api/tasks/380/progress HTTP/1.1" 200 OK
+[11:40:38] [HITO] 📱 Hito #380 [development] notificado por Telegram (éxito=True).
+[11:40:38] [PROGRESO] 📊 #380 (Agente) [50%] [development] Comienza el desarrollo: migración SQLite (is_admin, task_approvals, columnas de aprobación), creación de app/services/approval_service.py, endpoints FastAPI en app/main.py e interfaz de bandeja de confirmaciones para Papá.
+INFO:     127.0.0.1:62562 - "PATCH /api/tasks/380/progress HTTP/1.1" 200 OK
+[11:43:38] [HITO] 📱 Hito #380 [validation] notificado por Telegram (éxito=True).
+[11:43:38] [PROGRESO] 📊 #380 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de suite completa de tests unitarios (tests/test_estructura_base.py, tests/test_mvp_api.py, tests/test_hacer_una_nueva_tarea_que_sea_que_le_lle.py), migración real de BD SQLite y verificación de alineación GitHub-OneNote.
+INFO:     127.0.0.1:63624 - "PATCH /api/tasks/380/progress HTTP/1.1" 200 OK
+[11:45:23] [RUNNER] [Gemini 4 Neon (High)] Esperando a que finalice la verificación de alineación GitHub ↔ OneNote antes de hacer el commit y cerrar la tarea #380.
+[11:46:51] [HITO] ✅ #380 completada [Proyecto Organizador] -> Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es
+[11:46:51] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Organizador' (Tarea #380)...
+INFO:     127.0.0.1:50948 - "POST /api/tasks/380/check HTTP/1.1" 200 OK
+[11:46:59] [RUNNER] [Gemini 4 Neon (High)] Tarea **#380** completada y cerrada con éxito (`completed`) en **Proyecto Organizador** (`http://127.0.0.1:8006`).
+[11:46:59] [RUNNER] [Gemini 4 Neon (High)] ### 1. Solución implementada
+[11:47:00] [RUNNER] [Gemini 4 Neon (High)] - **Esquema SQLite y migración segura** ([database.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/database.py
+[11:47:00] [RUNNER] [Gemini 4 Neon (High)] - Añadida columna `is_admin` en `members` (con `Papá` marcado automáticamente como `is_admin = 1`), columnas `requested_at`, `approved_by`,
+[11:47:01] [RUNNER] [Gemini 4 Neon (High)] - **Lógica de confirmación obligatoria por Papá (Admin)** ([approval_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_O
+[11:47:01] [RUNNER] [Gemini 4 Neon (High)] - Cuando **Paula, Guille o Mamá** marcan una tarea como hecha (`POST /api/tasks/{id}/toggle`), pasa a estado **`pending_approval`** **sin ac
+[11:47:01] [RUNNER] [Gemini 4 Neon (High)] - Nuevos endpoints protegidos para Papá (`403` si intenta aprobar/rechazar otro perfil):
+[11:47:02] [RUNNER] [Gemini 4 Neon (High)] - `GET /api/approvals` (cola de pendientes + historial reciente)
+[11:47:02] [RUNNER] [Gemini 4 Neon (High)] - `POST /api/tasks/{id}/approve` (marca `done` y acredita las estrellas)
+[11:47:02] [RUNNER] [Gemini 4 Neon (High)] - `POST /api/tasks/{id}/reject` (devuelve a `pending` sin sumar puntos, con motivo opcional)
+[11:47:02] [RUNNER] [Gemini 4 Neon (High)] - `POST /api/approvals/approve-all` (aprobación en lote)
+[11:47:02] [RUNNER] [Gemini 4 Neon (High)] - Las tareas propias de Papá se completan directamente y los miembros no administradores no pueden revertir una tarea ya aprobada.
+[11:47:03] [RUNNER] [Gemini 4 Neon (High)] - **Interfaz PWA Tablet-First** ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/templates/index.html
+[11:47:03] [RUNNER] [Gemini 4 Neon (High)] - Nueva pestaña **`🔔 Confirmaciones`** con contador rojo en tiempo real, etiqueta **`👑 Admin`** y botón **`🔔 X por aprobar`** en la tarjeta
+[11:47:04] [RUNNER] [Gemini 4 Neon (High)] - Tarjetas de tareas en estado ámbar **`⏳ Esperando confirmación de Papá`** (con acciones rápidas de aprobar/rechazar cuando está activo el
+[11:47:05] [RUNNER] [Gemini 4 Neon (High)] - **Documentación y alineación** ([PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/docs/PROCESO_P
+[11:47:05] [RUNNER] [Gemini 4 Neon (High)] ### 2. Validación ejecutada
+[11:47:06] [RUNNER] [Gemini 4 Neon (High)] - **Tests unitarios:** **19/19 PASS** (`python -m unittest discover -s tests -v`), incluyendo 10 pruebas nuevas en [test_hacer_una_nueva_tar
+[11:47:06] [RUNNER] [Gemini 4 Neon (High)] - **Sintaxis JS:** `node --check app/static/app.js` -> OK (exit 0).
+[11:47:06] [RUNNER] [Gemini 4 Neon (High)] - **Servicio en vivo (`:8006`):** Recargado únicamente el proceso del Organizador (`:8006`, sin tocar `:8002`) y verificados `GET /api/healt
+[11:47:07] [RUNNER] [Gemini 4 Neon (High)] - **Alineación GitHub ↔ OneNote (Skill 06):** `✅ ALINEACIÓN GITHUB <-> ONENOTE 100% VERIFICADA`.
+[11:47:07] [RUNNER] [Gemini 4 Neon (High)] - **Protocolo de cierre:** Commit `9fb7662` publicado en `origin/main`, hitos 20% / 50% / 80% reportados y cierre final **100%** ejecutado v
+[11:47:08] [RUNNER] 📘 Resumen Final de la tarea #380 actualizado con la salida final del agente.
+[11:47:08] [RUNNER] ✅ Tarea #380 completada en 8m 52s (Gemini 4 Neon (High)).
+[11:47:08] [RUNNER] 🔄 Comienza la siguiente tarea: #382 [Proyecto Organizador] Haber una tarea extra para (motor: Gemini 4 Carbon (Medium))...
+[11:47:10] [RUNNER] 🎯 Motor asignado para tarea #382: Gemini 4 Carbon (Medium).
+[11:47:10] [RUNNER] 🚀 Ejecutando tarea #382 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[11:47:10] [PROGRESO] 📊 #382 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+WARNING:task_protocol:OneNote sync código 1: Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html
+    nom = html.escape(item.get("nombre", ""))
+                      ^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 558, in <module>
+    main()
+    ~~~~^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 543, in main
+    sync_project_internal(dict(p), group_id, sec_map, cursor, conn, force_next_steps=args.force_next_steps)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 464, in sync_project_internal
+    html_summary = build_summary_page_html(p, total_t, completed_tasks)
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 90, in build_summary_page_html
+    log(f"\u26a0\ufe0f No se pudo leer {enlaces_json_path}: {exc}")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 23, in log
+    print(msg, flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-1: character maps to <undefined>
+
+[11:47:10] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Organizador): Traceback (most recent call last):   File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html     nom = html.escape(item.
+[11:47:10] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Organizador' (Tarea #380)...
+[11:47:20] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Organizador' (Tarea #380).
+[11:47:20] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Organizador' (Tarea #380)...
+[11:47:23] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Organizador'.
+[11:47:24] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #380 (21 archivos en commits).
+[11:49:23] [RUNNER] [Gemini 4 Carbon (Medium)] He analizado la arquitectura actual de [main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/main.py), [databa
+[11:49:23] [HITO] 📱 Hito #382 [plan] notificado por Telegram (éxito=True).
+[11:49:24] [PROGRESO] 📊 #382 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: migración SQLite start_time/end_time en tasks y recurring_rules, rutina escolar Ir al colegio (09:00-17:00, 5 pts, school_days) y horarios diarios (08:00 vestirse, 21:00 pijama), servicio calendar_service.py con endpoints /api/calendar/day y /api/calendar/week y vistas Mes/Semana/Día por miembro en la PWA
+INFO:     127.0.0.1:53630 - "PATCH /api/tasks/382/progress HTTP/1.1" 200 OK
+[11:50:58] [HITO] 📱 Hito #382 [development] notificado por Telegram (éxito=True).
+[11:50:58] [PROGRESO] 📊 #382 (Agente) [50%] [development] Comienza el desarrollo: migración de horarios en app/database.py, rutina Ir al colegio (09:00-17:00) y rutinas con hora, creación de app/services/calendar_service.py, endpoints día/semana en app/main.py y vistas Mes/Semana/Día en index.html, app.js y style.css
+INFO:     127.0.0.1:55298 - "PATCH /api/tasks/382/progress HTTP/1.1" 200 OK
+[11:53:59] [RUNNER] [Gemini 4 Carbon (Medium)] Ya he implementado en el backend la migración de horarios (`start_time` / `end_time`), la tarea recurrente escolar `🏫 Ir al colegio` (`09:00
+[11:58:15] [RUNNER] [Gemini 4 Carbon (Medium)] He completado la implementación de las vistas de **Mes**, **Semana** y **Día** en el calendario junto con los selectores de hora y el conjun
+[11:58:16] [HITO] 📱 Hito #382 [validation] notificado por Telegram (éxito=True).
+[11:58:16] [PROGRESO] 📊 #382 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de tests unitarios (tests/test_haber_una_tarea_extra_para.py + suite completa), sintaxis JS, verificación en vivo en :8006 y alineación GitHub-OneNote
+INFO:     127.0.0.1:62181 - "PATCH /api/tasks/382/progress HTTP/1.1" 200 OK
+[11:59:31] [RUNNER] [Gemini 4 Carbon (Medium)] Las 26 pruebas unitarias (`tests/test_estructura_base.py`, `tests/test_mvp_api.py`, `tests/test_hacer_una_nueva_tarea_que_sea_que_le_lle.py`
+[12:00:22] [RUNNER] [Gemini 4 Carbon (Medium)] He lanzado la verificación automática de alineación GitHub ↔ OneNote (Skill 06) y espero unos segundos a que complete la consulta contra Mic
+[12:01:11] [HITO] ✅ #382 completada [Proyecto Organizador] -> Haber una tarea extra para
+[12:01:11] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Organizador' (Tarea #382)...
+INFO:     127.0.0.1:65385 - "POST /api/tasks/382/check HTTP/1.1" 200 OK
+[12:01:30] [RUNNER] [Gemini 4 Carbon (Medium)] La **Tarea #382** de **Proyecto Organizador** (`http://127.0.0.1:8006`) se ha ejecutado, validado y cerrado de principio a fin cumpliendo to
+[12:01:30] [RUNNER] [Gemini 4 Carbon (Medium)] ### Resumen de lo implementado
+[12:01:30] [RUNNER] [Gemini 4 Carbon (Medium)] 1. **Horarios de tareas y nueva rutina escolar «🏫 Ir al colegio» ([database.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Or
+[12:01:31] [RUNNER] [Gemini 4 Carbon (Medium)] - Migración idempotente en SQLite añadiendo `start_time` y `end_time` tanto en `tasks` como en `recurring_rules` (con retrocompatibilidad so
+[12:01:31] [RUNNER] [Gemini 4 Carbon (Medium)] - Nueva rutina escolar para **Paula** y **Guille**: **`🏫 Ir al colegio`** en días lectivos (`school_days`), de **`09:00` a `17:00`** (`8 h`)
+[12:01:33] [RUNNER] [Gemini 4 Carbon (Medium)] - Horarios asignados a las rutinas a lo largo del día: `08:00` (`👕 Vestirse por la mañana`), `08:30` (`🎒 Preparar la mochila`), `09:00–17:00
+[12:01:33] [RUNNER] [Gemini 4 Carbon (Medium)] 2. **Servicio horario, parser natural y endpoints de Calendario ([calendar_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proy
+[12:01:34] [RUNNER] [Gemini 4 Carbon (Medium)] - Nuevos endpoints `GET /api/calendar/day/{iso_date}`, `GET /api/calendar/week/{iso_date}` (y filtrado por `?member_id=...` también en `GET
+[12:01:35] [RUNNER] [Gemini 4 Carbon (Medium)] - Detección en lenguaje natural/voz de horas y rangos (`«de 9 a 5»`, `«a las 8 de la mañana»`, `«a las 9 de la noche»`, `«unos pocos puntos»
+[12:01:36] [RUNNER] [Gemini 4 Carbon (Medium)] 3. **Vistas de Mes, Semana y Día por horas en la PWA ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app
+[12:01:37] [RUNNER] [Gemini 4 Carbon (Medium)] - Selector **`📅 Mes` | `🗓️ Semana` | `🕒 Día`** en la pestaña Calendario sincronizado con el perfil familiar activo (Toda la familia, Papá, M
+[12:01:38] [RUNNER] [Gemini 4 Carbon (Medium)] - Línea temporal horaria (`08:00`–`22:00`) con bloques de duración (mostrando la continuidad de `09:00–17:00` en las horas intermedias), mar
+[12:01:38] [RUNNER] [Gemini 4 Carbon (Medium)] ### Validación y Cierre
+WARNING:task_protocol:OneNote sync código 1: Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html
+    nom = html.escape(item.get("nombre", ""))
+                      ^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 558, in <module>
+    main()
+    ~~~~^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 543, in main
+    sync_project_internal(dict(p), group_id, sec_map, cursor, conn, force_next_steps=args.force_next_steps)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 464, in sync_project_internal
+    html_summary = build_summary_page_html(p, total_t, completed_tasks)
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 90, in build_summary_page_html
+    log(f"\u26a0\ufe0f No se pudo leer {enlaces_json_path}: {exc}")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 23, in log
+    print(msg, flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-1: character maps to <undefined>
+
+[12:01:38] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Organizador): Traceback (most recent call last):   File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html     nom = html.escape(item.
+[12:01:38] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Organizador' (Tarea #382)...
+[12:01:39] [RUNNER] [Gemini 4 Carbon (Medium)] - **Tests unitarios:** `26/26 PASS` (incluyendo las 7 pruebas nuevas en [test_haber_una_tarea_extra_para.py](file:///D:/OneDrive/04_Desarrol
+[12:01:40] [RUNNER] [Gemini 4 Carbon (Medium)] - **Servicio en vivo (`:8006`):** recargado y verificado contra `/api/health`, `/api/calendar/day/2026-12-09?member_id=paula` y `/api/calend
+[12:01:42] [RUNNER] [Gemini 4 Carbon (Medium)] - **Documentación, Git y Protocolo:** actualizados [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizad
+[12:01:44] [RUNNER] 📘 Resumen Final de la tarea #382 actualizado con la salida final del agente.
+[12:01:44] [RUNNER] ✅ Tarea #382 completada en 14m 32s (Gemini 4 Carbon (Medium)).
+[12:01:44] [RUNNER] 🔄 Comienza la siguiente tarea: #377 [Proyecto Organizador] Fase 3: Calendario Escolar (días con cole / sin cole) e (motor: Gemini 4 Carbon (Medium))...
+[12:01:45] [RUNNER] 🎯 Motor asignado para tarea #377: Gemini 4 Carbon (Medium).
+[12:01:45] [RUNNER] 🚀 Ejecutando tarea #377 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[12:01:45] [PROGRESO] 📊 #377 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[12:01:48] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Organizador' (Tarea #382).
+[12:01:48] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Organizador' (Tarea #382)...
+[12:01:51] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Organizador'.
+[12:01:52] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #382 (24 archivos en commits).
+[12:03:16] [HITO] 📱 Hito #377 [plan] notificado por Telegram (éxito=True).
+[12:03:16] [PROGRESO] 📊 #377 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: interfaz PWA Tablet-First con selector táctil de los 4 perfiles, Vista Hoy con tarjetas 1-toque y barra de progreso escolar, Calendario Escolar mensual/semanal/diario diferenciado por colores (cole, sin cole, festivo, vacaciones) con sincronización dinámica de rutinas y modal/creación rápida de tareas sobre cualquier día.
+INFO:     127.0.0.1:58324 - "PATCH /api/tasks/377/progress HTTP/1.1" 200 OK
+[12:03:33] [RUNNER] [Gemini 4 Carbon (Medium)] He analizado la arquitectura actual del backend (`FastAPI + SQLite`) y de la interfaz PWA, verificando la línea base con los 26 tests existe
+[12:03:33] [HITO] 📱 Hito #377 [development] notificado por Telegram (éxito=True).
+[12:03:33] [PROGRESO] 📊 #377 (Agente) [50%] [development] Comienza el desarrollo: ampliación del Calendario Escolar 2026-2027, sincronización reactiva de rutinas (cole vs sin cole), API de rango/resumen diario e interfaz táctil PWA Tablet-First (app/templates/index.html, app/static/style.css, app/static/app.js, manifest.json y sw.js).
+INFO:     127.0.0.1:58779 - "PATCH /api/tasks/377/progress HTTP/1.1" 200 OK
+[12:07:40] [RUNNER] [Gemini 4 Carbon (Medium)] He completado las mejoras del backend del Calendario Escolar (`app/database.py`, `app/services/calendar_service.py` y `app/main.py`), incluy
+[12:15:47] [RUNNER] [Gemini 4 Carbon (Medium)] He completado el desarrollo de la interfaz PWA Tablet-First (`index.html`, `style.css`, `app.js`, `manifest.json` y `sw.js`) con el selector
+[12:15:48] [HITO] 📱 Hito #377 [validation] notificado por Telegram (éxito=True).
+[12:15:48] [PROGRESO] 📊 #377 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de suite completa de tests unitarios/integración (incluyendo test_fase3_calendario_escolar_y_tablet.py), chequeo sintáctico de JS, recarga de :8006 y auditoría de alineación GitHub-OneNote.
+INFO:     127.0.0.1:56600 - "PATCH /api/tasks/377/progress HTTP/1.1" 200 OK
+[12:17:15] [RUNNER] [Gemini 4 Carbon (Medium)] Las 31 pruebas unitarias y de integración (`tests/`), la revisión sintáctica de JavaScript (`app.js` y `sw.js`) y la validación en vivo del
+INFO:     127.0.0.1:61234 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+[12:19:19] [MOTOR] 🧠 Tarea #384 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:61521 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61615 - "GET /api/tasks/384/recommend-model HTTP/1.1" 200 OK
+[12:19:29] [TAREA] 🚀 #384 lanzada a En Progreso [Gemini 4 Neon (High)]: Crear una vista por cada uno de los miembros de la familia
+INFO:     127.0.0.1:61614 - "POST /api/tasks/384/launch HTTP/1.1" 200 OK
+[12:19:31] [RUNNER] [Gemini 4 Carbon (Medium)] La documentación del proyecto se ha actualizado, la auditoría de alineación GitHub ↔ OneNote ha resultado 100% conforme y el commit `953c6a3
+[12:19:33] [HITO] ✅ #377 completada [Proyecto Organizador] -> Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz
+[12:19:33] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Organizador' (Tarea #377)...
+INFO:     127.0.0.1:61802 - "POST /api/tasks/377/check HTTP/1.1" 200 OK
+[12:19:34] [RUNNER] [Gemini 4 Carbon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h43m45s. (response may be truncated)
+[12:19:34] [RUNNER] [Gemini 4 Carbon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[12:19:35] [RUNNER] ⚠️ Gemini 4 Carbon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[12:19:35] [RUNNER] ⏭️ Omitiendo tarea #377 en pre-flight (status=completed).
+[12:19:36] [RUNNER] 🎯 Motor asignado para tarea #379: Gemini 4 Hydrogen (Medium).
+[12:19:37] [RUNNER] 🚀 Ejecutando tarea #379 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[12:19:37] [PROGRESO] 📊 #379 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[12:19:42] [RUNNER] [Gemini 4 Hydrogen (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h43m37s.
+[12:19:42] [RUNNER] [Gemini 4 Hydrogen (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[12:19:42] [RUNNER] ⚠️ Gemini 4 Hydrogen (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[12:19:43] [RUNNER] 🚀 Ejecutando tarea #379 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[12:19:43] [PROGRESO] 📊 #379 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[12:19:48] [RUNNER] [Gemini 4 Neon (High)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h43m31s.
+[12:19:48] [RUNNER] [Gemini 4 Neon (High)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[12:19:48] [RUNNER] ⚠️ Gemini 4 Neon (High) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[12:19:49] [RUNNER] 🚀 Ejecutando tarea #379 con motor: Gemini 4 Neon (Medium) (gemini-4-neon-medium)
+[12:19:49] [PROGRESO] 📊 #379 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Neon (Medium).
+[12:19:53] [RUNNER] [Gemini 4 Neon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h43m25s.
+[12:19:53] [RUNNER] [Gemini 4 Neon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[12:19:54] [RUNNER] ⚠️ Gemini 4 Neon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[12:19:55] [RUNNER] 🚀 Ejecutando tarea #379 con motor: Gemini 4 Hydrogen (Low) (gemini-4-hydrogen-low)
+[12:19:55] [PROGRESO] 📊 #379 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Low)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Low).
+[12:19:59] [RUNNER] [Gemini 4 Hydrogen (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h43m19s.
+[12:19:59] [RUNNER] [Gemini 4 Hydrogen (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[12:20:00] [RUNNER] ⚠️ Gemini 4 Hydrogen (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[12:20:01] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[12:20:01] [PROGRESO] 📊 #379 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+WARNING:task_protocol:OneNote sync código 1: Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html
+    nom = html.escape(item.get("nombre", ""))
+                      ^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 558, in <module>
+    main()
+    ~~~~^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 543, in main
+    sync_project_internal(dict(p), group_id, sec_map, cursor, conn, force_next_steps=args.force_next_steps)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 464, in sync_project_internal
+    html_summary = build_summary_page_html(p, total_t, completed_tasks)
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 90, in build_summary_page_html
+    log(f"\u26a0\ufe0f No se pudo leer {enlaces_json_path}: {exc}")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 23, in log
+    print(msg, flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-1: character maps to <undefined>
+
+[12:20:04] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Organizador): Traceback (most recent call last):   File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html     nom = html.escape(item.
+[12:20:04] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Organizador' (Tarea #377)...
+[12:20:13] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Organizador' (Tarea #377).
+[12:20:13] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Organizador' (Tarea #377)...
+[12:20:16] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Organizador'.
+[12:20:18] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #377 (27 archivos en commits).
+INFO:     127.0.0.1:52010 - "GET /static/css/style.css?v=1796556542 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52111 - "GET /static/js/app.js?v=1796556542 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52112 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52113 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52125 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52010 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+
+[2026-12-06 15:52:18] 🚀 Iniciando servidor oculto (pythonw.exe) -> app.main:app en http://0.0.0.0:8002
+INFO:     Started server process [22256]
+INFO:     Waiting for application startup.
+[15:52:29] [WATCHDOG] 🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: Claude Opus 5.5 (Medium)).
+[15:52:29] [ROBOT] 🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53946 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53942 - "GET /static/css/style.css?v=1796568752 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53945 - "GET /static/js/app.js?v=1796568752 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53948 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54064 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796568888 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796568888 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-512.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-512.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-192.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-512.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[16:32:23] [RUNNER] ▶️ Lanzando ejecución automática de 5 tarea(s) en secuencia...
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[16:32:23] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[16:32:23] [RUNNER] 🎯 Motor asignado para tarea #379: Gemini 4 Hydrogen (Medium).
+[16:32:23] [RUNNER] 🚀 Ejecutando tarea #379 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[16:32:24] [PROGRESO] 📊 #379 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[16:33:38] [HITO] 📱 Hito #379 [plan] notificado por Telegram (éxito=True).
+[16:33:38] [PROGRESO] 📊 #379 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: servicio outlook_service.py con MSAL/Microsoft Graph (calendario y correo), endpoints FastAPI /api/outlook/*, integración visual en calendario y mejora PWA WebAPK (manifest, iconos maskable, sw.js y banner de instalación tablet Android)
+INFO:     127.0.0.1:55503 - "PATCH /api/tasks/379/progress HTTP/1.1" 200 OK
+[16:33:47] [HITO] 📱 Hito #379 [development] notificado por Telegram (éxito=True).
+[16:33:47] [PROGRESO] 📊 #379 (Agente) [50%] [development] Comienza el desarrollo: creación de outlook_service.py (MSAL + Microsoft Graph calendario y correo), tablas SQLite, endpoints /api/outlook/*, integración en UI y mejoras PWA WebAPK
+INFO:     127.0.0.1:55533 - "PATCH /api/tasks/379/progress HTTP/1.1" 200 OK
+[16:35:32] [HITO] 📱 Hito #379 [validation] notificado por Telegram (éxito=True).
+[16:35:32] [PROGRESO] 📊 #379 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando pytest completo, validación JS y verificación PWA/Outlook
+INFO:     127.0.0.1:55867 - "PATCH /api/tasks/379/progress HTTP/1.1" 200 OK
+[16:36:06] [HITO] ✅ #379 completada [Proyecto Organizador] -> Fase 5: Integración con Outlook (Calendario y Correo vía Microsof
+[16:36:06] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Organizador' (Tarea #379)...
+INFO:     127.0.0.1:56585 - "POST /api/tasks/379/check HTTP/1.1" 200 OK
+[16:36:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#379 (Fase 5: Integración con Outlook + PWA Instalable)** completada y cerrada en `http://127.0.0.1:8002/api/tasks/379/check` (`comp
+[16:36:08] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios implementados
+[16:36:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Servicio Outlook / Microsoft Graph ([outlook_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/servi
+[16:36:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Autenticación OAuth2/MSAL (`PublicClientApplication` + `SerializableTokenCache`) con Device Code Flow (`start_device_flow`, `complete_devi
+[16:36:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Sincronización de calendario (`sync_calendar_events`, `list_synced_events`, `publish_task_to_outlook`) contra `/me/calendarView` y `/me/ev
+[16:36:09] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Correo y recordatorios (`build_daily_summary_html`, `send_daily_summary_email`, `send_reminder_email`, `list_recent_emails`) contra `/me/s
+[16:36:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Base de datos y API ([database.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/database.py), [calendar_ser
+[16:36:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Tablas `outlook_events` y `outlook_sync_log`, integración de eventos de Outlook en `get_day_calendar_data`, ruta `/manifest.json` y endpoi
+[16:36:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Actualizado [.gitignore](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/.gitignore) para excluir cachés de tokens (
+[16:36:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **PWA Instalable (WebAPK) y UI Tablet ([manifest.json](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/static/ma
+[16:36:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Generado [icon-maskable-512.png](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/app/static/icons/icon-maskable-512.
+[16:36:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Service Worker `organizador-tablet-v4` (`network-first` para Wi-Fi y Tailscale HTTPS sin cachear `/api/`).
+[16:36:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Nueva pestaña **📧 Outlook** y soporte `beforeinstallprompt` con botón **📲 Instalar App** en Android Chrome.
+[16:36:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Documentación ([PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/docs/PROCESO_PROYECTO.md))**:
+[16:36:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación ejecutada
+[16:36:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m pytest -q` ([test_fase5_outlook_y_pwa.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Organizador/tests/test_fase
+[16:36:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `node --check app/static/app.js` y `node --check app/static/sw.js`: **OK** (sin errores de sintaxis).
+[16:36:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos reportados al 20%, 50%, 80% y cierre al 100% vía `127.0.0.1:8002`.
+[16:36:14] [RUNNER] 📘 Resumen Final de la tarea #379 actualizado con la salida final del agente.
+[16:36:14] [RUNNER] ✅ Tarea #379 completada en 3m 48s (Gemini 4 Hydrogen (Medium)).
+[16:36:14] [RUNNER] 🔄 Comienza la siguiente tarea: #383 [Proyecto Gestión] Aviso automático por Telegram cuando vuelve a haber cuo (motor: Claude Opus 5.5 (Medium))...
+[16:36:15] [RUNNER] 🎯 Motor asignado para tarea #383: Claude Opus 5.5 (Medium).
+[16:36:15] [RUNNER] 🚀 Ejecutando tarea #383 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[16:36:15] [PROGRESO] 📊 #383 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+WARNING:task_protocol:OneNote sync código 1: Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html
+    nom = html.escape(item.get("nombre", ""))
+                      ^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 558, in <module>
+    main()
+    ~~~~^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 543, in main
+    sync_project_internal(dict(p), group_id, sec_map, cursor, conn, force_next_steps=args.force_next_steps)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 464, in sync_project_internal
+    html_summary = build_summary_page_html(p, total_t, completed_tasks)
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 90, in build_summary_page_html
+    log(f"\u26a0\ufe0f No se pudo leer {enlaces_json_path}: {exc}")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 23, in log
+    print(msg, flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-1: character maps to <undefined>
+
+[16:36:27] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Organizador): Traceback (most recent call last):   File "D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote\sync_desarrollo_proyectos.py", line 66, in build_summary_page_html     nom = html.escape(item.
+[16:36:27] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Organizador' (Tarea #379)...
+[16:36:38] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Organizador' (Tarea #379).
+[16:36:38] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Organizador' (Tarea #379)...
+[16:36:42] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Organizador'.
+[16:36:44] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #379 (31 archivos en commits).
+[16:37:24] [HITO] 📱 Hito #383 [plan] notificado por Telegram (éxito=True).
+[16:37:24] [PROGRESO] 📊 #383 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: monitor periódico en watchdog_service.py (hilo singleton cada 5 min), limpieza de falsos agotados por reset_at o respuesta reciente, flag paused_by_quota en queue_runner.py, notificación Telegram con tareas pendientes en telegram_service.py y arranque en app/main.py.
+INFO:     127.0.0.1:56892 - "PATCH /api/tasks/383/progress HTTP/1.1" 200 OK
+[16:37:28] [HITO] 📱 Hito #383 [development] notificado por Telegram (éxito=True).
+[16:37:28] [PROGRESO] 📊 #383 (Agente) [50%] [development] Comienza el desarrollo: añadiendo monitor de recuperación de cuota en watchdog_service.py, estado paused_by_quota en queue_runner.py, notificaciones Telegram en telegram_service.py y arranque en app/main.py.
+INFO:     127.0.0.1:56906 - "PATCH /api/tasks/383/progress HTTP/1.1" 200 OK
+[16:39:09] [HITO] 📱 Hito #383 [validation] notificado por Telegram (éxito=True).
+[16:39:09] [PROGRESO] 📊 #383 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando tests unitarios de recuperación de cuota, limpieza de falsos agotados, notificación Telegram y reanudación automática de la Cola Global.
+INFO:     127.0.0.1:57238 - "PATCH /api/tasks/383/progress HTTP/1.1" 200 OK
+[16:39:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] Ejecutando la batería de tests de Watchdog y recuperación de cuota (`test_watchdog_quota_recovery.py`, `test_watchdog_model_quota.py`, `test
+[16:39:52] [HITO] ✅ #383 completada [Proyecto Gestión] -> Aviso automático por Telegram cuando vuelve a haber cuota de mode
+[16:39:52] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #383)...
+INFO:     127.0.0.1:57363 - "POST /api/tasks/383/check HTTP/1.1" 200 OK
+[16:39:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] Implementada y cerrada la **tarea #383** en `2026_Proyecto_RobotOrganizador` sin reiniciar el servidor en `:8002`:
+[16:39:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[16:39:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Monitor de recuperación y limpieza de falsos agotados** ([watchdog_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto
+[16:39:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Registro de marca temporal (`model_exhausted_marked_at`) e historial (`watchdog_known_exhausted_models`) al marcar motores agotados.
+[16:39:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Limpieza automática de falsos positivos en `_compute_all_models_metrics()` cuando existe un `PLANNER_RESPONSE` posterior al marcado, y aju
+[16:40:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `check_quota_recovery()` refresca el snapshot (`refresh_quota_snapshot`), detecta motores que pasaron de agotados a disponibles (`quota_re
+[16:40:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hilo en segundo plano singleton preservado ante `importlib.reload` (`start_quota_monitor`, `stop_quota_monitor`, `get_quota_monitor_status
+[16:40:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Estado de pausa por cuota en Cola Global** ([queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador
+[16:40:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadido `paused_by_quota` en `RUNNER_STATE` y persistido en `queue_paused_by_quota` (`_set_queue_paused_by_quota`, `is_queue_paused_by_quo
+[16:40:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Notificaciones Telegram** ([telegram_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services
+[16:40:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `notify_quota_recovered()` informa de los motores recuperados con su `%` disponible y el resumen de tareas en Cola Global y pendientes en
+[16:40:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `notify_queue_resumed_after_quota()` informa de la tarea reanudada automáticamente.
+[16:40:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Arranque y endpoints** ([main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py)):
+[16:40:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Arranque de `start_quota_monitor()` en `startup_event()` y endpoints `GET /api/watchdog/quota-monitor` y `POST /api/watchdog/quota-monitor
+[16:40:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests unitarios** ([test_watchdog_quota_recovery.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/te
+[16:40:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Verificación de transición `exhausted -> recovered`, limpieza de falsos positivos, notificación Telegram con tareas pendientes, reanudació
+[16:40:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y cierre
+[16:40:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m unittest tests/test_watchdog_quota_recovery.py tests/test_watchdog_model_quota.py tests/test_quota_refresh_after_task.py -v`: *
+[16:40:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m unittest tests/test_queue_runner_reload_singleton.py tests/test_telegram_milestones.py -v`: **9 tests OK**.
+[16:40:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Commit y push a `origin main` (`aa55db0`).
+[16:40:02] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos reportados al 20%, 50% y 80%, y tarea `#383` cerrada como `completed` vía `POST /api/tasks/383/check`.
+[16:40:04] [RUNNER] 📘 Resumen Final de la tarea #383 actualizado con la salida final del agente.
+[16:40:04] [RUNNER] ✅ Tarea #383 completada en 3m 46s (Gemini 4 Hydrogen (Medium)).
+[16:40:04] [RUNNER] 🔄 Comienza la siguiente tarea: #378 [Proyecto Organizador] Fase 4: Sistema de Estrellas, Rachas y Recompensas Fami (motor: Gemini 4 Carbon (Medium))...
+[16:40:05] [RUNNER] 🎯 Motor asignado para tarea #378: Gemini 4 Carbon (Medium).
+[16:40:05] [RUNNER] 🚀 Ejecutando tarea #378 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[16:40:05] [PROGRESO] 📊 #378 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[16:40:35] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #383).
+[16:40:35] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #383)...
