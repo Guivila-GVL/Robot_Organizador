@@ -202,7 +202,7 @@ def test_watchdog_and_ui_contain_external_controls():
 
     with open(os.path.join(ROOT, "app", "templates", "index.html"), "r", encoding="utf-8") as f:
         html = f.read()
-    assert "watchdogExternalProviders" in html
+    assert "watchdogExternalProviders" not in html
     assert "modelsListContainer" in html
     assert "Panel Único de Motores" in html
     assert "formTaskEngineMode" in html

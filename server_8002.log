@@ -18475,3 +18475,54 @@ INFO:     127.0.0.1:61381 - "GET /static/manifest.json HTTP/1.1" 200 OK
 INFO:     127.0.0.1:61379 - "GET /api/projects/gestion_proyectos/notes HTTP/1.1" 404 Not Found
 INFO:     127.0.0.1:61395 - "GET /static/favicon.svg HTTP/1.1" 200 OK
 INFO:     127.0.0.1:61379 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61379 - "GET /api/projects/videos/notes HTTP/1.1" 404 Not Found
+[19:27:47] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #409).
+[19:27:47] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #409)...
+INFO:     127.0.0.1:61245 - "GET /api/projects/energia_graficos/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61379 - "GET /api/projects/comentarista/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61562 - "GET /api/projects/energia_graficos/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61245 - "GET /api/projects/remoto/notes HTTP/1.1" 404 Not Found
+[19:27:53] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+INFO:     127.0.0.1:61379 - "GET /api/projects/gestion_proyectos/notes HTTP/1.1" 404 Not Found
+[19:27:53] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #409 (22 archivos en commits).
+INFO:     127.0.0.1:61902 - "GET /api/tasks/completed-history?limit=150 HTTP/1.1" 200 OK
+[19:31:13] [HITO] 📱 Hito #410 [plan] notificado por Telegram (éxito=True).
+[19:31:13] [PROGRESO] 📊 #410 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: eliminar #watchdogExternalProviders y el renderizado de pastillas extEl/othersEl en index.html y app.js dejando solo el motor activo y el botón Motores en la barra lateral, sincronizar motor activo externo en watchdog_service.py y unificar estado/cuota/saldo de todos los motores (incluyendo Ollama solo si está configurado) dentro del modal Motores sin reiniciar 8002.
+INFO:     127.0.0.1:63960 - "PATCH /api/tasks/410/progress HTTP/1.1" 200 OK
+[19:31:43] [RUNNER] [Gemini 4 Carbon (Medium)] He revisado el estado actual del repositorio y reportado el Hito 1 (20% - Planificación). Ahora paso al desarrollo (50%) para limpiar las pa
+[19:31:44] [HITO] 📱 Hito #410 [development] notificado por Telegram (éxito=True).
+[19:31:44] [PROGRESO] 📊 #410 (Agente) [50%] [development] Comienza el desarrollo: eliminando pastillas inferiores de proveedores externos en index.html y app.js, sincronizando motor activo en watchdog_service.py y unificando estado/cuota/saldo en el modal Motores.
+INFO:     127.0.0.1:64135 - "PATCH /api/tasks/410/progress HTTP/1.1" 200 OK
+[19:34:33] [RUNNER] [Gemini 4 Carbon (Medium)] He implementado los cambios en la tarjeta del Watchdog ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganiza
+[19:34:47] [RUNNER] [Gemini 4 Carbon (Medium)] He actualizado [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_PROYECTO.md) y
+[19:34:48] [HITO] 📱 Hito #410 [validation] notificado por Telegram (éxito=True).
+[19:34:48] [PROGRESO] 📊 #410 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando node --check, py_compile y pytest contra Watchdog, modal unificado de Motores y servidor en vivo :8002.
+INFO:     127.0.0.1:50805 - "PATCH /api/tasks/410/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50857 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50866 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50867 - "GET /static/css/style.css HTTP/1.1" 200 OK
+[19:35:38] [RUNNER] [Gemini 4 Carbon (Medium)] Las 26 pruebas unitarias y de servidor en vivo (`:8002`) han pasado correctamente. He lanzado la verificación de alineación GitHub ↔ OneNote
+[19:35:54] [RUNNER] [Gemini 4 Carbon (Medium)] La validación y la alineación GitHub ↔ OneNote han resultado 100% exitosas. Procedo ahora al cierre formal de la tarea `#410` (100% - Protoc
+[19:36:00] [HITO] ✅ #410 completada [Proyecto Gestión] -> Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores
+[19:36:00] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #410)...
+INFO:     127.0.0.1:51738 - "POST /api/tasks/410/check HTTP/1.1" 200 OK
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] Tarea **#410** completada, validada y cerrada formalmente con el protocolo completo (20% → 50% → 80% → 100%) sin detener ni reiniciar el pue
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] ### Resumen de cambios implementados
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - **Tarjeta lateral Watchdog limpia ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/i
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - **Panel unificado dentro de `🔀 Motores` ([app.js](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/js
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - Unifica dentro del modal `#modelsModal` el resumen en vivo de proveedores y la tabla `#unifiedModelsTable` con estado (`EN USO`, `LISTO`,
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - Si el motor activo en ejecución es externo, sus datos reales de cuota/saldo se reflejan directamente en la cabecera de la tarjeta Watchdog
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - **Documentación y tests ([PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_PRO
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - `node --check` y `py_compile`: **OK**.
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - `pytest`: **26/26 tests PASSED** (incluyendo comprobación en vivo sobre `http://127.0.0.1:8002`).
+[19:36:21] [RUNNER] [Gemini 4 Carbon (Medium)] - Alineación GitHub ↔ OneNote: **100% verificada** y tarea cerrada vía `POST /api/tasks/410/check`.
+[19:36:22] [RUNNER] 📘 Resumen Final de la tarea #410 actualizado con la salida final del agente.
+[19:36:22] [RUNNER] ✅ Tarea #410 completada en 8m 52s (Gemini 4 Carbon (Medium)).
+[19:36:22] [COLA] 🔍 Creada tarea de validación #411 al frente de la Cola Global con Gemini 4 Carbon (Medium) tras cambio de motor en #410.
+[19:36:22] [RUNNER] 🔍 Cambio de motor en #410: añadida tarea de validación #411 al frente de la Cola Global con Gemini 4 Carbon (Medium).
+[19:36:23] [RUNNER] 🔄 Comienza la siguiente tarea: #411 [Proyecto Gestión] 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog (motor: Gemini 4 Carbon (Medium))...
+[19:36:24] [RUNNER] 🎯 Motor asignado para tarea #411: Gemini 4 Carbon (Medium).
+[19:36:24] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[19:36:24] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[19:36:44] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #410).
+[19:36:44] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #410)...

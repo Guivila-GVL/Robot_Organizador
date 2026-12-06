@@ -953,11 +953,14 @@ def _build_unified_models_list(
     for ext_name, meta in ALL_EXTERNAL_MODELS.items():
         prov_id = meta["provider"]
         prov = prov_map.get(prov_id, {})
+        act_task = active_by_model.get(ext_name)
+        done_cnt = completed_by_model.get(ext_name, 0)
+        # Mostrar Ollama únicamente si está configurado (o si tiene actividad registrada)
+        if prov_id == "ollama" and not prov.get("configured") and not act_task and done_cnt == 0:
+            continue
         avail = bool(prov.get("available"))
         pct = int(prov.get("quota_remaining_pct", 100 if avail else 0) or 0)
         q_display = prov.get("quota_display") or ("Disponible" if avail else prov.get("status_label", "No configurado"))
-        act_task = active_by_model.get(ext_name)
-        done_cnt = completed_by_model.get(ext_name, 0)
         is_free = bool(meta.get("is_free", False))
         ladder_tier = 1 if is_free else 2
         unified.append({
@@ -1055,6 +1058,37 @@ def get_watchdog_status(check_quotas_live: bool = True) -> Dict[str, Any]:
         )
     except Exception:
         res["unified_models"] = list(res.get("models", []))
+
+    # Si el motor actualmente en ejecución (queue_runner o tarea activa externa) es externo,
+    # reflejar ese motor y su cuota/saldo en la cabecera principal de la tarjeta Watchdog.
+    runner_ext_model = None
+    try:
+        from app.services.queue_runner import RUNNER_STATE
+        from app.services.external_llm import ALL_EXTERNAL_MODELS
+        if RUNNER_STATE.get("running") and RUNNER_STATE.get("current_model"):
+            cand = canonical_model_name(RUNNER_STATE.get("current_model"))
+            if cand in ALL_EXTERNAL_MODELS:
+                runner_ext_model = cand
+    except Exception:
+        pass
+
+    if runner_ext_model:
+        ext_entry = next((m for m in res.get("unified_models", []) if m.get("name") == runner_ext_model), None)
+        if ext_entry:
+            ext_entry["is_active"] = True
+            res["active_model"] = ext_entry["name"]
+            res["active_is_external"] = True
+            res["quota_remaining_pct"] = int(ext_entry.get("quota_remaining_pct", 100) or 0)
+            res["quota_color"] = ext_entry.get("quota_color", "green")
+            res["quota_display"] = ext_entry.get("quota_display")
+            res["balance_display"] = ext_entry.get("balance_display")
+            res["reset_text"] = ext_entry.get("quota_display") or ext_entry.get("reset_text") or "En ejecución"
+    else:
+        res["active_is_external"] = False
+        active_entry = next((m for m in res.get("models", []) if m.get("name") == res.get("active_model")), None)
+        if active_entry:
+            res["quota_display"] = active_entry.get("quota_display")
+
     return res
 
 
@@ -1251,20 +1285,24 @@ def _get_watchdog_status_core() -> Dict[str, Any]:
     global _last_alerted_quota_key
 
     runner_model = None
+    runner_agy_model = None
     runner_running = False
     runner_task_id = None
     try:
         from app.services.queue_runner import RUNNER_STATE
+        from app.services.external_llm import ALL_EXTERNAL_MODELS
         if RUNNER_STATE.get("running"):
             runner_running = True
             runner_model = RUNNER_STATE.get("current_model")
             runner_task_id = RUNNER_STATE.get("current_task_id")
+            if runner_model and canonical_model_name(runner_model) not in ALL_EXTERNAL_MODELS:
+                runner_agy_model = runner_model
     except Exception:
         pass
 
     transcripts = _find_recent_transcripts()
     if not transcripts:
-        models_info = _compute_all_models_metrics([], False, forced_active_model=runner_model)
+        models_info = _compute_all_models_metrics([], False, forced_active_model=runner_agy_model)
         return {
             "active": False,
             "state": "working" if runner_running else "idle",
@@ -1284,7 +1322,7 @@ def _get_watchdog_status_core() -> Dict[str, Any]:
     entries = _read_jsonl_lines(transcript_path, max_bytes=65536)
 
     if not entries:
-        models_info = _compute_all_models_metrics(transcripts, False, forced_active_model=runner_model)
+        models_info = _compute_all_models_metrics(transcripts, False, forced_active_model=runner_agy_model)
         return {
             "active": True,
             "state": "working" if runner_running else "idle",
@@ -1312,7 +1350,7 @@ def _get_watchdog_status_core() -> Dict[str, Any]:
                 quota_detected = True
                 break
 
-    models_info = _compute_all_models_metrics(transcripts, quota_detected, forced_active_model=runner_model)
+    models_info = _compute_all_models_metrics(transcripts, quota_detected, forced_active_model=runner_agy_model)
 
     if quota_detected:
         alert_key = f"{conv_id}:{step_index}"

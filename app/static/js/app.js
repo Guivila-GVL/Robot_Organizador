@@ -294,7 +294,6 @@ async function loadWatchdogStatus() {
     const pctEl = document.getElementById('watchdogQuotaPct');
     const barEl = document.getElementById('watchdogQuotaBar');
     const resetEl = document.getElementById('watchdogResetTime');
-    const othersEl = document.getElementById('watchdogOtherModels');
 
     if (pulseEl) {
       pulseEl.className = 'agent-pulse';
@@ -318,11 +317,14 @@ async function loadWatchdogStatus() {
     }
 
     if (typeof data.quota_remaining_pct === 'number') {
-      const pct = data.quota_remaining_pct;
+      const pct = Math.max(0, Math.min(100, data.quota_remaining_pct));
       const colorClass = `quota-${data.quota_color || (pct < 20 ? 'red' : pct <= 50 ? 'orange' : 'green')}`;
+      const badgeLabel = (data.active_is_external && data.balance_display)
+        ? data.balance_display
+        : `${pct}%`;
 
       if (pctEl) {
-        pctEl.textContent = `${pct}%`;
+        pctEl.textContent = badgeLabel;
         pctEl.className = `quota-pct-badge ${colorClass}`;
       }
       if (barEl) {
@@ -336,42 +338,6 @@ async function loadWatchdogStatus() {
       if (data.quota_refreshed_at) {
         resetEl.title = 'Cuota refrescada: ' + new Date(data.quota_refreshed_at).toLocaleString() + ' (' + (data.quota_refresh_reason || '') + ')';
       }
-    }
-
-    if (othersEl && Array.isArray(data.models)) {
-      const others = data.models.filter(m => !m.is_active);
-      othersEl.innerHTML = others.map(m => {
-        let shortName = m.name;
-        if (shortName.includes('Opus')) shortName = 'Opus 5.5';
-        else if (shortName.includes('Sonnet (Low)')) shortName = 'Sonnet Low';
-        else if (shortName.includes('Sonnet')) shortName = 'Sonnet 5.5';
-        else if (shortName.includes('Hydrogen (Low)')) shortName = 'Hydrogen Low';
-        else if (shortName.includes('Hydrogen')) shortName = 'Hydrogen';
-        else if (shortName.includes('Carbon (Low)')) shortName = 'Carbon Low';
-        else if (shortName.includes('Carbon')) shortName = 'Carbon';
-        else if (shortName.includes('Neon (High)')) shortName = 'Neon High';
-        else if (shortName.includes('Neon (Low)')) shortName = 'Neon Low';
-        else if (shortName.includes('Neon (Medium)')) shortName = 'Neon Med';
-        else shortName = shortName.replace('Gemini ', '').replace(' (Medium)', '');
-
-        const statusClass = m.is_exhausted ? 'chip-exhausted' : (m.quota_remaining_pct <= 20 ? 'chip-low' : 'chip-green');
-        const badge = m.is_exhausted ? '⚠️ ' : '';
-        return `<span class="quota-mini-chip ${statusClass}" title="${m.name}: ${m.reset_text} (${m.steps_used}/${m.steps_budget} pasos)">${badge}${shortName}: <b>${m.is_exhausted ? '0%' : m.quota_remaining_pct + '%'}</b></span>`;
-      }).join('');
-    }
-
-    const extEl = document.getElementById('watchdogExternalProviders');
-    if (extEl && Array.isArray(data.external_providers)) {
-      extEl.innerHTML = data.external_providers.map(p => {
-        const cls = p.available ? 'chip-green' : 'chip-exhausted';
-        const icon = p.id === 'deepseek' ? '💎' : (p.available ? '🆓' : '⚪');
-        const metric = p.id === 'deepseek'
-          ? (p.balance_display || (p.available ? 'OK' : 'Off'))
-          : (p.id === 'openrouter' && p.free_daily_remaining != null
-              ? `${p.free_daily_remaining}/${p.free_daily_limit}`
-              : (p.available ? 'OK' : 'Off'));
-        return `<span class="quota-mini-chip ${cls}" title="${escapeHtml(p.name)} (${escapeHtml(p.model || '')}): ${escapeHtml(p.quota_display || p.status_label || '')}">${icon} ${escapeHtml(p.id)}: <b>${escapeHtml(String(metric))}</b></span>`;
-      }).join('');
     }
 
     const modelsModal = document.getElementById('modelsModal');
@@ -394,13 +360,30 @@ function renderModelsModal() {
   const data = state.watchdogData;
   if (!container || !data) return;
 
-  const list = Array.isArray(data.unified_models) && data.unified_models.length
+  const rawList = Array.isArray(data.unified_models) && data.unified_models.length
     ? data.unified_models
     : (Array.isArray(data.models) ? data.models : []);
+  const list = rawList.filter(m => !(m.provider === 'ollama' && m.configured === false && !m.is_active && !(m.completed_tasks_count > 0)));
   if (!list.length) {
     container.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);">Sin motores detectados.</div>';
     return;
   }
+
+  const providersSummaryHtml = Array.isArray(data.external_providers)
+    ? data.external_providers
+        .filter(p => !(p.id === 'ollama' && !p.configured))
+        .map(p => {
+          const cls = p.available ? 'chip-green' : 'chip-exhausted';
+          const icon = p.id === 'deepseek' ? '💎' : (p.available ? '🆓' : '⚪');
+          const metric = p.id === 'deepseek'
+            ? (p.balance_display || p.quota_display || (p.available ? 'OK' : 'Sin API Key'))
+            : (p.id === 'openrouter' && p.free_daily_remaining != null
+                ? `${p.free_daily_remaining}/${p.free_daily_limit} reqs/día`
+                : (p.quota_display || p.status_label || (p.available ? 'OK' : 'Off')));
+          return `<span class="quota-mini-chip ${cls}" title="${escapeHtml(p.name)} (${escapeHtml(p.model || '')})">${icon} ${escapeHtml(p.name)}: <b>${escapeHtml(String(metric))}</b></span>`;
+        })
+        .join('')
+    : '';
 
   const agyNames = (data.models || []).map(m => m.name);
 
@@ -425,6 +408,9 @@ function renderModelsModal() {
                   : '<span class="gq-project-pill">✅ LISTO</span>')));
 
     const quotaDisplay = m.quota_display || m.balance_display || `${pct}%`;
+    const resetSubtext = (m.reset_text && m.reset_text !== quotaDisplay)
+      ? `<div style="font-size:0.69rem;color:var(--text-muted);margin-top:0.18rem;">⏳ ${escapeHtml(String(m.reset_text))}</div>`
+      : '';
     const activeTaskHtml = m.active_task && m.active_task.id
       ? `<span class="model-active-pill" title="${escapeHtml(m.active_task.title || '')}">#${m.active_task.id} · ${escapeHtml((m.active_task.title || '').slice(0, 26))}${(m.active_task.title || '').length > 26 ? '…' : ''}</span>`
       : '<span style="color:var(--text-muted);">—</span>';
@@ -457,11 +443,12 @@ function renderModelsModal() {
         </td>
         <td style="padding:0.55rem 0.5rem;">${catBadge}</td>
         <td style="padding:0.55rem 0.5rem;"><span class="gq-project-pill">${escapeHtml(level)}</span></td>
-        <td style="padding:0.55rem 0.5rem;min-width:145px;">
+        <td style="padding:0.55rem 0.5rem;min-width:155px;">
           <div style="font-size:0.78rem;font-weight:600;color:var(--text-white);margin-bottom:0.2rem;">${escapeHtml(String(quotaDisplay))}</div>
           <div class="gq-mini-bar-bg" style="width:120px;">
             <div class="quota-bar-fill ${colorClass}" style="width:${Math.max(0, Math.min(100, pct))}%;"></div>
           </div>
+          ${resetSubtext}
         </td>
         <td style="padding:0.55rem 0.5rem;font-size:0.78rem;">${activeTaskHtml}</td>
         <td style="padding:0.55rem 0.5rem;text-align:center;font-weight:700;color:var(--text-white);">${doneCount}</td>
@@ -471,6 +458,7 @@ function renderModelsModal() {
   }).join('');
 
   container.innerHTML = `
+    ${providersSummaryHtml ? `<div id="modelsModalProvidersSummary" style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;margin-bottom:0.75rem;font-size:0.74rem;"><span class="model-active-pill" title="Motor actualmente activo en Watchdog">⚡ En ejecución: ${escapeHtml(data.active_model || '—')}</span>${providersSummaryHtml}</div>` : ''}
     <div style="overflow-x:auto;">
       <table id="unifiedModelsTable" style="width:100%;border-collapse:collapse;font-size:0.82rem;">
         <thead>

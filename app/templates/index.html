@@ -76,11 +76,10 @@
             </div>
             <div class="quota-reset-row">
               <span class="quota-reset-text">⏳ <span id="watchdogResetTime">Calculando...</span></span>
-              <button type="button" class="btn btn-secondary btn-watchdog-motors" onclick="openModelsModal()" title="Ver motores y secuencia de respaldo">
+              <button type="button" class="btn btn-secondary btn-watchdog-motors" onclick="openModelsModal()" title="Ver estado, cuota y saldo de todos los motores">
                 🔀 Motores
               </button>
             </div>
-            <div id="watchdogExternalProviders" class="watchdog-external-providers" style="display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.4rem;font-size:0.68rem;"></div>
           </div>
         </div>
       </div>
@@ -795,7 +794,7 @@
       </div>
       <div class="modal-body">
         <div class="info-callout" style="margin-bottom: 0.9rem;">
-          <b>Escalera Progresiva Unificada:</b> 🆓 <b>Gratis (0€)</b> (OpenRouter :free / Groq / Ollama) → 💎 <b>Tokens</b> (DeepSeek Directo) → ⚡ <b>Gemini Low → Medium → High</b> → 🧠 <b>Claude Low → Medium</b>.
+          <b>Escalera Progresiva Unificada:</b> 🆓 <b>Gratis (0€)</b> (OpenRouter :free / Groq / Ollama si está configurado) → 💎 <b>Tokens</b> (DeepSeek Directo) → ⚡ <b>Gemini Low → Medium → High</b> → 🧠 <b>Claude Low → Medium</b>.
         </div>
         <div class="global-queue-list" id="modelsListContainer">
           <!-- Tabla unificada renderizada dinámicamente -->

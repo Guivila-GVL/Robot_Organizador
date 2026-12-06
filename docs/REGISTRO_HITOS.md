@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 19:35:55] ✅ Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores
+
+- **ID Tarea:** `410`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Eliminado el contenedor de pastillas inferiores #watchdogExternalProviders en app/templates/index.html y el renderizado de chips inferiores (extEl y othersEl) en loadWatchdogStatus() de app/static/js/app.js, dejando en la tarjeta lateral del Watchdog únicamente el motor actualmente en ejecución con su barra/badge de cuota o saldo y el botón 🔀 Motores; además, sincronizado en app/services/watchdog_service.py el motor activo cuando se ejecuta un motor externo y unificada en renderModelsModal() (#modelsModal) toda la información en vivo de estado, cuota, saldo USD y renovación de todos los motores (OpenRouter, Groq, DeepSeek, Ollama solo si está configurado, Gemini Low/Medium/High y Claude), actualizando docs/PROCESO_PROYECTO.md. Qué se debería ver y cómo debería quedar: En el pie de la barra lateral, la tarjeta Watchdog muestra únicamente el motor activo con su barra de cuota/estado y el botón 🔀 Motores (sin pastillas inferiores de proveedores externos); al pulsar 🔀 Motores se abre el panel unificado mostrando el resumen superior y la tabla completa con estado, categoría, nivel, cuota/saldo en vivo, tiempo de renovación, tarea activa y completadas de todos los motores (incluyendo Ollama solo cuando está configurado). Validación: node --check app/static/js/app.js OK, py_compile OK, 26/26 tests PASSED en pytest (test_watchdog_clean_card_task410.py, test_sidebar_compact_watchdog.py, test_unified_ladder_and_panel.py, test_external_engines_and_multirunner.py y test_watchdog_model_quota.py), alineación GitHub <-> OneNote 100% verificada y comprobación directa contra http://127.0.0.1:8002 sin detener ni reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 19:26:51] ✅ Añadir una nueva categoría en todos los proyectos que fuera notas
 
 - **ID Tarea:** `409`
