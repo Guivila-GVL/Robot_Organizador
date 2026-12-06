@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def test_external_llm_priority_and_fallback(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
 
     # Sin claves configuradas -> fallo controlado sin red
     with patch("app.services.external_llm._load_dotenv_dict", return_value={}):
@@ -195,14 +195,17 @@ def test_multirunner_adapter_and_pick_model():
 def test_watchdog_and_ui_contain_external_controls():
     wd = get_watchdog_status(check_quotas_live=False)
     assert "external_providers" in wd
-    assert len(wd["external_providers"]) == 4
+    assert len(wd["external_providers"]) == 3
     ids = {p["id"] for p in wd["external_providers"]}
-    assert ids == {"openrouter", "groq", "ollama", "deepseek"}
+    assert ids == {"openrouter", "groq", "deepseek"}
+    assert "ollama" not in ids
     assert "unified_models" in wd and len(wd["unified_models"]) >= 10
+    assert all(m.get("provider") != "ollama" for m in wd["unified_models"])
 
     with open(os.path.join(ROOT, "app", "templates", "index.html"), "r", encoding="utf-8") as f:
         html = f.read()
     assert "watchdogExternalProviders" not in html
+    assert "ollama" not in html.lower()
     assert "modelsListContainer" in html
     assert "Panel Único de Motores" in html
     assert "formTaskEngineMode" in html

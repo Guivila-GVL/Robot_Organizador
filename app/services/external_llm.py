@@ -2,7 +2,6 @@
 Cliente ligero para motores IA externos/gratuitos y económicos compatibles con OpenAI API:
   - OpenRouter (:free, ej. qwen/qwen3-coder:free, deepseek/deepseek-r1:free)
   - Groq (llama-3.3-70b-versatile, qwen-qwq-32b, etc.)
-  - Ollama local (OLLAMA_BASE_URL, ej. http://127.0.0.1:11434)
   - DeepSeek Directo (DEEPSEEK_API_KEY -> deepseek-flash, deepseek-v4-pro)
 
 No requiere dependencias externas (usa urllib.request) y lee variables de entorno
@@ -24,7 +23,6 @@ DEFAULT_OPENROUTER_MODELS = [
     "deepseek/deepseek-r1:free",
 ]
 DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
-DEFAULT_OLLAMA_MODEL = "qwen2.5-coder:7b"
 DEFAULT_DEEPSEEK_MODELS = [
     "deepseek-flash",
     "deepseek-v4-pro",
@@ -66,17 +64,6 @@ EXTERNAL_FREE_MODELS: Dict[str, Dict[str, Any]] = {
         "category": "Gratis",
         "level": "Free",
         "tier": "Groq Free Tier · Ultra-rápido (0€)",
-        "is_external": True,
-        "is_free": True,
-    },
-    "Ollama: Local": {
-        "cli_id": DEFAULT_OLLAMA_MODEL,
-        "provider": "ollama",
-        "env_key": "OLLAMA_BASE_URL",
-        "power_rank": 15,
-        "category": "Gratis",
-        "level": "Free",
-        "tier": "Ollama Local · 100% Privado (0€)",
         "is_external": True,
         "is_free": True,
     },
@@ -140,18 +127,6 @@ def get_env_var(name: str, default: str = "") -> str:
         return val
     dotenv = _load_dotenv_dict()
     return (dotenv.get(name, "") or default).strip()
-
-
-def _check_ollama_reachable(base_url: str, timeout: float = 0.6) -> bool:
-    if not base_url:
-        return False
-    url = base_url.rstrip("/") + "/api/tags"
-    try:
-        req = urllib.request.Request(url, method="GET")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return 200 <= getattr(resp, "status", 200) < 300
-    except Exception:
-        return False
 
 
 def fetch_deepseek_balance(
@@ -270,19 +245,14 @@ def get_external_providers_status(
     check_ollama_live: bool = False,
     check_quotas_live: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Devuelve el estado de configuración y disponibilidad de OpenRouter :free, Groq, Ollama y DeepSeek Directo."""
+    """Devuelve el estado de configuración y disponibilidad de OpenRouter :free, Groq y DeepSeek Directo."""
+    _ = check_ollama_live  # Parámetro mantenido por compatibilidad con llamadores existentes
     or_key = get_env_var("OPENROUTER_API_KEY")
     or_model = get_env_var("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODELS[0])
     groq_key = get_env_var("GROQ_API_KEY")
     groq_model = get_env_var("GROQ_MODEL", DEFAULT_GROQ_MODEL)
-    ollama_url = get_env_var("OLLAMA_BASE_URL")
-    ollama_model = get_env_var("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
     ds_key = get_env_var("DEEPSEEK_API_KEY")
     ds_model = get_env_var("DEEPSEEK_MODEL", DEFAULT_DEEPSEEK_MODELS[0])
-
-    ollama_available = bool(ollama_url)
-    if ollama_url and check_ollama_live:
-        ollama_available = _check_ollama_reachable(ollama_url)
 
     or_quota: Dict[str, Any] = {}
     if or_key and check_quotas_live:
@@ -338,22 +308,6 @@ def get_external_providers_status(
             "env_var": "GROQ_API_KEY",
         },
         {
-            "id": "ollama",
-            "name": "Ollama Local",
-            "model": ollama_model,
-            "category": "Gratis",
-            "configured": bool(ollama_url),
-            "available": ollama_available,
-            "base_url": ollama_url or "http://127.0.0.1:11434",
-            "status_label": (
-                "Activo" if (ollama_url and ollama_available)
-                else ("Configurado (offline)" if ollama_url else "Sin URL")
-            ),
-            "quota_display": "Local 100% (0€)" if ollama_available else ("Offline" if ollama_url else "Sin URL"),
-            "quota_remaining_pct": 100 if ollama_available else 0,
-            "env_var": "OLLAMA_BASE_URL",
-        },
-        {
             "id": "deepseek",
             "name": "DeepSeek Directo",
             "model": ds_model,
@@ -390,7 +344,7 @@ def get_available_external_models(
         prov = providers.get(meta["provider"], {})
         if not prov.get("available"):
             continue
-        model_id = prov.get("model") or meta["cli_id"] if meta["provider"] in ("groq", "ollama") else meta["cli_id"]
+        model_id = prov.get("model") or meta["cli_id"] if meta["provider"] == "groq" else meta["cli_id"]
         if meta["provider"] == "openrouter":
             custom_or = get_env_var("OPENROUTER_MODEL")
             if custom_or and name == "OpenRouter: Qwen3 Coder (:free)":
@@ -460,7 +414,6 @@ def _post_openai_compatible(
 def _build_provider_attempts(preferred_provider: Optional[str] = None, preferred_model: Optional[str] = None) -> List[Dict[str, Any]]:
     or_key = get_env_var("OPENROUTER_API_KEY")
     groq_key = get_env_var("GROQ_API_KEY")
-    ollama_url = get_env_var("OLLAMA_BASE_URL")
 
     attempts: List[Dict[str, Any]] = []
     if or_key:
@@ -492,16 +445,6 @@ def _build_provider_attempts(preferred_provider: Optional[str] = None, preferred
             "model": gm,
             "url": "https://api.groq.com/openai/v1/chat/completions",
             "api_key": groq_key,
-            "extra_headers": {},
-        })
-
-    if ollama_url:
-        om = preferred_model if (preferred_provider == "ollama" and preferred_model) else get_env_var("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
-        attempts.append({
-            "provider": "ollama",
-            "model": om,
-            "url": ollama_url.rstrip("/") + "/v1/chat/completions",
-            "api_key": get_env_var("OLLAMA_API_KEY", "ollama"),
             "extra_headers": {},
         })
 
@@ -540,13 +483,13 @@ def call_external_chat_completion(
     timeout: int = 25,
 ) -> Dict[str, Any]:
     """
-    Ejecuta una petición de chat completion priorizando OpenRouter (:free) -> Groq -> Ollama -> DeepSeek Directo.
+    Ejecuta una petición de chat completion priorizando OpenRouter (:free) -> Groq -> DeepSeek Directo.
     Devuelve {"success": True, "content": ..., "provider": ..., "model": ...}
     o {"success": False, "error": ..., "errors": [...]}.
     """
     attempts = _build_provider_attempts(preferred_provider=preferred_provider, preferred_model=preferred_model)
     if not attempts:
-        return {"success": False, "error": "No hay motores externos configurados (OPENROUTER_API_KEY, GROQ_API_KEY, OLLAMA_BASE_URL, DEEPSEEK_API_KEY)"}
+        return {"success": False, "error": "No hay motores externos configurados (OPENROUTER_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY)"}
 
     errors: List[str] = []
     for att in attempts:

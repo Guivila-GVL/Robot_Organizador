@@ -1,5 +1,5 @@
 """
-Runner agéntico ligero compatible con OpenRouter (:free), Groq y Ollama.
+Runner agéntico ligero compatible con OpenRouter (:free), Groq y DeepSeek Directo.
 
 Se usa como fallback integrado cuando `aider` / `opencode` no están instalados
 en el sistema, permitiendo ejecutar tareas sencillas de código/documentación
@@ -133,7 +133,7 @@ def run_external_agent(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Runner agéntico externo (OpenRouter/Groq/Ollama)")
+    parser = argparse.ArgumentParser(description="Runner agéntico externo (OpenRouter/Groq/DeepSeek)")
     parser.add_argument("--provider", default="")
     parser.add_argument("--model", default="")
     parser.add_argument("--workdir", default=".")

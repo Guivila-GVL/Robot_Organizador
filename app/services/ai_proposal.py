@@ -282,7 +282,7 @@ def build_task_proposal(prompt: str, project_folder: Optional[str] = None, title
         strategy_lines.append("La interfaz se actualizará sin romper el flujo actual (cambios aditivos en `app.js` / `index.html`).")
     strategy = " ".join(strategy_lines)
 
-    # --- Priorizar motor gratuito/externo (OpenRouter :free / Groq / Ollama) con fallback a Gemini/local ---
+    # --- Priorizar motor gratuito/externo (OpenRouter :free / Groq / DeepSeek) con fallback a Gemini/local ---
     proposal_engine = "gemini/local"
     try:
         from app.services.external_llm import call_external_chat_completion

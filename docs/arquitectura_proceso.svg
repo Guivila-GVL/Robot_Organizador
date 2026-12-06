@@ -11,7 +11,7 @@
   </defs>
   <rect width="100%" height="100%" fill="url(#bgGrad)"/>
   <text x="791" y="58" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="800" letter-spacing="0.8">ARQUITECTURA DEL PROCESO · PROYECTO GESTIÓN · :8002</text>
-  <text x="791" y="88" text-anchor="middle" fill="#94a3b8" font-size="14">Categoría: Orquestación General · Mapa vivo generado desde docs/PROCESO_PROYECTO.md · 06/12/2026 21:14</text>
+  <text x="791" y="88" text-anchor="middle" fill="#94a3b8" font-size="14">Categoría: Orquestación General · Mapa vivo generado desde docs/PROCESO_PROYECTO.md · 06/12/2026 21:20</text>
   <line x1="80" y1="110" x2="1502" y2="110" stroke="#8b5cf6" stroke-opacity="0.35" stroke-width="1.5"/>
   
         <g>
@@ -119,7 +119,7 @@
           <rect x="641" y="655" width="78" height="22" rx="11" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-opacity="0.5"/>
           <text x="680" y="670" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">PASO 10</text>
           <text x="641" y="695" fill="#f8fafc" font-size="16" font-weight="700">Escalera Unificada de</text><text x="641" y="716" fill="#f8fafc" font-size="16" font-weight="700">Motores…</text>
-          <text x="641" y="743" fill="#94a3b8" font-size="12.5">Integra `external_llm.py` (OpenRouter</text><text x="641" y="760" fill="#94a3b8" font-size="12.5">`:free`, Groq, Ollama local y DeepSeek</text><text x="641" y="777" fill="#94a3b8" font-size="12.5">Directo…</text>
+          <text x="641" y="743" fill="#94a3b8" font-size="12.5">Integra `external_llm.py` (OpenRouter</text><text x="641" y="760" fill="#94a3b8" font-size="12.5">`:free`, Groq y DeepSeek Directo con</text><text x="641" y="777" fill="#94a3b8" font-size="12.5">consulta…</text>
           <line x1="641" y1="803" x2="941" y2="803" stroke="#334155" stroke-width="1"/>
           <text x="641" y="823" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/external_llm.py, app/services</text>
           <text x="641" y="839" fill="#34d399" font-size="11" font-weight="600">🧠 03_Gestion_Proyecto</text>

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 21:19:29] ✅ Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS
+
+- **ID Tarea:** `412`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente de external_llm vía _LIVE_MOTOR_PATCH_VER=8 sin reiniciar :8002), del adaptador Multi-Runner (app/services/queue_runner.py, external_agent_runner.py, ai_proposal.py), de la UI y selectores de JARVIS (app/templates/index.html y app/static/js/app.js) y de la documentación (.env.example, README.md, docs/PROCESO_PROYECTO.md). Qué se debería ver y cómo debería quedar: Al abrir el panel '🔀 Motores' (#modelsModal) y los selectores de modo/motor en JARVIS (crear/editar tarea y lanzar a ejecución), Ollama no aparece en ningún listado ni etiqueta; únicamente figuran los motores activos: OpenRouter (:free), Groq, DeepSeek Directo y Antigravity (Gemini Low/Medium/High y Claude). Validación: python -m pytest -v tests/test_external_engines_and_multirunner.py tests/test_unified_ladder_and_panel.py tests/test_watchdog_clean_card_task410.py -> 13 passed in 1.74s; verificado en vivo en http://127.0.0.1:8002 (/api/watchdog/status, /api/tasks/recommend-model, / y /static/js/app.js) sin reiniciar el puerto 8002: external_providers=['openrouter', 'groq', 'deepseek'], unified_models solo incluye openrouter/groq/deepseek/antigravity y 0 referencias a Ollama en index.html.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 21:13:53] ✅ 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)
 
 - **ID Tarea:** `411`

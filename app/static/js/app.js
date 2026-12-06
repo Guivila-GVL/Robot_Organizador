@@ -363,7 +363,7 @@ function renderModelsModal() {
   const rawList = Array.isArray(data.unified_models) && data.unified_models.length
     ? data.unified_models
     : (Array.isArray(data.models) ? data.models : []);
-  const list = rawList.filter(m => !(m.provider === 'ollama' && m.configured === false && !m.is_active && !(m.completed_tasks_count > 0)));
+  const list = rawList.filter(m => m && m.provider !== 'ollama');
   if (!list.length) {
     container.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);">Sin motores detectados.</div>';
     return;
@@ -371,7 +371,7 @@ function renderModelsModal() {
 
   const providersSummaryHtml = Array.isArray(data.external_providers)
     ? data.external_providers
-        .filter(p => !(p.id === 'ollama' && !p.configured))
+        .filter(p => p && p.id !== 'ollama')
         .map(p => {
           const cls = p.available ? 'chip-green' : 'chip-exhausted';
           const icon = p.id === 'deepseek' ? '💎' : (p.available ? '🆓' : '⚪');
@@ -895,7 +895,7 @@ function getAvailableModelsCatalog(overrideModels = null) {
     base = state.watchdogData.models;
   }
   const ext = (state.watchdogData && Array.isArray(state.watchdogData.external_models))
-    ? state.watchdogData.external_models
+    ? state.watchdogData.external_models.filter(m => m && m.provider !== 'ollama')
     : [];
   const seen = new Set(base.map(m => m.name));
   return [...base, ...ext.filter(m => !seen.has(m.name))];

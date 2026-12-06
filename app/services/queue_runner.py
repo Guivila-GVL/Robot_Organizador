@@ -260,7 +260,7 @@ class AgyRunnerAdapter(RunnerAdapter):
 
 class ExternalCliRunnerAdapter(RunnerAdapter):
     """
-    Ejecuta tareas de código con OpenRouter :free, Groq u Ollama usando `aider` / `opencode`
+    Ejecuta tareas de código con OpenRouter :free, Groq o DeepSeek Directo usando `aider` / `opencode`
     si están instalados en PATH, o el runner agéntico integrado `app.services.external_agent_runner`.
     """
 
@@ -290,7 +290,6 @@ class ExternalCliRunnerAdapter(RunnerAdapter):
                 prefix_map = {
                     "openrouter": "openrouter/",
                     "groq": "groq/",
-                    "ollama": "ollama/",
                     "deepseek": "deepseek/",
                 }
                 prefix = prefix_map.get(provider, "openrouter/")
@@ -321,26 +320,24 @@ class ExternalCliRunnerAdapter(RunnerAdapter):
         if repo_root not in existing_pp.split(os.pathsep):
             env["PYTHONPATH"] = f"{repo_root}{os.pathsep}{existing_pp}".rstrip(os.pathsep)
         from app.services.external_llm import get_env_var
-        for key in ("OPENROUTER_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "OLLAMA_BASE_URL", "OLLAMA_MODEL"):
+        for key in ("OPENROUTER_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL"):
             val = get_env_var(key)
             if val and not env.get(key):
                 env[key] = val
-        # Aider usa OPENAI_API_BASE / OPENAI_API_KEY para OpenRouter/Ollama/DeepSeek si procede
+        # Aider usa OPENAI_API_BASE / OPENAI_API_KEY para OpenRouter/DeepSeek si procede
         if model_info.get("provider") == "openrouter" and env.get("OPENROUTER_API_KEY"):
             env.setdefault("OPENROUTER_API_KEY", env["OPENROUTER_API_KEY"])
         elif model_info.get("provider") == "deepseek" and env.get("DEEPSEEK_API_KEY"):
             env.setdefault("DEEPSEEK_API_KEY", env["DEEPSEEK_API_KEY"])
             env.setdefault("OPENAI_API_BASE", "https://api.deepseek.com/v1")
             env.setdefault("OPENAI_API_KEY", env["DEEPSEEK_API_KEY"])
-        elif model_info.get("provider") == "ollama" and env.get("OLLAMA_BASE_URL"):
-            env.setdefault("OLLAMA_API_BASE", env["OLLAMA_BASE_URL"])
         return env
 
 
 def get_runner_adapter(model_info: Dict[str, Any], task: Optional[Dict[str, Any]] = None) -> RunnerAdapter:
     """Devuelve el RunnerAdapter adecuado según el tipo de motor (Antigravity agy.exe o CLI externo)."""
     provider = (model_info.get("provider") or "").lower()
-    if model_info.get("is_external") or provider in ("openrouter", "groq", "ollama", "deepseek"):
+    if model_info.get("is_external") or provider in ("openrouter", "groq", "deepseek"):
         return ExternalCliRunnerAdapter()
     return AgyRunnerAdapter()
 

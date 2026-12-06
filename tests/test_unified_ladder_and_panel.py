@@ -38,7 +38,6 @@ class _FakeHttpResp:
 def test_deepseek_direct_integration_and_aider_multirunner(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-test-key")
 
     calls = []
@@ -221,13 +220,13 @@ def test_unified_watchdog_panel_active_task_and_completed_counts(tmp_path, monke
     with patch("app.services.external_llm.get_external_providers_status", return_value=[
         {"id": "openrouter", "name": "OpenRouter (:free)", "model": "qwen/qwen3-coder:free", "category": "Gratis", "configured": True, "available": True, "quota_display": "50/50 reqs/día", "quota_remaining_pct": 100, "free_daily_used": 0, "free_daily_limit": 50, "free_daily_remaining": 50},
         {"id": "groq", "name": "Groq", "model": "llama-3.3-70b-versatile", "category": "Gratis", "configured": True, "available": True, "quota_display": "Tier Gratuito (0€)", "quota_remaining_pct": 100},
-        {"id": "ollama", "name": "Ollama Local", "model": "qwen2.5-coder:7b", "category": "Gratis", "configured": False, "available": False, "quota_display": "Sin URL", "quota_remaining_pct": 0},
         {"id": "deepseek", "name": "DeepSeek Directo", "model": "deepseek-flash", "category": "Tokens", "configured": True, "available": True, "quota_display": "$2.00 USD", "balance_display": "$2.00 USD", "balance_usd": 2.0, "quota_remaining_pct": 100},
     ]):
         wd = get_watchdog_status(check_quotas_live=False)
 
     unified = wd.get("unified_models", [])
     assert len(unified) >= 12
+    assert all(m.get("provider") != "ollama" for m in unified)
     by_name = {m["name"]: m for m in unified}
 
     assert by_name["OpenRouter: Qwen3 Coder (:free)"]["category"] == "Gratis"

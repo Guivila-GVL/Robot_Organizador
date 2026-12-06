@@ -36,48 +36,52 @@ def test_watchdog_sidebar_card_only_shows_active_motor_and_button():
     assert "quota-mini-chip" not in card_html
 
 
-def test_unified_modal_models_ollama_conditional_and_active_external():
-    providers_no_ollama = [
+def test_unified_modal_models_ollama_excluded_and_active_external(monkeypatch):
+    # Aunque exista OLLAMA_BASE_URL en entorno, Ollama queda completamente excluido de los motores activos
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+
+    active_providers = [
         {"id": "openrouter", "name": "OpenRouter (:free)", "model": "qwen/qwen3-coder:free", "category": "Gratis", "configured": True, "available": True, "quota_display": "48/50 reqs/día", "quota_remaining_pct": 96, "free_daily_used": 2, "free_daily_limit": 50, "free_daily_remaining": 48},
         {"id": "groq", "name": "Groq", "model": "llama-3.3-70b-versatile", "category": "Gratis", "configured": True, "available": True, "quota_display": "Tier Gratuito (0€)", "quota_remaining_pct": 100},
-        {"id": "ollama", "name": "Ollama Local", "model": "qwen2.5-coder:7b", "category": "Gratis", "configured": False, "available": False, "quota_display": "Sin URL", "quota_remaining_pct": 0},
         {"id": "deepseek", "name": "DeepSeek Directo", "model": "deepseek-flash", "category": "Tokens", "configured": True, "available": True, "quota_display": "$1.99 USD", "balance_display": "$1.99 USD", "balance_usd": 1.99, "quota_remaining_pct": 100},
     ]
 
-    with patch("app.services.external_llm.get_external_providers_status", return_value=providers_no_ollama):
+    with patch("app.services.external_llm.get_external_providers_status", return_value=active_providers):
         wd = get_watchdog_status(check_quotas_live=False)
 
-    names_unconfigured = [m["name"] for m in wd["unified_models"]]
-    assert "Ollama: Local" not in names_unconfigured
-    assert "OpenRouter: Qwen3 Coder (:free)" in names_unconfigured
-    assert "Groq: Llama 3.3 70B" in names_unconfigured
-    assert "DeepSeek: Flash" in names_unconfigured
-    assert "DeepSeek: V4 Pro" in names_unconfigured
-    assert any("Gemini" in n and "(Low)" in n for n in names_unconfigured)
-    assert any("Gemini" in n and "(Medium)" in n for n in names_unconfigured)
-    assert any("Gemini" in n and "(High)" in n for n in names_unconfigured)
-    assert any("Claude" in n for n in names_unconfigured)
+    names = [m["name"] for m in wd["unified_models"]]
+    assert "Ollama: Local" not in names
+    assert all(m.get("provider") != "ollama" for m in wd["unified_models"])
+    assert all(p.get("id") != "ollama" for p in wd["external_providers"])
+    assert "OpenRouter: Qwen3 Coder (:free)" in names
+    assert "Groq: Llama 3.3 70B" in names
+    assert "DeepSeek: Flash" in names
+    assert "DeepSeek: V4 Pro" in names
+    assert any("Gemini" in n and "(Low)" in n for n in names)
+    assert any("Gemini" in n and "(Medium)" in n for n in names)
+    assert any("Gemini" in n and "(High)" in n for n in names)
+    assert any("Claude" in n for n in names)
 
-    # Si Ollama está configurado, sí aparece en unified_models
-    providers_with_ollama = [
-        {**p, "configured": True, "available": True, "quota_display": "Local Activo (0€)", "quota_remaining_pct": 100}
-        if p["id"] == "ollama" else p
-        for p in providers_no_ollama
+    # Incluso si un proveedor ollama se inyectara manualmente, watchdog_service lo filtra
+    providers_with_injected_ollama = active_providers + [
+        {"id": "ollama", "name": "Ollama Local", "model": "qwen2.5-coder:7b", "category": "Gratis", "configured": True, "available": True, "quota_display": "Local Activo (0€)", "quota_remaining_pct": 100},
     ]
-    with patch("app.services.external_llm.get_external_providers_status", return_value=providers_with_ollama), \
-         patch.dict("app.services.queue_runner.RUNNER_STATE", {"running": True, "current_model": "DeepSeek: Flash", "current_task_id": 410}, clear=False):
-        wd_ollama = get_watchdog_status(check_quotas_live=False)
+    with patch("app.services.external_llm.get_external_providers_status", return_value=providers_with_injected_ollama), \
+         patch.dict("app.services.queue_runner.RUNNER_STATE", {"running": True, "current_model": "DeepSeek: Flash", "current_task_id": 412}, clear=False):
+        wd_ext = get_watchdog_status(check_quotas_live=False)
 
-    names_configured = [m["name"] for m in wd_ollama["unified_models"]]
-    assert "Ollama: Local" in names_configured
-    assert wd_ollama["active_model"] == "DeepSeek: Flash"
-    assert wd_ollama["active_is_external"] is True
-    assert wd_ollama["balance_display"] == "$1.99 USD"
-    ds_active = next(m for m in wd_ollama["unified_models"] if m["name"] == "DeepSeek: Flash")
+    names_ext = [m["name"] for m in wd_ext["unified_models"]]
+    assert "Ollama: Local" not in names_ext
+    assert all(m.get("provider") != "ollama" for m in wd_ext["unified_models"])
+    assert {p["id"] for p in wd_ext["external_providers"]} == {"openrouter", "groq", "deepseek"}
+    assert wd_ext["active_model"] == "DeepSeek: Flash"
+    assert wd_ext["active_is_external"] is True
+    assert wd_ext["balance_display"] == "$1.99 USD"
+    ds_active = next(m for m in wd_ext["unified_models"] if m["name"] == "DeepSeek: Flash")
     assert ds_active["is_active"] is True
     # Ningún motor Antigravity sin tarea activa propia queda marcado como activo cuando corre uno externo
     residual_agy_active = [
-        m["name"] for m in wd_ollama["unified_models"]
+        m["name"] for m in wd_ext["unified_models"]
         if not m["is_external"] and m["is_active"] and not m.get("active_task")
     ]
     assert residual_agy_active == []
@@ -86,6 +90,7 @@ def test_unified_modal_models_ollama_conditional_and_active_external():
 def test_live_8002_serves_clean_watchdog_and_unified_motors():
     html = urllib.request.urlopen("http://127.0.0.1:8002/", timeout=5).read().decode("utf-8")
     assert "watchdogExternalProviders" not in html
+    assert "ollama" not in html.lower()
     assert 'id="watchdogModel"' in html
     assert "🔀 Motores" in html
 
@@ -96,11 +101,13 @@ def test_live_8002_serves_clean_watchdog_and_unified_motors():
 
     wd = json.loads(urllib.request.urlopen("http://127.0.0.1:8002/api/watchdog/status", timeout=8).read().decode("utf-8"))
     assert wd.get("active_model")
+    ext_provider_ids = {p["id"] for p in wd.get("external_providers", [])}
+    assert ext_provider_ids == {"openrouter", "groq", "deepseek"}
+    assert "ollama" not in ext_provider_ids
     unified = wd.get("unified_models", [])
     assert len(unified) >= 12
-    # Verificar presencia de OpenRouter, Groq, DeepSeek, Gemini Low/Med/High y Claude
+    # Verificar presencia exclusiva de OpenRouter, Groq, DeepSeek, Gemini Low/Med/High y Claude (sin Ollama)
     providers = {m.get("provider") for m in unified}
-    assert {"openrouter", "groq", "deepseek", "antigravity"}.issubset(providers)
-    ollama_prov = next((p for p in wd.get("external_providers", []) if p["id"] == "ollama"), None)
-    if ollama_prov and not ollama_prov.get("configured"):
-        assert all(m.get("provider") != "ollama" for m in unified)
+    assert providers == {"openrouter", "groq", "deepseek", "antigravity"}
+    assert all("ollama" not in (m.get("name") or "").lower() for m in unified)
+    assert all(m.get("provider") != "ollama" for m in wd.get("external_models", []))

@@ -171,8 +171,6 @@ def canonical_model_name(model_name: str) -> str:
             return "OpenRouter: DeepSeek R1 (:free)"
         if "groq" in lower or "llama-3.3" in lower:
             return "Groq: Llama 3.3 70B"
-        if "ollama" in lower or "qwen2.5-coder" in lower:
-            return "Ollama: Local"
     except Exception:
         pass
 
@@ -949,15 +947,14 @@ def _build_unified_models_list(
 
     unified: List[Dict[str, Any]] = []
 
-    # 1. Motores externos (Nivel 1: Gratis 0€ -> Nivel 2: DeepSeek Tokens)
+    # 1. Motores externos activos (Nivel 1: Gratis 0€ -> Nivel 2: DeepSeek Tokens)
     for ext_name, meta in ALL_EXTERNAL_MODELS.items():
         prov_id = meta["provider"]
+        if prov_id == "ollama":
+            continue
         prov = prov_map.get(prov_id, {})
         act_task = active_by_model.get(ext_name)
         done_cnt = completed_by_model.get(ext_name, 0)
-        # Mostrar Ollama únicamente si está configurado (o si tiene actividad registrada)
-        if prov_id == "ollama" and not prov.get("configured") and not act_task and done_cnt == 0:
-            continue
         avail = bool(prov.get("available"))
         pct = int(prov.get("quota_remaining_pct", 100 if avail else 0) or 0)
         q_display = prov.get("quota_display") or ("Disponible" if avail else prov.get("status_label", "No configurado"))
@@ -1037,15 +1034,17 @@ def get_watchdog_status(check_quotas_live: bool = True) -> Dict[str, Any]:
 
     try:
         from app.services.external_llm import get_external_providers_status, get_available_external_models
-        res["external_providers"] = get_external_providers_status(
+        raw_providers = get_external_providers_status(
             check_ollama_live=False,
             check_quotas_live=check_quotas_live,
         )
-        res["external_models"] = get_available_external_models(
+        res["external_providers"] = [p for p in raw_providers if p.get("id") != "ollama"]
+        raw_ext_models = get_available_external_models(
             check_ollama_live=False,
             include_paid_tokens=True,
             check_quotas_live=False,
         )
+        res["external_models"] = [m for m in raw_ext_models if m.get("provider") != "ollama"]
     except Exception:
         res["external_providers"] = []
         res["external_models"] = []
@@ -1475,7 +1474,7 @@ def build_agent_prompt_for_task(task_id: int) -> Dict[str, Any]:
     }
 
 
-_LIVE_MOTOR_PATCH_VER = 7
+_LIVE_MOTOR_PATCH_VER = 8
 
 
 def _ensure_live_status_routes() -> None:
@@ -1559,6 +1558,7 @@ def _ensure_live_status_routes() -> None:
         current_ver = getattr(getattr(live_app, "state", None), "_motor_patch_ver", 0)
         if current_ver < _LIVE_MOTOR_PATCH_VER:
             import app.database as db_mod
+            import app.services.external_llm as ext_llm_mod
             import app.services.model_selector as ms_mod
             import app.services.ai_proposal as ap_mod
             import app.services.project_scanner as ps_mod
@@ -1567,6 +1567,7 @@ def _ensure_live_status_routes() -> None:
             import app.services.telegram_service as tg_mod
 
             db_mod = importlib.reload(db_mod)
+            ext_llm_mod = importlib.reload(ext_llm_mod)
             ms_mod = importlib.reload(ms_mod)
             ap_mod = importlib.reload(ap_mod)
             ps_mod = importlib.reload(ps_mod)

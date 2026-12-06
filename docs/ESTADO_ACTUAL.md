@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 06/12/2026 21:14 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 06/12/2026 21:20 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,9 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **63 de 64 tareas completadas (98%)**, integrando en disco 22 módulos/archivos de código, 78 endpoints API, 11 etapas documentadas en el flujo de proceso, 36 suites de test (147 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#411 «🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)»** (Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** **Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** [Tarea #412 · En curso] (En `2026_Proyecto_RobotOrganizador` (`app/services/external_llm.py`, `app/services/watchdog_service.py` y UI de Motores):
-1. Ocultar/excluir **Ollama** (`ollama`) del panel de Motores,...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **64 de 64 tareas completadas (100%)**, integrando en disco 22 módulos/archivos de código, 78 endpoints API, 11 etapas documentadas en el flujo de proceso, 36 suites de test (147 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#412 «Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS»** (Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -48,7 +47,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `app/services/ai_proposal.py` — Servicio «Analizar con IA» (estilo propuesta Antigravity)
 - `app/services/change_tracker.py`
 - `app/services/execution_queue.py` — Define: get_queue_file_path, is_synthetic_test_task, sync_execution_queue_file, launch_task
-- `app/services/external_agent_runner.py` — Runner agéntico ligero compatible con OpenRouter (:free), Groq y Ollama
+- `app/services/external_agent_runner.py` — Runner agéntico ligero compatible con OpenRouter (:free), Groq y DeepSeek Directo
 - `app/services/external_llm.py`
 - `app/services/final_summary.py`
 - `app/services/milestone_checker.py`
@@ -131,7 +130,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
    - *Archivos clave:* `app/services/project_status.py, app/main.py, app/database.py, app/services/milestone_checker.py, app/services/task_protocol.py, app/services/watchdog_service.py, app/templates/index.html, app/static/js/app.js`
    - *Skills aplicadas:* `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
 10. **Escalera Unificada de Motores (Gratis, DeepSeek, Gemini y Claude), Multi-Runner y Panel Único de Motores**
-   - *Qué hace:* Integra `external_llm.py` (OpenRouter `:free`, Groq, Ollama local y DeepSeek Directo con consulta de cuota diaria y saldo USD en vivo) con prioridad automática y fallback a Gemini en `ai_proposal.py` y `final_summary.py`. Añade `RunnerAdapter` (`AgyRunnerAdapter` y `ExternalCliRunnerAdapter` con `aider`/`opencode` o `external_agent_runner.py`) en `queue_runner.py`, selección progresiva de ahorro en `model_selector.py` y control por tarea (`engine_mode`: `auto` / `free` / `antigravity`). La tarjeta lateral del Watchdog muestra únicamente el motor actualmente en ejecución con su barra de cuota/estado y el botón `🔀 Motores` (sin pastillas inferiores de proveedores externos), concentrando toda la información unificada de estado, cuota y saldo de todos los motores (OpenRouter, Groq, DeepSeek, Ollama si está configurado, Gemini Low/Medium/High y Claude) dentro del modal `#modelsModal`.
+   - *Qué hace:* Integra `external_llm.py` (OpenRouter `:free`, Groq y DeepSeek Directo con consulta de cuota diaria y saldo USD en vivo) con prioridad automática y fallback a Gemini en `ai_proposal.py` y `final_summary.py`. Añade `RunnerAdapter` (`AgyRunnerAdapter` y `ExternalCliRunnerAdapter` con `aider`/`opencode` o `external_agent_runner.py`) en `queue_runner.py`, selección progresiva de ahorro en `model_selector.py` y control por tarea (`engine_mode`: `auto` / `free` / `antigravity`). La tarjeta lateral del Watchdog muestra únicamente el motor actualmente en ejecución con su barra de cuota/estado y el botón `🔀 Motores` (sin pastillas inferiores de proveedores externos), concentrando toda la información unificada de estado, cuota y saldo de los motores activos (OpenRouter `:free`, Groq, DeepSeek Directo y Antigravity Gemini Low/Medium/High y Claude, excluyendo Ollama) dentro del modal `#modelsModal`.
    - *Archivos clave:* `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example, tests/test_watchdog_clean_card_task410.py`
    - *Skills aplicadas:* `03_Gestion_Proyecto`
 11. **Categoría «Notas» por Proyecto (Captura Rápida, Dictado por Voz, Histórico y Conversión a Tarea)**
@@ -141,6 +140,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** (2026-12-06): Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
 - **#411 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)** (2026-12-06): Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...
 - **#410 Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores** (2026-12-06): Eliminado el contenedor de pastillas inferiores #watchdogExternalProviders en app/templates/index.html y el renderizado de chips inferiores (extEl y othersEl) en loadWatchdogStatus() de app/static/js/app.js, dejando en la tarjeta...
 - **#409 Añadir una nueva categoría en todos los proyectos que fuera notas** (2026-12-06): Añadida la categoría Notas (pestaña 📝 Notas) en todos los proyectos con tabla SQLite project_notes (app/database.py), endpoints REST completos en app/main.py (GET/POST /api/projects/{id}/notes, PUT/DELETE /api/notes/{id} y POST...
@@ -148,37 +148,35 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#395 Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas** (2026-12-06): Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de...
 - **#394 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)** (2026-12-06): Auditoría integral post-cambio de motor de la tarea #386 completada. Se verificaron las 4 fases (OpenRouter :free/Groq/Ollama en ai_proposal.py y final_summary.py con fallback a Gemini; RunnerAdapter y selector inteligente de ahorro en...
 - **#386 Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS** (2026-12-06): (1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en...
-- **#383 Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** (2026-12-06): Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 98% (63/64 tareas completadas)
-- **En curso / lanzadas:** 1
+- **Progreso global:** 100% (64/64 tareas completadas)
+- **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** — Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
 - **#411 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)** — Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...
 - **#410 Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores** — Eliminado el contenedor de pastillas inferiores #watchdogExternalProviders en app/templates/index.html y el renderizado de chips inferiores (extEl y othersEl) en loadWatchdogStatus() de app/static/js/app.js, dejando en la tarjeta...
 - **#409 Añadir una nueva categoría en todos los proyectos que fuera notas** — Añadida la categoría Notas (pestaña 📝 Notas) en todos los proyectos con tabla SQLite project_notes (app/database.py), endpoints REST completos en app/main.py (GET/POST /api/projects/{id}/notes, PUT/DELETE /api/notes/{id} y POST...
 - **#403 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)** — Auditoría integral post-cambio de motor de la tarea #395 completada sin regresiones ni huecos pendientes. Verificado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1, consulta de saldo en vivo GET...
-- **#395 Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas** — Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de...
 
 **Últimos cambios en Git:**
+- `fae15ba` feat(hito): 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410) [protocolo-completado] (2026-12-06)
 - `6c309c9` feat(hito): Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores [protocolo-completado] (2026-12-06)
 - `a6f7cc3` feat(hito): Añadir una nueva categoría en todos los proyectos que fuera notas [protocolo-completado] (2026-12-06)
 - `c43ab8a` feat(hito): 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395) [protocolo-completado] (2026-12-06)
 - `c5b9bee` feat(hito): Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas [protocolo-completado] (2026-12-06)
 - `8bd93e1` feat(hito): 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386) [protocolo-completado] (2026-12-06)
-- `de07a4b` feat(hito): Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS [protocolo-completado] (2026-12-06)
 
 ## 3. Siguientes Propuestas de Mejora
 
-1. [Tarea #412 · En curso] **Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** — En `2026_Proyecto_RobotOrganizador` (`app/services/external_llm.py`, `app/services/watchdog_service.py` y UI de Motores):
-1. Ocultar/excluir **Ollama** (`ollama`) del panel de Motores,...
+- Sin mejoras pendientes registradas; proyecto al día.
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7Cf4c7e7dd-d7ee-46e9-9ac6-29bc4eebb225%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7C70351d41-d376-4299-8659-25590d113dd3%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

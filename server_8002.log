@@ -18633,3 +18633,64 @@ INFO:     127.0.0.1:62382 - "POST /api/tasks/411/check HTTP/1.1" 200 OK
 [21:14:20] [PROGRESO] 📊 #412 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
 [21:14:37] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #411).
 [21:14:37] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #411)...
+[21:14:47] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #411).
+[21:14:47] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #411)...
+Exception in thread Thread-353 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1081, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1023, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1613, in _readerthread
+    buffer.append(fh.read())
+                  ~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 23, in decode
+    return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d in position 30: character maps to <undefined>
+ERROR:task_protocol:Error en Git commit/push para D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador: 'NoneType' object has no attribute 'strip'
+[21:14:49] [PROTOCOLO] ℹ️ Git sin cambios nuevos o pendiente en 'Proyecto Gestión'.
+[21:14:49] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #411 (11 archivos en commits).
+[21:16:24] [HITO] 📱 Hito #412 [plan] notificado por Telegram (éxito=True).
+[21:16:24] [PROGRESO] 📊 #412 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: eliminar Ollama de external_llm.py, watchdog_service.py (con hot-reload en :8002 vía _LIVE_MOTOR_PATCH_VER=8), selectores/modal Motores en index.html y app.js, docs y tests, dejando solo OpenRouter (:free), Groq, DeepSeek Directo y Antigravity (Gemini/Claude).
+INFO:     127.0.0.1:62888 - "PATCH /api/tasks/412/progress HTTP/1.1" 200 OK
+[21:16:56] [HITO] 📱 Hito #412 [development] notificado por Telegram (éxito=True).
+[21:16:56] [PROGRESO] 📊 #412 (Agente) [50%] [development] Comienza el desarrollo: eliminando Ollama de external_llm.py, watchdog_service.py, queue_runner.py, selectores/modal Motores en index.html y app.js, y actualizando documentación y tests.
+INFO:     127.0.0.1:62997 - "PATCH /api/tasks/412/progress HTTP/1.1" 200 OK
+[21:18:12] [HITO] 📱 Hito #412 [validation] notificado por Telegram (éxito=True).
+[21:18:12] [PROGRESO] 📊 #412 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de pytest y comprobación en vivo en http://127.0.0.1:8002 de Watchdog, panel Motores y selectores sin Ollama.
+INFO:     127.0.0.1:63232 - "PATCH /api/tasks/412/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63266 - "GET /static/js/app.js HTTP/1.1" 200 OK
+[21:18:35] [RUNNER] [Gemini 4 Neon (High)] Esperando a que finalice la ejecución de `pytest` sobre las suites de motores y Watchdog.
+INFO:     127.0.0.1:63365 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63408 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63412 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+[21:19:28] [RUNNER] [Gemini 4 Neon (High)] Las pruebas (`13 passed in 1.74s`) y la comprobación en vivo sobre `http://127.0.0.1:8002` (sin reiniciar el puerto `8002`) confirman que Ol
+[21:19:32] [HITO] ✅ #412 completada [Proyecto Gestión] -> Eliminar Ollama del listado de motores activos y del panel Motore
+[21:19:32] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #412)...
+INFO:     127.0.0.1:63510 - "POST /api/tasks/412/check HTTP/1.1" 200 OK
+[21:19:41] [RUNNER] [Gemini 4 Neon (High)] La tarea **#412 — Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** ha quedado implementada, validada y cerrada
+[21:19:41] [RUNNER] [Gemini 4 Neon (High)] ### Cambios realizados
+[21:19:41] [RUNNER] [Gemini 4 Neon (High)] - **Backend de motores y Watchdog:**
+[21:19:42] [RUNNER] [Gemini 4 Neon (High)] - [external_llm.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/external_llm.py): eliminado `"Ol
+[21:19:43] [RUNNER] [Gemini 4 Neon (High)] - [watchdog_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/watchdog_service.py): exclui
+[21:19:44] [RUNNER] [Gemini 4 Neon (High)] - [queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/queue_runner.py), [ai_proposal.p
+[21:19:44] [RUNNER] [Gemini 4 Neon (High)] - **UI de Motores y selectores de JARVIS:**
+[21:19:44] [RUNNER] [Gemini 4 Neon (High)] - [index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/index.html): eliminada la mención a
+[21:19:45] [RUNNER] [Gemini 4 Neon (High)] - [app.js](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/js/app.js): filtrado incondicional de `prov
+[21:19:45] [RUNNER] [Gemini 4 Neon (High)] - **Documentación y tests:**
+[21:19:46] [RUNNER] [Gemini 4 Neon (High)] - Actualizados [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_PROYECTO.md), [
+[21:19:47] [RUNNER] [Gemini 4 Neon (High)] - Actualizados [test_external_engines_and_multirunner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/t
+[21:19:47] [RUNNER] [Gemini 4 Neon (High)] ### Validación y cierre
+[21:19:47] [RUNNER] [Gemini 4 Neon (High)] - **Tests (`pytest`):** `13 passed in 1.74s` en las 3 suites afectadas.
+[21:19:47] [RUNNER] [Gemini 4 Neon (High)] - **Comprobación en vivo (`http://127.0.0.1:8002`, sin reiniciar el puerto `8002`):**
+[21:19:48] [RUNNER] [Gemini 4 Neon (High)] - `/api/watchdog/status` devuelve `external_providers = ['openrouter', 'groq', 'deepseek']` y `unified_models` únicamente con `openrouter`,
+[21:19:48] [RUNNER] [Gemini 4 Neon (High)] - `/` (`index.html`), `/static/js/app.js` y `/api/tasks/recommend-model` confirmados sin Ollama.
+[21:19:48] [RUNNER] [Gemini 4 Neon (High)] - **Notificaciones y cierre:** reportados los hitos 20%, 50%, 80% y cerrada formalmente la tarea vía `POST /api/tasks/412/check` (`200 OK`,
+[21:19:55] [RUNNER] 📘 Resumen Final de la tarea #412 actualizado con la salida final del agente.
+[21:19:55] [RUNNER] ✅ Tarea #412 completada en 5m 28s (Gemini 4 Neon (High)).
+[21:19:56] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[21:20:17] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #412).
+[21:20:17] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #412)...
