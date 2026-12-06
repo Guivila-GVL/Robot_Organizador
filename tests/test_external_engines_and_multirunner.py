@@ -179,6 +179,8 @@ def test_multirunner_adapter_and_pick_model():
         fallback_adapter = ExternalCliRunnerAdapter(cli_bin="")
         cmd_ext = fallback_adapter.build_command("hola", ext_info, ROOT, {"id": 386})
         assert "app.services.external_agent_runner" in cmd_ext
+        env_ext = fallback_adapter.build_env(ext_info)
+        assert ROOT in env_ext.get("PYTHONPATH", "").split(os.pathsep)
 
     fake_ext = [{**ext_info, "is_exhausted": False, "quota_remaining_pct": 100}]
     fake_wd = {"models": [{"name": "Gemini 4 Neon (Medium)", "cli_id": "gemini-4-neon-medium", "is_exhausted": False, "quota_remaining_pct": 80}]}

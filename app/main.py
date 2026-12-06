@@ -951,7 +951,7 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
     proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (req.project_id,)).fetchone()
     proj_folder = proj_row["folder_path"] if proj_row else None
 
-    from app.services.model_selector import recommend_model_for_task
+    from app.services.model_selector import recommend_model_for_task, normalize_engine_mode
     from app.services.watchdog_service import canonical_model_name
 
     created_ids = []
@@ -960,6 +960,7 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
     for idx, st in enumerate(req.subtasks):
         current_order += 1
         val_text = (st.validation or st.milestone_description or f"Verificar que '{st.title}' funciona correctamente y cumple con el objetivo descrito.").strip()
+        st_mode = normalize_engine_mode(st.engine_mode)
         rec = recommend_model_for_task(
             title=st.title,
             description=st.description or "",
@@ -969,6 +970,7 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
             project_id=req.project_id,
             project_folder=proj_folder,
             prefer_available=True,
+            engine_mode=st_mode,
         )
         prop_m = canonical_model_name(st.proposed_model) if (st.proposed_model or "").strip() else rec["proposed_model"]
         sel_m = canonical_model_name(st.selected_model) if (st.selected_model or "").strip() else prop_m
@@ -978,8 +980,8 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
                 project_id, title, description, validation, priority, status,
                 milestone_type, milestone_target, milestone_description,
                 order_index, parent_task_id, is_subtask, created_at,
-                proposed_model, selected_model, model_selection_reason
-            ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+                proposed_model, selected_model, model_selection_reason, engine_mode
+            ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
         """, (
             req.project_id,
             st.title,
@@ -995,6 +997,7 @@ async def decompose_task_endpoint(req: TaskDecomposeRequest):
             prop_m,
             sel_m,
             rsn_m,
+            st_mode,
         ))
         created_ids.append(cursor.lastrowid)
         created_titles.append(st.title)
@@ -1500,6 +1503,8 @@ async def launch_task_endpoint(task_id: int, req: Optional[TaskLaunchRequest] = 
             kwargs["priority"] = req.priority.strip()
         if req.selected_model is not None and req.selected_model.strip():
             kwargs["selected_model"] = req.selected_model.strip()
+        if req.engine_mode is not None and req.engine_mode.strip():
+            kwargs["engine_mode"] = req.engine_mode.strip()
     return launch_task(task_id, **kwargs)
 
 @app.post("/api/tasks/{task_id}/pause")

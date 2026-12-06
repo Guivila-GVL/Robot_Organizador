@@ -133,7 +133,8 @@ def launch_task(
     milestone_type: Optional[str] = None,
     milestone_target: Optional[str] = None,
     priority: Optional[str] = None,
-    selected_model: Optional[str] = None
+    selected_model: Optional[str] = None,
+    engine_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -162,7 +163,7 @@ def launch_task(
     update_mtarget = milestone_target.strip() if milestone_target is not None else (task["milestone_target"] or "")
     update_priority = priority.strip() if priority and priority.strip() else (task["priority"] or "media")
 
-    from app.services.model_selector import recommend_model_for_task
+    from app.services.model_selector import recommend_model_for_task, normalize_engine_mode
     from app.services.watchdog_service import canonical_model_name
 
     proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (task["project_id"],)).fetchone()
@@ -171,10 +172,13 @@ def launch_task(
     existing_proposed = (task["proposed_model"] if "proposed_model" in task.keys() else "") or ""
     existing_reason = (task["model_selection_reason"] if "model_selection_reason" in task.keys() else "") or ""
     existing_selected = (task["selected_model"] if "selected_model" in task.keys() else "") or ""
+    existing_mode = normalize_engine_mode(task["engine_mode"] if "engine_mode" in task.keys() else "auto")
+    update_mode = normalize_engine_mode(engine_mode) if engine_mode is not None else existing_mode
 
     content_changed = (
         update_title != (task["title"] or "")
         or update_desc != (task["description"] or "")
+        or update_mode != existing_mode
     )
 
     rec = recommend_model_for_task(
@@ -187,6 +191,7 @@ def launch_task(
         project_id=task["project_id"] or "",
         project_folder=proj_folder,
         prefer_available=True,
+        engine_mode=update_mode,
     )
     final_proposed = rec["proposed_model"] if (content_changed or not existing_proposed.strip()) else existing_proposed.strip()
     final_reason = rec["reason"] if (content_changed or not existing_reason.strip()) else existing_reason.strip()
@@ -211,6 +216,7 @@ def launch_task(
             proposed_model = ?,
             selected_model = ?,
             model_selection_reason = ?,
+            engine_mode = ?,
             status = 'in_progress',
             progress_pct = ?,
             current_step = ?,
@@ -219,7 +225,7 @@ def launch_task(
         WHERE id = ?
     """, (
         update_title, update_desc, update_val, update_val, update_mtype, update_mtarget,
-        update_priority, final_proposed, final_selected, final_reason,
+        update_priority, final_proposed, final_selected, final_reason, update_mode,
         new_pct, step_text, final_q, now, task_id
     ))
 

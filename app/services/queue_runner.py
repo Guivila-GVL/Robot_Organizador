@@ -289,6 +289,10 @@ class ExternalCliRunnerAdapter(RunnerAdapter):
 
     def build_env(self, model_info: Dict[str, Any]) -> Dict[str, str]:
         env = super().build_env(model_info)
+        repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        existing_pp = env.get("PYTHONPATH", "")
+        if repo_root not in existing_pp.split(os.pathsep):
+            env["PYTHONPATH"] = f"{repo_root}{os.pathsep}{existing_pp}".rstrip(os.pathsep)
         from app.services.external_llm import get_env_var
         for key in ("OPENROUTER_API_KEY", "GROQ_API_KEY", "OLLAMA_BASE_URL", "OLLAMA_MODEL"):
             val = get_env_var(key)

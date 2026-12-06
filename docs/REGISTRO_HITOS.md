@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 18:47:15] ✅ 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)
+
+- **ID Tarea:** `394`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Auditoría integral post-cambio de motor de la tarea #386 completada. Se verificaron las 4 fases (OpenRouter :free/Groq/Ollama en ai_proposal.py y final_summary.py con fallback a Gemini; RunnerAdapter y selector inteligente de ahorro en queue_runner.py y model_selector.py; controles en Watchdog y UI para Auto/Motor Gratuito/Solo Antigravity; .env.example, README.md y tests unitarios) y se corrigieron 3 huecos detectados: propagación de engine_mode en launch_task_endpoint (app/main.py) y launch_task (app/services/execution_queue.py), persistencia de engine_mode en decompose_task_endpoint (app/main.py), y añadido de PYTHONPATH en ExternalCliRunnerAdapter.build_env (app/services/queue_runner.py) para ejecutar external_agent_runner en cualquier proyecto. Qué se debería ver y cómo debería quedar: El panel Watchdog y el modal de Motores muestran OpenRouter/Groq/Ollama, los formularios de tarea/lanzamiento permiten elegir Auto (Ahorro), Motor Gratuito o Solo Antigravity persistiendo el modo al lanzar, y las tareas ligeras (<25/100) o con cuota agotada eligen motor gratuito si está configurado. Validación: python -m pytest tests/test_external_engines_and_multirunner.py -v -> 6 passed; python -m py_compile en los 10 módulos Python modificados/creados -> OK; node --check app/static/js/app.js -> JS_SYNTAX_OK. Sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 18:45:00] ✅ Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS
 
 - **ID Tarea:** `386`

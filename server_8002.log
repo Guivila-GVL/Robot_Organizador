@@ -17169,3 +17169,37 @@ INFO:     127.0.0.1:64983 - "POST /api/tasks/386/check HTTP/1.1" 200 OK
 INFO:     127.0.0.1:65109 - "PATCH /api/tasks/394/progress HTTP/1.1" 200 OK
 [18:45:50] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #386).
 [18:45:50] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #386)...
+[18:46:01] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #386).
+[18:46:01] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #386)...
+[18:46:07] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[18:46:07] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #386 (29 archivos en commits).
+[18:46:21] [HITO] 📱 Hito #394 [development] notificado por Telegram (éxito=True).
+[18:46:21] [PROGRESO] 📊 #394 (Agente) [50%] [development] Comienza el desarrollo: corregir propagación de engine_mode en launch_task/decompose_task y PYTHONPATH en ExternalCliRunnerAdapter.build_env.
+INFO:     127.0.0.1:65377 - "PATCH /api/tasks/394/progress HTTP/1.1" 200 OK
+[18:47:02] [HITO] 📱 Hito #394 [validation] notificado por Telegram (éxito=True).
+[18:47:02] [PROGRESO] 📊 #394 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutar pytest y comprobar sintaxis/arranque de módulos.
+INFO:     127.0.0.1:49234 - "PATCH /api/tasks/394/progress HTTP/1.1" 200 OK
+[18:47:16] [HITO] ✅ #394 completada [Proyecto Gestión] -> 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/e
+[18:47:16] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #394)...
+INFO:     127.0.0.1:49280 - "POST /api/tasks/394/check HTTP/1.1" 200 OK
+[18:47:19] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha completado la auditoría y validación integral post-cambio de motor de la **tarea #386** y se ha cerrado formalmente la **tarea #394**
+[18:47:19] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Verificación de alcance (Tarea #386)
+[18:47:20] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Fase 1 (Análisis y resúmenes):** [external_llm.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/servic
+[18:47:20] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Fase 2 (Multi-Runner + Selector de Ahorro):** [queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizad
+[18:47:21] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Fase 3 (Watchdog y UI):** [watchdog_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/
+[18:47:21] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Fase 4 (Docs y Tests):** [.env.example](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/.env.example), [READM
+[18:47:21] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Huecos detectados y corregidos
+[18:47:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **Propagación de `engine_mode` al lanzar tareas:** [launch_task_endpoint](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Robot
+[18:47:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Descomposición de subtareas:** [decompose_task_endpoint](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app
+[18:47:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Ejecución multi-proyecto del runner externo:** [ExternalCliRunnerAdapter.build_env](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Pr
+[18:47:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación ejecutada
+[18:47:23] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m pytest tests/test_external_engines_and_multirunner.py -v`: **6 passed** (incluyendo comprobación de `PYTHONPATH` en `ExternalCl
+[18:47:23] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m py_compile` sobre los 10 módulos Python modificados/creados: **exit code 0**.
+[18:47:23] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `node --check app/static/js/app.js`: **JS_SYNTAX_OK**.
+[18:47:23] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Servidor FastAPI en puerto `8002` intacto y tarea `#394` cerrada vía `POST /api/tasks/394/check`.
+[18:47:24] [RUNNER] 📘 Resumen Final de la tarea #394 actualizado con la salida final del agente.
+[18:47:24] [RUNNER] ✅ Tarea #394 completada en 2m 09s (Gemini 4 Hydrogen (Medium)).
+[18:47:25] [WATCHDOG] 🟢 Cuota recuperada en motor(es): Claude Opus 5.5 (Medium) (100%), Gemini 4 Neon (High) (83%).
+[18:47:25] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[18:47:52] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #394).
+[18:47:52] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #394)...
