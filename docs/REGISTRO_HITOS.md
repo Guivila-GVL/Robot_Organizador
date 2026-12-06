@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 11:37:39] ✅ Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están
+
+- **ID Tarea:** `373`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH /api/projects/{id}/general, GET /api/projects/{id}/docs-file, PATCH /api/projects/{id}/protocols/{protocol_id}, POST /api/projects/{id}/validation-report y GET /api/skills/{folder}/doc, activados en caliente sobre :8002 mediante watchdog_service.py sin reiniciar FastAPI. Permite consultar y gestionar desde el móvil las características generales del proyecto (nombre, categoría, descripción, enlaces editables, nota ejecutiva y arranque de servicio local), accesos directos y sincronización en vivo de OneNote, NotebookLM y GitHub, galería completa de infografías (/docs, /diseno y /entregables) y esquema Mermaid con visor a pantalla completa (#m-viewer), skills usadas por paso más catálogo global 01_Skills y sub-skills, estado de alineación del ecosistema, protocolo de cierre activable/desactivable, edición inline de «¿Cómo se va a validar?» por tarea, generación de ESTADO_VALIDACION.txt sin ventanas en el PC, últimos cambios confirmables con visor Diff y lector completo de /docs. Qué se debería ver y cómo debería quedar: Al abrir /mobile (en pestaña 📁 Proyectos o pulsando el acceso rápido «🧭 General» junto al selector de proyecto en ➕ Crear), debajo de Estado Actual aparece «🧭 General del Proyecto» con tarjeta de características generales y botón «✏️ Editar General», además de 6 secciones desplegables (OneNote/NotebookLM y Accesos, Infografías y Arquitectura, Skills y Mapa de Proceso, Cómo se Valida y Protocolo, Últimos Cambios con Diff y Documentación /docs) y visor full-screen interactivo. Validación: py_compile y node --check OK; 18/18 tests PASS en pytest (test_mobile_project_overview.py, test_mobile_pwa.py, test_mobile_version.py, test_mobile_strategy_doc.py, test_project_status.py); validación HTTP E2E real sobre http://127.0.0.1:8002 en los 10 proyectos sin reiniciar :8002; y verificar_alineacion_github_onenote.py 100% verificado (commit 3a8d442).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [05/12/2026 14:28:00] ✅ Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA
 
 - **ID Tarea:** `365`

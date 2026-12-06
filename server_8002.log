@@ -15904,3 +15904,479 @@ INFO:     127.0.0.1:63842 - "GET /openapi.json HTTP/1.1" 200 OK
 INFO:     127.0.0.1:63792 - "GET /api/tasks/completed-history?limit=150 HTTP/1.1" 200 OK
 [14:28:46] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #365).
 [14:28:46] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #365)...
+[14:29:08] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #365).
+[14:29:08] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #365)...
+[14:29:13] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[14:29:13] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #365 (17 archivos en commits).
+[14:29:19] [HITO] 📱 Hito #366 [development] notificado por Telegram (éxito=True).
+[14:29:19] [PROGRESO] 📊 #366 (Agente) [50%] [development] Comienza el desarrollo: generador n8n/scripts/build_workflow_jarvis_telegram.py + workflow_jarvis_telegram.json + test
+INFO:     127.0.0.1:65218 - "PATCH /api/tasks/366/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65413 - "GET /openapi.json HTTP/1.1" 200 OK
+[14:29:47] [MOTOR] 🧠 Tarea #367 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:49623 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49630 - "DELETE /api/tasks/367 HTTP/1.1" 200 OK
+[14:29:52] [HITO] 📱 Hito #366 [validation] notificado por Telegram (éxito=True).
+[14:29:52] [PROGRESO] 📊 #366 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: unittest + importación n8n
+INFO:     127.0.0.1:49734 - "PATCH /api/tasks/366/progress HTTP/1.1" 200 OK
+[14:30:02] [RUNNER] [Claude Sonnet 5.5 (Medium)] Falta un `id` de workflow; lo añado y reimporto.
+[14:30:08] [MOTOR] 🧠 Tarea #368 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:50083 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50092 - "DELETE /api/tasks/368 HTTP/1.1" 200 OK
+[14:30:11] [RUNNER] [Claude Sonnet 5.5 (Medium)] Importación en n8n OK y tests PASS. Commit y push.
+[14:30:20] [RUNNER] [Claude Sonnet 5.5 (Medium)] Push OK. Cierro la tarea.
+[14:30:22] [HITO] ✅ #366 completada [Proyecto Automatización] -> Workflow n8n: Control bidireccional de JARVIS (:8002) desde Teleg
+[14:30:22] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Automatización' (Tarea #366)...
+INFO:     127.0.0.1:50298 - "POST /api/tasks/366/check HTTP/1.1" 200 OK
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] La tarea #366 está completada y el workflow `workflow_jarvis_telegram.json` está subido a GitHub (commit `f6e81e0`). No lo he activado ni pr
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] **Qué hace el workflow** (21 nodos, en `n8n/workflows/sistema/`):
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **`/estado`, `/cola`:** consultan la API de JARVIS y responden con el resumen de proyectos y el estado de la cola.
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **`/avanzar`, `/pausa`:** disparan `POST /api/queue/run` y `POST /api/queue/stop`.
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **`/crear <proyecto>: <texto>`:** busca el proyecto por nombre o id, crea la tarea con `POST /api/tasks` y responde con el `#ID`.
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Notas de voz:** se transcriben con Whisper (OpenAI) y crean la tarea igual que `/crear`; hay que dictar "proyecto X: texto".
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Cualquier otro texto:** devuelve la ayuda con los comandos.
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] **Validación:**
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Tests:** pasan los 7 tests (4 nuevos en `tests/test_workflows_n8n.py`). El test en vivo ejecuta la lógica de los nodos de `/estado`, `/c
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Alcance de la API:** el contenedor n8n llega a `host.docker.internal:8002`.
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **Importación:** el workflow se importa en n8n sin errores, y queda guardado en n8n como inactivo.
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] - **No probado en vivo:** `/avanzar` y `/pausa`, para no parar la cola que me ejecuta. Tampoco se probó la voz ni la entrega real del mensaj
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] **Para dejarlo funcionando:** asigna tus credenciales de Telegram y OpenAI en los nodos (llevan ids de relleno `REPLACE_*`) y activa el work
+[14:30:28] [RUNNER] [Claude Sonnet 5.5 (Medium)] Otros cambios: `docs/PROCESO_PROYECTO.md` tiene un Paso 5 nuevo y el generador del JSON es `n8n/scripts/build_workflow_jarvis_telegram.py`.
+[14:30:30] [RUNNER] 📘 Resumen Final de la tarea #366 actualizado con la salida final del agente.
+[14:30:30] [RUNNER] ✅ Tarea #366 completada en 2m 15s (Claude Sonnet 5.5 (Medium)).
+[14:30:31] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+INFO:     127.0.0.1:50577 - "GET /static/css/style.css?v=1796477444 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50469 - "GET /static/js/app.js?v=1796477444 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50575 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50643 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50648 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50469 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50575 - "GET /api/tasks/completed-history?limit=150 HTTP/1.1" 200 OK
+[14:31:18] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Automatización' (Tarea #366).
+[14:31:18] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Automatización' (Tarea #366)...
+[14:31:35] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Automatización' (Tarea #366).
+[14:31:35] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Automatización' (Tarea #366)...
+[14:31:38] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Automatización'.
+[14:31:39] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #366 (8 archivos en commits).
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796477609 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796477609 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-192.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-192.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/style.css?v=1796477612 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/app.js?v=1796477612 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796477618 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796477618 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+[14:45:09] [MOTOR] 🧠 Tarea #369 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:55969 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55970 - "DELETE /api/tasks/369 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796478609 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796478609 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /api/tasks/completed-history?limit=80 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796478893 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796478893 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+[14:58:01] [MOTOR] 🧠 Tarea #370 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:61781 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61784 - "DELETE /api/tasks/370 HTTP/1.1" 200 OK
+[15:08:04] [MOTOR] 🧠 Tarea #371 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:64676 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64679 - "DELETE /api/tasks/371 HTTP/1.1" 200 OK
+[15:29:39] [MOTOR] 🧠 Tarea #372 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:52142 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52145 - "DELETE /api/tasks/372 HTTP/1.1" 200 OK
+[15:31:58] [MOTOR] 🧠 Tarea #373 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+INFO:     127.0.0.1:52617 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52638 - "POST /api/queue/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52737 - "POST /api/queue/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53083 - "GET /static/css/style.css?v=1796481246 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53090 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53092 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53088 - "GET /static/js/app.js?v=1796481246 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53104 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[15:34:29] [TAREA] 🚀 #373 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las
+INFO:     127.0.0.1:53434 - "POST /api/tasks/373/launch HTTP/1.1" 200 OK
+[15:34:29] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:53436 - "POST /api/queue/run HTTP/1.1" 200 OK
+[15:34:29] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[15:34:29] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[15:34:29] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[15:34:30] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[15:34:47] [MOTOR] 🧠 Tarea #374 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:53740 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53752 - "DELETE /api/tasks/374 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53902 - "GET /static/css/style.css?v=1796481297 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53725 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53902 - "GET /static/js/app.js?v=1796481297 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53962 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53903 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53611 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[15:35:45] [RUNNER] [Gemini 4 Carbon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h39m8s.
+[15:35:45] [RUNNER] [Gemini 4 Carbon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[15:35:46] [RUNNER] ⚠️ Gemini 4 Carbon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:35:46] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Claude Opus 5.5 (Medium) (claude-opus-5-5-medium)
+[15:35:47] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Opus 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Opus 5.5 (Medium).
+[15:36:52] [HITO] 📱 Hito #373 [plan] notificado por Telegram (éxito=True).
+[15:36:52] [PROGRESO] 📊 #373 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: nuevo endpoint agregado GET /api/projects/{id}/overview (enlaces OneNote/NotebookLM/GitHub, infografías de /docs, skills por paso + catálogo global 01_Skills, validación: protocolo 6 pasos, criterios y tests, documentación) + visor de docs/imagenes seguro + PATCH de protocolo; en JARVIS Móvil nueva tarjeta «General del Proyecto» con secciones y botones de gestión (sync OneNote/NotebookLM, regenerar infografía/estado).
+INFO:     127.0.0.1:55417 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[15:37:57] [RUNNER] [Claude Opus 5.5 (Medium)] Now write the backend service.
+[15:38:15] [HITO] 📱 Hito #373 [development] notificado por Telegram (éxito=True).
+[15:38:15] [PROGRESO] 📊 #373 (Agente) [50%] [development] Comienza el desarrollo: nuevo servicio app/services/project_overview.py, endpoints /overview, /docs-file, /protocols/{id} (PATCH) y /api/skills/{folder}/doc en main.py; tarjeta «General del Proyecto» en mobile.html/mobile.js/mobile.css con accesos, infografías, skills, validación, docs y acciones de gestión.
+INFO:     127.0.0.1:56313 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[15:40:10] [RUNNER] [Claude Opus 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 146h49m40s.
+[15:40:10] [RUNNER] [Claude Opus 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[15:40:11] [RUNNER] ⚠️ Claude Opus 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:40:11] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Claude Sonnet 5.5 (Medium) (claude-sonnet-5-5-medium)
+[15:40:11] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Sonnet 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Sonnet 5.5 (Medium).
+[15:40:16] [RUNNER] [Claude Sonnet 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 146h49m35s.
+[15:40:16] [RUNNER] [Claude Sonnet 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[15:40:16] [RUNNER] ⚠️ Claude Sonnet 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:40:17] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[15:40:18] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[15:40:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h34m30s.
+[15:40:22] [RUNNER] [Gemini 4 Hydrogen (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[15:40:23] [RUNNER] ⚠️ Gemini 4 Hydrogen (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:40:23] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[15:40:24] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[15:40:28] [RUNNER] [Gemini 4 Neon (High)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h34m25s.
+[15:40:28] [RUNNER] [Gemini 4 Neon (High)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[15:40:28] [RUNNER] ⚠️ Gemini 4 Neon (High) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:40:29] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Neon (Medium) (gemini-4-neon-medium)
+[15:40:30] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Neon (Medium).
+[15:40:33] [RUNNER] [Gemini 4 Neon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h34m19s.
+[15:40:33] [RUNNER] [Gemini 4 Neon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[15:40:34] [RUNNER] ⚠️ Gemini 4 Neon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:40:35] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Hydrogen (Low) (gemini-4-hydrogen-low)
+[15:40:35] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Low)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Low).
+[15:40:39] [RUNNER] [Gemini 4 Hydrogen (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 2h34m13s.
+[15:40:39] [RUNNER] [Gemini 4 Hydrogen (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[15:40:40] [RUNNER] ⚠️ Gemini 4 Hydrogen (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[15:40:40] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[15:40:40] [PROGRESO] 📊 #373 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+
+[2026-12-05 18:31:17] 🚀 Iniciando servidor oculto (pythonw.exe) -> app.main:app en http://0.0.0.0:8002
+INFO:     Started server process [1316]
+INFO:     Waiting for application startup.
+[18:31:26] [WATCHDOG] 🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: Gemini 4 Hydrogen (Medium)).
+[18:31:26] [ROBOT] 🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60688 - "GET /static/css/style.css?v=1796491889 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60703 - "GET /static/js/app.js?v=1796491889 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60705 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60707 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60733 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[18:37:52] [MOTOR] 🧠 Tarea #375 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+INFO:     127.0.0.1:59753 - "POST /api/tasks HTTP/1.1" 200 OK
+[18:37:52] [MOTOR] 🧠 Tarea #376 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Complejidad Media-Alta)
+INFO:     127.0.0.1:59757 - "POST /api/tasks HTTP/1.1" 200 OK
+[18:37:52] [MOTOR] 🧠 Tarea #377 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+INFO:     127.0.0.1:59759 - "POST /api/tasks HTTP/1.1" 200 OK
+[18:37:52] [MOTOR] 🧠 Tarea #378 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+INFO:     127.0.0.1:59760 - "POST /api/tasks HTTP/1.1" 200 OK
+[18:37:53] [MOTOR] 🧠 Tarea #379 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Complejidad Media-Alta)
+INFO:     127.0.0.1:59761 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59764 - "POST /api/projects/organizador/sync-onenote HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59965 - "POST /api/projects/organizador/sync-notebooklm HTTP/1.1" 200 OK
+[18:38:53] [HITO] ✅ #375 completada [Proyecto Organizador] -> Fase 1: Alta oficial de Proyecto Organizador (estructura, GitHub,
+[18:38:53] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Organizador' (Tarea #375)...
+INFO:     127.0.0.1:60024 - "POST /api/tasks/375/check HTTP/1.1" 200 OK
+[18:39:39] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Organizador' (Tarea #375).
+[18:39:39] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Organizador' (Tarea #375)...
+[18:39:54] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Organizador' (Tarea #375).
+[18:39:54] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Organizador' (Tarea #375)...
+[18:39:58] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Organizador'.
+[18:39:58] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #375 (4 archivos en commits).
+[18:41:27] [HITO] 📱 Hito #376 [plan] notificado por Telegram (éxito=True).
+[18:41:28] [PROGRESO] 📊 #376 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: backend FastAPI (:8006) + SQLite con 4 perfiles (Papá, Mamá, Paula, Guille), tareas diarias, calendario escolar (cole/sin cole), recompensas e interfaz web táctil para tablet.
+INFO:     127.0.0.1:63002 - "PATCH /api/tasks/376/progress HTTP/1.1" 200 OK
+[18:43:59] [HITO] ✅ #376 completada [Proyecto Organizador] -> Fase 2: MVP Backend FastAPI (:8006), SQLite y Perfiles Familiares
+[18:43:59] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Organizador' (Tarea #376)...
+INFO:     127.0.0.1:63929 - "POST /api/tasks/376/check HTTP/1.1" 200 OK
+[18:44:46] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Organizador' (Tarea #376).
+[18:44:46] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Organizador' (Tarea #376)...
+[18:44:56] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Organizador' (Tarea #376).
+[18:44:56] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Organizador' (Tarea #376)...
+[18:44:59] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Organizador'.
+[18:45:00] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #376 (12 archivos en commits).
+INFO:     127.0.0.1:49874 - "GET /static/css/style.css?v=1796492810 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50108 - "GET /static/js/app.js?v=1796492810 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50112 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50114 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50124 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50119 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50120 - "GET /static/css/style.css?v=1796492816 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50120 - "GET /static/js/app.js?v=1796492816 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50119 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50219 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50229 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53241 - "POST /api/projects/gestion_proyectos/open-resource/docs HTTP/1.1" 200 OK
+[18:59:18] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:55162 - "POST /api/queue/run HTTP/1.1" 200 OK
+[18:59:18] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[18:59:18] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[18:59:18] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[18:59:18] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\openapi\utils.py:303: UserWarning: Duplicate Operation ID _hot_update_task_model_api_tasks__task_id__model_post for function _hot_update_task_model at D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py
+  warnings.warn(message, stacklevel=1)
+INFO:     127.0.0.1:56465 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56511 - "GET /api/tasks/373 HTTP/1.1" 200 OK
+[19:03:20] [PROGRESO] 📊 #373 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: panel General del Proyecto en JARVIS Móvil (/overview + visor full-screen + CSS móvil + gestión de OneNote, NotebookLM, infografías, skills, validación editable, cambios y docs)
+INFO:     127.0.0.1:58426 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[19:03:42] [PROGRESO] 📊 #373 (Agente) [50%] [development] Comienza el desarrollo: enriqueciendo project_overview.py, mobile.html, mobile.js, mobile.css y sw-mobile.js para gestionar infografías, OneNote, NotebookLM, skills, validación y docs en JARVIS Móvil
+INFO:     127.0.0.1:58495 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[19:05:01] [RUNNER] ⚠️ Motor Gemini 4 Carbon (Medium) devolvió código 1073807364. Probando respaldo...
+[19:05:01] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[19:05:02] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+
+[2026-12-05 19:07:12] 🚀 Iniciando servidor oculto (pythonw.exe) -> app.main:app en http://0.0.0.0:8002
+INFO:     Started server process [18100]
+INFO:     Waiting for application startup.
+[19:07:23] [WATCHDOG] 🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: Gemini 4 Hydrogen (Medium)).
+[19:07:23] [ROBOT] 🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61948 - "GET /static/css/style.css?v=1796494044 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61956 - "GET /static/js/app.js?v=1796494044 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61958 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61960 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61972 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64247 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64249 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64243 - "GET /static/css/style.css?v=1796496883 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64245 - "GET /static/js/app.js?v=1796496883 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64259 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64954 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+[19:55:57] [MOTOR] 🧠 Tarea #380 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:65166 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65163 - "GET /api/tasks/380/recommend-model HTTP/1.1" 200 OK
+[19:56:02] [TAREA] 🚀 #380 lanzada a En Progreso [Gemini 4 Neon (High)]: Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es
+INFO:     127.0.0.1:65163 - "POST /api/tasks/380/launch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49663 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+[19:56:35] [MOTOR] 🧠 Tarea #381 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:50299 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51526 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+[19:58:25] [MOTOR] 🧠 Tarea #382 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+INFO:     127.0.0.1:51526 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51526 - "GET /api/tasks/382/recommend-model HTTP/1.1" 200 OK
+[19:58:30] [TAREA] 🚀 #382 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: Haber una tarea extra para
+INFO:     127.0.0.1:51526 - "POST /api/tasks/382/launch HTTP/1.1" 200 OK
+[19:58:37] [RUNNER] ▶️ Lanzando ejecución automática de 3 tarea(s) en secuencia...
+INFO:     127.0.0.1:51942 - "POST /api/queue/run HTTP/1.1" 200 OK
+[19:58:37] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[19:58:37] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[19:58:37] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[19:58:37] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[20:02:43] [PROGRESO] 📊 #373 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: servicio project_overview + endpoints REST registrados en caliente en :8002 + panel interactivo General del Proyecto en /mobile (OneNote, NotebookLM, infografías con visor, skills y catálogo, validación editable/protocolo, cambios y docs) + estilos mobile.css
+INFO:     127.0.0.1:55819 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[20:02:53] [RUNNER] [Gemini 4 Carbon (Medium)] Hemos revisado la arquitectura actual de JARVIS Escritorio y JARVIS Móvil (`/mobile`), los datos de los 10 proyectos activos y el sistema de
+[20:02:53] [PROGRESO] 📊 #373 (Agente) [50%] [development] Comienza el desarrollo: completando app/services/project_overview.py, endpoints y recarga en caliente en main.py y watchdog_service.py, e interfaz móvil interactiva (mobile.html, mobile.js, mobile.css, sw-mobile.js)
+INFO:     127.0.0.1:56030 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59453 - "GET /api/tasks/377/recommend-model HTTP/1.1" 200 OK
+[20:06:18] [TAREA] 🚀 #377 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visua
+INFO:     127.0.0.1:59453 - "POST /api/tasks/377/launch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59560 - "GET /api/tasks/379/recommend-model HTTP/1.1" 200 OK
+[20:06:21] [TAREA] 🚀 #379 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Gra
+INFO:     127.0.0.1:59544 - "POST /api/tasks/379/launch HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796497684 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796497706 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796497706 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-192.png HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/icons/icon-512.png HTTP/1.1" 200 OK
+[20:09:52] [RUNNER] [Gemini 4 Carbon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 62h15m7s. (response may be truncated)
+[20:09:52] [RUNNER] [Gemini 4 Carbon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[20:09:53] [RUNNER] ⚠️ Gemini 4 Carbon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[20:09:53] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[20:09:54] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[20:09:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 62h15m0s.
+[20:09:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[20:09:59] [RUNNER] ⚠️ Gemini 4 Hydrogen (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[20:10:01] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[20:10:01] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[20:10:05] [RUNNER] [Gemini 4 Neon (High)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 62h14m54s.
+[20:10:05] [RUNNER] [Gemini 4 Neon (High)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[20:10:05] [RUNNER] ⚠️ Gemini 4 Neon (High) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[20:10:06] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Neon (Medium) (gemini-4-neon-medium)
+[20:10:06] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Neon (Medium).
+[20:10:11] [RUNNER] [Gemini 4 Neon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 62h14m48s.
+[20:10:11] [RUNNER] [Gemini 4 Neon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[20:10:11] [RUNNER] ⚠️ Gemini 4 Neon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[20:10:12] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Hydrogen (Low) (gemini-4-hydrogen-low)
+[20:10:12] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Low)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Low).
+[20:10:17] [RUNNER] [Gemini 4 Hydrogen (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 62h14m42s.
+[20:10:17] [RUNNER] [Gemini 4 Hydrogen (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[20:10:17] [RUNNER] ⚠️ Gemini 4 Hydrogen (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[20:10:18] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[20:10:18] [PROGRESO] 📊 #373 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/style.css?v=1796504789 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/app.js?v=1796504789 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796504806 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796504806 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/style.css?v=1796504855 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/app.js?v=1796504855 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /api/tasks/completed-history?limit=80 HTTP/1.1" 200 OK
+
+[2026-12-05 22:56:18] 🚀 Iniciando servidor oculto (pythonw.exe) -> app.main:app en http://0.0.0.0:8002
+INFO:     Started server process [1096]
+INFO:     Waiting for application startup.
+[22:56:30] [WATCHDOG] 🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: Claude Opus 5.5 (Medium)).
+[22:56:30] [ROBOT] 🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63443 - "GET /static/css/style.css?v=1796507790 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63451 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63449 - "GET /static/js/app.js?v=1796507790 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63458 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63471 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796509561 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796509561 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796512352 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796512352 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+[00:12:50] [RUNNER] ▶️ Lanzando ejecución automática de 5 tarea(s) en secuencia...
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[00:12:50] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[00:12:50] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[00:12:50] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[00:12:50] [PROGRESO] 📊 #373 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+[00:13:07] [RUNNER] ▶️ Lanzando ejecución automática de 5 tarea(s) en secuencia...
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[00:13:07] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[00:13:07] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[00:13:07] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[00:13:07] [PROGRESO] 📊 #373 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796517687 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796517687 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+[01:41:51] [RUNNER] ▶️ Lanzando ejecución automática de 5 tarea(s) en secuencia...
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[01:41:51] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[01:41:51] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[01:41:51] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[01:41:51] [PROGRESO] 📊 #373 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+
+[2026-12-06 11:01:58] 🚀 Iniciando servidor oculto (pythonw.exe) -> app.main:app en http://0.0.0.0:8002
+INFO:     Started server process [23012]
+INFO:     Waiting for application startup.
+[11:02:11] [WATCHDOG] 🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: Claude Opus 5.5 (Medium)).
+[11:02:12] [ROBOT] 🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54568 - "GET /static/css/style.css?v=1796551333 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55578 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55577 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54569 - "GET /static/js/app.js?v=1796551333 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55613 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55609 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57189 - "GET /static/css/style.css?v=1796551424 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56907 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57189 - "GET /static/js/app.js?v=1796551424 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57212 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57187 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57221 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[11:06:24] [RUNNER] ▶️ Lanzando ejecución automática de 5 tarea(s) en secuencia...
+INFO:     127.0.0.1:58729 - "POST /api/queue/run HTTP/1.1" 200 OK
+[11:06:24] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[11:06:24] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[11:06:25] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[11:06:25] [PROGRESO] 📊 #373 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+[11:16:50] [MOTOR] 🧠 Tarea #383 analizada -> Motor propuesto: Claude Opus 5.5 (Medium) (Máxima Complejidad)
+INFO:     127.0.0.1:55503 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55558 - "POST /api/watchdog/refresh HTTP/1.1" 404 Not Found
+[11:22:52] [TAREA] 🚀 #383 lanzada a En Progreso [Claude Opus 5.5 (Medium)]: Aviso automático por Telegram cuando vuelve a haber cuota de modelos y
+INFO:     127.0.0.1:57603 - "POST /api/tasks/383/launch HTTP/1.1" 200 OK
+[11:22:52] [TAREA] 🚀 #378 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares
+INFO:     127.0.0.1:57610 - "POST /api/tasks/378/launch HTTP/1.1" 200 OK
+[11:22:52] [TAREA] 🚀 #381 lanzada a En Progreso [Gemini 4 Neon (High)]: Recompensas, me gustaría que se viera diferente las que son
+INFO:     127.0.0.1:57616 - "POST /api/tasks/381/launch HTTP/1.1" 200 OK
+[11:22:52] [RUNNER] ▶️ Lanzando ejecución automática de 8 tarea(s) en secuencia...
+INFO:     127.0.0.1:57618 - "POST /api/queue/run HTTP/1.1" 200 OK
+[11:22:52] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[11:22:53] [RUNNER] 🎯 Motor asignado para tarea #373: Gemini 4 Carbon (Medium).
+[11:22:53] [RUNNER] 🚀 Ejecutando tarea #373 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[11:22:53] [PROGRESO] 📊 #373 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+INFO:     127.0.0.1:58516 - "GET /api/tasks HTTP/1.1" 405 Method Not Allowed
+[11:28:11] [PROGRESO] 📊 #373 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: Panel interactivo «General del Proyecto» en JARVIS Móvil (/mobile) con endpoint rápido GET /api/projects/{id}/overview (<200ms en los 10 proyectos), edición de metadatos/enlaces generales (PATCH /api/projects/{id}/general), galería completa de infografías (/docs, /diseno, /entregables) con visor full-screen, accesos y sync de OneNote/NotebookLM/GitHub/servicio, skills por paso + lector de SKILL.md y sub-skills, gestión del protocolo de cierre y criterios «¿Cómo se va a validar?», visor de diff de cambios y lector de /docs.
+INFO:     127.0.0.1:64342 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[11:30:21] [PROGRESO] 📊 #373 (Agente) [50%] [development] Comienza el desarrollo: optimización y ampliación de app/services/project_overview.py, endpoints en app/main.py + activación en caliente en watchdog_service.py, y panel interactivo completo en mobile.html/mobile.js/mobile.css.
+INFO:     127.0.0.1:50268 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+[11:34:19] [HITO] 📱 Hito #373 [validation] notificado por Telegram (éxito=True).
+[11:34:19] [PROGRESO] 📊 #373 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: compilación Python/JS, pytest (test_mobile_project_overview.py, test_mobile_pwa.py, test_mobile_version.py), pruebas HTTP E2E en vivo sobre :8002 sin reiniciar el servidor y auditoría de alineación.
+INFO:     127.0.0.1:54400 - "PATCH /api/tasks/373/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55073 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55074 - "GET /static/js/mobile.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55133 - "GET /api/projects/gestion_proyectos/docs-file?path=../GEMINI.md HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55134 - "GET /api/skills/06_Alineacion_GitHub_OneNote/doc HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55135 - "POST /api/projects/gestion_proyectos/validation-report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "PATCH /api/projects/gestion_proyectos/general HTTP/1.1" 200 OK
+[11:37:40] [HITO] ✅ #373 completada [Proyecto Gestión] -> Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver
+[11:37:40] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #373)...
+INFO:     127.0.0.1:58339 - "POST /api/tasks/373/check HTTP/1.1" 200 OK
+[11:38:00] [RUNNER] [Gemini 4 Carbon (Medium)] La tarea **#373** se ha ejecutado, validado y cerrado de principio a fin sin detener ni reiniciar el servidor FastAPI en `:8002`.
+[11:38:00] [RUNNER] [Gemini 4 Carbon (Medium)] ### Solución implementada
+[11:38:01] [RUNNER] [Gemini 4 Carbon (Medium)] - **Servicio Backend Rápido (<250 ms en los 10 proyectos):** Creado [project_overview.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_P
+[11:38:02] [RUNNER] [Gemini 4 Carbon (Medium)] - `GET /api/projects/{id}/overview`: agrega características generales, enlaces, infografías, arquitectura, skills, criterios de validación,
+[11:38:02] [RUNNER] [Gemini 4 Carbon (Medium)] - `PATCH /api/projects/{id}/general`: edición directa desde móvil de descripción, categoría y URLs de OneNote, NotebookLM y servicio.
+[11:38:03] [RUNNER] [Gemini 4 Carbon (Medium)] - `GET /api/projects/{id}/docs-file`: servidor seguro de `README.md` y archivos de `/docs`, `/validacion`, `/diseno` y `/entregables` con pr
+[11:38:03] [RUNNER] [Gemini 4 Carbon (Medium)] - `PATCH /api/projects/{id}/protocols/{protocol_id}`: activación/desactivación de pasos del protocolo de cierre.
+[11:38:03] [RUNNER] [Gemini 4 Carbon (Medium)] - `POST /api/projects/{id}/validation-report`: regenera `ESTADO_VALIDACION.txt` y la guía de revisión sin abrir ventanas en el PC.
+[11:38:04] [RUNNER] [Gemini 4 Carbon (Medium)] - `GET /api/skills/{folder}/doc`: lectura de `SKILL.md`, `00_INDICE_SKILLS_Y_PATRONES.txt` y sub-skills anidadas.
+[11:38:05] [RUNNER] [Gemini 4 Carbon (Medium)] - **Panel Interactivo en JARVIS Móvil (`/mobile`):** Actualizados [mobile.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Ro
+[11:38:06] [RUNNER] [Gemini 4 Carbon (Medium)] 1. **Características generales + botón `✏️ Editar General`** y arranque seguro de servicios locales inactivos (excluyendo siempre `:8002`).
+[11:38:07] [RUNNER] [Gemini 4 Carbon (Medium)] 2. **OneNote, NotebookLM, GitHub y Entregables** ([ENLACES_RESUMEN.json](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrga
+[11:38:08] [RUNNER] [Gemini 4 Carbon (Medium)] 3. **Galería de Infografías y Arquitectura** (`/docs`, `/diseno`, `/entregables`) con visor a pantalla completa (`#m-viewer`), diagrama Merm
+[11:38:08] [RUNNER] [Gemini 4 Carbon (Medium)] 4. **Skills del proyecto y Mapa de Proceso** ([PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizad
+[11:38:09] [RUNNER] [Gemini 4 Carbon (Medium)] 5. **Cómo se valida y Protocolo:** semáforo del ecosistema, informe de validación en vivo, switches del protocolo de cierre, edición inline
+[11:38:09] [RUNNER] [Gemini 4 Carbon (Medium)] 6. **Últimos Cambios (confirmación + `🔍 Ver Diff`)** y lector completo de `/docs`, además del botón directo `🧭 General` en la pestaña `➕ Cre
+[11:38:09] [RUNNER] [Gemini 4 Carbon (Medium)] ### Validación ejecutada
+[11:38:10] [RUNNER] [Gemini 4 Carbon (Medium)] - **Sintaxis y Tests Automatizados:** `py_compile` y `node --check` sin errores; **18/18 tests PASS** en `pytest` incluyendo la nueva suite
+[11:38:12] [RUNNER] [Gemini 4 Carbon (Medium)] - **E2E en vivo sobre `:8002` y Alineación:** Verificados todos los endpoints nuevos sobre los 10 proyectos activos sin reiniciar `:8002`, a
+[11:38:13] [RUNNER] 📘 Resumen Final de la tarea #373 actualizado con la salida final del agente.
+[11:38:13] [RUNNER] ✅ Tarea #373 completada en 15m 19s (Gemini 4 Carbon (Medium)).
+[11:38:13] [RUNNER] 🔄 Comienza la siguiente tarea: #380 [Proyecto Organizador] Hacer una nueva tarea que sea que le llegue a mí, a Pap (motor: Gemini 4 Neon (High))...
+[11:38:14] [RUNNER] 🎯 Motor asignado para tarea #380: Gemini 4 Neon (High).
+[11:38:14] [RUNNER] 🚀 Ejecutando tarea #380 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[11:38:15] [PROGRESO] 📊 #380 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[11:38:25] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #373).
+[11:38:25] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #373)...
