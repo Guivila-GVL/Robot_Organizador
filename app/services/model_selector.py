@@ -19,12 +19,14 @@ from app.services.watchdog_service import (
     get_watchdog_status,
 )
 from app.services.external_llm import (
+    ALL_EXTERNAL_MODELS,
     EXTERNAL_FREE_MODELS,
     get_available_external_models,
 )
 
 ENGINE_MODES = ("auto", "free", "antigravity")
 FREE_ELIGIBLE_MAX_SCORE = 25
+DEEPSEEK_ELIGIBLE_MAX_SCORE = 48
 
 
 def normalize_engine_mode(mode: Optional[str]) -> str:
@@ -77,7 +79,7 @@ LOW_COMPLEXITY_KEYWORDS = [
     "registro_hitos", "changelog", "ordenar", "ocultar", "cosmético", "cosmetico",
 ]
 
-# 7 escalones alineados con el catálogo oficial de motores en Antigravity (`DEFAULT_MODELS_INFO`)
+# Escalones progresivos alineados con Antigravity (Gemini Low -> Medium -> High -> Claude Low -> Medium)
 COMPLEXITY_TIERS = [
     {
         "min_score": 76,
@@ -87,11 +89,25 @@ COMPLEXITY_TIERS = [
         "saving_hint": "Requiere razonamiento arquitectónico profundo",
     },
     {
-        "min_score": 58,
+        "min_score": 66,
         "level": "alta",
         "label": "Complejidad Alta",
         "model": "Claude Sonnet 5.5 (Medium)",
-        "saving_hint": "Reserva Claude Opus 5.5 usando Sonnet 5.5 para código multi-capa preciso",
+        "saving_hint": "Reserva Claude Opus 5.5 usando Sonnet 5.5 Medium para código multi-capa preciso",
+    },
+    {
+        "min_score": 58,
+        "level": "alta",
+        "label": "Complejidad Media-Alta (Claude Low)",
+        "model": "Claude Sonnet 5.5 (Low)",
+        "saving_hint": "Prioriza Claude Sonnet Low antes de escalar a Medium",
+    },
+    {
+        "min_score": 50,
+        "level": "media_alta",
+        "label": "Complejidad Media-Alta (Gemini High)",
+        "model": "Gemini 4 Neon (High)",
+        "saving_hint": "Reserva cuota Claude usando Gemini 4 Neon High",
     },
     {
         "min_score": 42,
@@ -101,32 +117,39 @@ COMPLEXITY_TIERS = [
         "saving_hint": "Ahorra cuota Claude resolviendo integración funcional con Hydrogen Medium",
     },
     {
-        "min_score": 28,
+        "min_score": 34,
         "level": "media",
         "label": "Complejidad Media",
         "model": "Gemini 4 Carbon (Medium)",
         "saving_hint": "Equilibrio ideal potencia/autonomía sin gastar motores tope de gama",
     },
     {
-        "min_score": 18,
+        "min_score": 26,
         "level": "media",
         "label": "Complejidad Media-Ágil",
-        "model": "Gemini 4 Neon (High)",
+        "model": "Gemini 4 Neon (Medium)",
         "saving_hint": "Alta capacidad ágil preservando Carbon/Hydrogen/Claude",
     },
     {
-        "min_score": 8,
+        "min_score": 18,
         "level": "baja",
-        "label": "Complejidad Baja",
-        "model": "Gemini 4 Neon (Medium)",
-        "saving_hint": "Ahorro máximo de motores superiores en tarea acotada",
+        "label": "Complejidad Baja (Hydrogen Low)",
+        "model": "Gemini 4 Hydrogen (Low)",
+        "saving_hint": "Prioriza variante Low para máximo ahorro de cuota",
+    },
+    {
+        "min_score": 10,
+        "level": "baja",
+        "label": "Complejidad Baja (Carbon Low)",
+        "model": "Gemini 4 Carbon (Low)",
+        "saving_hint": "Prioriza variante Low antes que Medium/High",
     },
     {
         "min_score": -999,
         "level": "minima",
-        "label": "Tarea Ligera",
-        "model": "Gemini 4 Hydrogen (Low)",
-        "saving_hint": "Tarea rápida/cosmética: no consume cuota de motores principales",
+        "label": "Tarea Ligera (Neon Low)",
+        "model": "Gemini 4 Neon (Low)",
+        "saving_hint": "Tarea rápida/cosmética: variante Low de máxima autonomía",
     },
 ]
 
@@ -349,23 +372,42 @@ def recommend_model_for_task(
         except Exception:
             ext_models = []
 
+    free_ext_models = [m for m in ext_models if m.get("is_free", True)]
+    deepseek_ext_models = [m for m in ext_models if m.get("provider") == "deepseek"]
+
     if mode == "free":
-        if ext_models:
-            chosen_ext = ext_models[0]
+        if free_ext_models:
+            chosen_ext = free_ext_models[0]
             proposed_model = chosen_ext["name"]
             is_external = True
             is_free = True
             provider = chosen_ext.get("provider", "external")
             saving_hint = "Modo Motor Gratuito: 0% consumo de cuota Gemini/Claude"
+        elif ext_models:
+            chosen_ext = ext_models[0]
+            proposed_model = chosen_ext["name"]
+            is_external = True
+            is_free = bool(chosen_ext.get("is_free", False))
+            provider = chosen_ext.get("provider", "external")
+            saving_hint = "Modo Motor Externo: 0% consumo de cuota Gemini/Claude"
         else:
             availability_note = " [Modo Gratuito solicitado pero sin motores externos configurados → Antigravity]"
-    elif mode == "auto" and score < FREE_ELIGIBLE_MAX_SCORE and ext_models:
-        chosen_ext = ext_models[0]
+    elif mode == "auto" and score < FREE_ELIGIBLE_MAX_SCORE and free_ext_models:
+        chosen_ext = free_ext_models[0]
         proposed_model = chosen_ext["name"]
         is_external = True
         is_free = True
         provider = chosen_ext.get("provider", "external")
-        saving_hint = f"Ahorro automático (complejidad {score}/100 < {FREE_ELIGIBLE_MAX_SCORE}): usa motor gratuito sin gastar Gemini/Claude"
+        saving_hint = f"Nivel 1 Gratuito (complejidad {score}/100 < {FREE_ELIGIBLE_MAX_SCORE}): 0€ sin gastar tokens ni Gemini/Claude"
+    elif mode == "auto" and score < DEEPSEEK_ELIGIBLE_MAX_SCORE and deepseek_ext_models:
+        # Nivel 2: DeepSeek Directo ultra-económico (deepseek-flash para <38, deepseek-v4-pro para 38..47)
+        target_cli = "deepseek-flash" if score < 38 else "deepseek-v4-pro"
+        chosen_ds = next((m for m in deepseek_ext_models if m.get("cli_id") == target_cli), deepseek_ext_models[0])
+        proposed_model = chosen_ds["name"]
+        is_external = True
+        is_free = False
+        provider = "deepseek"
+        saving_hint = f"Nivel 2 Tokens DeepSeek ({chosen_ds['cli_id']}, complejidad {score}/100): reserva cuota Antigravity"
 
     if not is_external and prefer_available:
         try:
@@ -374,7 +416,7 @@ def recommend_model_for_task(
             by_name = {canonical_model_name(m["name"]): m for m in models}
             ideal_info = by_name.get(ideal_model)
             if ideal_info and (ideal_info.get("is_exhausted") or ideal_info.get("quota_remaining_pct", 0) <= 0):
-                # Buscar alternativa disponible más cercana en potencia (preferiblemente de similar o menor consumo primero)
+                # Buscar alternativa disponible más cercana en potencia (priorizando Low antes que Medium/High si es posible)
                 ideal_rank = DEFAULT_MODELS_INFO.get(ideal_model, {}).get("power_rank", 4)
                 available = [
                     m for m in models
@@ -389,13 +431,13 @@ def recommend_model_for_task(
                     )
                     proposed_model = canonical_model_name(available[0]["name"])
                     availability_note = f" [{ideal_model} sin cuota → alternativa disponible]"
-                elif mode == "auto" and ext_models:
-                    chosen_ext = ext_models[0]
+                elif mode == "auto" and (deepseek_ext_models or free_ext_models):
+                    chosen_ext = (deepseek_ext_models or free_ext_models)[0]
                     proposed_model = chosen_ext["name"]
                     is_external = True
-                    is_free = True
+                    is_free = bool(chosen_ext.get("is_free", False))
                     provider = chosen_ext.get("provider", "external")
-                    availability_note = " [Gemini/Claude agotados → fallback automático a motor gratuito]"
+                    availability_note = " [Gemini/Claude agotados → fallback automático a motor externo]"
         except Exception:
             pass
 
@@ -403,7 +445,7 @@ def recommend_model_for_task(
     saving_suffix = f" · {saving_hint}" if saving_hint else ""
     reason_text = f"{tier['label']} ({score}/100): {reason_detail}{saving_suffix}{availability_note}"
 
-    model_meta = EXTERNAL_FREE_MODELS.get(proposed_model) or DEFAULT_MODELS_INFO.get(proposed_model, {})
+    model_meta = ALL_EXTERNAL_MODELS.get(proposed_model) or DEFAULT_MODELS_INFO.get(proposed_model, {})
     return {
         "proposed_model": proposed_model,
         "ideal_model": ideal_model,

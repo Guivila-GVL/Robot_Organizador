@@ -193,16 +193,18 @@ def test_multirunner_adapter_and_pick_model():
 
 
 def test_watchdog_and_ui_contain_external_controls():
-    wd = get_watchdog_status()
+    wd = get_watchdog_status(check_quotas_live=False)
     assert "external_providers" in wd
-    assert len(wd["external_providers"]) == 3
+    assert len(wd["external_providers"]) == 4
     ids = {p["id"] for p in wd["external_providers"]}
-    assert ids == {"openrouter", "groq", "ollama"}
+    assert ids == {"openrouter", "groq", "ollama", "deepseek"}
+    assert "unified_models" in wd and len(wd["unified_models"]) >= 10
 
     with open(os.path.join(ROOT, "app", "templates", "index.html"), "r", encoding="utf-8") as f:
         html = f.read()
     assert "watchdogExternalProviders" in html
-    assert "externalModelsContainer" in html
+    assert "modelsListContainer" in html
+    assert "Panel Único de Motores" in html
     assert "formTaskEngineMode" in html
     assert "launchTaskEngineMode" in html
     assert "Auto (Ahorro" in html

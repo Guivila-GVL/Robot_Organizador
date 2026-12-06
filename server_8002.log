@@ -17203,3 +17203,97 @@ INFO:     127.0.0.1:49280 - "POST /api/tasks/394/check HTTP/1.1" 200 OK
 [18:47:25] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
 [18:47:52] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #394).
 [18:47:52] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #394)...
+[18:48:01] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #394).
+[18:48:01] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #394)...
+Exception in thread Thread-116 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1081, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1023, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1613, in _readerthread
+    buffer.append(fh.read())
+                  ~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 23, in decode
+    return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d in position 30: character maps to <undefined>
+ERROR:task_protocol:Error en Git commit/push para D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador: 'NoneType' object has no attribute 'strip'
+[18:48:03] [PROTOCOLO] ℹ️ Git sin cambios nuevos o pendiente en 'Proyecto Gestión'.
+[18:48:04] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #394 (30 archivos en commits).
+INFO:     127.0.0.1:49792 - "GET /static/css/style.css?v=1796579351 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49792 - "GET /static/js/app.js?v=1796579351 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49788 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49839 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49793 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49781 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[18:58:13] [MOTOR] 🧠 Tarea #395 analizada -> Motor propuesto: Claude Opus 5.5 (Medium) (Máxima Complejidad)
+INFO:     127.0.0.1:54966 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55166 - "GET /api/tasks/395/recommend-model HTTP/1.1" 200 OK
+[18:58:47] [TAREA] 🚀 #395 lanzada a En Progreso [Claude Opus 5.5 (Medium)]: Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium
+INFO:     127.0.0.1:55369 - "POST /api/tasks/395/launch HTTP/1.1" 200 OK
+[18:58:48] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:55395 - "POST /api/queue/run HTTP/1.1" 200 OK
+[18:58:48] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[18:58:48] [RUNNER] 🎯 Motor asignado para tarea #395: Claude Opus 5.5 (Medium).
+[18:58:48] [RUNNER] 🚀 Ejecutando tarea #395 con motor: Claude Opus 5.5 (Medium) (claude-opus-5-5-medium)
+[18:58:49] [PROGRESO] 📊 #395 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Opus 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Opus 5.5 (Medium).
+[18:58:55] [RUNNER] [Claude Opus 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 119h30m55s.
+[18:58:55] [RUNNER] [Claude Opus 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[18:58:56] [RUNNER] ⚠️ Claude Opus 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[18:58:57] [RUNNER] 🚀 Ejecutando tarea #395 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[18:58:58] [PROGRESO] 📊 #395 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+INFO:     127.0.0.1:57352 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57353 - "GET /static/manifest.json HTTP/1.1" 200 OK
+[19:00:57] [HITO] 📱 Hito #395 [plan] notificado por Telegram (éxito=True).
+[19:00:57] [PROGRESO] 📊 #395 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: integrar DeepSeek Directo (deepseek-flash, deepseek-v4-pro) + consultas en vivo de saldo DeepSeek y cuota OpenRouter; reordenar escalera progresiva (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude); unificar panel Watchdog+UI con categoría, nivel, cuota/saldo, tarea activa y completadas.
+INFO:     127.0.0.1:57807 - "PATCH /api/tasks/395/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57991 - "GET /static/js/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57993 - "GET /static/css/style.css HTTP/1.1" 200 OK
+[19:01:13] [HITO] 📱 Hito #395 [development] notificado por Telegram (éxito=True).
+[19:01:13] [PROGRESO] 📊 #395 (Agente) [50%] [development] Comienza el desarrollo: integración de DeepSeek Directo (deepseek-flash, deepseek-v4-pro) y cuotas en vivo, escalera progresiva unificada en model_selector/queue_runner, y panel único de motores en watchdog_service + UI.
+INFO:     127.0.0.1:58175 - "PATCH /api/tasks/395/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58200 - "POST /api/tasks/399/analyze-breakdown HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/tasks/decompose HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58213 - "GET /static/js/app.js HTTP/1.1" 200 OK
+[19:01:16] [MOTOR] 🧠 Tarea #402 analizada -> Motor propuesto: OpenRouter: Qwen3 Coder (:free) (Complejidad Media-Ágil)
+INFO:     127.0.0.1:58219 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58290 - "GET /static/js/app.js HTTP/1.1" 200 OK
+[19:02:26] [WATCHDOG] 🟢 Cuota recuperada en motor(es): Claude Opus 5.5 (Medium) (100%), Gemini 4 Neon (High) (83%).
+[19:03:42] [HITO] 📱 Hito #395 [validation] notificado por Telegram (éxito=True).
+[19:03:42] [PROGRESO] 📊 #395 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de tests unitarios de escalera progresiva, saldo/cuota en vivo, Multi-Runner DeepSeek y panel único Watchdog+UI.
+INFO:     127.0.0.1:60757 - "PATCH /api/tasks/395/progress HTTP/1.1" 200 OK
+[19:04:49] [HITO] ✅ #395 completada [Proyecto Gestión] -> Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/M
+[19:04:49] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #395)...
+INFO:     127.0.0.1:61228 - "POST /api/tasks/395/check HTTP/1.1" 200 OK
+[19:04:53] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#395** completada y cerrada (`status: completed`) sin detener ni reiniciar el servidor en el puerto `8002`.
+[19:04:53] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Resumen de cambios implementados
+[19:04:53] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **DeepSeek Directo (`DEEPSEEK_API_KEY`) y cuotas/saldos en vivo ([external_llm.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proye
+[19:04:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadidos `DeepSeek: Flash` (`deepseek-flash`) y `DeepSeek: V4 Pro` (`deepseek-v4-pro`) apuntando a `https://api.deepseek.com/v1/chat/compl
+[19:04:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Implementadas `fetch_deepseek_balance()` (`GET https://api.deepseek.com/user/balance`, p. ej. `$2.00 USD`) y `fetch_openrouter_quota()` (`
+[19:04:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Escalera progresiva unificada ([model_selector.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/servi
+[19:04:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Nivel 1 (Gratis, 0 €):** OpenRouter `:free`, Groq y Ollama para tareas ligeras (`score < 25` en modo `auto`, o siempre en `free`).
+[19:04:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Nivel 2 (Tokens ultra-económicos):** DeepSeek Directo (`deepseek-flash` para `25 <= score < 38`, `deepseek-v4-pro` para `38 <= score < 4
+[19:04:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Nivel 3 (Antigravity priorizando `Low`):** Añadidas y priorizadas explícitamente las variantes `Gemini 4 Neon (Low)`, `Gemini 4 Carbon (
+[19:04:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Panel único unificado Watchdog + UI ([watchdog_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/a
+[19:04:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `get_watchdog_status()` devuelve `unified_models` fusionando todos los motores con `category` (`Gratis` / `Tokens` / `Suscripción`), `leve
+[19:04:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] - El modal `🔀 Motores` muestra una única tabla (`#unifiedModelsTable`) con todos los motores, su saldo/cuota en vivo, tarea activa y tareas
+[19:04:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación
+[19:04:57] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests unitarios:** `32 passed` ejecutando `python -m pytest tests/test_unified_ladder_and_panel.py tests/test_external_engines_and_multi
+[19:04:57] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Servidor puerto `8002`:** Verificado `HTTP 200` en `http://127.0.0.1:8002/api/watchdog/status` sin reinicio del proceso.
+[19:04:57] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Cierre:** Reportados hitos 20%, 50%, 80% y cierre `completed` en `/api/tasks/395/check`.
+[19:04:59] [RUNNER] 📘 Resumen Final de la tarea #395 actualizado con la salida final del agente.
+[19:04:59] [RUNNER] ✅ Tarea #395 completada en 5m 59s (Gemini 4 Hydrogen (Medium)).
+[19:04:59] [COLA] 🔍 Creada tarea de validación #403 al frente de la Cola Global con Gemini 4 Hydrogen (Medium) tras cambio de motor en #395.
+[19:04:59] [RUNNER] 🔍 Cambio de motor en #395: añadida tarea de validación #403 al frente de la Cola Global con Gemini 4 Hydrogen (Medium).
+[19:04:59] [RUNNER] 🔄 Comienza la siguiente tarea: #403 [Proyecto Gestión] 🔍 [Validación Cambio de Motor] Escalera unificada de mo (motor: Gemini 4 Hydrogen (Medium))...
+[19:05:00] [RUNNER] 🎯 Motor asignado para tarea #403: Gemini 4 Hydrogen (Medium).
+[19:05:00] [RUNNER] 🚀 Ejecutando tarea #403 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[19:05:08] [PROGRESO] 📊 #403 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[19:05:22] [HITO] 📱 Hito #403 [plan] notificado por Telegram (éxito=True).
+[19:05:22] [PROGRESO] 📊 #403 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: auditar git diff de tarea #395, verificar DeepSeek directo, escalera Low->Medium->High->Claude, panel único y tests unitarios
+INFO:     127.0.0.1:61369 - "PATCH /api/tasks/403/progress HTTP/1.1" 200 OK
+[19:05:26] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #395).
+[19:05:26] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #395)...

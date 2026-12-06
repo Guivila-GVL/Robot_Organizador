@@ -181,25 +181,46 @@ def _pick_next_available_model(
     # 0.5. En modo 'free', priorizar motores externos gratuitos
     if mode == "free":
         for em in ext_models:
-            if canonical_model_name(em["name"]) not in canonical_tried:
+            if em.get("is_free", True) and canonical_model_name(em["name"]) not in canonical_tried:
                 return em
         return None
 
-    # 1. Preferir primero motores Antigravity no agotados con cuota razonable (> 10%)
-    for m in models:
+    # 1. En modo 'auto', si hay motores gratuitos o DeepSeek Directo disponibles y aún no probados, usarlos antes de subir si no hay preferido
+    if mode == "auto" and not preferred_model:
+        for em in ext_models:
+            if canonical_model_name(em["name"]) not in canonical_tried:
+                return em
+
+    # 2. Motores Antigravity no agotados con cuota razonable (> 10%), priorizando Gemini Low -> Medium -> High -> Claude
+    def _agy_pick_order(m: Dict[str, Any]):
         c_name = canonical_model_name(m["name"])
-        if c_name in canonical_tried:
-            continue
-        if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 10:
-            return m
-    # 2. Respaldo Antigravity: cualquier motor no agotado con algo de cuota
-    for m in models:
-        c_name = canonical_model_name(m["name"])
-        if c_name in canonical_tried:
-            continue
-        if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 0:
-            return m
-    # 3. Fallback en modo 'auto': si Gemini/Claude están agotados, usar motor externo gratuito
+        lvl = (m.get("level") or "Medium").lower()
+        is_claude = "claude" in c_name.lower()
+        lvl_w = {"low": 0, "medium": 1, "high": 2}.get(lvl, 1)
+        return (1 if is_claude else 0, lvl_w, -int(m.get("quota_remaining_pct", 0) or 0))
+
+    healthy_agy = [
+        m for m in models
+        if canonical_model_name(m["name"]) not in canonical_tried
+        and not m.get("is_exhausted")
+        and m.get("quota_remaining_pct", 0) > 10
+    ]
+    if healthy_agy:
+        healthy_agy.sort(key=_agy_pick_order)
+        return healthy_agy[0]
+
+    # 3. Respaldo Antigravity: cualquier motor no agotado con algo de cuota
+    low_agy = [
+        m for m in models
+        if canonical_model_name(m["name"]) not in canonical_tried
+        and not m.get("is_exhausted")
+        and m.get("quota_remaining_pct", 0) > 0
+    ]
+    if low_agy:
+        low_agy.sort(key=_agy_pick_order)
+        return low_agy[0]
+
+    # 4. Fallback en modo 'auto': si Gemini/Claude están agotados, usar motor externo (gratis o DeepSeek)
     if mode == "auto":
         for em in ext_models:
             if canonical_model_name(em["name"]) not in canonical_tried:
@@ -266,7 +287,13 @@ class ExternalCliRunnerAdapter(RunnerAdapter):
         if self.cli_bin:
             base = os.path.basename(self.cli_bin).lower()
             if "aider" in base:
-                prefix = "openrouter/" if provider == "openrouter" else ("groq/" if provider == "groq" else "ollama/")
+                prefix_map = {
+                    "openrouter": "openrouter/",
+                    "groq": "groq/",
+                    "ollama": "ollama/",
+                    "deepseek": "deepseek/",
+                }
+                prefix = prefix_map.get(provider, "openrouter/")
                 return [
                     self.cli_bin,
                     "--yes-always",
@@ -294,13 +321,17 @@ class ExternalCliRunnerAdapter(RunnerAdapter):
         if repo_root not in existing_pp.split(os.pathsep):
             env["PYTHONPATH"] = f"{repo_root}{os.pathsep}{existing_pp}".rstrip(os.pathsep)
         from app.services.external_llm import get_env_var
-        for key in ("OPENROUTER_API_KEY", "GROQ_API_KEY", "OLLAMA_BASE_URL", "OLLAMA_MODEL"):
+        for key in ("OPENROUTER_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY", "DEEPSEEK_MODEL", "OLLAMA_BASE_URL", "OLLAMA_MODEL"):
             val = get_env_var(key)
             if val and not env.get(key):
                 env[key] = val
-        # Aider usa OPENAI_API_BASE / OPENAI_API_KEY para OpenRouter/Ollama si procede
+        # Aider usa OPENAI_API_BASE / OPENAI_API_KEY para OpenRouter/Ollama/DeepSeek si procede
         if model_info.get("provider") == "openrouter" and env.get("OPENROUTER_API_KEY"):
             env.setdefault("OPENROUTER_API_KEY", env["OPENROUTER_API_KEY"])
+        elif model_info.get("provider") == "deepseek" and env.get("DEEPSEEK_API_KEY"):
+            env.setdefault("DEEPSEEK_API_KEY", env["DEEPSEEK_API_KEY"])
+            env.setdefault("OPENAI_API_BASE", "https://api.deepseek.com/v1")
+            env.setdefault("OPENAI_API_KEY", env["DEEPSEEK_API_KEY"])
         elif model_info.get("provider") == "ollama" and env.get("OLLAMA_BASE_URL"):
             env.setdefault("OLLAMA_API_BASE", env["OLLAMA_BASE_URL"])
         return env
@@ -309,7 +340,7 @@ class ExternalCliRunnerAdapter(RunnerAdapter):
 def get_runner_adapter(model_info: Dict[str, Any], task: Optional[Dict[str, Any]] = None) -> RunnerAdapter:
     """Devuelve el RunnerAdapter adecuado según el tipo de motor (Antigravity agy.exe o CLI externo)."""
     provider = (model_info.get("provider") or "").lower()
-    if model_info.get("is_external") or provider in ("openrouter", "groq", "ollama"):
+    if model_info.get("is_external") or provider in ("openrouter", "groq", "ollama", "deepseek"):
         return ExternalCliRunnerAdapter()
     return AgyRunnerAdapter()
 

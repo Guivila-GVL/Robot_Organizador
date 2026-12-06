@@ -19,61 +19,99 @@ DEFAULT_MODELS_INFO = {
         "cli_id": "claude-opus-5-5-medium",
         "budget": 100,
         "power_rank": 1,
+        "category": "Suscripción",
+        "level": "Medium",
         "tier": "Claude Opus · Máxima Profundidad"
     },
     "Claude Sonnet 5.5 (Medium)": {
         "cli_id": "claude-sonnet-5-5-medium",
         "budget": 160,
         "power_rank": 2,
+        "category": "Suscripción",
+        "level": "Medium",
         "tier": "Claude Sonnet · Arquitectura y Código Preciso"
+    },
+    "Claude Sonnet 5.5 (Low)": {
+        "cli_id": "claude-sonnet-5-5-low",
+        "budget": 200,
+        "power_rank": 3,
+        "category": "Suscripción",
+        "level": "Low",
+        "tier": "Claude Sonnet Low · Código Multi-capa Económico"
     },
     "Gemini 4 Hydrogen (Medium)": {
         "cli_id": "gemini-4-hydrogen-medium",
         "budget": 220,
-        "power_rank": 3,
+        "power_rank": 4,
+        "category": "Suscripción",
+        "level": "Medium",
         "tier": "Gemini 4 Hydrogen · Razonamiento Complejo"
     },
     "Gemini 4 Carbon (Medium)": {
         "cli_id": "gemini-4-carbon-medium",
         "budget": 300,
-        "power_rank": 4,
+        "power_rank": 5,
+        "category": "Suscripción",
+        "level": "Medium",
         "tier": "Gemini 4 Carbon · Equilibrio y Razonamiento"
     },
     "Gemini 4 Neon (High)": {
         "cli_id": "gemini-4-neon-high",
         "budget": 380,
-        "power_rank": 5,
+        "power_rank": 6,
+        "category": "Suscripción",
+        "level": "High",
         "tier": "Gemini 4 Neon High · Alta Capacidad"
     },
     "Gemini 4 Neon (Medium)": {
         "cli_id": "gemini-4-neon-medium",
         "budget": 450,
-        "power_rank": 6,
+        "power_rank": 7,
+        "category": "Suscripción",
+        "level": "Medium",
         "tier": "Gemini 4 Neon Med · Rápido y Alta Autonomía"
     },
     "Gemini 4 Hydrogen (Low)": {
         "cli_id": "gemini-4-hydrogen-low",
         "budget": 550,
-        "power_rank": 7,
-        "tier": "Gemini 4 Hydrogen Low · Última Línea de Autonomía"
+        "power_rank": 8,
+        "category": "Suscripción",
+        "level": "Low",
+        "tier": "Gemini 4 Hydrogen Low · Alta Autonomía"
+    },
+    "Gemini 4 Carbon (Low)": {
+        "cli_id": "gemini-4-carbon-low",
+        "budget": 580,
+        "power_rank": 9,
+        "category": "Suscripción",
+        "level": "Low",
+        "tier": "Gemini 4 Carbon Low · Equilibrio Económico"
+    },
+    "Gemini 4 Neon (Low)": {
+        "cli_id": "gemini-4-neon-low",
+        "budget": 620,
+        "power_rank": 10,
+        "category": "Suscripción",
+        "level": "Low",
+        "tier": "Gemini 4 Neon Low · Máxima Autonomía Gemini"
     }
 }
 
 CLI_TO_CANONICAL_MODEL = {
     "gemini-4-neon-medium": "Gemini 4 Neon (Medium)",
-    "gemini-4-neon-low": "Gemini 4 Neon (Medium)",
+    "gemini-4-neon-low": "Gemini 4 Neon (Low)",
     "gemini-4-neon-high": "Gemini 4 Neon (High)",
     "gemini-4-neon-xhigh": "Gemini 4 Neon (High)",
     "gemini-4-carbon-medium": "Gemini 4 Carbon (Medium)",
     "gemini-4-carbon-high": "Gemini 4 Carbon (Medium)",
-    "gemini-4-carbon-low": "Gemini 4 Carbon (Medium)",
+    "gemini-4-carbon-low": "Gemini 4 Carbon (Low)",
     "gemini-4-hydrogen-medium": "Gemini 4 Hydrogen (Medium)",
     "gemini-4-hydrogen-high": "Gemini 4 Hydrogen (Medium)",
     "gemini-4-hydrogen-xhigh": "Gemini 4 Hydrogen (Medium)",
     "gemini-4-hydrogen-low": "Gemini 4 Hydrogen (Low)",
     "claude-sonnet-5-5-medium": "Claude Sonnet 5.5 (Medium)",
     "claude-sonnet-5-5-high": "Claude Sonnet 5.5 (Medium)",
-    "claude-sonnet-5-5-low": "Claude Sonnet 5.5 (Medium)",
+    "claude-sonnet-5-5-low": "Claude Sonnet 5.5 (Low)",
     "claude-opus-5-5-medium": "Claude Opus 5.5 (Medium)",
     "claude-opus-5-5-high": "Claude Opus 5.5 (Medium)",
     "claude-opus-5-5-low": "Claude Opus 5.5 (Medium)",
@@ -83,18 +121,21 @@ CLI_TO_CANONICAL_MODEL = {
     "gemini-3.8-flash-low": "Gemini 4 Hydrogen (Low)",
     "gemini-4-argon-medium": "Gemini 4 Carbon (Medium)",
     "gemini-4-argon-high": "Gemini 4 Carbon (Medium)",
-    "gemini-4-argon-low": "Gemini 4 Carbon (Medium)",
+    "gemini-4-argon-low": "Gemini 4 Carbon (Low)",
     "gpt-oss-120b-medium": "Gemini 4 Hydrogen (Medium)"
 }
 
 DEFAULT_FALLBACK_SEQUENCE = [
     "Claude Opus 5.5 (Medium)",
     "Claude Sonnet 5.5 (Medium)",
+    "Claude Sonnet 5.5 (Low)",
     "Gemini 4 Hydrogen (Medium)",
     "Gemini 4 Carbon (Medium)",
     "Gemini 4 Neon (High)",
     "Gemini 4 Neon (Medium)",
-    "Gemini 4 Hydrogen (Low)"
+    "Gemini 4 Hydrogen (Low)",
+    "Gemini 4 Carbon (Low)",
+    "Gemini 4 Neon (Low)"
 ]
 
 
@@ -114,14 +155,18 @@ def canonical_model_name(model_name: str) -> str:
     lower = raw.lower()
 
     try:
-        from app.services.external_llm import EXTERNAL_FREE_MODELS
-        if raw in EXTERNAL_FREE_MODELS:
+        from app.services.external_llm import ALL_EXTERNAL_MODELS
+        if raw in ALL_EXTERNAL_MODELS:
             return raw
-        for ext_name, meta in EXTERNAL_FREE_MODELS.items():
+        for ext_name, meta in ALL_EXTERNAL_MODELS.items():
             if lower == ext_name.lower() or lower == str(meta.get("cli_id", "")).lower():
                 return ext_name
         if "qwen3-coder" in lower or "qwen/qwen" in lower:
             return "OpenRouter: Qwen3 Coder (:free)"
+        if "deepseek-v4-pro" in lower or "deepseek: v4 pro" in lower:
+            return "DeepSeek: V4 Pro"
+        if "deepseek-flash" in lower or "deepseek: flash" in lower:
+            return "DeepSeek: Flash"
         if "deepseek" in lower:
             return "OpenRouter: DeepSeek R1 (:free)"
         if "groq" in lower or "llama-3.3" in lower:
@@ -139,12 +184,18 @@ def canonical_model_name(model_name: str) -> str:
     if "opus" in lower:
         return "Claude Opus 5.5 (Medium)"
     if "sonnet" in lower:
+        if "low" in lower:
+            return "Claude Sonnet 5.5 (Low)"
         return "Claude Sonnet 5.5 (Medium)"
     if "neon" in lower:
         if "high" in lower or "xhigh" in lower:
             return "Gemini 4 Neon (High)"
+        if "low" in lower:
+            return "Gemini 4 Neon (Low)"
         return "Gemini 4 Neon (Medium)"
     if "carbon" in lower or "argon" in lower:
+        if "low" in lower:
+            return "Gemini 4 Carbon (Low)"
         return "Gemini 4 Carbon (Medium)"
     if "hydrogen" in lower or "gpt" in lower:
         if "low" in lower:
@@ -196,9 +247,9 @@ def get_cli_id_for_model(model_name: str) -> str:
     if c_name in DEFAULT_MODELS_INFO:
         return DEFAULT_MODELS_INFO[c_name]["cli_id"]
     try:
-        from app.services.external_llm import EXTERNAL_FREE_MODELS
-        if c_name in EXTERNAL_FREE_MODELS:
-            return EXTERNAL_FREE_MODELS[c_name]["cli_id"]
+        from app.services.external_llm import ALL_EXTERNAL_MODELS
+        if c_name in ALL_EXTERNAL_MODELS:
+            return ALL_EXTERNAL_MODELS[c_name]["cli_id"]
     except Exception:
         pass
     return "gemini-4-neon-medium"
@@ -648,20 +699,28 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
             remaining_secs = 0
             reset_text = "100% libre · Sin espera"
 
+        info_meta = DEFAULT_MODELS_INFO.get(c_name, {})
         item = {
             "order": seq_idx,
             "name": c_name,
             "cli_id": get_cli_id_for_model(c_name),
             "power_rank": get_model_power_rank(c_name),
+            "category": info_meta.get("category", "Suscripción"),
+            "level": info_meta.get("level", "Medium"),
+            "provider": "antigravity",
             "tier": _describe_tier_for_model(c_name),
             "is_active": (c_name == active_model),
             "is_exhausted": is_exhausted,
+            "available": (not is_exhausted and remaining_pct > 0),
             "steps_used": steps_used,
             "steps_budget": budget,
             "quota_remaining_pct": remaining_pct,
+            "quota_display": "0% · Agotado 429" if is_exhausted else f"{remaining_pct}% ({steps_used}/{budget})",
             "quota_color": color,
             "reset_in_seconds": remaining_secs,
-            "reset_text": reset_text
+            "reset_text": reset_text,
+            "active_task": None,
+            "completed_tasks_count": 0,
         }
         models_status.append(item)
 
@@ -785,18 +844,217 @@ def refresh_quota_snapshot(reason: str = "manual", reprioritize: bool = True) ->
     return get_watchdog_status()
 
 
-def get_watchdog_status() -> Dict[str, Any]:
+def _collect_task_stats_by_model() -> Dict[str, Any]:
+    """Devuelve la tarea activa actual y el conteo de tareas completadas agrupados por motor canónico."""
+    active_by_model: Dict[str, Dict[str, Any]] = {}
+    completed_by_model: Dict[str, int] = {}
+
+    runner_task_id = None
+    runner_model = None
+    try:
+        from app.services.queue_runner import RUNNER_STATE
+        if RUNNER_STATE.get("running"):
+            runner_task_id = RUNNER_STATE.get("current_task_id")
+            runner_model = RUNNER_STATE.get("current_model")
+    except Exception:
+        pass
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        rows_active = conn.execute(
+            """
+            SELECT t.id, t.title, t.project_id, t.selected_model, t.proposed_model, p.name AS project_name
+            FROM tasks t
+            LEFT JOIN projects p ON p.id = t.project_id
+            WHERE t.status = 'in_progress'
+            ORDER BY t.id DESC
+            """
+        ).fetchall()
+        for r in rows_active:
+            d = dict(r)
+            raw_m = (d.get("selected_model") or d.get("proposed_model") or "").strip()
+            if runner_task_id and d["id"] == runner_task_id and runner_model:
+                raw_m = runner_model
+            if not raw_m:
+                continue
+            c_m = canonical_model_name(raw_m)
+            if c_m not in active_by_model:
+                active_by_model[c_m] = {
+                    "id": d["id"],
+                    "title": d["title"],
+                    "project_id": d["project_id"],
+                    "project_name": d.get("project_name") or d["project_id"],
+                }
+
+        if runner_task_id and runner_model:
+            c_rm = canonical_model_name(runner_model)
+            if c_rm not in active_by_model:
+                row_r = conn.execute(
+                    """
+                    SELECT t.id, t.title, t.project_id, p.name AS project_name
+                    FROM tasks t
+                    LEFT JOIN projects p ON p.id = t.project_id
+                    WHERE t.id = ?
+                    """,
+                    (runner_task_id,),
+                ).fetchone()
+                if row_r:
+                    d_r = dict(row_r)
+                    active_by_model[c_rm] = {
+                        "id": d_r["id"],
+                        "title": d_r["title"],
+                        "project_id": d_r["project_id"],
+                        "project_name": d_r.get("project_name") or d_r["project_id"],
+                    }
+
+        rows_done = conn.execute(
+            """
+            SELECT COALESCE(NULLIF(TRIM(selected_model), ''), NULLIF(TRIM(proposed_model), ''), '') AS m_name,
+                   COUNT(*) AS cnt
+            FROM tasks
+            WHERE status = 'completed'
+            GROUP BY m_name
+            """
+        ).fetchall()
+        for r in rows_done:
+            raw_m = (r["m_name"] or "").strip()
+            if not raw_m:
+                continue
+            c_m = canonical_model_name(raw_m)
+            completed_by_model[c_m] = completed_by_model.get(c_m, 0) + int(r["cnt"] or 0)
+    except Exception:
+        pass
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+    return {"active_by_model": active_by_model, "completed_by_model": completed_by_model}
+
+
+def _build_unified_models_list(
+    agy_models: List[Dict[str, Any]],
+    external_providers: List[Dict[str, Any]],
+    task_stats: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Fusiona en una sola lista ordenada por escalera progresiva todos los motores (Gratis -> Tokens -> Gemini Low/Med/High -> Claude)."""
+    from app.services.external_llm import ALL_EXTERNAL_MODELS
+
+    active_by_model = task_stats.get("active_by_model", {})
+    completed_by_model = task_stats.get("completed_by_model", {})
+    prov_map = {p["id"]: p for p in (external_providers or [])}
+
+    unified: List[Dict[str, Any]] = []
+
+    # 1. Motores externos (Nivel 1: Gratis 0€ -> Nivel 2: DeepSeek Tokens)
+    for ext_name, meta in ALL_EXTERNAL_MODELS.items():
+        prov_id = meta["provider"]
+        prov = prov_map.get(prov_id, {})
+        avail = bool(prov.get("available"))
+        pct = int(prov.get("quota_remaining_pct", 100 if avail else 0) or 0)
+        q_display = prov.get("quota_display") or ("Disponible" if avail else prov.get("status_label", "No configurado"))
+        act_task = active_by_model.get(ext_name)
+        done_cnt = completed_by_model.get(ext_name, 0)
+        is_free = bool(meta.get("is_free", False))
+        ladder_tier = 1 if is_free else 2
+        unified.append({
+            "name": ext_name,
+            "cli_id": meta["cli_id"],
+            "provider": prov_id,
+            "category": meta.get("category", "Gratis" if is_free else "Tokens"),
+            "level": meta.get("level", "Free" if is_free else "Low"),
+            "tier": meta.get("tier", ""),
+            "ladder_tier": ladder_tier,
+            "power_rank": meta.get("power_rank", 12),
+            "is_external": True,
+            "is_free": is_free,
+            "configured": bool(prov.get("configured")),
+            "available": avail,
+            "is_exhausted": (not avail) and bool(prov.get("configured")),
+            "is_active": bool(act_task),
+            "quota_remaining_pct": pct if avail else 0,
+            "quota_color": "green" if (avail and pct > 50) else ("orange" if (avail and pct > 20) else "red"),
+            "quota_display": q_display,
+            "balance_display": prov.get("balance_display"),
+            "balance_usd": prov.get("balance_usd"),
+            "active_task": act_task,
+            "completed_tasks_count": done_cnt,
+            "reset_text": q_display,
+            "steps_used": prov.get("free_daily_used") or 0,
+            "steps_budget": prov.get("free_daily_limit") or 0,
+        })
+
+    # 2. Motores Antigravity (Nivel 3: Gemini Low -> Medium -> High -> Claude Low -> Medium)
+    # Orden progresivo de menor a mayor coste/potencia para la escalera
+    def _agy_ladder_sort_key(m: Dict[str, Any]):
+        lvl = (m.get("level") or "Medium").lower()
+        is_claude = "claude" in m.get("name", "").lower()
+        lvl_weight = {"low": 0, "medium": 1, "high": 2}.get(lvl, 1)
+        family_weight = 1 if is_claude else 0
+        return (family_weight, lvl_weight, -int(m.get("power_rank", 99)))
+
+    for m in sorted(agy_models, key=_agy_ladder_sort_key):
+        c_name = canonical_model_name(m["name"])
+        act_task = active_by_model.get(c_name) or m.get("active_task")
+        done_cnt = completed_by_model.get(c_name, m.get("completed_tasks_count", 0))
+        unified.append({
+            **m,
+            "is_external": False,
+            "is_free": False,
+            "configured": True,
+            "ladder_tier": 4 if "claude" in c_name.lower() else 3,
+            "is_active": bool(m.get("is_active") or act_task),
+            "active_task": act_task,
+            "completed_tasks_count": done_cnt,
+        })
+
+    for idx, item in enumerate(unified, 1):
+        item["unified_order"] = idx
+    return unified
+
+
+def get_watchdog_status(check_quotas_live: bool = True) -> Dict[str, Any]:
     res = _get_watchdog_status_core()
     info = _read_quota_refresh()
     res["quota_refreshed_at"] = info.get("at")
     res["quota_refresh_reason"] = info.get("reason")
+
+    task_stats = _collect_task_stats_by_model()
+    active_by_model = task_stats["active_by_model"]
+    completed_by_model = task_stats["completed_by_model"]
+    for m in res.get("models", []):
+        c_name = canonical_model_name(m["name"])
+        if c_name in active_by_model:
+            m["active_task"] = active_by_model[c_name]
+            m["is_active"] = True
+        m["completed_tasks_count"] = completed_by_model.get(c_name, 0)
+
     try:
         from app.services.external_llm import get_external_providers_status, get_available_external_models
-        res["external_providers"] = get_external_providers_status(check_ollama_live=False)
-        res["external_models"] = get_available_external_models(check_ollama_live=False)
+        res["external_providers"] = get_external_providers_status(
+            check_ollama_live=False,
+            check_quotas_live=check_quotas_live,
+        )
+        res["external_models"] = get_available_external_models(
+            check_ollama_live=False,
+            include_paid_tokens=True,
+            check_quotas_live=False,
+        )
     except Exception:
         res["external_providers"] = []
         res["external_models"] = []
+
+    try:
+        res["unified_models"] = _build_unified_models_list(
+            res.get("models", []),
+            res.get("external_providers", []),
+            task_stats,
+        )
+    except Exception:
+        res["unified_models"] = list(res.get("models", []))
     return res
 
 

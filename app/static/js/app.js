@@ -318,11 +318,14 @@ async function loadWatchdogStatus() {
       othersEl.innerHTML = others.map(m => {
         let shortName = m.name;
         if (shortName.includes('Opus')) shortName = 'Opus 5.5';
+        else if (shortName.includes('Sonnet (Low)')) shortName = 'Sonnet Low';
         else if (shortName.includes('Sonnet')) shortName = 'Sonnet 5.5';
         else if (shortName.includes('Hydrogen (Low)')) shortName = 'Hydrogen Low';
         else if (shortName.includes('Hydrogen')) shortName = 'Hydrogen';
+        else if (shortName.includes('Carbon (Low)')) shortName = 'Carbon Low';
         else if (shortName.includes('Carbon')) shortName = 'Carbon';
         else if (shortName.includes('Neon (High)')) shortName = 'Neon High';
+        else if (shortName.includes('Neon (Low)')) shortName = 'Neon Low';
         else if (shortName.includes('Neon (Medium)')) shortName = 'Neon Med';
         else shortName = shortName.replace('Gemini ', '').replace(' (Medium)', '');
 
@@ -336,8 +339,13 @@ async function loadWatchdogStatus() {
     if (extEl && Array.isArray(data.external_providers)) {
       extEl.innerHTML = data.external_providers.map(p => {
         const cls = p.available ? 'chip-green' : 'chip-exhausted';
-        const icon = p.available ? '🆓' : '⚪';
-        return `<span class="quota-mini-chip ${cls}" title="${escapeHtml(p.name)} (${escapeHtml(p.model || '')}): ${escapeHtml(p.status_label || '')}">${icon} ${escapeHtml(p.id)}: <b>${p.available ? 'OK' : 'Off'}</b></span>`;
+        const icon = p.id === 'deepseek' ? '💎' : (p.available ? '🆓' : '⚪');
+        const metric = p.id === 'deepseek'
+          ? (p.balance_display || (p.available ? 'OK' : 'Off'))
+          : (p.id === 'openrouter' && p.free_daily_remaining != null
+              ? `${p.free_daily_remaining}/${p.free_daily_limit}`
+              : (p.available ? 'OK' : 'Off'));
+        return `<span class="quota-mini-chip ${cls}" title="${escapeHtml(p.name)} (${escapeHtml(p.model || '')}): ${escapeHtml(p.quota_display || p.status_label || '')}">${icon} ${escapeHtml(p.id)}: <b>${escapeHtml(String(metric))}</b></span>`;
       }).join('');
     }
 
@@ -359,80 +367,105 @@ function openModelsModal() {
 function renderModelsModal() {
   const container = document.getElementById('modelsListContainer');
   const data = state.watchdogData;
-  if (!container || !data || !Array.isArray(data.models)) return;
+  if (!container || !data) return;
 
-  container.innerHTML = '';
-  data.models.forEach((m, idx) => {
-    const isFirst = idx === 0;
-    const isLast = idx === data.models.length - 1;
-    const colorClass = `quota-${m.quota_color}`;
+  const list = Array.isArray(data.unified_models) && data.unified_models.length
+    ? data.unified_models
+    : (Array.isArray(data.models) ? data.models : []);
+  if (!list.length) {
+    container.innerHTML = '<div style="font-size:0.85rem;color:var(--text-muted);">Sin motores detectados.</div>';
+    return;
+  }
+
+  const agyNames = (data.models || []).map(m => m.name);
+
+  const rowsHtml = list.map((m, idx) => {
+    const category = m.category || (m.is_free ? 'Gratis' : (m.provider === 'deepseek' ? 'Tokens' : 'Suscripción'));
+    const level = m.level || 'Medium';
+    const pct = Number.isFinite(m.quota_remaining_pct) ? m.quota_remaining_pct : (m.available ? 100 : 0);
+    const colorClass = `quota-${m.quota_color || (pct > 50 ? 'green' : (pct > 20 ? 'orange' : 'red'))}`;
+
+    let catBadge = '<span class="gq-project-pill">🆓 Gratis</span>';
+    if (category === 'Tokens') catBadge = '<span class="priority-tag priority-media">💎 Tokens</span>';
+    else if (category === 'Suscripción') catBadge = '<span class="priority-tag priority-baja">⚡ Suscripción</span>';
+
     const statusBadge = m.is_active
-      ? '<span class="model-active-pill">⚡ EN USO AHORA</span>'
+      ? '<span class="model-active-pill">⚡ EN USO</span>'
       : (m.is_exhausted
-          ? '<span class="priority-tag priority-urgente">⚠️ AGOTADO 429</span>'
-          : (m.quota_remaining_pct <= 20
-              ? '<span class="priority-tag priority-alta">⚠️ CUOTA BAJA</span>'
-              : '<span class="gq-project-pill">✅ DISPONIBLE</span>'));
+          ? '<span class="priority-tag priority-urgente">⚠️ AGOTADO</span>'
+          : (m.available === false
+              ? '<span class="priority-tag priority-media">⚪ OFF</span>'
+              : (pct <= 20
+                  ? '<span class="priority-tag priority-alta">⚠️ BAJA</span>'
+                  : '<span class="gq-project-pill">✅ LISTO</span>')));
 
-    const row = document.createElement('div');
-    row.className = 'global-queue-item';
-    row.innerHTML = `
-      <div class="gq-item-main">
-        <div class="gq-order-badge">#${idx + 1}</div>
-        <div class="gq-item-info">
-          <div class="gq-item-meta">
-            <strong style="color:var(--text-white);font-size:0.9rem;">${m.name}</strong>
+    const quotaDisplay = m.quota_display || m.balance_display || `${pct}%`;
+    const activeTaskHtml = m.active_task && m.active_task.id
+      ? `<span class="model-active-pill" title="${escapeHtml(m.active_task.title || '')}">#${m.active_task.id} · ${escapeHtml((m.active_task.title || '').slice(0, 26))}${(m.active_task.title || '').length > 26 ? '…' : ''}</span>`
+      : '<span style="color:var(--text-muted);">—</span>';
+    const doneCount = Number.isFinite(m.completed_tasks_count) ? m.completed_tasks_count : 0;
+
+    let actionsHtml = '<span style="color:var(--text-muted);font-size:0.75rem;">Auto</span>';
+    if (!m.is_external) {
+      const agyIdx = agyNames.indexOf(m.name);
+      const isFirst = agyIdx <= 0;
+      const isLast = agyIdx < 0 || agyIdx >= agyNames.length - 1;
+      const safeName = (m.name || '').replace(/'/g, "\\'");
+      actionsHtml = `
+        <div class="gq-actions" style="display:flex;gap:0.25rem;justify-content:flex-end;">
+          ${m.is_exhausted ? `<button class="btn btn-secondary btn-small" onclick="resetModelQuota('${safeName}')" title="Restablecer cuota">🔄</button>` : ''}
+          <button class="btn btn-secondary btn-small" onclick="moveModelSequence('${safeName}', 'up')" ${isFirst ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''} title="Subir prioridad">⬆️</button>
+          <button class="btn btn-secondary btn-small" onclick="moveModelSequence('${safeName}', 'down')" ${isLast ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''} title="Bajar prioridad">⬇️</button>
+        </div>
+      `;
+    }
+
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.07);">
+        <td style="padding:0.55rem 0.5rem;font-weight:700;color:var(--text-muted);">#${idx + 1}</td>
+        <td style="padding:0.55rem 0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <strong style="color:var(--text-white);font-size:0.86rem;">${escapeHtml(m.name)}</strong>
             ${statusBadge}
           </div>
-          <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:0.35rem;">
-            ${m.tier} · Uso ciclo 5h: <b>${m.steps_used}/${m.steps_budget}</b> pasos · ⏳ ${m.reset_text}
+          <div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(m.tier || m.cli_id || '')}</div>
+        </td>
+        <td style="padding:0.55rem 0.5rem;">${catBadge}</td>
+        <td style="padding:0.55rem 0.5rem;"><span class="gq-project-pill">${escapeHtml(level)}</span></td>
+        <td style="padding:0.55rem 0.5rem;min-width:145px;">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--text-white);margin-bottom:0.2rem;">${escapeHtml(String(quotaDisplay))}</div>
+          <div class="gq-mini-bar-bg" style="width:120px;">
+            <div class="quota-bar-fill ${colorClass}" style="width:${Math.max(0, Math.min(100, pct))}%;"></div>
           </div>
-          <div class="gq-item-progress-row">
-            <div class="gq-mini-bar-bg" style="width:140px;">
-              <div class="quota-bar-fill ${colorClass}" style="width:${m.quota_remaining_pct}%;"></div>
-            </div>
-            <span class="quota-pct-badge ${colorClass}">${m.quota_remaining_pct}%</span>
-          </div>
-        </div>
-      </div>
-      <div class="gq-actions">
-        ${m.is_exhausted ? `<button class="btn btn-secondary btn-small" onclick="resetModelQuota('${m.name.replace(/'/g, "\\'")}')" title="Restablecer o desbloquear cuota de este motor">🔄 Reintentar</button>` : ''}
-        <button class="btn btn-secondary btn-small" onclick="moveModelSequence('${m.name.replace(/'/g, "\\'")}', 'up')" ${isFirst ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''} title="Subir prioridad en la secuencia de fallback">⬆️</button>
-        <button class="btn btn-secondary btn-small" onclick="moveModelSequence('${m.name.replace(/'/g, "\\'")}', 'down')" ${isLast ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''} title="Bajar prioridad en la secuencia de fallback">⬇️</button>
-      </div>
+        </td>
+        <td style="padding:0.55rem 0.5rem;font-size:0.78rem;">${activeTaskHtml}</td>
+        <td style="padding:0.55rem 0.5rem;text-align:center;font-weight:700;color:var(--text-white);">${doneCount}</td>
+        <td style="padding:0.55rem 0.5rem;text-align:right;">${actionsHtml}</td>
+      </tr>
     `;
-    container.appendChild(row);
-  });
+  }).join('');
 
-  const extContainer = document.getElementById('externalModelsContainer');
-  if (extContainer) {
-    const providers = Array.isArray(data.external_providers) ? data.external_providers : [];
-    if (providers.length === 0) {
-      extContainer.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">Sin proveedores externos detectados.</div>';
-    } else {
-      extContainer.innerHTML = providers.map(p => {
-        const badge = p.available
-          ? '<span class="gq-project-pill">✅ LISTO (0€)</span>'
-          : '<span class="priority-tag priority-media">⚪ NO CONFIGURADO</span>';
-        return `
-          <div class="global-queue-item">
-            <div class="gq-item-main">
-              <div class="gq-order-badge">🆓</div>
-              <div class="gq-item-info">
-                <div class="gq-item-meta">
-                  <strong style="color:var(--text-white);font-size:0.88rem;">${escapeHtml(p.name)}</strong>
-                  ${badge}
-                </div>
-                <div style="font-size:0.74rem;color:var(--text-muted);">
-                  Modelo: <b>${escapeHtml(p.model || '-')}</b> · Variable: <code>${escapeHtml(p.env_var || '')}</code> · Estado: ${escapeHtml(p.status_label || '')}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-  }
+  container.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table id="unifiedModelsTable" style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.16);color:var(--text-muted);text-align:left;font-size:0.74rem;text-transform:uppercase;">
+            <th style="padding:0.45rem 0.5rem;">#</th>
+            <th style="padding:0.45rem 0.5rem;">Motor</th>
+            <th style="padding:0.45rem 0.5rem;">Categoría</th>
+            <th style="padding:0.45rem 0.5rem;">Nivel</th>
+            <th style="padding:0.45rem 0.5rem;">Cuota / Saldo en vivo</th>
+            <th style="padding:0.45rem 0.5rem;">Tarea Activa</th>
+            <th style="padding:0.45rem 0.5rem;text-align:center;">Completadas</th>
+            <th style="padding:0.45rem 0.5rem;text-align:right;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    </div>
+  `;
 }
 
 async function moveModelSequence(modelName, direction) {

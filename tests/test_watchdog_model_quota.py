@@ -193,7 +193,7 @@ class TestWatchdogModelQuota(unittest.TestCase):
                 seq = res["sequence"]
                 self.assertEqual(seq[0], "Claude Opus 5.5 (Medium)")
                 self.assertEqual(seq[1], "Claude Sonnet 5.5 (Medium)")
-                self.assertEqual(seq[-1], "Gemini 4 Hydrogen (Low)")
+                self.assertEqual(seq[-1], "Gemini 4 Neon (Low)")
                 # Verificar orden estricto de potencia entre disponibles
                 ranks = [get_model_power_rank(m) for m in seq]
                 self.assertEqual(ranks, sorted(ranks))

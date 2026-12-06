@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 19:04:48] ✅ Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas
+
+- **ID Tarea:** `395`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de saldo DeepSeek (GET /user/balance) y cuota diaria gratuita de OpenRouter (GET /api/v1/auth/key). Reordenada la escalera progresiva en model_selector.py, watchdog_service.py y queue_runner.py (Gratis 0€ -> DeepSeek Tokens -> Gemini Low [Neon/Carbon/Hydrogen Low] -> Medium -> High -> Claude Low/Medium). Unificado el panel de Watchdog + UI (index.html y app.js) en una única tabla (#unifiedModelsTable) mostrando categoría, nivel, cuota/saldo en vivo, tarea activa y tareas completadas por motor. Qué se debería ver y cómo debería quedar: Al abrir 🔀 Motores en JARVIS, una única tabla muestra todos los motores (OpenRouter :free con reqs/día, Groq, Ollama, DeepSeek con saldo USD, Gemini Low/Med/High y Claude) con su tarea activa y conteo de completadas. Validación: 32/32 tests unitarios PASSED (test_unified_ladder_and_panel.py, test_external_engines_and_multirunner.py, test_watchdog_model_quota.py, test_watchdog_quota_recovery.py, test_ai_proposal_and_final_summary.py, test_quota_refresh_after_task.py) y puerto 8002 operativo sin reinicio.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 18:47:15] ✅ 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)
 
 - **ID Tarea:** `394`

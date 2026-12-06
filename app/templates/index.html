@@ -729,29 +729,23 @@
     </div>
   </div>
 
-  <!-- Modal: Motores IA, Cuotas y Secuencia de Fallback -->
+  <!-- Modal: Panel Único de Motores IA, Cuotas y Tareas Activas -->
   <div class="modal-overlay" id="modelsModal">
-    <div class="modal-dialog modal-dialog-wide">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 960px;">
       <div class="modal-header">
-        <h3>🤖 Motores IA, Cuotas y Secuencia de Continuidad</h3>
+        <h3>🤖 Panel Único de Motores, Cuotas y Tareas Activas</h3>
         <button class="modal-close" onclick="closeModal('modelsModal')">&times;</button>
       </div>
       <div class="modal-body">
         <div class="info-callout" style="margin-bottom: 0.9rem;">
-          <b>Autonomía Máxima Multi-Motor:</b> JARVIS revisa las cuotas al arrancar y tras finalizar cada tarea, situando automáticamente arriba los <b>modelos más potentes disponibles</b> (Opus → Sonnet → Hydrogen → Carbon → Neon → Hydrogen Low) para aprovechar siempre la máxima capacidad.
+          <b>Escalera Progresiva Unificada:</b> 🆓 <b>Gratis (0€)</b> (OpenRouter :free / Groq / Ollama) → 💎 <b>Tokens</b> (DeepSeek Directo) → ⚡ <b>Gemini Low → Medium → High</b> → 🧠 <b>Claude Low → Medium</b>.
         </div>
         <div class="global-queue-list" id="modelsListContainer">
-          <!-- Rendered dynamically -->
-        </div>
-        <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border-subtle, rgba(255,255,255,0.1));">
-          <h4 style="margin:0 0 0.5rem 0; font-size:0.9rem; color:var(--text-white);">🆓 Motores Gratuitos / Externos (OpenRouter :free, Groq, Ollama)</h4>
-          <div class="global-queue-list" id="externalModelsContainer">
-            <!-- Rendered dynamically -->
-          </div>
+          <!-- Tabla unificada renderizada dinámicamente -->
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-primary" onclick="reprioritizeModels()" title="Revisar cuotas ahora y subir los modelos más potentes disponibles">🔝 Priorizar más potentes</button>
+        <button class="btn btn-primary" onclick="reprioritizeModels()" title="Revisar cuotas ahora y actualizar prioridad">🔝 Actualizar y Priorizar</button>
         <button class="btn btn-secondary" onclick="closeModal('modelsModal')">Cerrar</button>
       </div>
     </div>
