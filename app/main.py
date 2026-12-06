@@ -102,10 +102,12 @@ def startup_event():
     except Exception:
         pass
     try:
-        from app.services.watchdog_service import refresh_quota_snapshot
+        from app.services.watchdog_service import refresh_quota_snapshot, start_quota_monitor
         wd = refresh_quota_snapshot(reason="inicio JARVIS", reprioritize=True)
         top_m = wd["models"][0]["name"] if wd.get("models") else wd.get("active_model")
         log_activity("WATCHDOG", f"🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: {top_m}).")
+        start_quota_monitor()
+        log_activity("WATCHDOG", "🛰️ Monitor periódico de recuperación de cuota iniciado (cada 5 min).")
     except Exception as _e_wd:
         log_activity("WATCHDOG", f"⚠️ Aviso al priorizar modelos en inicio: {_e_wd}")
     log_activity("ROBOT", "🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.")
@@ -1334,6 +1336,18 @@ async def reprioritize_watchdog_models_endpoint():
     importlib.reload(ws)
     status = ws.refresh_quota_snapshot(reason="repriorización manual", reprioritize=True)
     return {"success": True, "status": status}
+
+
+@app.get("/api/watchdog/quota-monitor")
+def quota_monitor_status_endpoint():
+    import app.services.watchdog_service as ws
+    return ws.get_quota_monitor_status()
+
+
+@app.post("/api/watchdog/quota-monitor/check")
+def quota_monitor_check_endpoint():
+    import app.services.watchdog_service as ws
+    return ws.check_quota_recovery(trigger_notifications=True, auto_resume_queue=True)
 
 @app.get("/api/tasks/{task_id}")
 async def get_task_endpoint(task_id: int):

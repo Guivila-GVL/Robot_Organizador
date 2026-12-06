@@ -2,6 +2,7 @@ import os
 import re
 import json
 import glob
+import threading
 from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional, List
 from app.database import get_db_connection
@@ -400,11 +401,48 @@ def _get_exhausted_map() -> Dict[str, str]:
         return {}
 
 
+def _get_exhausted_marked_at_map() -> Dict[str, str]:
+    raw = get_setting("model_exhausted_marked_at", "")
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _get_known_exhausted_models() -> List[str]:
+    raw = get_setting("watchdog_known_exhausted_models", "")
+    if not raw:
+        return []
+    try:
+        data = json.loads(raw)
+        if isinstance(data, list):
+            return [canonical_model_name(str(x)) for x in data if str(x).strip()]
+    except Exception:
+        pass
+    return []
+
+
+def _set_known_exhausted_models(models: List[str]) -> None:
+    deduped = sorted({canonical_model_name(m) for m in models if m})
+    set_setting("watchdog_known_exhausted_models", json.dumps(deduped, ensure_ascii=False))
+
+
 def _mark_model_exhausted(model_name: str, reset_dt_utc: datetime) -> None:
     canon = canonical_model_name(model_name)
     ex_map = _get_exhausted_map()
     ex_map[canon] = reset_dt_utc.isoformat()
     set_setting("model_exhausted_until", json.dumps(ex_map, ensure_ascii=False))
+
+    marked_map = _get_exhausted_marked_at_map()
+    marked_map[canon] = datetime.now(timezone.utc).isoformat()
+    set_setting("model_exhausted_marked_at", json.dumps(marked_map, ensure_ascii=False))
+
+    known = set(_get_known_exhausted_models())
+    known.add(canon)
+    _set_known_exhausted_models(list(known))
 
 
 def _clear_model_exhausted(model_name: str) -> None:
@@ -415,6 +453,13 @@ def _clear_model_exhausted(model_name: str) -> None:
         for k in keys_to_remove:
             del ex_map[k]
         set_setting("model_exhausted_until", json.dumps(ex_map, ensure_ascii=False))
+
+    marked_map = _get_exhausted_marked_at_map()
+    marked_keys = [k for k in marked_map if canonical_model_name(k) == canon or k == model_name]
+    if marked_keys:
+        for k in marked_keys:
+            del marked_map[k]
+        set_setting("model_exhausted_marked_at", json.dumps(marked_map, ensure_ascii=False))
 
 
 def clear_model_exhausted(model_name: str) -> None:
@@ -503,6 +548,7 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
 
     sequence = get_model_sequence(discovered)
     exhausted_map = _get_exhausted_map()
+    marked_at_map = _get_exhausted_marked_at_map()
 
     # Si hubo error 429 real en el último turno del modelo activo, registrarlo agotado
     if quota_error_active:
@@ -510,6 +556,7 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
         reset_dt = (ts_list[0] + timedelta(hours=QUOTA_WINDOW_HOURS)) if ts_list else (now_utc + timedelta(hours=QUOTA_WINDOW_HOURS))
         _mark_model_exhausted(active_model, reset_dt)
         exhausted_map = _get_exhausted_map()
+        marked_at_map = _get_exhausted_marked_at_map()
 
     models_status = []
     active_model_info = None
@@ -521,6 +568,14 @@ def _compute_all_models_metrics(transcripts: List[str], quota_error_active: bool
         steps_used = len(ts_list)
         budget = _estimate_budget_for_model(c_name)
         is_exhausted = c_name in exhausted_map
+
+        # Limpiar falso positivo / recuperación anticipada si el motor respondió OK después de marcarse agotado
+        if is_exhausted and c_name in last_response_dt_per_model:
+            marked_dt = _parse_iso_utc(marked_at_map.get(c_name, ""))
+            if marked_dt and last_response_dt_per_model[c_name] > marked_dt + timedelta(seconds=10):
+                _clear_model_exhausted(c_name)
+                exhausted_map.pop(c_name, None)
+                is_exhausted = False
 
         if is_exhausted:
             remaining_pct = 0
@@ -714,6 +769,195 @@ def get_watchdog_status() -> Dict[str, Any]:
     return res
 
 
+QUOTA_MONITOR_INTERVAL_SECONDS = 300  # 5 minutos
+
+_quota_monitor_lock = globals().get("_quota_monitor_lock") or threading.Lock()
+_quota_monitor_thread: Optional[threading.Thread] = globals().get("_quota_monitor_thread", None)
+_quota_monitor_stop_event: threading.Event = globals().get("_quota_monitor_stop_event") or threading.Event()
+_quota_monitor_last_check_at: Optional[str] = globals().get("_quota_monitor_last_check_at", None)
+
+
+def _list_pending_tasks_summary(limit: int = 12) -> List[Dict[str, Any]]:
+    """Devuelve las tareas pendientes reales (no sintéticas) ordenadas por prioridad y fecha."""
+    try:
+        from app.services.execution_queue import is_synthetic_test_task
+        conn = get_db_connection()
+        rows = conn.execute(
+            """
+            SELECT t.id, t.title, t.priority, t.status, p.name AS project_name
+            FROM tasks t
+            JOIN projects p ON t.project_id = p.id
+            WHERE t.status = 'pending' AND COALESCE(t.is_subtask, 0) = 0
+            ORDER BY
+                CASE LOWER(COALESCE(t.priority, 'media'))
+                    WHEN 'urgente' THEN 0
+                    WHEN 'alta' THEN 1
+                    WHEN 'media' THEN 2
+                    ELSE 3
+                END,
+                t.id ASC
+            LIMIT ?
+            """,
+            (limit * 2,),
+        ).fetchall()
+        conn.close()
+        items = []
+        for r in rows:
+            d = dict(r)
+            if not is_synthetic_test_task(d.get("title")):
+                items.append(d)
+            if len(items) >= limit:
+                break
+        return items
+    except Exception:
+        return []
+
+
+def check_quota_recovery(
+    trigger_notifications: bool = True,
+    auto_resume_queue: bool = True,
+) -> Dict[str, Any]:
+    """Comprueba recuperación real de cuota, limpia falsos agotados, avisa por Telegram y reanuda la Cola Global si procede."""
+    global _quota_monitor_last_check_at
+    _quota_monitor_last_check_at = datetime.now(timezone.utc).isoformat()
+
+    prev_exhausted = set(_get_known_exhausted_models()) | set(_get_exhausted_map().keys())
+    status = refresh_quota_snapshot(reason="monitor_recuperacion_cuota", reprioritize=True)
+    models = status.get("models", [])
+
+    current_exhausted = {
+        canonical_model_name(m["name"])
+        for m in models
+        if m.get("is_exhausted")
+    }
+
+    recovered_models = [
+        m for m in models
+        if canonical_model_name(m["name"]) in prev_exhausted
+        and not m.get("is_exhausted")
+        and int(m.get("quota_remaining_pct", 0) or 0) > 0
+    ]
+
+    _set_known_exhausted_models(sorted(current_exhausted))
+
+    notified = False
+    queue_resumed = False
+    resumed_task_id = None
+
+    if recovered_models:
+        from app.services.execution_queue import get_launched_queue
+        from app.services.queue_runner import RUNNER_STATE, is_queue_paused_by_quota, start_queue_runner
+        from app.services.telegram_service import notify_quota_recovered, notify_queue_resumed_after_quota
+        from app.services.activity_logger import log_activity
+
+        queued_tasks = get_launched_queue().get("tasks", [])
+        pending_tasks = _list_pending_tasks_summary()
+        paused_by_quota = is_queue_paused_by_quota()
+        all_were_exhausted = bool(models) and (len(prev_exhausted) >= len(models) or paused_by_quota)
+
+        names_str = ", ".join(f"{m['name']} ({m['quota_remaining_pct']}%)" for m in recovered_models)
+        log_activity("WATCHDOG", f"🟢 Cuota recuperada en motor(es): {names_str}.")
+
+        if trigger_notifications:
+            try:
+                res_tg = notify_quota_recovered(
+                    recovered_models=recovered_models,
+                    queued_tasks=queued_tasks,
+                    pending_tasks=pending_tasks,
+                    all_were_exhausted=all_were_exhausted,
+                )
+                notified = bool(res_tg.get("success"))
+            except Exception:
+                notified = False
+
+        if auto_resume_queue and paused_by_quota and queued_tasks and not RUNNER_STATE.get("running"):
+            try:
+                start_res = start_queue_runner()
+                if start_res.get("success") and start_res.get("started"):
+                    queue_resumed = True
+                    resumed_task = queued_tasks[0]
+                    resumed_task_id = resumed_task.get("id")
+                    log_activity("WATCHDOG", f"▶️ Cola Global reanudada automáticamente con tarea #{resumed_task_id}.")
+                    if trigger_notifications:
+                        try:
+                            notify_queue_resumed_after_quota(resumed_task, recovered_models=recovered_models)
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+
+    return {
+        "success": True,
+        "checked_at": _quota_monitor_last_check_at,
+        "recovered_models": recovered_models,
+        "still_exhausted": sorted(current_exhausted),
+        "notified": notified,
+        "queue_resumed": queue_resumed,
+        "resumed_task_id": resumed_task_id,
+        "status": status,
+    }
+
+
+def _quota_monitor_loop(interval_seconds: int) -> None:
+    global _quota_monitor_thread
+    this_thread = threading.current_thread()
+    try:
+        while not _quota_monitor_stop_event.is_set():
+            if _quota_monitor_stop_event.wait(timeout=max(5, int(interval_seconds))):
+                break
+            if _quota_monitor_thread is not None and _quota_monitor_thread is not this_thread and _quota_monitor_thread.is_alive():
+                break
+            try:
+                check_quota_recovery(trigger_notifications=True, auto_resume_queue=True)
+            except Exception:
+                pass
+    finally:
+        with _quota_monitor_lock:
+            if _quota_monitor_thread is this_thread:
+                _quota_monitor_thread = None
+
+
+def start_quota_monitor(interval_seconds: int = QUOTA_MONITOR_INTERVAL_SECONDS) -> Dict[str, Any]:
+    """Inicia el hilo singleton en segundo plano del Watchdog que vigila la recuperación de cuota."""
+    global _quota_monitor_thread
+    with _quota_monitor_lock:
+        if _quota_monitor_thread is not None and _quota_monitor_thread.is_alive():
+            return {"success": True, "already_running": True, "interval_seconds": interval_seconds}
+        _quota_monitor_stop_event.clear()
+        t = threading.Thread(
+            target=_quota_monitor_loop,
+            args=(interval_seconds,),
+            name="watchdog-quota-monitor",
+            daemon=True,
+        )
+        _quota_monitor_thread = t
+        t.start()
+        return {"success": True, "started": True, "interval_seconds": interval_seconds}
+
+
+def stop_quota_monitor() -> Dict[str, Any]:
+    """Detiene el hilo en segundo plano del monitor de recuperación de cuota."""
+    global _quota_monitor_thread
+    with _quota_monitor_lock:
+        _quota_monitor_stop_event.set()
+        t = _quota_monitor_thread
+    if t is not None and t.is_alive():
+        t.join(timeout=2.0)
+    with _quota_monitor_lock:
+        _quota_monitor_thread = None
+    return {"success": True, "stopped": True}
+
+
+def get_quota_monitor_status() -> Dict[str, Any]:
+    running = _quota_monitor_thread is not None and _quota_monitor_thread.is_alive()
+    return {
+        "running": running,
+        "interval_seconds": QUOTA_MONITOR_INTERVAL_SECONDS,
+        "last_check_at": _quota_monitor_last_check_at,
+        "known_exhausted_models": _get_known_exhausted_models(),
+    }
+
+
 def _get_watchdog_status_core() -> Dict[str, Any]:
     global _last_alerted_quota_key
 
@@ -768,9 +1012,11 @@ def _get_watchdog_status_core() -> Dict[str, Any]:
     step_type = last_entry.get("type", "")
     step_status = last_entry.get("status", "")
 
-    # Comprobar si el último error real del sistema es 429 (solo si status == ERROR)
+    # Comprobar si el último error real del sistema es 429 (solo si el turno más reciente no fue ya una respuesta exitosa)
     quota_detected = False
     for entry in reversed(entries[-2:]):
+        if entry.get("type") == "PLANNER_RESPONSE" and entry.get("status") != "ERROR":
+            break
         if entry.get("status") == "ERROR":
             raw_dump = json.dumps(entry, ensure_ascii=False).lower()
             if any(k in raw_dump for k in QUOTA_KEYWORDS):

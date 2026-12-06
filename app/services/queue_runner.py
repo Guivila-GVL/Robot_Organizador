@@ -24,7 +24,7 @@ from app.services.watchdog_service import (
     QUOTA_KEYWORDS
 )
 from app.services.milestone_checker import check_and_complete_task
-from app.services.telegram_service import send_telegram_message
+from app.services.telegram_service import send_telegram_message, get_setting, set_setting
 from app.services.activity_logger import log_activity
 
 AGY_EXE = r"C:\Users\guill\.gemini\bin\agy.exe"
@@ -77,8 +77,26 @@ if "RUNNER_STATE" not in globals() or not isinstance(globals().get("RUNNER_STATE
         "last_log": "En espera (pulsa ▶️ Avanzar Secuencia para iniciar)",
         "history": [],
         "auto_advance": True,
-        "mode": "continuous"
+        "mode": "continuous",
+        "paused_by_quota": False
     }
+
+
+def _set_queue_paused_by_quota(paused: bool) -> None:
+    RUNNER_STATE["paused_by_quota"] = bool(paused)
+    try:
+        set_setting("queue_paused_by_quota", "1" if paused else "0")
+    except Exception:
+        pass
+
+
+def is_queue_paused_by_quota() -> bool:
+    if RUNNER_STATE.get("paused_by_quota"):
+        return True
+    try:
+        return get_setting("queue_paused_by_quota", "0") == "1"
+    except Exception:
+        return False
 
 
 def _format_duration(seconds: float) -> str:
@@ -124,7 +142,8 @@ def get_runner_status() -> Dict[str, Any]:
         "history": list(RUNNER_STATE["history"][-30:]),
         "agy_available": os.path.exists(AGY_EXE),
         "auto_advance": RUNNER_STATE.get("auto_advance", True),
-        "mode": RUNNER_STATE.get("mode", "continuous")
+        "mode": RUNNER_STATE.get("mode", "continuous"),
+        "paused_by_quota": is_queue_paused_by_quota()
     }
 
 
@@ -439,6 +458,7 @@ def _runner_loop() -> None:
                             send_telegram_message("⚠️ <b>Cola Global Pausada:</b> Todos los motores configurados están temporalmente sin cuota (429).")
                         except Exception:
                             pass
+                        _set_queue_paused_by_quota(True)
                         RUNNER_STATE["stop_requested"] = True
                         break
 
@@ -619,6 +639,7 @@ def start_queue_runner() -> Dict[str, Any]:
 
         RUNNER_STATE["running"] = True
         RUNNER_STATE["stop_requested"] = False
+        _set_queue_paused_by_quota(False)
         RUNNER_STATE["started_at"] = datetime.now().isoformat()
         RUNNER_STATE["history"] = []
         _log_event(f"▶️ Lanzando ejecución automática de {len(q['tasks'])} tarea(s) en secuencia...")
@@ -637,6 +658,7 @@ def stop_queue_runner() -> Dict[str, Any]:
             return {"success": True, "was_running": False, "status": get_runner_status()}
 
         RUNNER_STATE["stop_requested"] = True
+        _set_queue_paused_by_quota(False)
         _log_event("⏸️ Cola Global puesta en pausa por el usuario.")
         try:
             send_telegram_message("⏸️ <b>Cola Global Pausada:</b> Ejecución detenida manualmente. Las tareas restantes quedan en cola a la espera de que pulses ▶️ Avanzar.")

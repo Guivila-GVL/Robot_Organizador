@@ -512,3 +512,90 @@ def notify_task_intermediate_stage(
 
     return send_telegram_message(text)
 
+
+def notify_quota_recovered(
+    recovered_models: List[Dict[str, Any]],
+    queued_tasks: Optional[List[Dict[str, Any]]] = None,
+    pending_tasks: Optional[List[Dict[str, Any]]] = None,
+    all_were_exhausted: bool = False,
+) -> Dict[str, Any]:
+    """Envía por Telegram un aviso de recuperación de cuota de modelos IA con el resumen de tareas pendientes."""
+    if not recovered_models:
+        return {"success": False, "skipped": True, "reason": "no_recovered_models"}
+
+    now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    header = (
+        "🟢 <b>Watchdog Antigravity: ¡Cuota Recuperada! (Todos estaban agotados)</b>"
+        if all_were_exhausted
+        else "🟢 <b>Watchdog Antigravity: Cuota de Motor(es) Recuperada</b>"
+    )
+
+    model_lines = []
+    for m in recovered_models:
+        name = html.escape(str(m.get("name") or "Modelo"), quote=False)
+        pct = int(m.get("quota_remaining_pct", 0) or 0)
+        model_lines.append(f"• 🤖 <b>{name}</b> — <code>{pct}%</code> disponible")
+
+    queued = queued_tasks or []
+    pending = pending_tasks or []
+
+    task_lines = []
+    if queued:
+        task_lines.append(f"\n📋 <b>En Cola Global ({len(queued)} en progreso):</b>")
+        for idx, t in enumerate(queued[:8], 1):
+            proj = html.escape(str(t.get("project_name") or "Proyecto"), quote=False)
+            title = html.escape(str(t.get("title") or ""), quote=False)
+            icon = "▶️" if idx == 1 else "⏳"
+            task_lines.append(f"{icon} <b>#{t['id']} [{proj}]</b> {title}")
+        if len(queued) > 8:
+            task_lines.append(f"<i>... y {len(queued) - 8} tarea(s) más en cola</i>")
+
+    if pending:
+        task_lines.append(f"\n🗂️ <b>Pendientes en Backlog ({len(pending)}):</b>")
+        for t in pending[:8]:
+            proj = html.escape(str(t.get("project_name") or "Proyecto"), quote=False)
+            title = html.escape(str(t.get("title") or ""), quote=False)
+            task_lines.append(f"• <b>#{t['id']} [{proj}]</b> {title}")
+        if len(pending) > 8:
+            task_lines.append(f"<i>... y {len(pending) - 8} pendiente(s) más</i>")
+
+    if not queued and not pending:
+        task_lines.append("\n✅ <i>No hay tareas pendientes ni en cola esperando ejecución.</i>")
+
+    text = (
+        f"{header}\n\n"
+        f"🔋 <b>Motores disponibles de nuevo:</b>\n"
+        + "\n".join(model_lines)
+        + "\n"
+        + "\n".join(task_lines)
+        + f"\n\n⏰ <b>Hora:</b> {now_str}\n⏱ <i>Robot Organizador 2026</i>"
+    )
+    return send_telegram_message(truncate_telegram_html(text))
+
+
+def notify_queue_resumed_after_quota(
+    task: Dict[str, Any],
+    recovered_models: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Notifica por Telegram la reanudación automática de la Cola Global tras recuperar cuota."""
+    now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    proj = html.escape(str(task.get("project_name") or "Proyecto"), quote=False)
+    title = html.escape(str(task.get("title") or ""), quote=False)
+    tid = task.get("id")
+    motor_info = ""
+    if recovered_models:
+        top = recovered_models[0]
+        m_name = html.escape(str(top.get("name") or ""), quote=False)
+        m_pct = int(top.get("quota_remaining_pct", 0) or 0)
+        motor_info = f"\n🤖 <b>Motor disponible:</b> {m_name} (<code>{m_pct}%</code>)"
+
+    text = (
+        "▶️ <b>Cola Global Reanudada Automáticamente</b>\n\n"
+        f"📌 <b>Tarea reanudada:</b> #{tid} [{proj}] {title}"
+        f"{motor_info}\n"
+        f"⏰ <b>Hora:</b> {now_str}\n"
+        "⏱ <i>Robot Organizador 2026</i>"
+    )
+    return send_telegram_message(truncate_telegram_html(text))
+
+
