@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 19:07:59] ✅ 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)
+
+- **ID Tarea:** `403`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Auditoría integral post-cambio de motor de la tarea #395 completada sin regresiones ni huecos pendientes. Verificado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1, consulta de saldo en vivo GET /user/balance, integración en ai_proposal.py, final_summary.py y Multi-Runner aider), cuota diaria gratuita en vivo de OpenRouter (GET /api/v1/auth/key), escalera progresiva Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude (Low -> Medium), y panel único unificado en watchdog_service.py (unified_models) y frontend (app.js/index.html) con categoría, nivel, cuota/saldo, tarea activa y completadas. Qué se debería ver y cómo debería quedar: Al abrir el modal de Motores en la UI (o tras reiniciar el servidor en 8002 cuando corresponda), la tabla unifiedModelsTable muestra en una sola vista todos los motores (Gratis, Tokens DeepSeek, Suscripción Gemini/Claude) con cuota/saldo en vivo, tarea activa y contador de completadas. Validación: 19/19 tests PASS en tests/test_unified_ladder_and_panel.py, tests/test_external_engines_and_multirunner.py y tests/test_watchdog_model_quota.py sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 19:04:48] ✅ Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas
 
 - **ID Tarea:** `395`

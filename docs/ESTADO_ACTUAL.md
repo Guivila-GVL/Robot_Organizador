@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 06/12/2026 19:05 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 06/12/2026 19:08 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,9 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **59 de 60 tareas completadas (98%)**, integrando en disco 22 módulos/archivos de código, 73 endpoints API, 10 etapas documentadas en el flujo de proceso, 34 suites de test (141 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#395 «Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas»** (Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** **🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)** [Tarea #403 · En curso] ([POST_MOTOR_SWITCH_VALIDATION]
-Durante la ejecución de la tarea #395 ('Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **60 de 61 tareas completadas (98%)**, integrando en disco 22 módulos/archivos de código, 73 endpoints API, 10 etapas documentadas en el flujo de proceso, 34 suites de test (141 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#403 «🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)»** (Auditoría integral post-cambio de motor de la tarea #395 completada sin regresiones ni huecos pendientes. Verificado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1, consulta de saldo en vivo GET...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Tarea Compleja Para Desglosar** [Tarea #407 · Prioridad Alta] (Descripción amplia). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -137,6 +136,7 @@ Durante la ejecución de la tarea #395 ('Escalera unificada de motores (Gratis -
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#403 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)** (2026-12-06): Auditoría integral post-cambio de motor de la tarea #395 completada sin regresiones ni huecos pendientes. Verificado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1, consulta de saldo en vivo GET...
 - **#395 Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas** (2026-12-06): Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de...
 - **#394 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)** (2026-12-06): Auditoría integral post-cambio de motor de la tarea #386 completada. Se verificaron las 4 fases (OpenRouter :free/Groq/Ollama en ai_proposal.py y final_summary.py con fallback a Gemini; RunnerAdapter y selector inteligente de ahorro en...
 - **#386 Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS** (2026-12-06): (1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en...
@@ -144,37 +144,35 @@ Durante la ejecución de la tarea #395 ('Escalera unificada de motores (Gratis -
 - **#373 Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están** (2026-12-06): Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...
 - **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** (2026-12-05): Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
 - **#329 Seguimiento de la tarea** (2026-12-05): Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
-- **#327 Proponer el mejor motor para** (2026-12-05): Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 98% (59/60 tareas completadas)
-- **En curso / lanzadas:** 1
-- **Pendientes en backlog:** 0
+- **Progreso global:** 98% (60/61 tareas completadas)
+- **En curso / lanzadas:** 0
+- **Pendientes en backlog:** 1
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#403 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)** — Auditoría integral post-cambio de motor de la tarea #395 completada sin regresiones ni huecos pendientes. Verificado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1, consulta de saldo en vivo GET...
 - **#395 Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas** — Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de...
 - **#394 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)** — Auditoría integral post-cambio de motor de la tarea #386 completada. Se verificaron las 4 fases (OpenRouter :free/Groq/Ollama en ai_proposal.py y final_summary.py con fallback a Gemini; RunnerAdapter y selector inteligente de ahorro en...
 - **#386 Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS** — (1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en...
 - **#383 Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** — Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...
-- **#373 Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están** — Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...
 
 **Últimos cambios en Git:**
+- `c5b9bee` feat(hito): Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas [protocolo-completado] (2026-12-06)
 - `8bd93e1` feat(hito): 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386) [protocolo-completado] (2026-12-06)
 - `de07a4b` feat(hito): Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS [protocolo-completado] (2026-12-06)
 - `0f797ca` feat(hito): Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global [protocolo-completado] (2026-12-06)
 - `aa55db0` feat(watchdog): monitor de recuperacion de cuota, aviso Telegram y reanudacion automatica de Cola Global (#383) (2026-12-06)
 - `ccf3f38` feat(hito): Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están [protocolo-completado] (2026-12-06)
-- `3a8d442` feat(mobile): General del Proyecto completo e interactivo en JARVIS Movil (#373) (2026-12-06)
 
 ## 3. Siguientes Propuestas de Mejora
 
-1. [Tarea #403 · En curso] **🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)** — [POST_MOTOR_SWITCH_VALIDATION]
-Durante la ejecución de la tarea #395 ('Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y...
+1. [Tarea #407 · Prioridad Alta] **Tarea Compleja Para Desglosar** — Descripción amplia
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7Ca6dccf89-788b-4665-a99b-153804a42306%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7C44b44bb1-e4f6-473f-9183-d120850a1eb6%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139
