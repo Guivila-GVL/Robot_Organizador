@@ -62,5 +62,21 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 ├── n8n/
 │   └── flujo_robot_telegram.json # Flujo para importar en n8n
 ├── Iniciar_RobotOrganizador.bat  # Lanzador local
-└── README.md                    # Documentación
+├── .env.example                  # Plantilla de variables para motores gratuitos/externos
+└── README.md                     # Documentación
 ```
+
+---
+
+## 🆓 Motores IA Gratuitos / Externos (Ahorro de cuota Gemini/Claude)
+
+JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_proposal.py`), resúmenes finales (`final_summary.py`) y ejecución Multi-Runner (`queue_runner.py`):
+
+1. Copia `.env.example` a `.env` en la raíz del proyecto (o define las variables en tu entorno):
+   - `OPENROUTER_API_KEY`: clave de OpenRouter para usar modelos `:free` (ej. `qwen/qwen3-coder:free`, `deepseek/deepseek-r1:free`).
+   - `GROQ_API_KEY`: clave de Groq Free Tier (ej. `llama-3.3-70b-versatile`).
+   - `OLLAMA_BASE_URL`: URL local de Ollama (ej. `http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen2.5-coder:7b`).
+2. Modos de selección por tarea (`engine_mode`):
+   - `Auto (Ahorro)` *(por defecto)*: usa motores gratuitos automáticamente en tareas sencillas (`< 25/100`) o cuando Gemini/Claude estén agotados.
+   - `Motor Gratuito`: fuerza el uso de OpenRouter `:free` / Groq / Ollama.
+   - `Solo Antigravity`: restringe la ejecución a los modelos oficiales de Gemini/Claude vía `agy.exe`.

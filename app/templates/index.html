@@ -80,6 +80,7 @@
                 🔀 Motores
               </button>
             </div>
+            <div id="watchdogExternalProviders" class="watchdog-external-providers" style="display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.4rem;font-size:0.68rem;"></div>
           </div>
         </div>
       </div>
@@ -423,6 +424,11 @@
               <label for="formTaskModel" style="margin:0; font-weight:600; color:var(--text-white);">🤖 Motor IA Propuesto / Seleccionado</label>
               <button type="button" class="btn btn-secondary btn-small" id="btnFormRecommendModel" onclick="reevaluateFormTaskModel()" title="Analizar la tarea y proponer el mejor motor sin desaprovechar los más potentes">🔄 Analizar Motor</button>
             </div>
+            <select id="formTaskEngineMode" style="margin-bottom:0.35rem;" title="Modo de selección de motor">
+              <option value="auto">⚡ Auto (Ahorro: usa motor gratuito si es viable)</option>
+              <option value="free">🆓 Motor Gratuito (OpenRouter :free / Groq / Ollama)</option>
+              <option value="antigravity">🛡️ Solo Antigravity (Gemini / Claude)</option>
+            </select>
             <select id="formTaskModel">
               <option value="">✨ Automático (analizar tarea y proponer el mejor motor)</option>
             </select>
@@ -493,6 +499,11 @@
               <label for="launchTaskModel" style="margin:0; font-weight:600; color:var(--text-white);">🤖 Motor IA Propuesto / Seleccionado</label>
               <button type="button" class="btn btn-secondary btn-small" id="btnReevaluateModel" title="Re-evaluar el motor óptimo según el título, prompt y validación actuales">🔄 Re-evaluar</button>
             </div>
+            <select id="launchTaskEngineMode" style="margin-bottom:0.35rem;" title="Modo de selección de motor">
+              <option value="auto">⚡ Auto (Ahorro: usa motor gratuito si es viable)</option>
+              <option value="free">🆓 Motor Gratuito (OpenRouter :free / Groq / Ollama)</option>
+              <option value="antigravity">🛡️ Solo Antigravity (Gemini / Claude)</option>
+            </select>
             <select id="launchTaskModel">
               <option value="">Automático (según complejidad)</option>
             </select>
@@ -731,6 +742,12 @@
         </div>
         <div class="global-queue-list" id="modelsListContainer">
           <!-- Rendered dynamically -->
+        </div>
+        <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border-subtle, rgba(255,255,255,0.1));">
+          <h4 style="margin:0 0 0.5rem 0; font-size:0.9rem; color:var(--text-white);">🆓 Motores Gratuitos / Externos (OpenRouter :free, Groq, Ollama)</h4>
+          <div class="global-queue-list" id="externalModelsContainer">
+            <!-- Rendered dynamically -->
+          </div>
         </div>
       </div>
       <div class="modal-footer">

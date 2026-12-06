@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 06/12/2026 16:40 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 06/12/2026 18:46 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -11,6 +11,8 @@
 Centro de Mando, Gestión de Tareas Multi-Proyecto y Notificaciones Automáticas a Telegram para el entorno de desarrollo local.
 
 Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos los proyectos (`Videos`, `Comentarista`, `Certificado Humano`, `Energía & Gráficos`, `Remoto`), verificar su cumplimiento y **enviar automáticamente una notificación a Telegram con el resumen y la captura o imagen del resultado** sin necesidad de estar sentado frente al ordenador.
+
+JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_proposal.py`), resúmenes finales (`final_summary.py`) y ejecución Multi-Runner (`queue_runner.py`):
 
 **Especificaciones y puntos clave del proyecto:**
 - Robot Organizador: :8002 (Centro de Mando, Backlog, Hitos y Telegram)
@@ -23,8 +25,9 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **56 de 56 tareas completadas (100%)**, integrando en disco 20 módulos/archivos de código, 73 endpoints API, 9 etapas documentadas en el flujo de proceso, 32 suites de test (131 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#383 «Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global»** (Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **57 de 58 tareas completadas (98%)**, integrando en disco 22 módulos/archivos de código, 73 endpoints API, 10 etapas documentadas en el flujo de proceso, 33 suites de test (137 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#386 «Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS»** ((1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)** [Tarea #394 · En curso] ([POST_MOTOR_SWITCH_VALIDATION]
+Durante la ejecución de la tarea #386 ('Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -40,11 +43,13 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `lanzador_escritorio.py` — Define: is_port_open, start_hidden_process, main
 - `run_uvicorn_hidden.py` — Define: main
 - `app/database.py` — Define: get_db_path, get_db_connection, init_db
-- `app/main.py` — Define: startup_event, TaskCreate, TaskDecomposeItem, TaskDecomposeRequest
+- `app/main.py`
 - `app/services/activity_logger.py` — Define: log_activity, read_activity_logs
 - `app/services/ai_proposal.py` — Servicio «Analizar con IA» (estilo propuesta Antigravity)
 - `app/services/change_tracker.py`
 - `app/services/execution_queue.py` — Define: get_queue_file_path, is_synthetic_test_task, sync_execution_queue_file, launch_task
+- `app/services/external_agent_runner.py` — Runner agéntico ligero compatible con OpenRouter (:free), Groq y Ollama
+- `app/services/external_llm.py` — Cliente ligero para motores IA externos/gratuitos compatibles con OpenAI API:
 - `app/services/final_summary.py`
 - `app/services/milestone_checker.py`
 - `app/services/model_selector.py` — Servicio de análisis y selección inteligente de motor IA para cada tarea
@@ -52,9 +57,7 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `app/services/project_scanner.py`
 - `app/services/project_status.py`
 - `app/services/queue_runner.py`
-- `app/services/service_hub.py`
-- `app/services/task_protocol.py`
-- ... y 2 módulos/archivos de código adicionales en el repositorio.
+- ... y 4 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
 - **API FastAPI (73 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc` (+61 rutas adicionales)
@@ -79,14 +82,14 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - `tests/test_completed_history_panel.py` (3 pruebas)
 - `tests/test_console_clear_order.py` (2 pruebas)
 - `tests/test_console_header_simplification.py` (3 pruebas)
+- `tests/test_external_engines_and_multirunner.py` (6 pruebas)
 - `tests/test_jarvis_branding.py` (5 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
 - `tests/test_mobile_pwa.py` (4 pruebas)
 - `tests/test_mobile_strategy_doc.py` (3 pruebas)
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
-- `tests/test_motor_switch_validation.py` (3 pruebas)
-- ... (+20 archivos de test adicionales)
+- ... (+21 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -127,9 +130,14 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
    - *Qué hace:* Añade el cuadrito «Estado Actual» (`#protocolStatusItem`) en el panel de protocolo de todos los proyectos; al pulsarlo abre un modal amplio (`#statusDocModal`) que sirve un dossier ejecutivo vivo (`GET /api/projects/{id}/status-doc`, `POST /api/projects/{id}/status-note`, `POST /api/projects/status-doc/refresh-all`, persistido en `docs/ESTADO_ACTUAL.md` y snapshot JSON en `app/static/status_docs/{id}.json`). La Sección 1 incluye lema actual, comentario/nota ejecutiva editable por proyecto (`projects.status_note`), objetivo y visión completa sin truncar (priorizando español), especificaciones clave, diagnóstico directo «¿Qué tenemos consolidado ahora?» vs «¿Cuál debería ser el siguiente paso?», inventario real en vivo del repositorio por capas (módulos backend, endpoints API FastAPI/Next.js y flujos n8n, vistas/entregables, fases técnicas y suite de tests), mapa funcional detallado de `PROCESO_PROYECTO.md` y evolución viva incorporada con los últimos hitos. Se auto-regenera automáticamente en cada cierre de tarea (`milestone_checker.py`) y se registra en caliente en `:8002` sin reiniciar el servidor (`watchdog_service.py`).
    - *Archivos clave:* `app/services/project_status.py, app/main.py, app/database.py, app/services/milestone_checker.py, app/services/task_protocol.py, app/services/watchdog_service.py, app/templates/index.html, app/static/js/app.js`
    - *Skills aplicadas:* `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
+10. **Motores Gratuitos/Externos (OpenRouter :free, Groq, Ollama) y Multi-Runner**
+   - *Qué hace:* Integra `external_llm.py` (OpenRouter `:free` como `qwen/qwen3-coder:free` y `deepseek/deepseek-r1:free`, Groq y Ollama local) con prioridad automática y fallback a Gemini en `ai_proposal.py` y `final_summary.py`. Añade `RunnerAdapter` (`AgyRunnerAdapter` y `ExternalCliRunnerAdapter` con `aider`/`opencode` o `external_agent_runner.py`) en `queue_runner.py`, selección automática de ahorro en `model_selector.py` para tareas sencillas (`< 25/100`) o agotamiento de cuota, y control por tarea (`engine_mode`: `auto` / `free` / `antigravity`) + estado en vivo en Watchdog.
+   - *Archivos clave:* `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example`
+   - *Skills aplicadas:* `03_Gestion_Proyecto`
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#386 Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS** (2026-12-06): (1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en...
 - **#383 Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** (2026-12-06): Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...
 - **#373 Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están** (2026-12-06): Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...
 - **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** (2026-12-05): Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
@@ -137,36 +145,36 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - **#327 Proponer el mejor motor para** (2026-12-05): Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 - **#326 Ser mucho más detallada** (2026-12-04): Se ha ampliado en profundidad la Sección 1 del dossier Estado Actual en app/services/project_status.py, app/main.py, app/database.py, app/templates/index.html y app/static/js/app.js, e integrado su auto-evolución automática en cada...
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** (2026-12-04): Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
-- **#310 Con el último motor** (2026-12-04): en app/services/queue_runner.py se registra cualquier cambio de motor por cuota agotada (429) o fallo de ejecución en switched_from_models, se inyecta ese contexto en _build_headless_prompt para que el nuevo motor revise cambios previos...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (56/56 tareas completadas)
-- **En curso / lanzadas:** 0
+- **Progreso global:** 98% (57/58 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#386 Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS** — (1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en...
 - **#383 Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global** — Monitor periódico de recuperación de cuota en app/services/watchdog_service.py (start_quota_monitor cada 300s con hilo singleton preservado ante reloads y check_quota_recovery), limpieza automática de falsos agotados cuando reset_at...
 - **#373 Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están** — Se ha ampliado JARVIS Móvil (/mobile) con el panel interactivo «🧭 General del Proyecto» respaldado por app/services/project_overview.py y los endpoints GET /api/projects/{id}/overview (<250 ms en los 10 proyectos), PATCH...
 - **#365 Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA** — Se ha evolucionado la PWA móvil (/mobile) añadiendo la 4.ª pestaña 📁 Proyectos con nombres cortos y badges de pendientes, vista de detalle con Estado Actual (/api/projects/{id}/status-doc + fallback) y tareas activas con botón rápido de...
 - **#329 Seguimiento de la tarea** — Se ha sustituido el bloque críptico Detalle en tiempo real del panel derecho por un checklist visual estilo Antigravity (Seguimiento de la tarea) en renderGlobalQueueLiveDetail (app/static/js/app.js y app/static/css/style.css)...
-- **#327 Proponer el mejor motor para** — Se ha implementado y calibrado de extremo a extremo el analizador, recomendador, seguimiento y selector editable de motor IA por tarea (app/services/model_selector.py) para los 9 proyectos activos del ecosistema. Al crear, ingerir,...
 
 **Últimos cambios en Git:**
+- `0f797ca` feat(hito): Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global [protocolo-completado] (2026-12-06)
 - `aa55db0` feat(watchdog): monitor de recuperacion de cuota, aviso Telegram y reanudacion automatica de Cola Global (#383) (2026-12-06)
 - `ccf3f38` feat(hito): Quiero ampliar las capacidades de JARVIS Móvil para que pueda ver las características general del proyecto donde están [protocolo-completado] (2026-12-06)
 - `3a8d442` feat(mobile): General del Proyecto completo e interactivo en JARVIS Movil (#373) (2026-12-06)
 - `1b83b07` feat(projects): dar de alta Proyecto Organizador Familiar (id=organizador, Pro. Organizador, :8006) (2026-12-05)
 - `0d3db40` feat(hito): Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA [protocolo-completado] (2026-12-05)
-- `1ed1498` feat(mobile): PWA Android WebAPK, pestana Proyectos, Historico y Analizar con IA (#365) (2026-12-05)
 
 ## 3. Siguientes Propuestas de Mejora
 
-- Sin mejoras pendientes registradas; proyecto al día.
+1. [Tarea #394 · En curso] **🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)** — [POST_MOTOR_SWITCH_VALIDATION]
+Durante la ejecución de la tarea #386 ('Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C22bd878f-ecc6-4df1-b7d8-4cb6322b198a%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F%7C170afcc3-9ce4-405e-92cf-667f1023e05e%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

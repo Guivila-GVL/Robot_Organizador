@@ -282,6 +282,30 @@ def build_task_proposal(prompt: str, project_folder: Optional[str] = None, title
         strategy_lines.append("La interfaz se actualizará sin romper el flujo actual (cambios aditivos en `app.js` / `index.html`).")
     strategy = " ".join(strategy_lines)
 
+    # --- Priorizar motor gratuito/externo (OpenRouter :free / Groq / Ollama) con fallback a Gemini/local ---
+    proposal_engine = "gemini/local"
+    try:
+        from app.services.external_llm import call_external_chat_completion
+        ext_prompt = (
+            f"Analiza brevemente esta tarea del proyecto y propón una estrategia técnica concisa (máx 4 frases) "
+            f"sin inventar rutas inexistentes.\nTítulo: {title}\nPetición: {clean[:1200]}\n"
+            f"Ficheros detectados: {', '.join(detected['files'][:8]) or 'por determinar'}"
+        )
+        ext_res = call_external_chat_completion(
+            messages=[
+                {"role": "system", "content": "Eres un arquitecto de software conciso. Responde en español en un párrafo breve."},
+                {"role": "user", "content": ext_prompt},
+            ],
+            temperature=0.2,
+            max_tokens=350,
+            timeout=15,
+        )
+        if ext_res.get("success") and (ext_res.get("content") or "").strip():
+            strategy = f"{ext_res['content'].strip()}\n\n{strategy}"
+            proposal_engine = ext_res.get("engine_label") or ext_res.get("provider") or "external"
+    except Exception:
+        proposal_engine = "gemini/local"
+
     # --- Pasos secuenciales ---
     steps: List[Dict[str, Any]] = []
     analysis_files = detected["files"][:6]
@@ -354,6 +378,7 @@ def build_task_proposal(prompt: str, project_folder: Optional[str] = None, title
         "model_recommendation": model_rec,
         "proposed_model": model_rec.get("proposed_model", ""),
         "model_selection_reason": model_rec.get("reason", ""),
+        "proposal_engine": proposal_engine,
         "markdown": markdown,
     }
 

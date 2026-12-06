@@ -18,6 +18,22 @@ from app.services.watchdog_service import (
     canonical_model_name,
     get_watchdog_status,
 )
+from app.services.external_llm import (
+    EXTERNAL_FREE_MODELS,
+    get_available_external_models,
+)
+
+ENGINE_MODES = ("auto", "free", "antigravity")
+FREE_ELIGIBLE_MAX_SCORE = 25
+
+
+def normalize_engine_mode(mode: Optional[str]) -> str:
+    raw = (mode or "auto").strip().lower()
+    if raw in ("free", "gratuito", "externo", "external"):
+        return "free"
+    if raw in ("antigravity", "agy", "solo_antigravity", "gemini_claude"):
+        return "antigravity"
+    return "auto"
 
 # Palabras clave de máxima complejidad (arquitectura profunda, concurrencia, seguridad crítica, cálculo nuclear)
 MAX_COMPLEXITY_KEYWORDS = [
@@ -281,6 +297,7 @@ def recommend_model_for_task(
     project_id: str = "",
     project_folder: Optional[str] = None,
     prefer_available: bool = False,
+    engine_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Evalúa en qué consiste una tarea y propone el mejor motor IA sin desaprovechar los más potentes."""
     if task:
@@ -292,6 +309,10 @@ def recommend_model_for_task(
         ai_proposal = ai_proposal or task.get("ai_proposal") or ""
         project_id = project_id or task.get("project_id") or ""
         project_folder = project_folder or task.get("folder_path") or None
+        if engine_mode is None:
+            engine_mode = task.get("engine_mode")
+
+    mode = normalize_engine_mode(engine_mode)
 
     eval_res = _score_task_complexity(
         title=title,
@@ -315,9 +336,38 @@ def recommend_model_for_task(
 
     ideal_model = canonical_model_name(tier["model"])
     proposed_model = ideal_model
+    saving_hint = tier.get("saving_hint", "")
     availability_note = ""
+    is_external = False
+    is_free = False
+    provider = "antigravity"
 
-    if prefer_available:
+    ext_models: List[Dict[str, Any]] = []
+    if mode in ("auto", "free"):
+        try:
+            ext_models = get_available_external_models(check_ollama_live=False)
+        except Exception:
+            ext_models = []
+
+    if mode == "free":
+        if ext_models:
+            chosen_ext = ext_models[0]
+            proposed_model = chosen_ext["name"]
+            is_external = True
+            is_free = True
+            provider = chosen_ext.get("provider", "external")
+            saving_hint = "Modo Motor Gratuito: 0% consumo de cuota Gemini/Claude"
+        else:
+            availability_note = " [Modo Gratuito solicitado pero sin motores externos configurados → Antigravity]"
+    elif mode == "auto" and score < FREE_ELIGIBLE_MAX_SCORE and ext_models:
+        chosen_ext = ext_models[0]
+        proposed_model = chosen_ext["name"]
+        is_external = True
+        is_free = True
+        provider = chosen_ext.get("provider", "external")
+        saving_hint = f"Ahorro automático (complejidad {score}/100 < {FREE_ELIGIBLE_MAX_SCORE}): usa motor gratuito sin gastar Gemini/Claude"
+
+    if not is_external and prefer_available:
         try:
             wd = get_watchdog_status()
             models = wd.get("models", [])
@@ -339,15 +389,21 @@ def recommend_model_for_task(
                     )
                     proposed_model = canonical_model_name(available[0]["name"])
                     availability_note = f" [{ideal_model} sin cuota → alternativa disponible]"
+                elif mode == "auto" and ext_models:
+                    chosen_ext = ext_models[0]
+                    proposed_model = chosen_ext["name"]
+                    is_external = True
+                    is_free = True
+                    provider = chosen_ext.get("provider", "external")
+                    availability_note = " [Gemini/Claude agotados → fallback automático a motor gratuito]"
         except Exception:
             pass
 
     reason_detail = "; ".join(reasons)
-    saving_hint = tier.get("saving_hint", "")
     saving_suffix = f" · {saving_hint}" if saving_hint else ""
     reason_text = f"{tier['label']} ({score}/100): {reason_detail}{saving_suffix}{availability_note}"
 
-    model_meta = DEFAULT_MODELS_INFO.get(proposed_model, {})
+    model_meta = EXTERNAL_FREE_MODELS.get(proposed_model) or DEFAULT_MODELS_INFO.get(proposed_model, {})
     return {
         "proposed_model": proposed_model,
         "ideal_model": ideal_model,
@@ -358,6 +414,10 @@ def recommend_model_for_task(
         "saving_hint": saving_hint,
         "power_rank": model_meta.get("power_rank", 4),
         "tier": model_meta.get("tier", ""),
+        "engine_mode": mode,
+        "is_external": is_external,
+        "is_free": is_free,
+        "provider": provider,
         "reason": reason_text,
     }
 
@@ -373,6 +433,7 @@ def backfill_missing_task_models(conn=None) -> int:
             "proposed_model TEXT DEFAULT ''",
             "selected_model TEXT DEFAULT ''",
             "model_selection_reason TEXT DEFAULT ''",
+            "engine_mode TEXT DEFAULT 'auto'",
         ):
             try:
                 cur.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")
@@ -416,6 +477,7 @@ def update_task_model_selection(
     selected_model: Optional[str] = None,
     reevaluate: bool = False,
     author: str = "Usuario",
+    engine_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Permite modificar directamente el motor IA de una tarea (pendiente o en cola)
@@ -427,6 +489,10 @@ def update_task_model_selection(
     conn = get_db_connection()
     try:
         cur = conn.cursor()
+        try:
+            cur.execute("ALTER TABLE tasks ADD COLUMN engine_mode TEXT DEFAULT 'auto'")
+        except Exception:
+            pass
         row = cur.execute(
             """
             SELECT t.*, p.name as project_name, p.folder_path
@@ -440,7 +506,8 @@ def update_task_model_selection(
             return {"success": False, "error": f"Tarea {task_id} no encontrada"}
 
         task = dict(row)
-        rec = recommend_model_for_task(task, prefer_available=True)
+        new_mode = normalize_engine_mode(engine_mode if engine_mode is not None else task.get("engine_mode"))
+        rec = recommend_model_for_task(task, prefer_available=True, engine_mode=new_mode)
 
         prev_selected = (task.get("selected_model") or task.get("proposed_model") or "").strip()
         existing_proposed = (task.get("proposed_model") or "").strip()
@@ -461,16 +528,16 @@ def update_task_model_selection(
         cur.execute(
             """
             UPDATE tasks
-            SET proposed_model = ?, selected_model = ?, model_selection_reason = ?
+            SET proposed_model = ?, selected_model = ?, model_selection_reason = ?, engine_mode = ?
             WHERE id = ?
             """,
-            (new_proposed, new_selected, new_reason, task_id),
+            (new_proposed, new_selected, new_reason, new_mode, task_id),
         )
 
         now = datetime.now().isoformat()
         if prev_selected != new_selected:
             mode_note = (
-                f"re-evaluado automáticamente ({new_selected})"
+                f"re-evaluado automáticamente ({new_selected}, modo {new_mode})"
                 if is_auto
                 else f"ajustado manualmente a {new_selected} (propuesto IA: {new_proposed})"
             )
@@ -497,6 +564,7 @@ def update_task_model_selection(
         "task_id": task_id,
         "proposed_model": new_proposed,
         "selected_model": new_selected,
+        "engine_mode": new_mode,
         "is_overridden": (new_selected != new_proposed),
         "model_selection_reason": new_reason,
         "reason": new_reason,
@@ -505,6 +573,7 @@ def update_task_model_selection(
         "complexity_score": rec["complexity_score"],
         "scopes": rec.get("scopes", []),
         "available_models": wd.get("models", []),
+        "external_models": wd.get("external_models", []),
     }
 
 

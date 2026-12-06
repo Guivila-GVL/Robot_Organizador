@@ -1,6 +1,8 @@
 import os
+import sys
 import json
 import time
+import shutil
 import threading
 import subprocess
 from datetime import datetime
@@ -149,37 +151,163 @@ def get_runner_status() -> Dict[str, Any]:
 
 def _pick_next_available_model(
     tried_models: List[str],
-    preferred_model: Optional[str] = None
+    preferred_model: Optional[str] = None,
+    engine_mode: str = "auto",
 ) -> Optional[Dict[str, Any]]:
+    from app.services.external_llm import get_available_external_models
+    from app.services.model_selector import normalize_engine_mode
+
+    mode = normalize_engine_mode(engine_mode)
     canonical_tried = [canonical_model_name(t) for t in tried_models]
     wd = get_watchdog_status()
     models = wd.get("models", [])
+    ext_models = get_available_external_models(check_ollama_live=False) if mode in ("auto", "free") else []
 
-    # 0. Si la tarea tiene un motor propuesto/seleccionado y aún tiene cuota, usarlo primero
+    # 0. Si la tarea tiene un motor propuesto/seleccionado y está disponible, usarlo primero
     if preferred_model:
         c_pref = canonical_model_name(preferred_model)
         if c_pref not in canonical_tried:
-            for m in models:
-                if canonical_model_name(m["name"]) == c_pref:
-                    if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 0:
-                        return m
-                    break
+            if mode in ("auto", "free"):
+                for em in ext_models:
+                    if canonical_model_name(em["name"]) == c_pref:
+                        return em
+            if mode in ("auto", "antigravity"):
+                for m in models:
+                    if canonical_model_name(m["name"]) == c_pref:
+                        if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 0:
+                            return m
+                        break
 
-    # 1. Preferir primero motores no agotados con cuota razonable (> 10%)
+    # 0.5. En modo 'free', priorizar motores externos gratuitos
+    if mode == "free":
+        for em in ext_models:
+            if canonical_model_name(em["name"]) not in canonical_tried:
+                return em
+        return None
+
+    # 1. Preferir primero motores Antigravity no agotados con cuota razonable (> 10%)
     for m in models:
         c_name = canonical_model_name(m["name"])
         if c_name in canonical_tried:
             continue
         if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 10:
             return m
-    # 2. Respaldo: cualquier motor no agotado con algo de cuota
+    # 2. Respaldo Antigravity: cualquier motor no agotado con algo de cuota
     for m in models:
         c_name = canonical_model_name(m["name"])
         if c_name in canonical_tried:
             continue
         if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 0:
             return m
+    # 3. Fallback en modo 'auto': si Gemini/Claude están agotados, usar motor externo gratuito
+    if mode == "auto":
+        for em in ext_models:
+            if canonical_model_name(em["name"]) not in canonical_tried:
+                return em
     return None
+
+
+class RunnerAdapter:
+    """Abstracción Multi-Runner para ejecutar una tarea con `agy.exe` o un runner externo CLI."""
+
+    name = "base"
+
+    def build_command(self, prompt: str, model_info: Dict[str, Any], project_folder: str, task: Dict[str, Any]) -> List[str]:
+        raise NotImplementedError
+
+    def build_env(self, model_info: Dict[str, Any]) -> Dict[str, str]:
+        env = os.environ.copy()
+        env["PYTHONUNBUFFERED"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+        return env
+
+
+class AgyRunnerAdapter(RunnerAdapter):
+    name = "agy"
+
+    def build_command(self, prompt: str, model_info: Dict[str, Any], project_folder: str, task: Dict[str, Any]) -> List[str]:
+        cli_id = model_info["cli_id"]
+        return [
+            AGY_EXE,
+            "--mode", "auto",
+            "--dangerously-skip-permissions",
+            "--add-dir", WORKSPACE_ROOT,
+            "--model", cli_id,
+            f"--print={prompt}",
+        ]
+
+
+class ExternalCliRunnerAdapter(RunnerAdapter):
+    """
+    Ejecuta tareas de código con OpenRouter :free, Groq u Ollama usando `aider` / `opencode`
+    si están instalados en PATH, o el runner agéntico integrado `app.services.external_agent_runner`.
+    """
+
+    name = "external_cli"
+
+    def __init__(self, cli_bin: Optional[str] = None):
+        self.cli_bin = cli_bin or self._detect_external_cli()
+
+    @staticmethod
+    def _detect_external_cli() -> str:
+        from app.services.external_llm import get_env_var
+        custom = get_env_var("EXTERNAL_RUNNER_CMD")
+        if custom and shutil.which(custom):
+            return custom
+        for candidate in ("aider", "opencode"):
+            found = shutil.which(candidate)
+            if found:
+                return found
+        return ""
+
+    def build_command(self, prompt: str, model_info: Dict[str, Any], project_folder: str, task: Dict[str, Any]) -> List[str]:
+        provider = model_info.get("provider", "openrouter")
+        cli_id = model_info.get("cli_id", "qwen/qwen3-coder:free")
+        if self.cli_bin:
+            base = os.path.basename(self.cli_bin).lower()
+            if "aider" in base:
+                prefix = "openrouter/" if provider == "openrouter" else ("groq/" if provider == "groq" else "ollama/")
+                return [
+                    self.cli_bin,
+                    "--yes-always",
+                    "--no-auto-commits",
+                    "--model", f"{prefix}{cli_id}",
+                    "--message", prompt,
+                ]
+            if "opencode" in base:
+                return [self.cli_bin, "run", "--model", cli_id, prompt]
+
+        return [
+            sys.executable,
+            "-m", "app.services.external_agent_runner",
+            "--provider", provider,
+            "--model", cli_id,
+            "--workdir", project_folder,
+            "--task-id", str(task.get("id") or 0),
+            "--prompt", prompt,
+        ]
+
+    def build_env(self, model_info: Dict[str, Any]) -> Dict[str, str]:
+        env = super().build_env(model_info)
+        from app.services.external_llm import get_env_var
+        for key in ("OPENROUTER_API_KEY", "GROQ_API_KEY", "OLLAMA_BASE_URL", "OLLAMA_MODEL"):
+            val = get_env_var(key)
+            if val and not env.get(key):
+                env[key] = val
+        # Aider usa OPENAI_API_BASE / OPENAI_API_KEY para OpenRouter/Ollama si procede
+        if model_info.get("provider") == "openrouter" and env.get("OPENROUTER_API_KEY"):
+            env.setdefault("OPENROUTER_API_KEY", env["OPENROUTER_API_KEY"])
+        elif model_info.get("provider") == "ollama" and env.get("OLLAMA_BASE_URL"):
+            env.setdefault("OLLAMA_API_BASE", env["OLLAMA_BASE_URL"])
+        return env
+
+
+def get_runner_adapter(model_info: Dict[str, Any], task: Optional[Dict[str, Any]] = None) -> RunnerAdapter:
+    """Devuelve el RunnerAdapter adecuado según el tipo de motor (Antigravity agy.exe o CLI externo)."""
+    provider = (model_info.get("provider") or "").lower()
+    if model_info.get("is_external") or provider in ("openrouter", "groq", "ollama"):
+        return ExternalCliRunnerAdapter()
+    return AgyRunnerAdapter()
 
 
 def _attach_agent_output_to_summary(task_id: int, output: str) -> None:
@@ -312,20 +440,12 @@ def _run_single_task_with_model(
     )
 
     prompt = _build_headless_prompt(task, switched_from_models=switched_from_models)
-    cmd = [
-        AGY_EXE,
-        "--mode", "auto",
-        "--dangerously-skip-permissions",
-        "--add-dir", WORKSPACE_ROOT,
-        "--model", cli_id,
-        f"--print={prompt}"
-    ]
+    adapter = get_runner_adapter(model_info, task)
+    cmd = adapter.build_command(prompt, model_info, project_folder, task)
 
     try:
         creation_flags = 0x08000000  # CREATE_NO_WINDOW
-        sub_env = os.environ.copy()
-        sub_env["PYTHONUNBUFFERED"] = "1"
-        sub_env["PYTHONIOENCODING"] = "utf-8"
+        sub_env = adapter.build_env(model_info)
         proc = subprocess.Popen(
             cmd,
             cwd=project_folder,
@@ -434,18 +554,19 @@ def _runner_loop() -> None:
 
             try:
                 # Determinar motor adecuado para esta tarea (seleccionado por usuario o propuesto por complejidad)
+                engine_mode = (task.get("engine_mode") or "auto").strip().lower()
                 raw_selected = (task.get("selected_model") or task.get("proposed_model") or "").strip()
                 if raw_selected:
                     preferred_model = canonical_model_name(raw_selected)
-                    _log_event(f"🎯 Motor asignado para tarea #{task_id}: {preferred_model}.")
+                    _log_event(f"🎯 Motor asignado para tarea #{task_id}: {preferred_model} (modo: {engine_mode}).")
                 else:
                     from app.services.model_selector import recommend_model_for_task
-                    rec = recommend_model_for_task(task, prefer_available=True)
+                    rec = recommend_model_for_task(task, prefer_available=True, engine_mode=engine_mode)
                     preferred_model = rec["proposed_model"]
                     _log_event(f"🧠 Motor propuesto automáticamente para tarea #{task_id}: {preferred_model} ({rec['reason']}).")
 
                 while not RUNNER_STATE["stop_requested"]:
-                    model_info = _pick_next_available_model(tried_models, preferred_model=preferred_model)
+                    model_info = _pick_next_available_model(tried_models, preferred_model=preferred_model, engine_mode=engine_mode)
                     if not model_info:
                         _log_event("⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.")
                         update_task_progress(
@@ -626,8 +747,9 @@ def _runner_loop() -> None:
 def start_queue_runner() -> Dict[str, Any]:
     global _loop_thread
     with _runner_lock:
-        if not os.path.exists(AGY_EXE):
-            return {"success": False, "error": f"No se encontró el CLI de Antigravity en {AGY_EXE}"}
+        from app.services.external_llm import has_any_external_provider
+        if not os.path.exists(AGY_EXE) and not has_any_external_provider():
+            return {"success": False, "error": f"No se encontró el CLI de Antigravity en {AGY_EXE} ni motores externos configurados"}
 
         if RUNNER_STATE["running"] or (_loop_thread is not None and _loop_thread.is_alive()):
             RUNNER_STATE["running"] = True

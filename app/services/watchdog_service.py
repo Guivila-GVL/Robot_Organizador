@@ -107,11 +107,29 @@ def get_model_power_rank(model_name: str) -> int:
 
 
 def canonical_model_name(model_name: str) -> str:
-    """Normaliza cualquier identificador o variante de motor a su nombre canónico oficial activo en agy."""
+    """Normaliza cualquier identificador o variante de motor a su nombre canónico oficial activo en agy o externos."""
     if not model_name:
         return "Gemini 4 Neon (Medium)"
     raw = model_name.strip()
     lower = raw.lower()
+
+    try:
+        from app.services.external_llm import EXTERNAL_FREE_MODELS
+        if raw in EXTERNAL_FREE_MODELS:
+            return raw
+        for ext_name, meta in EXTERNAL_FREE_MODELS.items():
+            if lower == ext_name.lower() or lower == str(meta.get("cli_id", "")).lower():
+                return ext_name
+        if "qwen3-coder" in lower or "qwen/qwen" in lower:
+            return "OpenRouter: Qwen3 Coder (:free)"
+        if "deepseek" in lower:
+            return "OpenRouter: DeepSeek R1 (:free)"
+        if "groq" in lower or "llama-3.3" in lower:
+            return "Groq: Llama 3.3 70B"
+        if "ollama" in lower or "qwen2.5-coder" in lower:
+            return "Ollama: Local"
+    except Exception:
+        pass
 
     if lower in CLI_TO_CANONICAL_MODEL:
         return CLI_TO_CANONICAL_MODEL[lower]
@@ -177,6 +195,12 @@ def get_cli_id_for_model(model_name: str) -> str:
     c_name = canonical_model_name(model_name)
     if c_name in DEFAULT_MODELS_INFO:
         return DEFAULT_MODELS_INFO[c_name]["cli_id"]
+    try:
+        from app.services.external_llm import EXTERNAL_FREE_MODELS
+        if c_name in EXTERNAL_FREE_MODELS:
+            return EXTERNAL_FREE_MODELS[c_name]["cli_id"]
+    except Exception:
+        pass
     return "gemini-4-neon-medium"
 
 
@@ -766,6 +790,13 @@ def get_watchdog_status() -> Dict[str, Any]:
     info = _read_quota_refresh()
     res["quota_refreshed_at"] = info.get("at")
     res["quota_refresh_reason"] = info.get("reason")
+    try:
+        from app.services.external_llm import get_external_providers_status, get_available_external_models
+        res["external_providers"] = get_external_providers_status(check_ollama_live=False)
+        res["external_models"] = get_available_external_models(check_ollama_live=False)
+    except Exception:
+        res["external_providers"] = []
+        res["external_models"] = []
     return res
 
 

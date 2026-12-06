@@ -156,7 +156,7 @@ function initEventListeners() {
       _launchModelManuallyChanged = Boolean(e.target.value && e.target.value !== 'auto');
     });
   }
-  ['launchTaskTitle', 'launchTaskPrompt', 'launchTaskValidation', 'launchTaskPriority', 'launchTaskMilestoneType'].forEach(fid => {
+  ['launchTaskTitle', 'launchTaskPrompt', 'launchTaskValidation', 'launchTaskPriority', 'launchTaskMilestoneType', 'launchTaskEngineMode'].forEach(fid => {
     const el = document.getElementById(fid);
     if (el) {
       el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', scheduleLaunchModelAutoRefresh);
@@ -170,7 +170,7 @@ function initEventListeners() {
       _formModelManuallyChanged = Boolean(e.target.value && e.target.value !== 'auto');
     });
   }
-  ['formTitle', 'formDescription', 'formValidation', 'formPriority', 'formMilestoneType'].forEach(fid => {
+  ['formTitle', 'formDescription', 'formValidation', 'formPriority', 'formMilestoneType', 'formTaskEngineMode'].forEach(fid => {
     const el = document.getElementById(fid);
     if (el) {
       el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', scheduleFormModelAutoRefresh);
@@ -332,6 +332,15 @@ async function loadWatchdogStatus() {
       }).join('');
     }
 
+    const extEl = document.getElementById('watchdogExternalProviders');
+    if (extEl && Array.isArray(data.external_providers)) {
+      extEl.innerHTML = data.external_providers.map(p => {
+        const cls = p.available ? 'chip-green' : 'chip-exhausted';
+        const icon = p.available ? '🆓' : '⚪';
+        return `<span class="quota-mini-chip ${cls}" title="${escapeHtml(p.name)} (${escapeHtml(p.model || '')}): ${escapeHtml(p.status_label || '')}">${icon} ${escapeHtml(p.id)}: <b>${p.available ? 'OK' : 'Off'}</b></span>`;
+      }).join('');
+    }
+
     const modelsModal = document.getElementById('modelsModal');
     if (modelsModal && modelsModal.classList.contains('open')) {
       renderModelsModal();
@@ -394,6 +403,36 @@ function renderModelsModal() {
     `;
     container.appendChild(row);
   });
+
+  const extContainer = document.getElementById('externalModelsContainer');
+  if (extContainer) {
+    const providers = Array.isArray(data.external_providers) ? data.external_providers : [];
+    if (providers.length === 0) {
+      extContainer.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">Sin proveedores externos detectados.</div>';
+    } else {
+      extContainer.innerHTML = providers.map(p => {
+        const badge = p.available
+          ? '<span class="gq-project-pill">✅ LISTO (0€)</span>'
+          : '<span class="priority-tag priority-media">⚪ NO CONFIGURADO</span>';
+        return `
+          <div class="global-queue-item">
+            <div class="gq-item-main">
+              <div class="gq-order-badge">🆓</div>
+              <div class="gq-item-info">
+                <div class="gq-item-meta">
+                  <strong style="color:var(--text-white);font-size:0.88rem;">${escapeHtml(p.name)}</strong>
+                  ${badge}
+                </div>
+                <div style="font-size:0.74rem;color:var(--text-muted);">
+                  Modelo: <b>${escapeHtml(p.model || '-')}</b> · Variable: <code>${escapeHtml(p.env_var || '')}</code> · Estado: ${escapeHtml(p.status_label || '')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 }
 
 async function moveModelSequence(modelName, direction) {
@@ -800,11 +839,17 @@ const DEFAULT_OFFICIAL_MODELS = [
 ];
 
 function getAvailableModelsCatalog(overrideModels = null) {
-  if (Array.isArray(overrideModels) && overrideModels.length > 0) return overrideModels;
-  if (state.watchdogData && Array.isArray(state.watchdogData.models) && state.watchdogData.models.length > 0) {
-    return state.watchdogData.models;
+  let base = DEFAULT_OFFICIAL_MODELS;
+  if (Array.isArray(overrideModels) && overrideModels.length > 0) {
+    base = overrideModels;
+  } else if (state.watchdogData && Array.isArray(state.watchdogData.models) && state.watchdogData.models.length > 0) {
+    base = state.watchdogData.models;
   }
-  return DEFAULT_OFFICIAL_MODELS;
+  const ext = (state.watchdogData && Array.isArray(state.watchdogData.external_models))
+    ? state.watchdogData.external_models
+    : [];
+  const seen = new Set(base.map(m => m.name));
+  return [...base, ...ext.filter(m => !seen.has(m.name))];
 }
 
 function estimateClientModelForTask(task) {
@@ -2200,6 +2245,7 @@ async function reevaluateFormTaskModel(silent = false) {
   const priority = document.getElementById('formPriority')?.value || 'media';
   const milestone_type = document.getElementById('formMilestoneType')?.value || 'manual';
   const ai_proposal = (document.getElementById('formProposal')?.value || '').trim();
+  const engine_mode = document.getElementById('formTaskEngineMode')?.value || 'auto';
 
   if (!title && !description) {
     if (!silent) showToast('Escribe primero el título o la descripción para analizar qué motor conviene', 'info');
@@ -2220,7 +2266,8 @@ async function reevaluateFormTaskModel(silent = false) {
         validation,
         priority,
         milestone_type,
-        ai_proposal
+        ai_proposal,
+        engine_mode
       })
     });
     if (res.ok) {
@@ -2258,6 +2305,10 @@ function openTaskModal(task = null) {
   if (proposalSkillsEl) proposalSkillsEl.innerHTML = '';
 
   _formInitialContentSig = _getFormContentSig();
+  const formEngineModeEl = document.getElementById('formTaskEngineMode');
+  if (formEngineModeEl) {
+    formEngineModeEl.value = (task && task.engine_mode) ? task.engine_mode : 'auto';
+  }
   if (task) {
     const est = estimateClientModelForTask(task);
     const prop = (task.proposed_model || '').trim() || est.model;
@@ -2324,7 +2375,8 @@ async function saveTask() {
     milestone_type,
     milestone_target,
     milestone_description,
-    ai_proposal
+    ai_proposal,
+    engine_mode: document.getElementById('formTaskEngineMode')?.value || 'auto'
   };
   const formModelSelect = document.getElementById('formTaskModel');
   const chosenFormModel = formModelSelect ? formModelSelect.value.trim() : '';
@@ -2573,6 +2625,10 @@ function _renderLaunchModelOptions(availableModels, selectedModel, proposedModel
 }
 
 async function _populateLaunchModelSelector(taskId, task) {
+  const launchModeEl = document.getElementById('launchTaskEngineMode');
+  if (launchModeEl) {
+    launchModeEl.value = (task && task.engine_mode) ? task.engine_mode : 'auto';
+  }
   const reasonEl = document.getElementById('launchModelReason');
   if (reasonEl) reasonEl.textContent = 'Evaluando complejidad de la tarea...';
   try {
@@ -2605,6 +2661,7 @@ async function reevaluateLaunchModel(silent = false) {
   const validation = document.getElementById('launchTaskValidation').value.trim();
   const priority = document.getElementById('launchTaskPriority') ? document.getElementById('launchTaskPriority').value : 'media';
   const milestone_type = document.getElementById('launchTaskMilestoneType') ? document.getElementById('launchTaskMilestoneType').value : 'manual';
+  const engine_mode = document.getElementById('launchTaskEngineMode') ? document.getElementById('launchTaskEngineMode').value : 'auto';
 
   try {
     const res = await fetch('/api/tasks/recommend-model', {
@@ -2616,7 +2673,8 @@ async function reevaluateLaunchModel(silent = false) {
         description,
         validation,
         priority,
-        milestone_type
+        milestone_type,
+        engine_mode
       })
     });
     if (res.ok) {
@@ -2639,6 +2697,7 @@ async function confirmLaunchTask() {
   const priority = document.getElementById('launchTaskPriority') ? document.getElementById('launchTaskPriority').value : 'media';
   const milestone_type = document.getElementById('launchTaskMilestoneType') ? document.getElementById('launchTaskMilestoneType').value : 'manual';
   const selected_model = document.getElementById('launchTaskModel') ? document.getElementById('launchTaskModel').value : '';
+  const engine_mode = document.getElementById('launchTaskEngineMode') ? document.getElementById('launchTaskEngineMode').value : 'auto';
 
   if (!title) {
     showToast('El título no puede estar vacío', 'error');
@@ -2660,7 +2719,8 @@ async function confirmLaunchTask() {
     milestone_description: validation,
     priority,
     milestone_type,
-    selected_model
+    selected_model,
+    engine_mode
   };
 
   try {

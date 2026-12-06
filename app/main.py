@@ -128,6 +128,7 @@ class TaskCreate(BaseModel):
     proposed_model: Optional[str] = ""
     selected_model: Optional[str] = ""
     model_selection_reason: Optional[str] = ""
+    engine_mode: Optional[str] = "auto"
 
 class TaskDecomposeItem(BaseModel):
     title: str
@@ -140,6 +141,7 @@ class TaskDecomposeItem(BaseModel):
     proposed_model: Optional[str] = ""
     selected_model: Optional[str] = ""
     model_selection_reason: Optional[str] = ""
+    engine_mode: Optional[str] = "auto"
 
 class TaskDecomposeRequest(BaseModel):
     project_id: str
@@ -168,6 +170,7 @@ class TaskUpdate(BaseModel):
     proposed_model: Optional[str] = None
     selected_model: Optional[str] = None
     model_selection_reason: Optional[str] = None
+    engine_mode: Optional[str] = None
 
 class TaskLaunchRequest(BaseModel):
     title: Optional[str] = None
@@ -178,6 +181,7 @@ class TaskLaunchRequest(BaseModel):
     milestone_target: Optional[str] = None
     milestone_description: Optional[str] = None
     selected_model: Optional[str] = None
+    engine_mode: Optional[str] = None
 
 class ModelRecommendRequest(BaseModel):
     project_id: Optional[str] = ""
@@ -187,11 +191,13 @@ class ModelRecommendRequest(BaseModel):
     priority: Optional[str] = "media"
     milestone_type: Optional[str] = "manual"
     ai_proposal: Optional[str] = ""
+    engine_mode: Optional[str] = "auto"
 
 class ModelUpdateRequest(BaseModel):
     selected_model: Optional[str] = ""
     reevaluate: Optional[bool] = False
     author: Optional[str] = "Usuario"
+    engine_mode: Optional[str] = None
 
 class CommentCreate(BaseModel):
     text: str
@@ -754,9 +760,10 @@ async def create_task(task_data: TaskCreate):
     val_text = (task_data.validation or task_data.milestone_description or "").strip()
     m_desc = val_text if val_text else (task_data.milestone_description or "")
 
-    from app.services.model_selector import recommend_model_for_task
+    from app.services.model_selector import recommend_model_for_task, normalize_engine_mode
     from app.services.watchdog_service import canonical_model_name
 
+    engine_mode = normalize_engine_mode(task_data.engine_mode)
     rec = recommend_model_for_task(
         title=task_data.title,
         description=task_data.description or "",
@@ -767,6 +774,7 @@ async def create_task(task_data: TaskCreate):
         project_id=task_data.project_id or "",
         project_folder=proj_folder,
         prefer_available=True,
+        engine_mode=engine_mode,
     )
     proposed_model = canonical_model_name(task_data.proposed_model) if (task_data.proposed_model or "").strip() else rec["proposed_model"]
     selected_model = canonical_model_name(task_data.selected_model) if (task_data.selected_model or "").strip() else proposed_model
@@ -777,8 +785,8 @@ async def create_task(task_data: TaskCreate):
             project_id, title, description, validation, priority, status,
             milestone_type, milestone_target, milestone_description,
             order_index, parent_task_id, is_subtask, created_at, ai_proposal,
-            proposed_model, selected_model, model_selection_reason
-        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            proposed_model, selected_model, model_selection_reason, engine_mode
+        ) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         task_data.project_id,
         task_data.title,
@@ -795,7 +803,8 @@ async def create_task(task_data: TaskCreate):
         task_data.ai_proposal or "",
         proposed_model,
         selected_model,
-        model_reason
+        model_reason,
+        engine_mode
     ))
     new_id = cursor.lastrowid
     if (task_data.ai_proposal or "").strip():
@@ -1187,7 +1196,7 @@ async def update_task(task_id: int, updates: TaskUpdate):
     if "proposed_model" in data and data["proposed_model"]:
         data["proposed_model"] = canonical_model_name(data["proposed_model"])
 
-    if existing and any(k in data for k in ("title", "description", "validation", "priority", "milestone_type", "ai_proposal")) or raw_sel == "auto":
+    if existing and any(k in data for k in ("title", "description", "validation", "priority", "milestone_type", "ai_proposal", "engine_mode")) or raw_sel == "auto":
         merged = {**existing, **data}
         rec = recommend_model_for_task(merged, prefer_available=True)
         if "proposed_model" not in data or not data["proposed_model"]:
@@ -1404,12 +1413,14 @@ async def recommend_model_endpoint(req: ModelRecommendRequest):
         project_id=req.project_id or "",
         project_folder=proj_folder,
         prefer_available=True,
+        engine_mode=req.engine_mode or "auto",
     )
     wd = get_watchdog_status()
     return {
         "success": True,
         **rec,
         "available_models": wd.get("models", []),
+        "external_models": wd.get("external_models", []),
     }
 
 @app.get("/api/tasks/{task_id}/recommend-model")
@@ -1463,6 +1474,7 @@ async def update_task_model_endpoint(task_id: int, req: ModelUpdateRequest):
         selected_model=req.selected_model,
         reevaluate=bool(req.reevaluate),
         author=req.author or "Usuario",
+        engine_mode=req.engine_mode,
     )
     if not res.get("success"):
         raise HTTPException(status_code=404, detail=res.get("error", "Tarea no encontrada"))

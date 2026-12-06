@@ -107,7 +107,8 @@ def init_db():
         "agent_output TEXT DEFAULT ''",
         "proposed_model TEXT DEFAULT ''",
         "selected_model TEXT DEFAULT ''",
-        "model_selection_reason TEXT DEFAULT ''"
+        "model_selection_reason TEXT DEFAULT ''",
+        "engine_mode TEXT DEFAULT 'auto'"
     ]:
         try:
             cursor.execute(f"ALTER TABLE tasks ADD COLUMN {col_def}")

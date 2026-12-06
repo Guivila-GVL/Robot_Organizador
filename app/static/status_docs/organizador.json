@@ -3,7 +3,7 @@
   "project_id": "organizador",
   "project_name": "Proyecto Organizador",
   "doc_path": "D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Organizador\\docs\\ESTADO_ACTUAL.md",
-  "updated_at": "06/12/2026 16:36",
+  "updated_at": "06/12/2026 18:35",
   "summary_scope": {
     "category": "Familia & Productividad",
     "port": 8006,
@@ -20,14 +20,14 @@
       "Vista «Hoy» con Tarjetas Grandes 1-Toque (Tablet-First PWA): banner dinámico del estado escolar del día (🏫 Día con cole, 🌴 Día sin cole, 🎉 Festivo, ☀️ Vacaciones), barra de progreso y estrellas, filtros rápidos (Todas / Por hacer / Completadas) y tarjetas grandes para marcar tareas con 1 solo toque en tablets Android.",
       "Calendario Escolar y Horario Familiar (Mes, Semana y Día): curso escolar completo 2026-2027 (Comunidad de Madrid) que distingue claramente días con cole, días sin cole, festivos y vacaciones, sincroniza automáticamente las rutinas al cambiar el tipo de día, permite marcar rangos de vacaciones/puentes y añade tareas fácilmente sobre cualquier día mediante botón directo ＋, barra rápida o modal táctil con plantillas.",
       "Tareas Diarias con Horario Fáciles de Crear y Marcar: rutinas recurrentes con hora o tramo horario (p. ej. 08:00 vestirse, 09:00–17:00 ir al colegio en días lectivos, 17:30 deberes, 21:00 ponerse el pijama) y tareas puntuales por voz o manuales.",
-      "Sistema de Puntos, Confirmación de Papá (Admin) y Recompensas (Gamificación): cuando cualquier miembro marca una tarea como hecha, la solicitud llega a la bandeja de Confirmaciones de Papá (Administrador) (pending_approval) y las estrellas solo se suman tras su aprobación (o se devuelven a pendiente si se rechazan), canjeables por recompensas familiares.",
+      "Sistema de Estrellas, Bonus 100%, Rachas y Recompensas Familiares (Gamificación): estrellas por tarea aprobada por Papá, bonus automático de +10 ⭐ por día 100% completado, contador de rachas con tira visual de 7 días y bonus de +25 ⭐ por racha semanal, panel de recompensas con diferenciación visual inmediata entre recompensas accesibles ahora (resaltadas en verde esmeralda según la puntuación disponible de cada persona y en vista Familia) y las bloqueadas/en ahorro (atenuadas con candado y barra de progreso), y catálogo configurable por Papá y Mamá con solicitud de canje desde la tablet de Paula/Guille y aprobación parental.",
       "Integración con Outlook (Microsoft Graph API): sincronización bidireccional con el Calendario de Outlook y lectura/envío de resúmenes o recordatorios por correo Outlook."
     ],
     "process_steps": [
       "Gestión de perfiles familiares, tareas con horario y rutinas diarias/escolares",
-      "Confirmación parental de tareas y aprobación de puntos por Papá (Admin)",
+      "Confirmación parental de tareas, vistas bloqueadas por miembro y vista especial de Papá (Admin)",
       "Calendario escolar (días con cole / sin cole) e interfaz PWA Tablet-First (Vista Hoy + Calendario)",
-      "Motor de puntos, rachas y recompensas",
+      "Sistema de estrellas, bonus día 100%, rachas y recompensas familiares con aprobación parental",
       "Sincronización con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable"
     ],
     "detailed_process_steps": [
@@ -40,10 +40,10 @@
       },
       {
         "step_num": "2",
-        "title": "Confirmación parental de tareas y aprobación de puntos por Papá (Admin)",
-        "description": "Cuando un miembro marca una tarea como hecha, pasa a estado `pending_approval` sin sumar puntos automáticamente y llega una solicitud a la bandeja de confirmaciones de Papá (`🔔 Confirmaciones` + badge en su perfil) para aprobar los puntos (`done`) o devolver la tarea a pendiente (`pending`) con motivo opcional.",
-        "files": "app/services/approval_service.py`, `app/main.py`, `app/database.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css",
-        "skills": "03_Gestion_Proyecto"
+        "title": "Confirmación parental de tareas, vistas bloqueadas por miembro y vista especial de Papá (Admin)",
+        "description": "Cada miembro dispone de su propia vista individual fija y bloqueada sin cambio de usuario (`/vista/papa` o `/papa`, `/vista/mama` o `/mama`, `/vista/paula` o `/paula`, `/vista/guille` o `/guille`, con `manifest.json` PWA dedicado por miembro en `/vista/{id}/manifest.json` y metadatos en `/api/views`). Cuando Paula, Guille o Mamá marcan una tarea como hecha, pasa a estado `pending_approval` sin sumar puntos automáticamente y llega exclusivamente a la **Vista Especial de Papá (`/vista/papa`)**, que abre directamente el **Centro de Aprobaciones de Papá** (`👑 Aprobaciones` para aprobar/rechazar tareas y canjes de recompensas, dashboard familiar de supervisión, barra de filtro de supervisión manteniendo siempre la identidad de Papá y enlaces copiables para cada tablet), mientras las vistas de Mamá, Paula y Guille ocultan los controles de aprobación y bloquean cualquier cambio de perfil.",
+        "files": "app/services/approval_service.py`, `app/services/member_views_service.py`, `app/main.py`, `app/database.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_crear_una_vista_por_cada_uno_de_los_miem.py",
+        "skills": "03_Gestion_Proyecto`, `06_Alineacion_GitHub_OneNote"
       },
       {
         "step_num": "3",
@@ -54,10 +54,10 @@
       },
       {
         "step_num": "4",
-        "title": "Motor de puntos, rachas y recompensas",
-        "description": "Cálculo automático de estrellas (acreditadas únicamente tras aprobación de Papá), catálogo de 24 recompensas familiares y canje con historial.",
-        "files": "app/main.py`, `app/database.py`, `app/services/approval_service.py",
-        "skills": "03_Gestion_Proyecto"
+        "title": "Sistema de estrellas, bonus día 100%, rachas y recompensas familiares con aprobación parental",
+        "description": "Motor automático de puntos/estrellas acreditadas tras aprobación de Papá, **bonus automático de `+10 ⭐` al completar el 100% de las tareas del día** (con ajuste reversible si se desmarca una tarea), **contador de rachas diarias y mejor racha histórica** con tira visual de 7 días y **bonus extra de `+25 ⭐` cada 7 días consecutivos al 100%**, libro mayor auditable (`star_ledger`), **catálogo de recompensas configurable por Papá y Mamá** (crear, editar, ocultar/mostrar y eliminar), **diferenciación visual clara en el panel de Recompensas entre las recompensas accesibles según la puntuación disponible de cada persona y las bloqueadas/en ahorro** (bloques separados «Accesibles ahora» en verde esmeralda vs «Aún no llegas» atenuadas con icono en escala de grises/candado, resumen interactivo por perfil y en vista Familia, filtros con contador y próxima meta) y **flujo de solicitud de canje desde la tablet de Paula y Guille** con reserva de estrellas y aprobación o rechazo por **Papá o Mamá**.",
+        "files": "app/services/rewards_service.py`, `app/services/approval_service.py`, `app/services/calendar_service.py`, `app/database.py`, `app/main.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_fase4_estrellas_rachas_y_recompensas.py`, `tests/test_recompensas_me_gustaria_que_se_viera_dif.py",
+        "skills": "03_Gestion_Proyecto`, `06_Alineacion_GitHub_OneNote"
       },
       {
         "step_num": "5",
@@ -78,14 +78,16 @@
         "iniciar_organizador_silencioso.vbs"
       ],
       "backend_modules": [
-        "`app/database.py`",
-        "`app/main.py` — Define: TaskCreate, TaskScheduleUpdate, NaturalTaskRequest, parse_natural_task_text",
-        "`app/services/approval_service.py` — Servicio de confirmación parental de tareas y aprobación de puntos por Papá (administrador)",
+        "`app/database.py` — Define: get_db, init_db",
+        "`app/main.py`",
+        "`app/services/approval_service.py`",
         "`app/services/calendar_service.py`",
-        "`app/services/outlook_service.py`"
+        "`app/services/member_views_service.py` — Servicio de vistas individuales bloqueadas por miembro familiar y vista especial de aprobaciones para Papá",
+        "`app/services/outlook_service.py`",
+        "`app/services/rewards_service.py`"
       ],
       "api_and_automation": [
-        "**API FastAPI (34 endpoints):** `GET /`, `GET /sw.js`, `GET /manifest.json`, `GET /api/health`, `GET /api/members`, `GET /api/tasks`, `POST /api/tasks/parse-natural`, `POST /api/tasks`, `PATCH /api/tasks/{task_id}/schedule`, `POST /api/tasks/{task_id}/toggle`, `GET /api/approvals`, `POST /api/tasks/{task_id}/approve` (+22 rutas adicionales)",
+        "**API FastAPI (51 endpoints):** `GET /`, `GET /vista/{member_id}`, `GET /papa`, `GET /mama`, `GET /paula`, `GET /guille`, `GET /vista/{member_id}/manifest.json`, `GET /api/views`, `GET /api/views/{member_id}`, `GET /sw.js`, `GET /manifest.json`, `GET /api/health` (+39 rutas adicionales)",
         "**Scripts de arranque y operación:** `habilitar_firewall_8006.bat`, `iniciar_organizador.bat`, `iniciar_organizador_silencioso.vbs`"
       ],
       "frontend_and_deliverables": [
@@ -98,24 +100,52 @@
         "**Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`"
       ],
       "tests_and_validation": [
+        "`tests/test_crear_una_vista_por_cada_uno_de_los_miem.py` (5 pruebas)",
+        "`tests/test_en_el_proyecto_organizador_al_abrirlo_el.py` (2 pruebas)",
         "`tests/test_estructura_base.py` (2 pruebas)",
         "`tests/test_fase3_calendario_escolar_y_tablet.py` (5 pruebas)",
+        "`tests/test_fase4_estrellas_rachas_y_recompensas.py` (5 pruebas)",
         "`tests/test_fase5_outlook_y_pwa.py` (4 pruebas)",
         "`tests/test_haber_una_tarea_extra_para.py` (7 pruebas)",
         "`tests/test_hacer_una_nueva_tarea_que_sea_que_le_lle.py` (10 pruebas)",
         "`tests/test_mvp_api.py` (7 pruebas)",
+        "`tests/test_recompensas_me_gustaria_que_se_viera_dif.py` (4 pruebas)",
         "`validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)"
       ],
       "counts": {
-        "code_files": 5,
-        "api_endpoints": 34,
+        "code_files": 7,
+        "api_endpoints": 51,
         "ui_views": 4,
         "doc_files": 7,
-        "test_files": 6,
-        "test_cases": 35
+        "test_files": 10,
+        "test_cases": 51
       }
     },
     "living_evolution": [
+      {
+        "id": 385,
+        "title": "En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL",
+        "outcome": "Se ha verificado que el servidor de Proyecto Organizador en http://127.0.0.1:8006 responde correctamente con HTTP 200 OK y se ha añadido el test unitario tests/test_en_el_proyecto_organizador_al_abrirlo_el.py. Qué se debería ver y cómo...",
+        "completed_at": "2026-12-06T18:34:37.967753"
+      },
+      {
+        "id": 384,
+        "title": "Crear una vista por cada uno de los miembros de la familia",
+        "outcome": "Se ha creado el servicio app/services/member_views_service.py con vistas individuales bloqueadas sin cambio de usuario para cada miembro de la familia (Papá, Mamá, Paula y Guille) y una vista especial exclusiva de Papá para las...",
+        "completed_at": "2026-12-06T17:24:59.093481"
+      },
+      {
+        "id": 381,
+        "title": "Recompensas, me gustaría que se viera diferente las que son",
+        "outcome": "En app/services/rewards_service.py se aislaron las funciones get_members_points_snapshot y evaluate_reward_accessibility y se enriqueció GET /api/rewards (y GET /api/stars/summary) manteniendo 100% compatibilidad, añadiendo...",
+        "completed_at": "2026-12-06T17:11:58.223037"
+      },
+      {
+        "id": 378,
+        "title": "Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares",
+        "outcome": "Se ha desarrollado el motor completo de gamificación familiar en app/services/rewards_service.py junto con las migraciones SQLite en app/database.py (tablas daily_bonuses y star_ledger, columnas target_role/active en rewards y flujo de...",
+        "completed_at": "2026-12-06T17:03:26.344003"
+      },
       {
         "id": 379,
         "title": "Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable",
@@ -139,23 +169,11 @@
         "title": "Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es",
         "outcome": "Se ha añadido el flujo completo de confirmación parental obligatoria para Papá (administrador) en Proyecto Organizador (:8006). En app/database.py se migró el esquema SQLite (is_admin=1 para Papá, columnas...",
         "completed_at": "2026-12-06T11:46:50.089432"
-      },
-      {
-        "id": 376,
-        "title": "Fase 2: MVP Backend FastAPI (:8006), SQLite y Perfiles Familiares (Papá, Mamá, Paula, Guille)",
-        "outcome": "Fase 2 MVP completada y en vivo en http://127.0.0.1:8006: backend FastAPI + SQLite con 4 perfiles (Papá, Mamá, Paula, Guille), tareas diarias, calendario escolar (cole/sin cole/festivo/vacaciones), tienda de recompensas con estrellas e...",
-        "completed_at": "2026-12-05T18:43:58.779044"
-      },
-      {
-        "id": 375,
-        "title": "Fase 1: Alta oficial de Proyecto Organizador (estructura, GitHub, OneNote y NotebookLM)",
-        "outcome": "Fase 1 completada bajo Skill 05_Alta_Nuevo_Proyecto: 2026_Proyecto_Organizador inicializado con plan maestro en 5 fases (Papá, Mamá, Paula, Guille; calendario escolar cole/sin cole; recompensas; Outlook Graph; PWA Tablet), 2/2 tests...",
-        "completed_at": "2026-12-05T18:38:52.929930"
       }
     ],
     "executive_diagnosis": {
-      "what_we_have_now": "Proyecto Organizador cuenta actualmente con **6 de 9 tareas completadas (67%)**, integrando en disco 5 módulos/archivos de código, 34 endpoints API, 5 etapas documentadas en el flujo de proceso, 6 suites de test (35 pruebas), con punto de acceso operativo en `http://127.0.0.1:8006`. La última modificación consolidada es **#379 «Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable»** (Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...)",
-      "recommended_next_step": "**Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares** [Tarea #378 · En curso] (Implementar motor de puntos/estrellas por tarea completada, bonus por día 100% completado, contador de rachas y catálogo de recompensas configurable por Papá y Mamá (con solicitud de...). Además hay otras 2 líneas priorizadas en la hoja de mejora."
+      "what_we_have_now": "Proyecto Organizador cuenta actualmente con **10 de 10 tareas completadas (100%)**, integrando en disco 7 módulos/archivos de código, 51 endpoints API, 5 etapas documentadas en el flujo de proceso, 10 suites de test (51 pruebas), con punto de acceso operativo en `http://127.0.0.1:8006`. La última modificación consolidada es **#385 «En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL»** (Se ha verificado que el servidor de Proyecto Organizador en http://127.0.0.1:8006 responde correctamente con HTTP 200 OK y se ha añadido el test unitario tests/test_en_el_proyecto_organizador_al_abrirlo_el.py. Qué se debería ver y cómo...)",
+      "recommended_next_step": "El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real."
     },
     "ecosystem_checks": {
       "README.md": true,
@@ -168,98 +186,82 @@
     }
   },
   "status_metrics": {
-    "total": 9,
-    "completed": 6,
-    "in_progress": 3,
+    "total": 10,
+    "completed": 10,
+    "in_progress": 0,
     "pending": 0,
-    "completion_pct": 67
+    "completion_pct": 100
   },
   "recent_milestones": [
+    {
+      "id": 385,
+      "title": "En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL",
+      "outcome": "Se ha verificado que el servidor de Proyecto Organizador en http://127.0.0.1:8006 responde correctamente con HTTP 200 OK y se ha añadido el test unitario tests/test_en_el_proyecto_organizador_al_abrirlo_el.py. Qué se debería ver y cómo...",
+      "completed_at": "2026-12-06T18:34:37.967753"
+    },
+    {
+      "id": 384,
+      "title": "Crear una vista por cada uno de los miembros de la familia",
+      "outcome": "Se ha creado el servicio app/services/member_views_service.py con vistas individuales bloqueadas sin cambio de usuario para cada miembro de la familia (Papá, Mamá, Paula y Guille) y una vista especial exclusiva de Papá para las...",
+      "completed_at": "2026-12-06T17:24:59.093481"
+    },
+    {
+      "id": 381,
+      "title": "Recompensas, me gustaría que se viera diferente las que son",
+      "outcome": "En app/services/rewards_service.py se aislaron las funciones get_members_points_snapshot y evaluate_reward_accessibility y se enriqueció GET /api/rewards (y GET /api/stars/summary) manteniendo 100% compatibilidad, añadiendo...",
+      "completed_at": "2026-12-06T17:11:58.223037"
+    },
+    {
+      "id": 378,
+      "title": "Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares",
+      "outcome": "Se ha desarrollado el motor completo de gamificación familiar en app/services/rewards_service.py junto con las migraciones SQLite en app/database.py (tablas daily_bonuses y star_ledger, columnas target_role/active en rewards y flujo de...",
+      "completed_at": "2026-12-06T17:03:26.344003"
+    },
     {
       "id": 379,
       "title": "Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable",
       "outcome": "Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...",
       "completed_at": "2026-12-06T16:36:03.595390"
-    },
-    {
-      "id": 377,
-      "title": "Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visual para Tablets Android",
-      "outcome": "Se ha desarrollado la interfaz web táctil PWA Tablet-First para tablets Android (app/templates/index.html, app/static/style.css, app/static/app.js, app/static/manifest.json y app/static/sw.js) junto con la ampliación del motor de...",
-      "completed_at": "2026-12-06T12:19:31.692175"
-    },
-    {
-      "id": 382,
-      "title": "Haber una tarea extra para",
-      "outcome": "Se han añadido horarios diarios/tramos horarios (start_time y end_time) a las tareas y rutinas recurrentes, la nueva rutina escolar Ir al colegio (09:00 a 17:00, 5 puntos, solo en días de cole) para Paula y Guille junto con los horarios...",
-      "completed_at": "2026-12-06T12:01:09.970009"
-    },
-    {
-      "id": 380,
-      "title": "Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es",
-      "outcome": "Se ha añadido el flujo completo de confirmación parental obligatoria para Papá (administrador) en Proyecto Organizador (:8006). En app/database.py se migró el esquema SQLite (is_admin=1 para Papá, columnas...",
-      "completed_at": "2026-12-06T11:46:50.089432"
-    },
-    {
-      "id": 376,
-      "title": "Fase 2: MVP Backend FastAPI (:8006), SQLite y Perfiles Familiares (Papá, Mamá, Paula, Guille)",
-      "outcome": "Fase 2 MVP completada y en vivo en http://127.0.0.1:8006: backend FastAPI + SQLite con 4 perfiles (Papá, Mamá, Paula, Guille), tareas diarias, calendario escolar (cole/sin cole/festivo/vacaciones), tienda de recompensas con estrellas e...",
-      "completed_at": "2026-12-05T18:43:58.779044"
     }
   ],
   "recent_commits": [
     {
-      "short": "f82e431",
-      "subject": "feat(hito): Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable [protocolo-completado]",
+      "short": "29214b3",
+      "subject": "feat(hito): En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL [protocolo-completado]",
       "date": "2026-12-06"
     },
     {
-      "short": "a01d83d",
-      "subject": "feat(hito): Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visual para Tablets Android [protocolo-completado]",
+      "short": "4ebfdc3",
+      "subject": "feat(hito): Crear una vista por cada uno de los miembros de la familia [protocolo-completado]",
       "date": "2026-12-06"
     },
     {
-      "short": "953c6a3",
-      "subject": "feat(fase3,pwa): vista Hoy 1-toque, calendario escolar 2026-2027 (cole/sin cole/festivos/vacaciones) y creacion rapida por dia en tablets Android (31/31 PASS)",
+      "short": "24d9236",
+      "subject": "feat(vistas,admin): vistas bloqueadas por miembro y vista especial de aprobaciones de Papa (49/49 PASS)",
       "date": "2026-12-06"
     },
     {
-      "short": "e2e35a0",
-      "subject": "feat(hito): Haber una tarea extra para [protocolo-completado]",
+      "short": "cc035dc",
+      "subject": "feat(hito): Recompensas, me gustaría que se viera diferente las que son [protocolo-completado]",
       "date": "2026-12-06"
     },
     {
-      "short": "f8e0560",
-      "subject": "feat(calendario,horarios): vistas Dia/Semana/Mes por miembro, rutina Ir al colegio (09:00-17:00) y tareas con horario (26/26 PASS)",
+      "short": "5c55f29",
+      "subject": "feat(recompensas,ui): diferenciacion visual entre recompensas accesibles y bloqueadas por persona y en vista Familia (44/44 PASS)",
       "date": "2026-12-06"
     },
     {
-      "short": "47a9b76",
-      "subject": "feat(hito): Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es [protocolo-completado]",
+      "short": "47549fe",
+      "subject": "feat(hito): Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares [protocolo-completado]",
       "date": "2026-12-06"
     }
   ],
-  "improvement_proposals": [
-    {
-      "source": "Tarea #378 · En curso",
-      "title": "Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares",
-      "detail": "Implementar motor de puntos/estrellas por tarea completada, bonus por día 100% completado, contador de rachas y catálogo de recompensas configurable por Papá y Mamá (con solicitud de..."
-    },
-    {
-      "source": "Tarea #384 · En curso",
-      "title": "Crear una vista por cada uno de los miembros de la familia",
-      "detail": "Creo que hay que crear una vista por cada uno de los miembros de la familia, porque al final no quiero que se pueda cambiar de usuario y además, por ejemplo, la aprobación siempre debe..."
-    },
-    {
-      "source": "Tarea #381 · En curso",
-      "title": "Recompensas, me gustaría que se viera diferente las que son",
-      "detail": "En la parte de recompensas, me gustaría que se viera diferente las que son accesibles desde el panel, según la puntuación que tiene cada persona, a las que no llega, porque es que ahora..."
-    }
-  ],
+  "improvement_proposals": [],
   "links": {
     "service_url": "http://127.0.0.1:8006",
     "git_url": "https://github.com/Guivila-GVL/Proyecto_Organizador",
     "onenote_url": "https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!s83c0ad7ebd914d92818fceb834bcf623&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Organizador.one%7Cd4ee0998-e079-4f2b-93df-a10daf64a162%2F%7C4887e5bc-f7c6-478d-a337-71c3848dbc6e%2F%29",
     "notebooklm_url": "https://notebook.google.com/notebook/61a7cc99-8103-4f7c-a27a-2b973467944b"
   },
-  "markdown": "# Estado Actual — Proyecto Organizador\n\n> Actualizado automáticamente: 06/12/2026 16:36 | Categoría: **Familia & Productividad**\n\n## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)\n\n**Lema / Definición corta:** Organizador familiar de tareas diarias, calendario escolar (cole/sin cole), recompensas y Outlook para Papá, Mamá, Paula y Guille\n\n### 1.1 Propósito, Visión y Objetivo del Proyecto\n\n**Aplicación familiar de tareas diarias, calendario escolar y recompensas para Papá, Mamá, Paula y Guille, optimizada para tablets Android y conectada con Outlook (Microsoft Graph).** **Puerto local previsto:** `http://127.0.0.1:8006` · **ID en JARVIS:** `organizador` · **GitHub:** `Guivila-GVL/Proyecto_Organizador`\n\nUn organizador familiar visual, sencillo y motivador pensado para usarse a diario en las **tablets Android** de cada miembro de la familia:\n\n**Especificaciones y puntos clave del proyecto:**\n- 4 Perfiles Familiares con identidad propia: Papá, Mamá, Paula y Guille (tarjetas táctiles grandes con color personal, avatar, progreso diario y vista familiar conjunta).\n- Vista «Hoy» con Tarjetas Grandes 1-Toque (Tablet-First PWA): banner dinámico del estado escolar del día (🏫 Día con cole, 🌴 Día sin cole, 🎉 Festivo, ☀️ Vacaciones), barra de progreso y estrellas, filtros rápidos (Todas / Por hacer / Completadas) y tarjetas grandes para marcar tareas con 1 solo toque en tablets Android.\n- Calendario Escolar y Horario Familiar (Mes, Semana y Día): curso escolar completo 2026-2027 (Comunidad de Madrid) que distingue claramente días con cole, días sin cole, festivos y vacaciones, sincroniza automáticamente las rutinas al cambiar el tipo de día, permite marcar rangos de vacaciones/puentes y añade tareas fácilmente sobre cualquier día mediante botón directo ＋, barra rápida o modal táctil con plantillas.\n- Tareas Diarias con Horario Fáciles de Crear y Marcar: rutinas recurrentes con hora o tramo horario (p. ej. 08:00 vestirse, 09:00–17:00 ir al colegio en días lectivos, 17:30 deberes, 21:00 ponerse el pijama) y tareas puntuales por voz o manuales.\n- Sistema de Puntos, Confirmación de Papá (Admin) y Recompensas (Gamificación): cuando cualquier miembro marca una tarea como hecha, la solicitud llega a la bandeja de Confirmaciones de Papá (Administrador) (pending_approval) y las estrellas solo se suman tras su aprobación (o se devuelven a pendiente si se rechazan), canjeables por recompensas familiares.\n- Integración con Outlook (Microsoft Graph API): sincronización bidireccional con el Calendario de Outlook y lectura/envío de resúmenes o recordatorios por correo Outlook.\n\n### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso\n\n- **¿Qué tenemos consolidado hoy?:** Proyecto Organizador cuenta actualmente con **6 de 9 tareas completadas (67%)**, integrando en disco 5 módulos/archivos de código, 34 endpoints API, 5 etapas documentadas en el flujo de proceso, 6 suites de test (35 pruebas), con punto de acceso operativo en `http://127.0.0.1:8006`. La última modificación consolidada es **#379 «Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable»** (Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...)\n- **¿Cuál debería ser el siguiente paso inmediato?:** **Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares** [Tarea #378 · En curso] (Implementar motor de puntos/estrellas por tarea completada, bonus por día 100% completado, contador de rachas y catálogo de recompensas configurable por Papá y Mamá (con solicitud de...). Además hay otras 2 líneas priorizadas en la hoja de mejora.\n\n### 1.3 Arquitectura, Stack y Piezas Conectadas\n\n- **Stack tecnológico detectado:** Python + FastAPI · SQLite\n- **Servicio / URL principal:** http://127.0.0.1:8006 (Puerto `8006`)\n- **Ubicación local:** `D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Organizador`\n- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM\n\n### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)\n\n**Módulos, servicios y lógica principal:**\n- `app/database.py`\n- `app/main.py` — Define: TaskCreate, TaskScheduleUpdate, NaturalTaskRequest, parse_natural_task_text\n- `app/services/approval_service.py` — Servicio de confirmación parental de tareas y aprobación de puntos por Papá (administrador)\n- `app/services/calendar_service.py`\n- `app/services/outlook_service.py`\n\n**APIs, endpoints y automatización:**\n- **API FastAPI (34 endpoints):** `GET /`, `GET /sw.js`, `GET /manifest.json`, `GET /api/health`, `GET /api/members`, `GET /api/tasks`, `POST /api/tasks/parse-natural`, `POST /api/tasks`, `PATCH /api/tasks/{task_id}/schedule`, `POST /api/tasks/{task_id}/toggle`, `GET /api/approvals`, `POST /api/tasks/{task_id}/approve` (+22 rutas adicionales)\n- **Scripts de arranque y operación:** `habilitar_firewall_8006.bat`, `iniciar_organizador.bat`, `iniciar_organizador_silencioso.vbs`\n\n**Interfaz de usuario, vistas y entregables:**\n- `app/static/app.js`\n- `app/static/style.css`\n- `app/static/sw.js`\n- `app/templates/index.html`\n\n**Documentación estructural y fases:**\n- **Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`\n\n**Validación técnica y pruebas automatizadas:**\n- `tests/test_estructura_base.py` (2 pruebas)\n- `tests/test_fase3_calendario_escolar_y_tablet.py` (5 pruebas)\n- `tests/test_fase5_outlook_y_pwa.py` (4 pruebas)\n- `tests/test_haber_una_tarea_extra_para.py` (7 pruebas)\n- `tests/test_hacer_una_nueva_tarea_que_sea_que_le_lle.py` (10 pruebas)\n- `tests/test_mvp_api.py` (7 pruebas)\n- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)\n\n### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)\n\n1. **Gestión de perfiles familiares, tareas con horario y rutinas diarias/escolares**\n   - *Qué hace:* Registro y consulta de tareas con franja horaria (`start_time` / `end_time`), entrada en lenguaje natural/voz (incluyendo detección de horas y rangos como «de 9 a 5» o «a las 9 de la noche») y rutinas recurrentes para Papá (administrador), Mamá, Paula y Guille (incluyendo `🏫 Ir al colegio` de `09:00` a `17:00` con 5 puntos en días lectivos, `👕 Vestirse` a las `08:00` y `🌙 Ponerse el pijama` a las `21:00`) en FastAPI + SQLite (`:8006`).\n   - *Archivos clave:* `app/main.py`, `app/database.py`, `app/services/calendar_service.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n2. **Confirmación parental de tareas y aprobación de puntos por Papá (Admin)**\n   - *Qué hace:* Cuando un miembro marca una tarea como hecha, pasa a estado `pending_approval` sin sumar puntos automáticamente y llega una solicitud a la bandeja de confirmaciones de Papá (`🔔 Confirmaciones` + badge en su perfil) para aprobar los puntos (`done`) o devolver la tarea a pendiente (`pending`) con motivo opcional.\n   - *Archivos clave:* `app/services/approval_service.py`, `app/main.py`, `app/database.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n3. **Calendario escolar (días con cole / sin cole) e interfaz PWA Tablet-First (Vista Hoy + Calendario)**\n   - *Qué hace:* Interfaz web táctil PWA instalable para tablets Android (`manifest.json` con accesos directos, `sw.js` con caché de shell y botones `>= 48px`) con selector visual grande de los 4 perfiles (**Papá**, **Mamá**, **Paula**, **Guille**), **Vista «Hoy»** con banner del estado escolar del día, barra de progreso y **tarjetas grandes para marcar tareas con 1 toque**, y **Calendario Escolar (Mes, Semana y Día)** del curso completo 2026-2027 (Comunidad de Madrid) que distingue cromáticamente **días con cole**, **días sin cole**, **festivos** y **vacaciones**, sincroniza automáticamente las rutinas al cambiar el tipo de día, soporta edición por rango (`POST /api/calendar/range`) y permite añadir tareas rápidas sobre cualquier día mediante barra inline o modal táctil.\n   - *Archivos clave:* `app/services/calendar_service.py`, `app/database.py`, `app/main.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`, `app/static/manifest.json`, `app/static/sw.js`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `06_Alineacion_GitHub_OneNote`\n4. **Motor de puntos, rachas y recompensas**\n   - *Qué hace:* Cálculo automático de estrellas (acreditadas únicamente tras aprobación de Papá), catálogo de 24 recompensas familiares y canje con historial.\n   - *Archivos clave:* `app/main.py`, `app/database.py`, `app/services/approval_service.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n5. **Sincronización con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable**\n   - *Qué hace:* Conexión OAuth2/MSAL (`PublicClientApplication` + Device Code Flow y caché local `outlook_token_cache.bin`) con Microsoft Graph API para sincronizar eventos del calendario de Outlook con el calendario familiar (`outlook_events`), publicar tareas familiares hacia Outlook, generar/enviar resúmenes diarios y recordatorios por correo (`sendMail`), y empaquetado PWA instalable (WebAPK) para tablets Android en Wi-Fi y Tailscale HTTPS (`manifest.json` con iconos `any` + `maskable`, `sw.js` network-first y botón de instalación `beforeinstallprompt`).\n   - *Archivos clave:* `app/services/outlook_service.py`, `app/services/calendar_service.py`, `app/main.py`, `app/database.py`, `app/static/manifest.json`, `app/static/sw.js`, `app/static/icons/`, `app/templates/index.html`, `app/static/app.js`, `tests/test_fase5_outlook_y_pwa.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `05_Alta_Nuevo_Proyecto`, `06_Alineacion_GitHub_OneNote`\n\n### 1.6 Evolución Incorporada con las Últimas Modificaciones\n\n- **#379 Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable** (2026-12-06): Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...\n- **#377 Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visual para Tablets Android** (2026-12-06): Se ha desarrollado la interfaz web táctil PWA Tablet-First para tablets Android (app/templates/index.html, app/static/style.css, app/static/app.js, app/static/manifest.json y app/static/sw.js) junto con la ampliación del motor de...\n- **#382 Haber una tarea extra para** (2026-12-06): Se han añadido horarios diarios/tramos horarios (start_time y end_time) a las tareas y rutinas recurrentes, la nueva rutina escolar Ir al colegio (09:00 a 17:00, 5 puntos, solo en días de cole) para Paula y Guille junto con los horarios...\n- **#380 Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es** (2026-12-06): Se ha añadido el flujo completo de confirmación parental obligatoria para Papá (administrador) en Proyecto Organizador (:8006). En app/database.py se migró el esquema SQLite (is_admin=1 para Papá, columnas...\n- **#376 Fase 2: MVP Backend FastAPI (:8006), SQLite y Perfiles Familiares (Papá, Mamá, Paula, Guille)** (2026-12-05): Fase 2 MVP completada y en vivo en http://127.0.0.1:8006: backend FastAPI + SQLite con 4 perfiles (Papá, Mamá, Paula, Guille), tareas diarias, calendario escolar (cole/sin cole/festivo/vacaciones), tienda de recompensas con estrellas e...\n- **#375 Fase 1: Alta oficial de Proyecto Organizador (estructura, GitHub, OneNote y NotebookLM)** (2026-12-05): Fase 1 completada bajo Skill 05_Alta_Nuevo_Proyecto: 2026_Proyecto_Organizador inicializado con plan maestro en 5 fases (Papá, Mamá, Paula, Guille; calendario escolar cole/sin cole; recompensas; Outlook Graph; PWA Tablet), 2/2 tests...\n\n## 2. Estado Actual\n\n- **Progreso global:** 67% (6/9 tareas completadas)\n- **En curso / lanzadas:** 3\n- **Pendientes en backlog:** 0\n- **Servicio activo:** http://127.0.0.1:8006\n\n**Últimos hitos completados:**\n- **#379 Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable** — Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...\n- **#377 Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visual para Tablets Android** — Se ha desarrollado la interfaz web táctil PWA Tablet-First para tablets Android (app/templates/index.html, app/static/style.css, app/static/app.js, app/static/manifest.json y app/static/sw.js) junto con la ampliación del motor de...\n- **#382 Haber una tarea extra para** — Se han añadido horarios diarios/tramos horarios (start_time y end_time) a las tareas y rutinas recurrentes, la nueva rutina escolar Ir al colegio (09:00 a 17:00, 5 puntos, solo en días de cole) para Paula y Guille junto con los horarios...\n- **#380 Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es** — Se ha añadido el flujo completo de confirmación parental obligatoria para Papá (administrador) en Proyecto Organizador (:8006). En app/database.py se migró el esquema SQLite (is_admin=1 para Papá, columnas...\n- **#376 Fase 2: MVP Backend FastAPI (:8006), SQLite y Perfiles Familiares (Papá, Mamá, Paula, Guille)** — Fase 2 MVP completada y en vivo en http://127.0.0.1:8006: backend FastAPI + SQLite con 4 perfiles (Papá, Mamá, Paula, Guille), tareas diarias, calendario escolar (cole/sin cole/festivo/vacaciones), tienda de recompensas con estrellas e...\n\n**Últimos cambios en Git:**\n- `f82e431` feat(hito): Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable [protocolo-completado] (2026-12-06)\n- `a01d83d` feat(hito): Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visual para Tablets Android [protocolo-completado] (2026-12-06)\n- `953c6a3` feat(fase3,pwa): vista Hoy 1-toque, calendario escolar 2026-2027 (cole/sin cole/festivos/vacaciones) y creacion rapida por dia en tablets Android (31/31 PASS) (2026-12-06)\n- `e2e35a0` feat(hito): Haber una tarea extra para [protocolo-completado] (2026-12-06)\n- `f8e0560` feat(calendario,horarios): vistas Dia/Semana/Mes por miembro, rutina Ir al colegio (09:00-17:00) y tareas con horario (26/26 PASS) (2026-12-06)\n- `47a9b76` feat(hito): Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es [protocolo-completado] (2026-12-06)\n\n## 3. Siguientes Propuestas de Mejora\n\n1. [Tarea #378 · En curso] **Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares** — Implementar motor de puntos/estrellas por tarea completada, bonus por día 100% completado, contador de rachas y catálogo de recompensas configurable por Papá y Mamá (con solicitud de...\n2. [Tarea #384 · En curso] **Crear una vista por cada uno de los miembros de la familia** — Creo que hay que crear una vista por cada uno de los miembros de la familia, porque al final no quiero que se pueda cambiar de usuario y además, por ejemplo, la aprobación siempre debe...\n3. [Tarea #381 · En curso] **Recompensas, me gustaría que se viera diferente las que son** — En la parte de recompensas, me gustaría que se viera diferente las que son accesibles desde el panel, según la puntuación que tiene cada persona, a las que no llega, porque es que ahora...\n\n## 4. Referencias Rápidas\n\n- GitHub: https://github.com/Guivila-GVL/Proyecto_Organizador\n- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!s83c0ad7ebd914d92818fceb834bcf623&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Organizador.one%7Cd4ee0998-e079-4f2b-93df-a10daf64a162%2F%7C4887e5bc-f7c6-478d-a337-71c3848dbc6e%2F%29\n- NotebookLM: https://notebook.google.com/notebook/61a7cc99-8103-4f7c-a27a-2b973467944b\n"
+  "markdown": "# Estado Actual — Proyecto Organizador\n\n> Actualizado automáticamente: 06/12/2026 18:41 | Categoría: **Familia & Productividad**\n\n## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)\n\n**Lema / Definición corta:** Organizador familiar de tareas diarias, calendario escolar (cole/sin cole), recompensas y Outlook para Papá, Mamá, Paula y Guille\n\n### 1.1 Propósito, Visión y Objetivo del Proyecto\n\n**Aplicación familiar de tareas diarias, calendario escolar y recompensas para Papá, Mamá, Paula y Guille, optimizada para tablets Android y conectada con Outlook (Microsoft Graph).** **Puerto local previsto:** `http://127.0.0.1:8006` · **ID en JARVIS:** `organizador` · **GitHub:** `Guivila-GVL/Proyecto_Organizador`\n\nUn organizador familiar visual, sencillo y motivador pensado para usarse a diario en las **tablets Android** de cada miembro de la familia:\n\n**Especificaciones y puntos clave del proyecto:**\n- 4 Perfiles Familiares con identidad propia: Papá, Mamá, Paula y Guille (tarjetas táctiles grandes con color personal, avatar, progreso diario y vista familiar conjunta).\n- Vista «Hoy» con Tarjetas Grandes 1-Toque (Tablet-First PWA): banner dinámico del estado escolar del día (🏫 Día con cole, 🌴 Día sin cole, 🎉 Festivo, ☀️ Vacaciones), barra de progreso y estrellas, filtros rápidos (Todas / Por hacer / Completadas) y tarjetas grandes para marcar tareas con 1 solo toque en tablets Android.\n- Calendario Escolar y Horario Familiar (Mes, Semana y Día): curso escolar completo 2026-2027 (Comunidad de Madrid) que distingue claramente días con cole, días sin cole, festivos y vacaciones, sincroniza automáticamente las rutinas al cambiar el tipo de día, permite marcar rangos de vacaciones/puentes y añade tareas fácilmente sobre cualquier día mediante botón directo ＋, barra rápida o modal táctil con plantillas.\n- Tareas Diarias con Horario Fáciles de Crear y Marcar: rutinas recurrentes con hora o tramo horario (p. ej. 08:00 vestirse, 09:00–17:00 ir al colegio en días lectivos, 17:30 deberes, 21:00 ponerse el pijama) y tareas puntuales por voz o manuales.\n- Sistema de Estrellas, Bonus 100%, Rachas y Recompensas Familiares (Gamificación): estrellas por tarea aprobada por Papá, bonus automático de +10 ⭐ por día 100% completado, contador de rachas con tira visual de 7 días y bonus de +25 ⭐ por racha semanal, panel de recompensas con diferenciación visual inmediata entre recompensas accesibles ahora (resaltadas en verde esmeralda según la puntuación disponible de cada persona y en vista Familia) y las bloqueadas/en ahorro (atenuadas con candado y barra de progreso), y catálogo configurable por Papá y Mamá con solicitud de canje desde la tablet de Paula/Guille y aprobación parental.\n- Integración con Outlook (Microsoft Graph API): sincronización bidireccional con el Calendario de Outlook y lectura/envío de resúmenes o recordatorios por correo Outlook.\n\n### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso\n\n- **¿Qué tenemos consolidado hoy?:** Proyecto Organizador cuenta actualmente con **10 de 10 tareas completadas (100%)**, integrando en disco 7 módulos/archivos de código, 51 endpoints API, 5 etapas documentadas en el flujo de proceso, 10 suites de test (51 pruebas), con punto de acceso operativo en `http://127.0.0.1:8006`. La última modificación consolidada es **#385 «En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL»** (Se ha verificado que el servidor de Proyecto Organizador en http://127.0.0.1:8006 responde correctamente con HTTP 200 OK y se ha añadido el test unitario tests/test_en_el_proyecto_organizador_al_abrirlo_el.py. Qué se debería ver y cómo...)\n- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.\n\n### 1.3 Arquitectura, Stack y Piezas Conectadas\n\n- **Stack tecnológico detectado:** Python + FastAPI · SQLite\n- **Servicio / URL principal:** http://127.0.0.1:8006 (Puerto `8006`)\n- **Ubicación local:** `D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Organizador`\n- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM\n\n### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)\n\n**Módulos, servicios y lógica principal:**\n- `app/database.py` — Define: get_db, init_db\n- `app/main.py`\n- `app/services/approval_service.py`\n- `app/services/calendar_service.py`\n- `app/services/member_views_service.py` — Servicio de vistas individuales bloqueadas por miembro familiar y vista especial de aprobaciones para Papá\n- `app/services/outlook_service.py`\n- `app/services/rewards_service.py`\n\n**APIs, endpoints y automatización:**\n- **API FastAPI (51 endpoints):** `GET /`, `GET /vista/{member_id}`, `GET /papa`, `GET /mama`, `GET /paula`, `GET /guille`, `GET /vista/{member_id}/manifest.json`, `GET /api/views`, `GET /api/views/{member_id}`, `GET /sw.js`, `GET /manifest.json`, `GET /api/health` (+39 rutas adicionales)\n- **Scripts de arranque y operación:** `habilitar_firewall_8006.bat`, `iniciar_organizador.bat`, `iniciar_organizador_silencioso.vbs`\n\n**Interfaz de usuario, vistas y entregables:**\n- `app/static/app.js`\n- `app/static/style.css`\n- `app/static/sw.js`\n- `app/templates/index.html`\n\n**Documentación estructural y fases:**\n- **Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`\n\n**Validación técnica y pruebas automatizadas:**\n- `tests/test_crear_una_vista_por_cada_uno_de_los_miem.py` (5 pruebas)\n- `tests/test_en_el_proyecto_organizador_al_abrirlo_el.py` (2 pruebas)\n- `tests/test_estructura_base.py` (2 pruebas)\n- `tests/test_fase3_calendario_escolar_y_tablet.py` (5 pruebas)\n- `tests/test_fase4_estrellas_rachas_y_recompensas.py` (5 pruebas)\n- `tests/test_fase5_outlook_y_pwa.py` (4 pruebas)\n- `tests/test_haber_una_tarea_extra_para.py` (7 pruebas)\n- `tests/test_hacer_una_nueva_tarea_que_sea_que_le_lle.py` (10 pruebas)\n- `tests/test_mvp_api.py` (7 pruebas)\n- `tests/test_recompensas_me_gustaria_que_se_viera_dif.py` (4 pruebas)\n- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)\n\n### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)\n\n1. **Gestión de perfiles familiares, tareas con horario y rutinas diarias/escolares**\n   - *Qué hace:* Registro y consulta de tareas con franja horaria (`start_time` / `end_time`), entrada en lenguaje natural/voz (incluyendo detección de horas y rangos como «de 9 a 5» o «a las 9 de la noche») y rutinas recurrentes para Papá (administrador), Mamá, Paula y Guille (incluyendo `🏫 Ir al colegio` de `09:00` a `17:00` con 5 puntos en días lectivos, `👕 Vestirse` a las `08:00` y `🌙 Ponerse el pijama` a las `21:00`) en FastAPI + SQLite (`:8006`).\n   - *Archivos clave:* `app/main.py`, `app/database.py`, `app/services/calendar_service.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n2. **Confirmación parental de tareas, vistas bloqueadas por miembro y vista especial de Papá (Admin)**\n   - *Qué hace:* Cada miembro dispone de su propia vista individual fija y bloqueada sin cambio de usuario (`/vista/papa` o `/papa`, `/vista/mama` o `/mama`, `/vista/paula` o `/paula`, `/vista/guille` o `/guille`, con `manifest.json` PWA dedicado por miembro en `/vista/{id}/manifest.json` y metadatos en `/api/views`). Cuando Paula, Guille o Mamá marcan una tarea como hecha, pasa a estado `pending_approval` sin sumar puntos automáticamente y llega exclusivamente a la **Vista Especial de Papá (`/vista/papa`)**, que abre directamente el **Centro de Aprobaciones de Papá** (`👑 Aprobaciones` para aprobar/rechazar tareas y canjes de recompensas, dashboard familiar de supervisión, barra de filtro de supervisión manteniendo siempre la identidad de Papá y enlaces copiables para cada tablet), mientras las vistas de Mamá, Paula y Guille ocultan los controles de aprobación y bloquean cualquier cambio de perfil.\n   - *Archivos clave:* `app/services/approval_service.py`, `app/services/member_views_service.py`, `app/main.py`, `app/database.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_crear_una_vista_por_cada_uno_de_los_miem.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `06_Alineacion_GitHub_OneNote`\n3. **Calendario escolar (días con cole / sin cole) e interfaz PWA Tablet-First (Vista Hoy + Calendario)**\n   - *Qué hace:* Interfaz web táctil PWA instalable para tablets Android (`manifest.json` con accesos directos, `sw.js` con caché de shell y botones `>= 48px`) con selector visual grande de los 4 perfiles (**Papá**, **Mamá**, **Paula**, **Guille**), **Vista «Hoy»** con banner del estado escolar del día, barra de progreso y **tarjetas grandes para marcar tareas con 1 toque**, y **Calendario Escolar (Mes, Semana y Día)** del curso completo 2026-2027 (Comunidad de Madrid) que distingue cromáticamente **días con cole**, **días sin cole**, **festivos** y **vacaciones**, sincroniza automáticamente las rutinas al cambiar el tipo de día, soporta edición por rango (`POST /api/calendar/range`) y permite añadir tareas rápidas sobre cualquier día mediante barra inline o modal táctil.\n   - *Archivos clave:* `app/services/calendar_service.py`, `app/database.py`, `app/main.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`, `app/static/manifest.json`, `app/static/sw.js`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `06_Alineacion_GitHub_OneNote`\n4. **Sistema de estrellas, bonus día 100%, rachas y recompensas familiares con aprobación parental**\n   - *Qué hace:* Motor automático de puntos/estrellas acreditadas tras aprobación de Papá, **bonus automático de `+10 ⭐` al completar el 100% de las tareas del día** (con ajuste reversible si se desmarca una tarea), **contador de rachas diarias y mejor racha histórica** con tira visual de 7 días y **bonus extra de `+25 ⭐` cada 7 días consecutivos al 100%**, libro mayor auditable (`star_ledger`), **catálogo de recompensas configurable por Papá y Mamá** (crear, editar, ocultar/mostrar y eliminar), **diferenciación visual clara en el panel de Recompensas entre las recompensas accesibles según la puntuación disponible de cada persona y las bloqueadas/en ahorro** (bloques separados «Accesibles ahora» en verde esmeralda vs «Aún no llegas» atenuadas con icono en escala de grises/candado, resumen interactivo por perfil y en vista Familia, filtros con contador y próxima meta) y **flujo de solicitud de canje desde la tablet de Paula y Guille** con reserva de estrellas y aprobación o rechazo por **Papá o Mamá**.\n   - *Archivos clave:* `app/services/rewards_service.py`, `app/services/approval_service.py`, `app/services/calendar_service.py`, `app/database.py`, `app/main.py`, `app/templates/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_fase4_estrellas_rachas_y_recompensas.py`, `tests/test_recompensas_me_gustaria_que_se_viera_dif.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `06_Alineacion_GitHub_OneNote`\n5. **Sincronización con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable**\n   - *Qué hace:* Conexión OAuth2/MSAL (`PublicClientApplication` + Device Code Flow y caché local `outlook_token_cache.bin`) con Microsoft Graph API para sincronizar eventos del calendario de Outlook con el calendario familiar (`outlook_events`), publicar tareas familiares hacia Outlook, generar/enviar resúmenes diarios y recordatorios por correo (`sendMail`), y empaquetado PWA instalable (WebAPK) para tablets Android en Wi-Fi y Tailscale HTTPS (`manifest.json` con iconos `any` + `maskable`, `sw.js` network-first y botón de instalación `beforeinstallprompt`).\n   - *Archivos clave:* `app/services/outlook_service.py`, `app/services/calendar_service.py`, `app/main.py`, `app/database.py`, `app/static/manifest.json`, `app/static/sw.js`, `app/static/icons/`, `app/templates/index.html`, `app/static/app.js`, `tests/test_fase5_outlook_y_pwa.py`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`, `05_Alta_Nuevo_Proyecto`, `06_Alineacion_GitHub_OneNote`\n\n### 1.6 Evolución Incorporada con las Últimas Modificaciones\n\n- **#385 En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL** (2026-12-06): Se ha verificado que el servidor de Proyecto Organizador en http://127.0.0.1:8006 responde correctamente con HTTP 200 OK y se ha añadido el test unitario tests/test_en_el_proyecto_organizador_al_abrirlo_el.py. Qué se debería ver y cómo...\n- **#384 Crear una vista por cada uno de los miembros de la familia** (2026-12-06): Se ha creado el servicio app/services/member_views_service.py con vistas individuales bloqueadas sin cambio de usuario para cada miembro de la familia (Papá, Mamá, Paula y Guille) y una vista especial exclusiva de Papá para las...\n- **#381 Recompensas, me gustaría que se viera diferente las que son** (2026-12-06): En app/services/rewards_service.py se aislaron las funciones get_members_points_snapshot y evaluate_reward_accessibility y se enriqueció GET /api/rewards (y GET /api/stars/summary) manteniendo 100% compatibilidad, añadiendo...\n- **#378 Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares** (2026-12-06): Se ha desarrollado el motor completo de gamificación familiar en app/services/rewards_service.py junto con las migraciones SQLite en app/database.py (tablas daily_bonuses y star_ledger, columnas target_role/active en rewards y flujo de...\n- **#379 Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable** (2026-12-06): Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...\n- **#377 Fase 3: Calendario Escolar (días con cole / sin cole) e Interfaz Visual para Tablets Android** (2026-12-06): Se ha desarrollado la interfaz web táctil PWA Tablet-First para tablets Android (app/templates/index.html, app/static/style.css, app/static/app.js, app/static/manifest.json y app/static/sw.js) junto con la ampliación del motor de...\n- **#382 Haber una tarea extra para** (2026-12-06): Se han añadido horarios diarios/tramos horarios (start_time y end_time) a las tareas y rutinas recurrentes, la nueva rutina escolar Ir al colegio (09:00 a 17:00, 5 puntos, solo en días de cole) para Paula y Guille junto con los horarios...\n- **#380 Hacer una nueva tarea que sea que le llegue a mí, a Papá, que es** (2026-12-06): Se ha añadido el flujo completo de confirmación parental obligatoria para Papá (administrador) en Proyecto Organizador (:8006). En app/database.py se migró el esquema SQLite (is_admin=1 para Papá, columnas...\n\n## 2. Estado Actual\n\n- **Progreso global:** 100% (10/10 tareas completadas)\n- **En curso / lanzadas:** 0\n- **Pendientes en backlog:** 0\n- **Servicio activo:** http://127.0.0.1:8006\n\n**Últimos hitos completados:**\n- **#385 En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL** — Se ha verificado que el servidor de Proyecto Organizador en http://127.0.0.1:8006 responde correctamente con HTTP 200 OK y se ha añadido el test unitario tests/test_en_el_proyecto_organizador_al_abrirlo_el.py. Qué se debería ver y cómo...\n- **#384 Crear una vista por cada uno de los miembros de la familia** — Se ha creado el servicio app/services/member_views_service.py con vistas individuales bloqueadas sin cambio de usuario para cada miembro de la familia (Papá, Mamá, Paula y Guille) y una vista especial exclusiva de Papá para las...\n- **#381 Recompensas, me gustaría que se viera diferente las que son** — En app/services/rewards_service.py se aislaron las funciones get_members_points_snapshot y evaluate_reward_accessibility y se enriqueció GET /api/rewards (y GET /api/stars/summary) manteniendo 100% compatibilidad, añadiendo...\n- **#378 Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares** — Se ha desarrollado el motor completo de gamificación familiar en app/services/rewards_service.py junto con las migraciones SQLite en app/database.py (tablas daily_bonuses y star_ledger, columnas target_role/active en rewards y flujo de...\n- **#379 Fase 5: Integración con Outlook (Calendario y Correo vía Microsoft Graph) + PWA Instalable** — Se ha desarrollado el servicio app/services/outlook_service.py (autenticación OAuth2/MSAL con Device Code Flow y caché local outlook_token_cache.bin, sincronización bidireccional de calendario Outlook vía Microsoft Graph...\n\n**Últimos cambios en Git:**\n- `29214b3` feat(hito): En el Proyecto Organizador, al abrirlo, el puerto, el 8006, la URL [protocolo-completado] (2026-12-06)\n- `4ebfdc3` feat(hito): Crear una vista por cada uno de los miembros de la familia [protocolo-completado] (2026-12-06)\n- `24d9236` feat(vistas,admin): vistas bloqueadas por miembro y vista especial de aprobaciones de Papa (49/49 PASS) (2026-12-06)\n- `cc035dc` feat(hito): Recompensas, me gustaría que se viera diferente las que son [protocolo-completado] (2026-12-06)\n- `5c55f29` feat(recompensas,ui): diferenciacion visual entre recompensas accesibles y bloqueadas por persona y en vista Familia (44/44 PASS) (2026-12-06)\n- `47549fe` feat(hito): Fase 4: Sistema de Estrellas, Rachas y Recompensas Familiares [protocolo-completado] (2026-12-06)\n\n## 3. Siguientes Propuestas de Mejora\n\n- Sin mejoras pendientes registradas; proyecto al día.\n\n## 4. Referencias Rápidas\n\n- GitHub: https://github.com/Guivila-GVL/Proyecto_Organizador\n- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!s83c0ad7ebd914d92818fceb834bcf623&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Organizador.one%7Cd4ee0998-e079-4f2b-93df-a10daf64a162%2F%7C4887e5bc-f7c6-478d-a337-71c3848dbc6e%2F%29\n- NotebookLM: https://notebook.google.com/notebook/61a7cc99-8103-4f7c-a27a-2b973467944b\n"
 }

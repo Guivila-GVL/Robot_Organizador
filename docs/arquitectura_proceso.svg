@@ -11,7 +11,7 @@
   </defs>
   <rect width="100%" height="100%" fill="url(#bgGrad)"/>
   <text x="791" y="58" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="800" letter-spacing="0.8">ARQUITECTURA DEL PROCESO · PROYECTO GESTIÓN · :8002</text>
-  <text x="791" y="88" text-anchor="middle" fill="#94a3b8" font-size="14">Categoría: Orquestación General · Mapa vivo generado desde docs/PROCESO_PROYECTO.md · 06/12/2026 16:40</text>
+  <text x="791" y="88" text-anchor="middle" fill="#94a3b8" font-size="14">Categoría: Orquestación General · Mapa vivo generado desde docs/PROCESO_PROYECTO.md · 06/12/2026 18:45</text>
   <line x1="80" y1="110" x2="1502" y2="110" stroke="#8b5cf6" stroke-opacity="0.35" stroke-width="1.5"/>
   
         <g>
@@ -103,15 +103,26 @@
           <text x="1202" y="593" fill="#38bdf8" font-size="11" font-weight="600">🧠 03_Gestion_Proyecto, 06_Alineacion</text>
         </g>
         <g>
-          <rect x="621" y="637" width="340" height="210" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.6"/>
-          <rect x="621" y="637" width="340" height="6" rx="3" fill="#a78bfa"/>
-          <rect x="641" y="655" width="78" height="22" rx="11" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-opacity="0.5"/>
-          <text x="680" y="670" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">PASO 9</text>
-          <text x="641" y="695" fill="#f8fafc" font-size="16" font-weight="700">Dossier de Estado Actual</text><text x="641" y="716" fill="#f8fafc" font-size="16" font-weight="700">Detallado…</text>
-          <text x="641" y="743" fill="#94a3b8" font-size="12.5">Añade el cuadrito «Estado Actual»</text><text x="641" y="760" fill="#94a3b8" font-size="12.5">(`#protocolStatusItem`) en el panel de</text><text x="641" y="777" fill="#94a3b8" font-size="12.5">protocolo…</text>
-          <line x1="641" y1="803" x2="941" y2="803" stroke="#334155" stroke-width="1"/>
-          <text x="641" y="823" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/project_status.py, app/main.p</text>
-          <text x="641" y="839" fill="#a78bfa" font-size="11" font-weight="600">🧠 03_Gestion_Proyecto, 06_Alineacion</text>
+          <rect x="434" y="637" width="340" height="210" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-opacity="0.55" stroke-width="1.6"/>
+          <rect x="434" y="637" width="340" height="6" rx="3" fill="#a78bfa"/>
+          <rect x="454" y="655" width="78" height="22" rx="11" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-opacity="0.5"/>
+          <text x="493" y="670" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">PASO 9</text>
+          <text x="454" y="695" fill="#f8fafc" font-size="16" font-weight="700">Dossier de Estado Actual</text><text x="454" y="716" fill="#f8fafc" font-size="16" font-weight="700">Detallado…</text>
+          <text x="454" y="743" fill="#94a3b8" font-size="12.5">Añade el cuadrito «Estado Actual»</text><text x="454" y="760" fill="#94a3b8" font-size="12.5">(`#protocolStatusItem`) en el panel de</text><text x="454" y="777" fill="#94a3b8" font-size="12.5">protocolo…</text>
+          <line x1="454" y1="803" x2="754" y2="803" stroke="#334155" stroke-width="1"/>
+          <text x="454" y="823" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/project_status.py, app/main.p</text>
+          <text x="454" y="839" fill="#a78bfa" font-size="11" font-weight="600">🧠 03_Gestion_Proyecto, 06_Alineacion</text>
+        </g><line x1="779" y1="742" x2="802" y2="742" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <g>
+          <rect x="808" y="637" width="340" height="210" rx="14" fill="#1e293b" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.6"/>
+          <rect x="808" y="637" width="340" height="6" rx="3" fill="#34d399"/>
+          <rect x="828" y="655" width="78" height="22" rx="11" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-opacity="0.5"/>
+          <text x="867" y="670" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">PASO 10</text>
+          <text x="828" y="695" fill="#f8fafc" font-size="16" font-weight="700">Motores Gratuitos/Externos</text><text x="828" y="716" fill="#f8fafc" font-size="16" font-weight="700">(OpenRouter…</text>
+          <text x="828" y="743" fill="#94a3b8" font-size="12.5">Integra `external_llm.py` (OpenRouter</text><text x="828" y="760" fill="#94a3b8" font-size="12.5">`:free` como `qwen/qwen3-coder:free` y</text><text x="828" y="777" fill="#94a3b8" font-size="12.5">`deepseek/deepseek-r1:free`,…</text>
+          <line x1="828" y1="803" x2="1128" y2="803" stroke="#334155" stroke-width="1"/>
+          <text x="828" y="823" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">📁 app/services/external_llm.py, app/services</text>
+          <text x="828" y="839" fill="#34d399" font-size="11" font-weight="600">🧠 03_Gestion_Proyecto</text>
         </g>
   <rect x="60" y="905" width="1462" height="74" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
   <text x="791" y="925" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700" letter-spacing="1.2">PROTOCOLO CENTRALIZADO DE CIERRE (6 PASOS · JARVIS)</text>

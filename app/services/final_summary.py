@@ -242,9 +242,40 @@ def build_final_summary_markdown(task: Dict[str, Any], comments: List[Dict[str, 
     md += ["### 📊 Trazabilidad de fases"] + _phase_trace(task, comments) + [""]
 
     implemented = (result_text or task.get("milestone_result") or "").strip()
+    summary_engine = "gemini/local"
+    files = all_changed_files(changes)
+    try:
+        from app.services.external_llm import call_external_chat_completion
+        files_hint = ", ".join(f["path"] for f in files[:12]) or "sin archivos detectados"
+        ext_res = call_external_chat_completion(
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Resume de forma técnica y concisa en español (máx 4 frases) qué se ha implementado, usando solo los datos proporcionados.",
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Tarea: #{task.get('id')} {task.get('title', '')}\n"
+                        f"Resultado base: {implemented[:1200]}\n"
+                        f"Archivos modificados: {files_hint}\n"
+                        f"Salida agente: {(agent_output or '')[-800:]}"
+                    ),
+                },
+            ],
+            temperature=0.2,
+            max_tokens=300,
+            timeout=15,
+        )
+        if ext_res.get("success") and (ext_res.get("content") or "").strip():
+            ext_text = ext_res["content"].strip()
+            summary_engine = ext_res.get("engine_label") or ext_res.get("provider") or "external"
+            implemented = f"{ext_text}\n\n{implemented}" if implemented else ext_text
+    except Exception:
+        summary_engine = "gemini/local"
+
     md += ["### ✅ Qué se ha implementado", implemented[:2000] or "_Sin resumen técnico registrado._", ""]
 
-    files = all_changed_files(changes)
     md.append(f"### 📂 Archivos creados / modificados ({len(files)})")
     if files:
         for f in files[:40]:
@@ -279,7 +310,7 @@ def build_final_summary_markdown(task: Dict[str, Any], comments: List[Dict[str, 
         tail = agent_output.strip()[-900:]
         md += ["### 🤖 Salida final del agente", "```", tail, "```", ""]
 
-    md.append(f"_Generado automáticamente el {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}_")
+    md.append(f"_Generado automáticamente el {datetime.now().strftime('%d/%m/%Y %H:%M:%S')} (motor resumen: {summary_engine})_")
     return "\n".join(md)
 
 

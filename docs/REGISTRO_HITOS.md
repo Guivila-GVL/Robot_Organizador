@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 18:45:00] ✅ Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) con selección automática de ahorro en JARVIS
+
+- **ID Tarea:** `386`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: (1) Nuevo módulo app/services/external_llm.py con soporte OpenAI-compatible para OpenRouter (:free, qwen/qwen3-coder:free y deepseek/deepseek-r1:free), Groq y Ollama local, integrado con fallback automático a Gemini/local en ai_proposal.py y final_summary.py. (2) Multi-Runner en queue_runner.py mediante RunnerAdapter (AgyRunnerAdapter y ExternalCliRunnerAdapter con soporte aider/opencode y runner integrado app/services/external_agent_runner.py) + selector inteligente de ahorro en model_selector.py (<25/100 o agotamiento de cuota en modo auto, y modos free/antigravity). (3) Panel Watchdog y modal de Motores mostrando el estado de OpenRouter/Groq/Ollama, y selector engine_mode (Auto (Ahorro), Motor Gratuito, Solo Antigravity) en formularios, API y SQLite. (4) Documentación en .env.example, README.md y docs/PROCESO_PROYECTO.md. Qué se debería ver y cómo debería quedar: en la barra lateral de Watchdog y en el modal Motores aparecen los proveedores gratuitos (openrouter, groq, ollama) y su estado; al crear o lanzar tareas se puede elegir Auto (Ahorro), Motor Gratuito o Solo Antigravity. Validación: 29 passed en pytest (tests/test_external_engines_and_multirunner.py, test_ai_proposal_and_final_summary.py, test_queue_runner_clean_logs.py, test_queue_runner_reload_singleton.py, test_watchdog_model_quota.py) sin detener ni reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 16:39:48] ✅ Aviso automático por Telegram cuando vuelve a haber cuota de modelos y reanudación de la Cola Global
 
 - **ID Tarea:** `383`
