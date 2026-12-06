@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 06/12/2026 19:25. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 06/12/2026 21:14. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
@@ -50,7 +50,7 @@
 
 ## Paso 10: Escalera Unificada de Motores (Gratis, DeepSeek, Gemini y Claude), Multi-Runner y Panel Único de Motores
 - **Descripción:** Integra `external_llm.py` (OpenRouter `:free`, Groq, Ollama local y DeepSeek Directo con consulta de cuota diaria y saldo USD en vivo) con prioridad automática y fallback a Gemini en `ai_proposal.py` y `final_summary.py`. Añade `RunnerAdapter` (`AgyRunnerAdapter` y `ExternalCliRunnerAdapter` con `aider`/`opencode` o `external_agent_runner.py`) en `queue_runner.py`, selección progresiva de ahorro en `model_selector.py` y control por tarea (`engine_mode`: `auto` / `free` / `antigravity`). La tarjeta lateral del Watchdog muestra únicamente el motor actualmente en ejecución con su barra de cuota/estado y el botón `🔀 Motores` (sin pastillas inferiores de proveedores externos), concentrando toda la información unificada de estado, cuota y saldo de todos los motores (OpenRouter, Groq, DeepSeek, Ollama si está configurado, Gemini Low/Medium/High y Claude) dentro del modal `#modelsModal`.
-- **Programas / Archivos:** `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example`
+- **Programas / Archivos:** `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example, tests/test_watchdog_clean_card_task410.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
 ## Paso 11: Categoría «Notas» por Proyecto (Captura Rápida, Dictado por Voz, Histórico y Conversión a Tarea)

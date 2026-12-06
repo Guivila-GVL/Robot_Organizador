@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 21:13:53] ✅ 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)
+
+- **ID Tarea:** `411`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos (#watchdogExternalProviders / extEl y #watchdogOtherModels) en app/templates/index.html y app/static/js/app.js; (2) la tarjeta lateral del Watchdog (#agentStatusCard) muestra únicamente el motor en ejecución, su porcentaje/saldo, barra de estado y el botón '🔀 Motores' (con tooltip unificado también en el modal de Cola Global); (3) el modal #modelsModal concentra en una sola vista (#modelsModalProvidersSummary + #unifiedModelsTable) el estado, cuota diaria y saldo USD en vivo de OpenRouter, Groq, DeepSeek, Ollama (solo si está configurado), Gemini Low/Medium/High y Claude, asegurando en watchdog_service.py que al ejecutarse un motor externo no quede marcado como activo residual ningún motor Antigravity sin tarea propia. Qué se debería ver y cómo debería quedar: En la barra lateral izquierda de http://127.0.0.1:8002, la tarjeta Watchdog muestra únicamente el motor activo con su barra de cuota y el botón '🔀 Motores' (sin pastillas inferiores de openrouter/groq/ollama/deepseek); al pulsar '🔀 Motores', se abre el Panel Único con el resumen superior y la tabla completa de motores con estado, cuota y saldo. Validación: 13/13 tests en verde (pytest tests/test_watchdog_clean_card_task410.py, test_unified_ladder_and_panel.py, test_external_engines_and_multirunner.py), node --check app.js OK, simulación DOM en vivo contra http://127.0.0.1:8002/api/watchdog/status verificada y alineación GitHub ↔ OneNote 100% verificada.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 19:35:55] ✅ Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores
 
 - **ID Tarea:** `410`

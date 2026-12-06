@@ -1075,6 +1075,9 @@ def get_watchdog_status(check_quotas_live: bool = True) -> Dict[str, Any]:
     if runner_ext_model:
         ext_entry = next((m for m in res.get("unified_models", []) if m.get("name") == runner_ext_model), None)
         if ext_entry:
+            for um in res.get("unified_models", []):
+                if um.get("name") != runner_ext_model and not um.get("active_task"):
+                    um["is_active"] = False
             ext_entry["is_active"] = True
             res["active_model"] = ext_entry["name"]
             res["active_is_external"] = True

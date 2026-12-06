@@ -73,6 +73,14 @@ def test_unified_modal_models_ollama_conditional_and_active_external():
     assert wd_ollama["active_model"] == "DeepSeek: Flash"
     assert wd_ollama["active_is_external"] is True
     assert wd_ollama["balance_display"] == "$1.99 USD"
+    ds_active = next(m for m in wd_ollama["unified_models"] if m["name"] == "DeepSeek: Flash")
+    assert ds_active["is_active"] is True
+    # Ningún motor Antigravity sin tarea activa propia queda marcado como activo cuando corre uno externo
+    residual_agy_active = [
+        m["name"] for m in wd_ollama["unified_models"]
+        if not m["is_external"] and m["is_active"] and not m.get("active_task")
+    ]
+    assert residual_agy_active == []
 
 
 def test_live_8002_serves_clean_watchdog_and_unified_motors():

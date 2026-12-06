@@ -18526,3 +18526,110 @@ INFO:     127.0.0.1:51738 - "POST /api/tasks/410/check HTTP/1.1" 200 OK
 [19:36:24] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
 [19:36:44] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #410).
 [19:36:44] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #410)...
+[19:36:53] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #410).
+[19:36:53] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #410)...
+[19:36:58] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[19:36:59] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #410 (25 archivos en commits).
+INFO:     127.0.0.1:54275 - "GET /static/css/style.css?v=1796582242 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54275 - "GET /static/js/app.js?v=1796582242 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54385 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54383 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54383 - "GET /api/projects/gestion_proyectos/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54399 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54383 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[19:37:30] [WATCHDOG] 🟢 Cuota recuperada en motor(es): Claude Opus 5.5 (Medium) (100%), Gemini 4 Neon (High) (83%).
+[19:37:35] [MOTOR] 🧠 Tarea #412 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Alta (Gemini High))
+INFO:     127.0.0.1:54657 - "POST /api/tasks HTTP/1.1" 200 OK
+[19:37:35] [TAREA] 🚀 #412 lanzada a En Progreso [Gemini 4 Neon (High)]: Eliminar Ollama del listado de motores activos y del panel Motores de
+INFO:     127.0.0.1:54659 - "POST /api/tasks/412/launch HTTP/1.1" 200 OK
+[19:37:45] [RUNNER] [Gemini 4 Carbon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h25m33s.
+[19:37:45] [RUNNER] [Gemini 4 Carbon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:37:46] [RUNNER] ⚠️ Gemini 4 Carbon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:37:47] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Claude Opus 5.5 (Medium) (claude-opus-5-5-medium)
+[19:37:47] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Opus 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Opus 5.5 (Medium).
+[19:37:52] [RUNNER] [Claude Opus 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 118h51m58s.
+[19:37:52] [RUNNER] [Claude Opus 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[19:37:52] [RUNNER] ⚠️ Claude Opus 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:37:54] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[19:37:54] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[19:38:36] [HITO] 📱 Hito #411 [plan] notificado por Telegram (éxito=True).
+[19:38:36] [PROGRESO] 📊 #411 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: auditar commit 6c309c93 de la tarea #410 (index.html, app.js, watchdog_service.py, CSS y tests), verificar respuesta en vivo de 127.0.0.1:8002 y corregir cualquier hueco o inconsistencia antes de validar.
+INFO:     127.0.0.1:55959 - "PATCH /api/tasks/411/progress HTTP/1.1" 200 OK
+[19:39:14] [RUNNER] [Gemini 4 Neon (High)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h24m4s.
+[19:39:14] [RUNNER] [Gemini 4 Neon (High)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:39:14] [RUNNER] ⚠️ Gemini 4 Neon (High) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:39:15] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Neon (Medium) (gemini-4-neon-medium)
+[19:39:16] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Neon (Medium).
+[19:39:20] [RUNNER] [Gemini 4 Neon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h23m58s.
+[19:39:20] [RUNNER] [Gemini 4 Neon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:39:21] [RUNNER] ⚠️ Gemini 4 Neon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:39:22] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Hydrogen (Low) (gemini-4-hydrogen-low)
+[19:39:22] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Low)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Low).
+[19:39:26] [RUNNER] [Gemini 4 Hydrogen (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h23m52s.
+[19:39:26] [RUNNER] [Gemini 4 Hydrogen (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:39:27] [RUNNER] ⚠️ Gemini 4 Hydrogen (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:39:28] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Carbon (Low) (gemini-4-carbon-low)
+[19:39:28] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Low)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Low).
+[19:39:32] [RUNNER] [Gemini 4 Carbon (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h23m46s.
+[19:39:32] [RUNNER] [Gemini 4 Carbon (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:39:33] [RUNNER] ⚠️ Gemini 4 Carbon (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:39:34] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Neon (Low) (gemini-4-neon-low)
+[19:39:34] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Low)... · Worker autónomo iniciado con motor Gemini 4 Neon (Low).
+[19:39:38] [RUNNER] [Gemini 4 Neon (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h23m41s.
+[19:39:38] [RUNNER] [Gemini 4 Neon (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:39:38] [RUNNER] ⚠️ Gemini 4 Neon (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:39:40] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[19:39:40] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[19:39:45] [RUNNER] [Gemini 4 Hydrogen (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h23m34s.
+[19:39:45] [RUNNER] [Gemini 4 Hydrogen (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[19:39:45] [RUNNER] ⚠️ Gemini 4 Hydrogen (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:39:46] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[19:39:46] [PROGRESO] 📊 #411 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+[19:45:24] [RUNNER] ▶️ Lanzando ejecución automática de 2 tarea(s) en secuencia...
+INFO:     127.0.0.1:63021 - "POST /api/queue/run HTTP/1.1" 200 OK
+[19:45:24] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[19:45:24] [RUNNER] 🎯 Motor asignado para tarea #411: Gemini 4 Carbon (Medium).
+[19:45:24] [RUNNER] ⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.
+[19:45:24] [PROGRESO] 📊 #411 (Cola Global) [10%] ⏳ Pausada: todos los motores agotados temporalmente · Todos los motores configurados alcanzaron límite 429.
+[21:07:43] [WATCHDOG] 🟢 Cuota recuperada en motor(es): Gemini 4 Carbon (Medium) (76%), Gemini 4 Neon (High) (82%), Gemini 4 Neon (Medium) (93%), Gemini 4 Hydrogen (Low) (99%), Gemini 4 Carbon (Low) (100%), Gemini 4 Neon (Low) (86%), Gemini 4 Hydrogen (Medium) (1%).
+[21:07:44] [RUNNER] ▶️ Lanzando ejecución automática de 2 tarea(s) en secuencia...
+[21:07:44] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[21:07:44] [WATCHDOG] ▶️ Cola Global reanudada automáticamente con tarea #411.
+[21:07:44] [RUNNER] 🎯 Motor asignado para tarea #411: Gemini 4 Carbon (Medium).
+[21:07:44] [RUNNER] 🚀 Ejecutando tarea #411 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[21:07:44] [PROGRESO] 📊 #411 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[21:11:16] [PROGRESO] 📊 #411 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: Auditoría integral del commit 6c309c9 completada; tarjeta Watchdog ya limpia y modal unificado operativo. Se pulirán detalles de estado is_active con motor externo activo, tooltip coherente y suite ampliada de tests sin tocar el puerto 8002.
+INFO:     127.0.0.1:61871 - "PATCH /api/tasks/411/progress HTTP/1.1" 200 OK
+[21:11:50] [RUNNER] [Gemini 4 Carbon (Medium)] He completado la auditoría del código y reportado el Hito 1 (20% - Planificación): la limpieza de pastillas inferiores de la tarjeta Watchdo
+[21:11:51] [HITO] 📱 Hito #411 [development] notificado por Telegram (éxito=True).
+[21:11:51] [PROGRESO] 📊 #411 (Agente) [50%] [development] Comienza el desarrollo: Refinando estado is_active exclusivo al ejecutar motores externos en watchdog_service.py, alineando tooltip de Motores en index.html y ampliando tests de validación de tarea #410.
+INFO:     127.0.0.1:61991 - "PATCH /api/tasks/411/progress HTTP/1.1" 200 OK
+[21:12:10] [RUNNER] [Gemini 4 Carbon (Medium)] He aplicado los ajustes de precisión en `watchdog_service.py`, `index.html` y `tests/test_watchdog_clean_card_task410.py`. Avanzo ahora al H
+[21:12:11] [HITO] 📱 Hito #411 [validation] notificado por Telegram (éxito=True).
+[21:12:11] [PROGRESO] 📊 #411 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: Ejecutando pytest sobre Watchdog limpio, modal unificado y escalera de motores, verificación JS/DOM contra puerto 8002 en vivo y alineación GitHub-OneNote.
+INFO:     127.0.0.1:62051 - "PATCH /api/tasks/411/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62158 - "GET /static/js/app.js HTTP/1.1" 200 OK
+[21:13:20] [RUNNER] [Gemini 4 Carbon (Medium)] Las 13 pruebas de `pytest` y la validación DOM/JS contra `:8002` han pasado satisfactoriamente; estoy esperando unos segundos a que termine
+[21:13:36] [RUNNER] [Gemini 4 Carbon (Medium)] La validación completa (`pytest`, renderizado DOM/JS contra `:8002` y `verificar_alineacion_github_onenote.py`) ha resultado 100% satisfacto
+INFO:     127.0.0.1:62374 - "GET /static/js/app.js HTTP/1.1" 200 OK
+[21:13:54] [HITO] ✅ #411 completada [Proyecto Gestión] -> 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar p
+[21:13:54] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #411)...
+INFO:     127.0.0.1:62382 - "POST /api/tasks/411/check HTTP/1.1" 200 OK
+[21:14:16] [RUNNER] [Gemini 4 Carbon (Medium)] La **Tarea #411** (auditoría y validación post-cambio de motor sobre la **Tarea #410**) ha quedado completada, verificada y cerrada al 100%
+[21:14:16] [RUNNER] [Gemini 4 Carbon (Medium)] ### Resumen de Auditoría y Ajustes Realizados
+[21:14:16] [RUNNER] [Gemini 4 Carbon (Medium)] 1. **Tarjeta lateral del Watchdog limpia**: Confirmada la eliminación total de las pastillas inferiores de proveedores externos (`#watchdogE
+[21:14:16] [RUNNER] [Gemini 4 Carbon (Medium)] 2. **Modal unificado de Motores (`#modelsModal`)**: Al pulsar `🔀 Motores`, [app.js](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyect
+[21:14:17] [RUNNER] [Gemini 4 Carbon (Medium)] 3. **Refinamiento de estado activo externo**: En [watchdog_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrgani
+[21:14:17] [RUNNER] [Gemini 4 Carbon (Medium)] 4. **Documentación y Tests**: Actualizados [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/
+[21:14:17] [RUNNER] [Gemini 4 Carbon (Medium)] ### Validación Ejecutada
+[21:14:17] [RUNNER] [Gemini 4 Carbon (Medium)] - **Pytest**: `13/13` tests en verde (`test_watchdog_clean_card_task410.py`, `test_unified_ladder_and_panel.py`, `test_external_engines_and_
+[21:14:17] [RUNNER] [Gemini 4 Carbon (Medium)] - **JS & Instancia en vivo (`:8002`)**: `node --check` sobre `app.js` sin errores y simulación DOM real contra `http://127.0.0.1:8002/api/wa
+[21:14:17] [RUNNER] [Gemini 4 Carbon (Medium)] - **Protocolo y Alineación**: `verificar_alineacion_github_onenote.py` 100% verificado, hitos `20% → 50% → 80%` reportados y cierre formal e
+[21:14:18] [RUNNER] 📘 Resumen Final de la tarea #411 actualizado con la salida final del agente.
+[21:14:18] [RUNNER] ✅ Tarea #411 completada en 6m 32s (Gemini 4 Carbon (Medium)).
+[21:14:18] [RUNNER] 🔄 Comienza la siguiente tarea: #412 [Proyecto Gestión] Eliminar Ollama del listado de motores activos y del pa (motor: Gemini 4 Neon (High))...
+[21:14:19] [RUNNER] 🎯 Motor asignado para tarea #412: Gemini 4 Neon (High).
+[21:14:19] [RUNNER] 🚀 Ejecutando tarea #412 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[21:14:20] [PROGRESO] 📊 #412 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[21:14:37] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #411).
+[21:14:37] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #411)...
