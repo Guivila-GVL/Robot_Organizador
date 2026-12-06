@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [06/12/2026 19:26:51] ✅ Añadir una nueva categoría en todos los proyectos que fuera notas
+
+- **ID Tarea:** `409`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `file_exists`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Añadida la categoría Notas (pestaña 📝 Notas) en todos los proyectos con tabla SQLite project_notes (app/database.py), endpoints REST completos en app/main.py (GET/POST /api/projects/{id}/notes, PUT/DELETE /api/notes/{id} y POST /api/notes/{id}/convert-to-task), y panel dedicado en app/templates/index.html, app/static/js/app.js y app/static/css/style.css con captura rápida por texto (Ctrl+Enter), botón prominente 🎙️ Grabar nota de voz con transcripción automática en vivo vía Web Speech API (es-ES), subfiltros de Ideas Activas / Histórico / Pasadas a Tarea, buscador, edición inline, archivado y conversión directa en tarea pendiente en un clic. Actualizado docs/PROCESO_PROYECTO.md (Paso 11). Qué se debería ver y cómo debería quedar: En cualquier proyecto aparece la pestaña 📝 Notas junto a En Progreso, Pendientes, Completadas y Todas; al abrirla se ve el compositor rápido con el botón naranja 🎙️ Grabar nota de voz (que pulsa en rojo mientras escucha y guarda la nota transcrita al detener), el histórico con filtros y búsqueda, y el botón 🚀 Pasar a Tarea en cada idea. Validación: 3/3 tests PASSED en tests/test_project_notes_category.py, 3/3 tests de regresión PASSED (test_ui_mods_task92.py y test_project_status.py), node --check app/static/js/app.js OK y py_compile OK, sin detener ni reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 19:07:59] ✅ 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)
 
 - **ID Tarea:** `403`

@@ -243,12 +243,69 @@
           <button class="tab-btn" data-filter="pending">Pendientes (<span id="countPending">0</span>)</button>
           <button class="tab-btn" data-filter="completed">Completadas (<span id="countCompleted">0</span>)</button>
           <button class="tab-btn" data-filter="all">Todas (<span id="countAll">0</span>)</button>
+          <button class="tab-btn tab-btn-notes" data-filter="notes" id="tabBtnNotes" title="Notas, ideas rápidas, dictado por voz e histórico de este proyecto">📝 Notas (<span id="countNotes">0</span>)</button>
         </div>
       </section>
 
       <!-- Tasks List -->
       <section class="tasks-container" id="tasksContainer">
         <!-- Rendered dynamically -->
+      </section>
+
+      <!-- Project Notes & Ideas Panel -->
+      <section class="notes-container" id="notesContainer" style="display:none;">
+        <div class="notes-composer-card">
+          <div class="notes-composer-header">
+            <div class="notes-composer-title">
+              <span class="notes-composer-icon">💡</span>
+              <div>
+                <h3>Notas e Ideas del Proyecto</h3>
+                <p>Guarda ideas rápidas por texto o dicta por voz para transcribirlas y pasarlas a tarea cuando quieras.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-voice-note" id="btnRecordVoiceNote" onclick="toggleVoiceNoteRecording()" title="Pulsa para grabar tu voz y transcribirla automáticamente en una nota">
+              <span class="voice-btn-dot" id="voiceNoteDot"></span>
+              <span id="btnRecordVoiceNoteLabel">🎙️ Grabar nota de voz</span>
+            </button>
+          </div>
+
+          <div class="voice-note-status-bar" id="voiceNoteStatusBar" style="display:none;">
+            <span class="voice-wave-badge">🔴 Escuchando...</span>
+            <span class="voice-interim-text" id="voiceNoteInterimText">Habla ahora; al detener se guardará automáticamente como nota transcrita.</span>
+          </div>
+
+          <div class="notes-composer-form">
+            <input type="text" id="quickNoteTitle" class="notes-title-input" placeholder="Título opcional (si lo dejas vacío se genera automáticamente)">
+            <textarea id="quickNoteInput" class="notes-content-input" rows="3" placeholder="Escribe una idea rápida asociada a este proyecto... (Ctrl + Enter para guardar)"></textarea>
+            <div class="notes-composer-actions">
+              <span class="notes-shortcut-hint">⌨️ Ctrl + Enter para guardar rápido · 🎙️ El botón de voz transcribe y guarda directo</span>
+              <button type="button" class="btn btn-primary" id="btnSaveQuickNote" onclick="saveQuickNote()">
+                💾 Guardar Idea
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-history-toolbar">
+          <div class="notes-subfilters" id="notesSubfilters">
+            <button type="button" class="notes-subfilter-btn active" data-notes-filter="active" onclick="setNotesSubfilter('active')">
+              💡 Ideas Activas (<span id="notesCountActive">0</span>)
+            </button>
+            <button type="button" class="notes-subfilter-btn" data-notes-filter="all" onclick="setNotesSubfilter('all')">
+              📜 Histórico (<span id="notesCountAll">0</span>)
+            </button>
+            <button type="button" class="notes-subfilter-btn" data-notes-filter="converted" onclick="setNotesSubfilter('converted')">
+              ✅ Pasadas a Tarea (<span id="notesCountConverted">0</span>)
+            </button>
+          </div>
+          <div class="notes-search-wrap">
+            <input type="text" id="notesSearchInput" class="notes-search-input" placeholder="🔍 Buscar en notas e histórico..." oninput="renderNotesList()">
+          </div>
+        </div>
+
+        <div class="notes-list" id="notesList">
+          <!-- Rendered dynamically -->
+        </div>
       </section>
     </main>
 

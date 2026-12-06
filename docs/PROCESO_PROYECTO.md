@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 06/12/2026 11:32. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 06/12/2026 19:25. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
@@ -51,4 +51,9 @@
 ## Paso 10: Motores Gratuitos/Externos (OpenRouter :free, Groq, Ollama) y Multi-Runner
 - **Descripción:** Integra `external_llm.py` (OpenRouter `:free` como `qwen/qwen3-coder:free` y `deepseek/deepseek-r1:free`, Groq y Ollama local) con prioridad automática y fallback a Gemini en `ai_proposal.py` y `final_summary.py`. Añade `RunnerAdapter` (`AgyRunnerAdapter` y `ExternalCliRunnerAdapter` con `aider`/`opencode` o `external_agent_runner.py`) en `queue_runner.py`, selección automática de ahorro en `model_selector.py` para tareas sencillas (`< 25/100`) o agotamiento de cuota, y control por tarea (`engine_mode`: `auto` / `free` / `antigravity`) + estado en vivo en Watchdog.
 - **Programas / Archivos:** `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example`
+- **Skills utilizadas:** `03_Gestion_Proyecto`
+
+## Paso 11: Categoría «Notas» por Proyecto (Captura Rápida, Dictado por Voz, Histórico y Conversión a Tarea)
+- **Descripción:** Incorpora una pestaña dedicada `📝 Notas` (`data-filter="notes"`) en todos los proyectos con persistencia en la tabla SQLite `project_notes` y endpoints REST (`GET/POST /api/projects/{id}/notes`, `PUT/DELETE /api/notes/{id}`, `POST /api/notes/{id}/convert-to-task`). Permite guardar ideas rápidas por texto (`Ctrl+Enter`), grabar notas por voz con un botón dedicado (`#btnRecordVoiceNote`) que transcribe automáticamente mediante Web Speech API (`es-ES`) y guarda la nota, consultar el histórico completo filtrado por estado (`Ideas Activas`, `Histórico`, `Pasadas a Tarea`) y búsqueda, editar/archivar/eliminar notas y convertir cualquier nota en una tarea pendiente del proyecto en un clic.
+- **Programas / Archivos:** `app/database.py, app/main.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css, tests/test_project_notes_category.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`

@@ -17518,3 +17518,960 @@ INFO:     127.0.0.1:63410 - "POST /api/tasks/403/check HTTP/1.1" 200 OK
 [19:08:12] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
 [19:08:43] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #403).
 [19:08:43] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #403)...
+[19:08:53] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #403).
+[19:08:53] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #403)...
+Exception in thread Thread-207 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1081, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\threading.py", line 1023, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1613, in _readerthread
+    buffer.append(fh.read())
+                  ~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\encodings\cp1252.py", line 23, in decode
+    return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d in position 30: character maps to <undefined>
+ERROR:task_protocol:Error en Git commit/push para D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador: 'NoneType' object has no attribute 'strip'
+[19:08:55] [PROTOCOLO] ℹ️ Git sin cambios nuevos o pendiente en 'Proyecto Gestión'.
+[19:08:56] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #403 (23 archivos en commits).
+INFO:     127.0.0.1:64932 - "GET /api/tasks/407/recommend-model HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1305, in _hot_get_task_recommend
+    quota_detected = False
+                      ^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:65115 - "GET /api/tasks/407/recommend-model HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1305, in _hot_get_task_recommend
+    quota_detected = False
+                      ^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:65204 - "DELETE /api/tasks/407 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "POST /api/tasks/recommend-model HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1279, in _hot_recommend_model
+    parts = os.path.normpath(transcript_path).split(os.sep)
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:49525 - "POST /api/tasks/smart-create HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1446, in _hot_smart_create
+    try:
+    
+    ...<12 lines>...
+            async def _hot_get_status_doc(project_id: str, refresh: bool = False):
+            ^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1358, in _hot_create_task
+    state = "ready"
+                  ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:49531 - "POST /api/tasks/smart-create HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1446, in _hot_smart_create
+    try:
+    
+    ...<12 lines>...
+            async def _hot_get_status_doc(project_id: str, refresh: bool = False):
+            ^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1358, in _hot_create_task
+    state = "ready"
+                  ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+[19:12:27] [WATCHDOG] 🟢 Cuota recuperada en motor(es): Claude Opus 5.5 (Medium) (100%), Gemini 4 Neon (High) (83%).
+INFO:     127.0.0.1:50756 - "GET /static/css/style.css?v=1796580868 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50764 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50756 - "GET /static/js/app.js?v=1796580868 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50865 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50770 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50754 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51296 - "POST /api/tasks/recommend-model HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1279, in _hot_recommend_model
+    parts = os.path.normpath(transcript_path).split(os.sep)
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:51376 - "POST /api/tasks/smart-create HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1446, in _hot_smart_create
+    try:
+    
+    ...<12 lines>...
+            async def _hot_get_status_doc(project_id: str, refresh: bool = False):
+            ^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1358, in _hot_create_task
+    state = "ready"
+                  ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:51374 - "POST /api/tasks/smart-create HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1446, in _hot_smart_create
+    try:
+    
+    ...<12 lines>...
+            async def _hot_get_status_doc(project_id: str, refresh: bool = False):
+            ^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1358, in _hot_create_task
+    state = "ready"
+                  ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+INFO:     127.0.0.1:54257 - "POST /api/tasks/ai-proposal HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:54380 - "POST /api/tasks/smart-create HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\applications.py", line 1215, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 191, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_utils.py", line 87, in collapse_excgroups
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\main.py", line 233, in disable_browser_cache
+    n8n_webhook_url: Optional[str] = None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 2786, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 1310, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 165, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 151, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 727, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\routing.py", line 360, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1446, in _hot_smart_create
+    try:
+    
+    ...<12 lines>...
+            async def _hot_get_status_doc(project_id: str, refresh: bool = False):
+            ^^^^^^
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py", line 1358, in _hot_create_task
+    state = "ready"
+                  ^
+  File "C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py", line 129, in reload
+    _bootstrap._exec(spec, module)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 869, in _exec
+  File "<frozen importlib._bootstrap_external>", line 762, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\model_selector.py", line 21, in <module>
+    from app.services.external_llm import (
+    ...<3 lines>...
+    )
+ImportError: cannot import name 'ALL_EXTERNAL_MODELS' from 'app.services.external_llm' (D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\external_llm.py)
+[19:20:14] [MOTOR] 🧠 Tarea #408 analizada -> Motor propuesto: OpenRouter: Qwen3 Coder (:free) (Complejidad Baja (Carbon Low))
+INFO:     127.0.0.1:54626 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54626 - "DELETE /api/tasks/408 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54681 - "GET /static/css/style.css?v=1796581232 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54680 - "GET /static/js/app.js?v=1796581232 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54683 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54731 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54750 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54741 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54740 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+[19:20:40] [MOTOR] 🧠 Tarea #409 analizada -> Motor propuesto: DeepSeek: Flash (Complejidad Media-Ágil)
+INFO:     127.0.0.1:54683 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55061 - "GET /api/tasks/409/recommend-model HTTP/1.1" 200 OK
+[19:20:45] [TAREA] 🚀 #409 lanzada a En Progreso [DeepSeek: Flash]: Añadir una nueva categoría en todos los proyectos que fuera notas
+INFO:     127.0.0.1:55061 - "POST /api/tasks/409/launch HTTP/1.1" 200 OK
+[19:20:54] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:55061 - "POST /api/queue/run HTTP/1.1" 200 OK
+[19:20:54] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[19:20:54] [RUNNER] 🎯 Motor asignado para tarea #409: Gemini 4 Neon (Medium).
+[19:20:55] [RUNNER] 🚀 Ejecutando tarea #409 con motor: Gemini 4 Neon (Medium) (gemini-4-neon-medium)
+[19:20:55] [PROGRESO] 📊 #409 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Neon (Medium).
+[19:22:04] [HITO] 📱 Hito #409 [plan] notificado por Telegram (éxito=True).
+[19:22:04] [PROGRESO] 📊 #409 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: nueva tabla SQLite project_notes + endpoints REST (CRUD y convertir nota a tarea) + pestaña Notas en todos los proyectos con captura rápida, botón prominente de dictado por voz con transcripción automática, histórico y conversión a tarea.
+INFO:     127.0.0.1:56584 - "PATCH /api/tasks/409/progress HTTP/1.1" 200 OK
+[19:22:13] [HITO] 📱 Hito #409 [development] notificado por Telegram (éxito=True).
+[19:22:13] [PROGRESO] 📊 #409 (Agente) [50%] [development] Comienza el desarrollo: añadiendo tabla project_notes en database.py, endpoints REST de notas en main.py y panel Notas con voz e histórico en index.html, app.js y style.css.
+INFO:     127.0.0.1:56727 - "PATCH /api/tasks/409/progress HTTP/1.1" 200 OK
+[19:22:38] [MOTOR] 🧠 Tarea #410 analizada -> Motor propuesto: Claude Sonnet 5.5 (Low) (Complejidad Media-Alta (Claude Low))
+INFO:     127.0.0.1:57636 - "POST /api/tasks HTTP/1.1" 200 OK
+[19:22:38] [TAREA] 🚀 #410 lanzada a En Progreso [Claude Sonnet 5.5 (Low)]: Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores exter
+INFO:     127.0.0.1:57641 - "POST /api/tasks/410/launch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58203 - "GET /static/css/style.css?v=1796581492 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58211 - "GET /static/js/app.js?v=1796581492 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58209 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58331 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58209 - "GET /api/projects/gestion_proyectos/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58339 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58208 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[19:25:08] [HITO] 📱 Hito #409 [validation] notificado por Telegram (éxito=True).
+[19:25:08] [PROGRESO] 📊 #409 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: creación de tests unitarios para la categoría Notas (CRUD, dictado por voz, histórico, conversión a tarea y presencia en UI) y ejecución de pytest.
+INFO:     127.0.0.1:58610 - "PATCH /api/tasks/409/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59618 - "GET /static/js/app.js HTTP/1.1" 200 OK
+[19:26:52] [HITO] ✅ #409 completada [Proyecto Gestión] -> Añadir una nueva categoría en todos los proyectos que fuera notas
+[19:26:52] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #409)...
+INFO:     127.0.0.1:60424 - "POST /api/tasks/409/check HTTP/1.1" 200 OK
+[19:27:06] [RUNNER] [Gemini 4 Neon (Medium)] Tarea **#409** completada y cerrada (`completed`) sin detener ni reiniciar el servidor FastAPI `:8002`.
+[19:27:06] [RUNNER] [Gemini 4 Neon (Medium)] ### Qué se ha implementado
+[19:27:07] [RUNNER] [Gemini 4 Neon (Medium)] 1. **Persistencia en SQLite** ([database.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/database.py)):
+[19:27:07] [RUNNER] [Gemini 4 Neon (Medium)] - Nueva tabla `project_notes` (`project_id`, `title`, `content`, `source`, `status`, `converted_task_id`, `created_at`, `updated_at`), inici
+[19:27:07] [RUNNER] [Gemini 4 Neon (Medium)] 2. **API REST de Notas y Conversión a Tarea** ([main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main
+[19:27:08] [RUNNER] [Gemini 4 Neon (Medium)] - `GET /api/projects/{project_id}/notes` — lista notas e histórico del proyecto ordenados por fecha descendente.
+[19:27:08] [RUNNER] [Gemini 4 Neon (Medium)] - `POST /api/projects/{project_id}/notes` — guarda notas rápidas (`source: "text" | "voice"`) generando título automático si se omite.
+[19:27:08] [RUNNER] [Gemini 4 Neon (Medium)] - `PUT /api/notes/{note_id}` y `DELETE /api/notes/{note_id}` — edición, archivado/restauración y borrado.
+[19:27:09] [RUNNER] [Gemini 4 Neon (Medium)] - `POST /api/notes/{note_id}/convert-to-task` — convierte una nota en tarea `pending` del proyecto (con recomendación automática de motor IA
+[19:27:09] [RUNNER] [Gemini 4 Neon (Medium)] 3. **Interfaz de la categoría «Notas» en todos los proyectos** ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Robot
+[19:27:10] [RUNNER] [Gemini 4 Neon (Medium)] - Nueva pestaña **`📝 Notas`** (`data-filter="notes"`) con contador junto a *En Progreso*, *Pendientes*, *Completadas* y *Todas*.
+[19:27:10] [RUNNER] [Gemini 4 Neon (Medium)] - Compositor rápido con atajo `Ctrl + Enter` y botón destacado **`🎙️ Grabar nota de voz`** (`#btnRecordVoiceNote`) con indicador en vivo y t
+[19:27:10] [RUNNER] [Gemini 4 Neon (Medium)] - Subfiltros **`💡 Ideas Activas`**, **`📜 Histórico`** y **`✅ Pasadas a Tarea`**, buscador instantáneo, edición inline, archivado y botón **`
+[19:27:11] [RUNNER] [Gemini 4 Neon (Medium)] 4. **Documentación y Protocolo de Cierre**:
+[19:27:11] [RUNNER] [Gemini 4 Neon (Medium)] - Actualizado [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_PROYECTO.md) (Pa
+[19:27:11] [RUNNER] [Gemini 4 Neon (Medium)] - Reportados hitos `20%`, `50%`, `80%` y cerrado `100%` vía `POST /api/tasks/409/check` (protocolo de 6 pasos + Telegram enviado).
+[19:27:11] [RUNNER] [Gemini 4 Neon (Medium)] ### Validación ejecutada
+[19:27:12] [RUNNER] [Gemini 4 Neon (Medium)] - [test_project_notes_category.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_project_notes_categ
+[19:27:12] [RUNNER] [Gemini 4 Neon (Medium)] - Tests de regresión (`test_ui_mods_task92.py`, `test_project_status.py`): **3/3 PASSED**.
+[19:27:12] [RUNNER] [Gemini 4 Neon (Medium)] - `node --check app/static/js/app.js` y `python -m py_compile app/database.py app/main.py`: **OK**.
+[19:27:14] [RUNNER] 📘 Resumen Final de la tarea #409 actualizado con la salida final del agente.
+[19:27:14] [RUNNER] ✅ Tarea #409 completada en 6m 17s (Gemini 4 Neon (Medium)).
+[19:27:14] [RUNNER] 🔄 Comienza la siguiente tarea: #410 [Proyecto Gestión] Limpiar tarjeta Watchdog: quitar pastillas inferiores d (motor: Claude Sonnet 5.5 (Low))...
+[19:27:15] [RUNNER] 🎯 Motor asignado para tarea #410: Claude Sonnet 5.5 (Low).
+[19:27:15] [RUNNER] 🚀 Ejecutando tarea #410 con motor: Claude Sonnet 5.5 (Low) (claude-sonnet-5-5-low)
+[19:27:16] [PROGRESO] 📊 #410 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Sonnet 5.5 (Low)... · Worker autónomo iniciado con motor Claude Sonnet 5.5 (Low).
+[19:27:20] [RUNNER] [Claude Sonnet 5.5 (Low)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 119h2m30s.
+[19:27:20] [RUNNER] [Claude Sonnet 5.5 (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[19:27:21] [RUNNER] ⚠️ Claude Sonnet 5.5 (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:27:22] [RUNNER] 🚀 Ejecutando tarea #410 con motor: Claude Opus 5.5 (Medium) (claude-opus-5-5-medium)
+[19:27:22] [PROGRESO] 📊 #410 (Cola Global) [10%] [started] ⚡ Ejecutando con Claude Opus 5.5 (Medium)... · Worker autónomo iniciado con motor Claude Opus 5.5 (Medium).
+[19:27:26] [RUNNER] [Claude Opus 5.5 (Medium)] error: Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 119h2m24s.
+[19:27:26] [RUNNER] [Claude Opus 5.5 (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscrip
+[19:27:27] [RUNNER] ⚠️ Claude Opus 5.5 (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[19:27:28] [RUNNER] 🚀 Ejecutando tarea #410 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[19:27:28] [PROGRESO] 📊 #410 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+INFO:     127.0.0.1:61238 - "GET /static/css/style.css?v=1796581654 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61062 - "GET /static/js/app.js?v=1796581654 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61245 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61271 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61019 - "GET /api/projects/gestion_proyectos/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61276 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61019 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[19:27:35] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #409).
+[19:27:35] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #409)...
+INFO:     127.0.0.1:61245 - "GET /static/css/style.css?v=1796581659 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61245 - "GET /static/js/app.js?v=1796581659 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61379 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61381 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61379 - "GET /api/projects/gestion_proyectos/notes HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61395 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61379 - "GET /static/favicon.svg HTTP/1.1" 200 OK

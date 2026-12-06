@@ -234,6 +234,21 @@ class SettingsUpdate(BaseModel):
     notify_telegram_enabled: Optional[str] = None
     notify_via_n8n: Optional[str] = None
 
+class ProjectNoteCreate(BaseModel):
+    content: str
+    title: Optional[str] = ""
+    source: Optional[str] = "text"
+
+class ProjectNoteUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    status: Optional[str] = None
+
+class NoteConvertToTaskRequest(BaseModel):
+    title: Optional[str] = None
+    priority: Optional[str] = "media"
+    validation: Optional[str] = ""
+
 @app.middleware("http")
 async def disable_browser_cache(request: Request, call_next):
     response = await call_next(request)
@@ -1579,6 +1594,220 @@ async def test_telegram():
     )
     res = send_telegram_message(sample_text)
     return res
+
+# --------------------------------------------------------------------------
+# PROJECT NOTES (IDEAS, VOICE TRANSCRIPTION & HISTORY)
+# --------------------------------------------------------------------------
+def _ensure_project_notes_table(conn):
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS project_notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id TEXT NOT NULL,
+        title TEXT DEFAULT '',
+        content TEXT NOT NULL,
+        source TEXT DEFAULT 'text',
+        status TEXT DEFAULT 'active',
+        converted_task_id INTEGER DEFAULT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+    );
+    """)
+
+def _derive_note_title(content: str, explicit_title: str = "") -> str:
+    clean_title = (explicit_title or "").strip()
+    if clean_title:
+        return clean_title[:120]
+    lines = [ln.strip() for ln in (content or "").splitlines() if ln.strip()]
+    first_line = lines[0] if lines else "Idea sin título"
+    if len(first_line) <= 80:
+        return first_line
+    cut = first_line[:77].rsplit(" ", 1)[0].strip()
+    return (cut or first_line[:77]) + "..."
+
+@app.get("/api/projects/{project_id}/notes")
+async def get_project_notes(project_id: str):
+    conn = get_db_connection()
+    try:
+        _ensure_project_notes_table(conn)
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT * FROM project_notes
+            WHERE project_id = ?
+            ORDER BY created_at DESC, id DESC
+        """, (project_id,))
+        rows = cursor.fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+@app.post("/api/projects/{project_id}/notes")
+async def create_project_note(project_id: str, note_data: ProjectNoteCreate):
+    content = (note_data.content or "").strip()
+    if not content:
+        raise HTTPException(status_code=400, detail="El contenido de la nota no puede estar vacío.")
+    source = (note_data.source or "text").strip().lower()
+    if source not in ("text", "voice"):
+        source = "text"
+    title = _derive_note_title(content, note_data.title or "")
+    now = datetime.now().isoformat()
+
+    conn = get_db_connection()
+    try:
+        _ensure_project_notes_table(conn)
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO project_notes (project_id, title, content, source, status, converted_task_id, created_at, updated_at)
+            VALUES (?, ?, ?, ?, 'active', NULL, ?, ?)
+        """, (project_id, title, content, source, now, now))
+        new_id = cursor.lastrowid
+        conn.commit()
+        cursor.execute("SELECT * FROM project_notes WHERE id = ?", (new_id,))
+        created = dict(cursor.fetchone())
+        return {"success": True, "id": new_id, "note": created}
+    finally:
+        conn.close()
+
+@app.put("/api/notes/{note_id}")
+async def update_project_note(note_id: int, note_data: ProjectNoteUpdate):
+    conn = get_db_connection()
+    try:
+        _ensure_project_notes_table(conn)
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM project_notes WHERE id = ?", (note_id,))
+        existing = cursor.fetchone()
+        if not existing:
+            raise HTTPException(status_code=404, detail="Nota no encontrada.")
+
+        new_content = existing["content"] if note_data.content is None else note_data.content.strip()
+        if not new_content:
+            raise HTTPException(status_code=400, detail="El contenido de la nota no puede estar vacío.")
+
+        new_title = existing["title"] if note_data.title is None else _derive_note_title(new_content, note_data.title)
+        new_status = existing["status"]
+        if note_data.status is not None:
+            candidate = note_data.status.strip().lower()
+            if candidate in ("active", "converted", "archived"):
+                new_status = candidate
+
+        now = datetime.now().isoformat()
+        cursor.execute("""
+            UPDATE project_notes
+            SET title = ?, content = ?, status = ?, updated_at = ?
+            WHERE id = ?
+        """, (new_title, new_content, new_status, now, note_id))
+        conn.commit()
+        cursor.execute("SELECT * FROM project_notes WHERE id = ?", (note_id,))
+        updated = dict(cursor.fetchone())
+        return {"success": True, "note": updated}
+    finally:
+        conn.close()
+
+@app.delete("/api/notes/{note_id}")
+async def delete_project_note(note_id: int):
+    conn = get_db_connection()
+    try:
+        _ensure_project_notes_table(conn)
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM project_notes WHERE id = ?", (note_id,))
+        if not cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Nota no encontrada.")
+        cursor.execute("DELETE FROM project_notes WHERE id = ?", (note_id,))
+        conn.commit()
+        return {"success": True, "deleted_id": note_id}
+    finally:
+        conn.close()
+
+@app.post("/api/notes/{note_id}/convert-to-task")
+async def convert_note_to_task(note_id: int, req: Optional[NoteConvertToTaskRequest] = None):
+    req = req or NoteConvertToTaskRequest()
+    conn = get_db_connection()
+    try:
+        _ensure_project_notes_table(conn)
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM project_notes WHERE id = ?", (note_id,))
+        note = cursor.fetchone()
+        if not note:
+            raise HTTPException(status_code=404, detail="Nota no encontrada.")
+
+        project_id = note["project_id"]
+        note_content = note["content"].strip()
+        task_title = _derive_note_title(note_content, req.title or note["title"] or "")
+        priority = (req.priority or "media").strip().lower()
+        if priority not in ("baja", "media", "alta", "urgente"):
+            priority = "media"
+        val_text = (req.validation or "").strip() or "Verificar que la idea convertida en tarea se implementa y valida correctamente."
+        now = datetime.now().isoformat()
+
+        cursor.execute("SELECT COALESCE(MAX(order_index), 0) + 1 as next_order FROM tasks WHERE project_id = ?", (project_id,))
+        next_order = cursor.fetchone()["next_order"]
+        proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
+        proj_folder = proj_row["folder_path"] if proj_row else None
+
+        proposed_model = ""
+        selected_model = ""
+        model_reason = ""
+        try:
+            from app.services.model_selector import recommend_model_for_task
+            rec = recommend_model_for_task(
+                title=task_title,
+                description=note_content,
+                validation=val_text,
+                priority=priority,
+                milestone_type="manual",
+                ai_proposal="",
+                project_id=project_id,
+                project_folder=proj_folder,
+                prefer_available=True,
+                engine_mode="auto",
+            )
+            proposed_model = rec.get("proposed_model", "")
+            selected_model = proposed_model
+            model_reason = rec.get("reason", "")
+        except Exception:
+            pass
+
+        cursor.execute("""
+            INSERT INTO tasks (
+                project_id, title, description, validation, priority, status,
+                milestone_type, milestone_target, milestone_description,
+                order_index, created_at, proposed_model, selected_model, model_selection_reason, engine_mode
+            ) VALUES (?, ?, ?, ?, ?, 'pending', 'manual', '', ?, ?, ?, ?, ?, ?, 'auto')
+        """, (
+            project_id,
+            task_title,
+            note_content,
+            val_text,
+            priority,
+            val_text,
+            next_order,
+            now,
+            proposed_model,
+            selected_model,
+            model_reason,
+        ))
+        new_task_id = cursor.lastrowid
+
+        cursor.execute("""
+            UPDATE project_notes
+            SET status = 'converted', converted_task_id = ?, updated_at = ?
+            WHERE id = ?
+        """, (new_task_id, now, note_id))
+        conn.commit()
+
+        cursor.execute("SELECT * FROM project_notes WHERE id = ?", (note_id,))
+        updated_note = dict(cursor.fetchone())
+        cursor.execute("SELECT * FROM tasks WHERE id = ?", (new_task_id,))
+        created_task = dict(cursor.fetchone())
+
+        return {
+            "success": True,
+            "task_id": new_task_id,
+            "note": updated_note,
+            "task": created_task,
+        }
+    finally:
+        conn.close()
 
 if __name__ == "__main__":
     import uvicorn

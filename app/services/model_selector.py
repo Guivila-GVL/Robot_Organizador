@@ -18,11 +18,13 @@ from app.services.watchdog_service import (
     canonical_model_name,
     get_watchdog_status,
 )
-from app.services.external_llm import (
-    ALL_EXTERNAL_MODELS,
-    EXTERNAL_FREE_MODELS,
-    get_available_external_models,
-)
+import importlib
+import app.services.external_llm as _external_llm_mod
+if not hasattr(_external_llm_mod, "ALL_EXTERNAL_MODELS"):
+    _external_llm_mod = importlib.reload(_external_llm_mod)
+ALL_EXTERNAL_MODELS = _external_llm_mod.ALL_EXTERNAL_MODELS
+EXTERNAL_FREE_MODELS = _external_llm_mod.EXTERNAL_FREE_MODELS
+get_available_external_models = _external_llm_mod.get_available_external_models
 
 ENGINE_MODES = ("auto", "free", "antigravity")
 FREE_ELIGIBLE_MAX_SCORE = 25
