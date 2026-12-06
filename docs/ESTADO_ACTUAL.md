@@ -154,12 +154,12 @@ Permitir planificar, organizar y ejecutar tareas e hitos secuenciales de todos l
 - **#318 Entre las partes que tenemos de cada proyecto, con todas las cosas** — Se ha añadido el servicio app/services/project_status.py (build_project_status_document), el endpoint GET /api/projects/{project_id}/status-doc en app/main.py, el nuevo cuadrito Estado Actual (#protocolStatusItem) en el grid de...
 
 **Últimos cambios en Git:**
+- `0d3db40` feat(hito): Evolucionar JARVIS Móvil (/mobile) para Android PWA: pestaña Proyectos, Histórico y Analizar con IA [protocolo-completado] (2026-12-05)
 - `1ed1498` feat(mobile): PWA Android WebAPK, pestana Proyectos, Historico y Analizar con IA (#365) (2026-12-05)
 - `1da594b` fix(scanner): no resucitar tareas eliminadas al reiniciar servidor y retirar pendientes obsoletas de Remoto (2026-12-05)
 - `732f6b8` chore(ui): abreviar nombres de proyectos en barra lateral con prefijo 'Pro.' (2026-12-05)
 - `ff2d4c6` feat(hito): Seguimiento de la tarea [protocolo-completado] (2026-12-05)
 - `4bccd9a` feat(hito): Proponer el mejor motor para [protocolo-completado] (2026-12-05)
-- `ccabd66` feat(projects): dar de alta Proyecto Automatizacion (id=automatizacion, n8n :5678) (2026-12-05)
 
 ## 3. Siguientes Propuestas de Mejora
 

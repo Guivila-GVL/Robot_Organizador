@@ -1,0 +1,42 @@
+[
+  {
+    "nombre": "JARVIS Móvil (PWA Android / Tailscale)",
+    "descripcion": "Mando móvil instalable con Crear IA, Cola Global, Avance en vivo y General del Proyecto",
+    "url_publica": "http://localhost:8002/mobile",
+    "texto_publico": "Abrir JARVIS Móvil (/mobile)",
+    "ruta_local": "app/templates/mobile.html"
+  },
+  {
+    "nombre": "Centro de Mando Web (JARVIS Escritorio)",
+    "descripcion": "Panel central multi-proyecto de tareas, motores IA, protocolo de 6 pasos y consola en vivo",
+    "url_publica": "http://localhost:8002",
+    "texto_publico": "Abrir Centro de Mando (:8002)",
+    "ruta_local": "app/templates/index.html"
+  },
+  {
+    "nombre": "Mapa de Proceso y Arquitectura",
+    "descripcion": "Flujo secuencial paso a paso, skills aplicadas y esquema Mermaid del proyecto",
+    "url_publica": "https://github.com/Guivila-GVL/Robot_Organizador/blob/main/docs/PROCESO_PROYECTO.md",
+    "texto_publico": "Ver PROCESO_PROYECTO.md en GitHub",
+    "ruta_local": "docs/PROCESO_PROYECTO.md"
+  },
+  {
+    "nombre": "Repositorio GitHub Oficial",
+    "descripcion": "Código fuente FastAPI, servicios de orquestación, PWA móvil y suite de tests",
+    "url_publica": "https://github.com/Guivila-GVL/Robot_Organizador",
+    "texto_publico": "Abrir GitHub (Robot_Organizador)",
+    "ruta_local": "README.md"
+  },
+  {
+    "nombre": "OneNote — Proyecto Gestión",
+    "descripcion": "01. Resumen del Proyecto, 02. Listado de Actividades y 03. Siguientes Pasos",
+    "url_publica": "https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7C4fd7447e-cdde-461f-8634-5a866f2c2be4%2F%29",
+    "texto_publico": "Abrir OneNote Proyecto Gestión"
+  },
+  {
+    "nombre": "NotebookLM — [Proyecto] Gestión",
+    "descripcion": "Cuaderno vivo sincronizado con arquitectura, hitos y estado actual",
+    "url_publica": "https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139",
+    "texto_publico": "Abrir Cuaderno NotebookLM"
+  }
+]

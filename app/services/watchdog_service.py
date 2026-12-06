@@ -899,7 +899,7 @@ def build_agent_prompt_for_task(task_id: int) -> Dict[str, Any]:
     }
 
 
-_LIVE_MOTOR_PATCH_VER = 5
+_LIVE_MOTOR_PATCH_VER = 7
 
 
 def _ensure_live_status_routes() -> None:
@@ -1397,6 +1397,97 @@ def _ensure_live_status_routes() -> None:
                     kwargs["selected_model"] = str(p["selected_model"]).strip()
                 return _eq.launch_task(task_id, **kwargs)
 
+            async def _hot_project_overview(project_id: str):
+                import app.services.project_overview as po
+                po = importlib.reload(po)
+                c = get_db_connection()
+                try:
+                    res = po.build_project_overview(project_id, c)
+                finally:
+                    c.close()
+                if not res.get("success"):
+                    raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+                return res
+
+            async def _hot_project_docs_file(project_id: str, path: str):
+                from fastapi.responses import FileResponse
+                import app.services.project_overview as po
+                po = importlib.reload(po)
+                c = get_db_connection()
+                try:
+                    row = c.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
+                finally:
+                    c.close()
+                if not row:
+                    raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+                target = po.resolve_project_file(row["folder_path"], path)
+                if not target:
+                    raise HTTPException(status_code=404, detail="Fichero no permitido o inexistente")
+                media = po.media_type_for_file(target)
+                return FileResponse(target, media_type=media, headers={"Cache-Control": "no-cache"})
+
+            async def _hot_toggle_project_protocol(project_id: str, protocol_id: int, payload: Dict[str, Any] = Body(default={})):
+                p = payload or {}
+                enabled = 1 if bool(p.get("is_enabled", True)) else 0
+                c = get_db_connection()
+                try:
+                    cur = c.cursor()
+                    cur.execute(
+                        "UPDATE project_protocols SET is_enabled = ? WHERE id = ? AND project_id = ?",
+                        (enabled, protocol_id, project_id),
+                    )
+                    c.commit()
+                    if cur.rowcount == 0:
+                        raise HTTPException(status_code=404, detail="Paso de protocolo no encontrado")
+                    row = cur.execute("SELECT * FROM project_protocols WHERE id = ?", (protocol_id,)).fetchone()
+                    return {"success": True, "protocol": dict(row)}
+                finally:
+                    c.close()
+
+            async def _hot_generate_validation_report(project_id: str):
+                import app.services.project_overview as po
+                po = importlib.reload(po)
+                c = get_db_connection()
+                try:
+                    res = po.generate_project_validation_report(project_id, c)
+                finally:
+                    c.close()
+                if not res.get("success"):
+                    raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+                return res
+
+            async def _hot_update_project_general(project_id: str, payload: Dict[str, Any] = Body(default={})):
+                import app.services.project_overview as po
+                po = importlib.reload(po)
+                c = get_db_connection()
+                try:
+                    res = po.update_project_general_info(project_id, payload or {}, c)
+                finally:
+                    c.close()
+                if not res.get("success"):
+                    detail = res.get("detail", "No se pudo actualizar")
+                    code = 404 if "no encontrado" in detail.lower() else 400
+                    raise HTTPException(status_code=code, detail=detail)
+                return res
+
+            async def _hot_get_skill_doc(folder: str, sub: Optional[str] = None):
+                import app.services.project_overview as po
+                po = importlib.reload(po)
+                if not folder or "/" in folder or "\\" in folder or ".." in folder:
+                    raise HTTPException(status_code=400, detail="Skill no válida")
+                if sub and ("/" in sub or "\\" in sub or ".." in sub):
+                    raise HTTPException(status_code=400, detail="Sub-skill no válida")
+                res = po.read_skill_doc(folder, sub=sub)
+                if not res:
+                    raise HTTPException(status_code=404, detail="Skill sin SKILL.md ni README.md")
+                return res
+
+            _upsert_route("/api/projects/{project_id}/general", _hot_update_project_general, ["PATCH"])
+            _upsert_route("/api/projects/{project_id}/overview", _hot_project_overview, ["GET"])
+            _upsert_route("/api/projects/{project_id}/docs-file", _hot_project_docs_file, ["GET"])
+            _upsert_route("/api/projects/{project_id}/protocols/{protocol_id}", _hot_toggle_project_protocol, ["PATCH"])
+            _upsert_route("/api/projects/{project_id}/validation-report", _hot_generate_validation_report, ["POST"])
+            _upsert_route("/api/skills/{folder}/doc", _hot_get_skill_doc, ["GET"])
             _upsert_route("/api/models/tasks-overview", _hot_models_tasks_overview, ["GET"])
             _upsert_route("/api/tasks/recommend-model", _hot_recommend_model, ["POST"], before_dynamic_task=True)
             _upsert_route("/api/tasks/analyze-proposal", _hot_analyze_proposal, ["POST"], before_dynamic_task=True)

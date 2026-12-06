@@ -1036,6 +1036,126 @@ async def get_project_protocols(project_id: str):
     conn.close()
     return [dict(r) for r in rows]
 
+
+class ProtocolToggleRequest(BaseModel):
+    is_enabled: bool
+
+
+@app.patch("/api/projects/{project_id}/protocols/{protocol_id}")
+async def toggle_project_protocol(project_id: str, protocol_id: int, req: ProtocolToggleRequest):
+    """Activa/desactiva un paso del protocolo de cierre (gestionable desde JARVIS Móvil)."""
+    conn = get_db_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "UPDATE project_protocols SET is_enabled = ? WHERE id = ? AND project_id = ?",
+            (1 if req.is_enabled else 0, protocol_id, project_id),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Paso de protocolo no encontrado")
+        row = cur.execute("SELECT * FROM project_protocols WHERE id = ?", (protocol_id,)).fetchone()
+        return {"success": True, "protocol": dict(row)}
+    finally:
+        conn.close()
+
+
+class ProjectGeneralUpdateRequest(BaseModel):
+    description: Optional[str] = None
+    category: Optional[str] = None
+    onenote_url: Optional[str] = None
+    notebooklm_url: Optional[str] = None
+    service_url: Optional[str] = None
+    url: Optional[str] = None
+    status_note: Optional[str] = None
+
+
+@app.patch("/api/projects/{project_id}/general")
+async def update_project_general_endpoint(project_id: str, req: ProjectGeneralUpdateRequest):
+    """Actualiza las características y enlaces generales del proyecto desde JARVIS Móvil."""
+    import importlib
+    import app.services.project_overview as po
+    po = importlib.reload(po)
+    conn = get_db_connection()
+    try:
+        payload = req.model_dump(exclude_none=True) if hasattr(req, "model_dump") else req.dict(exclude_none=True)
+        res = po.update_project_general_info(project_id, payload, conn)
+    finally:
+        conn.close()
+    if not res.get("success"):
+        detail = res.get("detail", "No se pudo actualizar")
+        code = 404 if "no encontrado" in detail.lower() else 400
+        raise HTTPException(status_code=code, detail=detail)
+    return res
+
+
+@app.get("/api/projects/{project_id}/overview")
+async def get_project_overview(project_id: str):
+    """General del Proyecto (#373): infografías, OneNote, NotebookLM, GitHub, skills, validación y docs."""
+    import importlib
+    import app.services.project_overview as po
+    po = importlib.reload(po)
+    conn = get_db_connection()
+    try:
+        res = po.build_project_overview(project_id, conn)
+    finally:
+        conn.close()
+    if not res.get("success"):
+        raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+    return res
+
+
+@app.get("/api/projects/{project_id}/docs-file")
+async def get_project_docs_file(project_id: str, path: str):
+    """Sirve en modo lectura README.md o ficheros de /docs, /validacion, /diseno y /entregables para el móvil."""
+    import importlib
+    import app.services.project_overview as po
+    po = importlib.reload(po)
+    conn = get_db_connection()
+    try:
+        row = conn.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+    target = po.resolve_project_file(row["folder_path"], path)
+    if not target:
+        raise HTTPException(status_code=404, detail="Fichero no permitido o inexistente")
+    media = po.media_type_for_file(target)
+    return FileResponse(target, media_type=media, headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/api/projects/{project_id}/validation-report")
+async def generate_project_validation_report_endpoint(project_id: str):
+    """Regenera validacion/ESTADO_VALIDACION.txt y la guía de revisión sin abrir ventanas en el PC."""
+    import importlib
+    import app.services.project_overview as po
+    po = importlib.reload(po)
+    conn = get_db_connection()
+    try:
+        res = po.generate_project_validation_report(project_id, conn)
+    finally:
+        conn.close()
+    if not res.get("success"):
+        raise HTTPException(status_code=404, detail=res.get("detail", "Proyecto no encontrado"))
+    return res
+
+
+@app.get("/api/skills/{folder}/doc")
+async def get_global_skill_doc(folder: str, sub: Optional[str] = None):
+    """Devuelve el SKILL.md (o README.md) de una skill o sub-skill global de 0000_Utilidades/01_Skills."""
+    import importlib
+    import app.services.project_overview as po
+    po = importlib.reload(po)
+    if not folder or "/" in folder or "\\" in folder or ".." in folder:
+        raise HTTPException(status_code=400, detail="Skill no válida")
+    if sub and ("/" in sub or "\\" in sub or ".." in sub):
+        raise HTTPException(status_code=400, detail="Sub-skill no válida")
+    res = po.read_skill_doc(folder, sub=sub)
+    if not res:
+        raise HTTPException(status_code=404, detail="Skill sin SKILL.md ni README.md")
+    return res
+
 @app.put("/api/tasks/{task_id}")
 async def update_task(task_id: int, updates: TaskUpdate):
     conn = get_db_connection()

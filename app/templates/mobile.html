@@ -64,7 +64,10 @@
       <div class="m-card">
         <h2 class="m-card-title">➕ Nueva Tarea con IA</h2>
 
-        <label class="m-label" for="m-project-select">Proyecto</label>
+        <div class="m-label-row">
+          <label class="m-label" for="m-project-select" style="margin:0;">Proyecto</label>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-goto-proj-overview" title="Abrir General del Proyecto seleccionado (infografías, OneNote, NotebookLM, skills y validación)">🧭 General</button>
+        </div>
         <select id="m-project-select" class="m-select">
           <option value="">Cargando proyectos...</option>
         </select>
@@ -220,6 +223,17 @@
           <div class="m-proj-status-box" id="m-proj-status-box">
             <div class="m-muted">Cargando Estado Actual...</div>
           </div>
+
+          <!-- General del Proyecto (#373): infografías, OneNote, NotebookLM, skills, validación y docs -->
+          <div class="m-overview m-mt" id="m-proj-overview">
+            <div class="m-section-head">
+              <h4 class="m-card-title" style="font-size:14px;margin:0;">🧭 General del Proyecto</h4>
+              <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-refresh-overview" title="Recargar General del Proyecto">🔄</button>
+            </div>
+            <div id="m-ov-body" class="m-ov-body">
+              <div class="m-muted">Selecciona un proyecto para ver su General.</div>
+            </div>
+          </div>
           <div class="m-section-head m-mt">
             <h4 class="m-card-title" style="font-size:14px;">⏳ Pendientes y en curso</h4>
           </div>
@@ -244,6 +258,16 @@
       </div>
     </section>
   </main>
+
+  <!-- Visor a pantalla completa (infografías, documentos y skills) -->
+  <div class="m-viewer hidden" id="m-viewer" role="dialog" aria-modal="true" aria-labelledby="m-viewer-title">
+    <div class="m-viewer-head">
+      <span class="m-viewer-title" id="m-viewer-title">Visor</span>
+      <a class="m-btn m-btn-sm m-btn-ghost hidden" id="m-viewer-open" target="_blank" rel="noopener">↗️</a>
+      <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-viewer-close" aria-label="Cerrar visor">✕</button>
+    </div>
+    <div class="m-viewer-body" id="m-viewer-body"></div>
+  </div>
 
   <!-- Bottom Tab Bar -->
   <nav class="m-bottom-nav" role="tablist" aria-label="Navegación móvil">

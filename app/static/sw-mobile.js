@@ -1,5 +1,5 @@
 /* Service Worker ligero para JARVIS Móvil (/mobile) - habilita WebAPK en Chrome Android */
-const CACHE_NAME = "jarvis-mobile-v2";
+const CACHE_NAME = "jarvis-mobile-v4";
 const SHELL_ASSETS = [
   "/mobile",
   "/static/manifest-mobile.json",

@@ -19,6 +19,7 @@
     gestion_skills: "Pro. Skills",
     reactor: "Pro. Reactor",
     automatizacion: "Pro. Automatización",
+    organizador: "Pro. Organizador",
   };
 
   function formatShortProjectName(project) {
@@ -105,9 +106,20 @@
     localStorage.setItem("jarvis_mobile_tab", tabName);
     if (tabName === "projects") {
       if (!cachedProjects.length) {
-        loadProjects().catch(() => {});
+        loadProjects()
+          .then(() => {
+            if (!selectedDetailProjectId && cachedProjects.length) {
+              const defId = $("m-project-select")?.value || cachedProjects[0].id;
+              if (defId) selectProjectDetail(defId, { autoScroll: false });
+            }
+          })
+          .catch(() => {});
       } else {
         renderProjectsGrid(cachedProjects);
+        if (!selectedDetailProjectId && cachedProjects.length) {
+          const defId = $("m-project-select")?.value || cachedProjects[0].id;
+          if (defId) selectProjectDetail(defId, { autoScroll: false });
+        }
       }
     }
   }
@@ -175,7 +187,50 @@
       .join("");
   }
 
-  async function selectProjectDetail(projectId) {
+  let currentStatusDoc = null;
+
+  function renderProjectStatusBox(projectId, statusDoc, projectTasks) {
+    const statusBox = $("m-proj-status-box");
+    if (!statusBox) return;
+    currentStatusDoc = statusDoc || null;
+    if (statusDoc) {
+      const scope = statusDoc.summary_scope || {};
+      const diag = scope.executive_diagnosis || {};
+      const metrics = statusDoc.status_metrics || {};
+      const headline = scope.headline || "";
+      const note = (scope.custom_note ?? currentOverview?.status_note ?? "").trim();
+      const nowTxt = (diag.what_we_have_now || statusDoc.what_we_have_now || statusDoc.summary || "").replace(/\*\*/g, "");
+      const nextTxt = (diag.recommended_next_step || statusDoc.next_steps || "").replace(/\*\*/g, "");
+      const pct = metrics.completion_pct !== undefined ? `${metrics.completion_pct}%` : "";
+      statusBox.innerHTML = `
+        <div class="m-status-head">
+          <h4>📋 Estado Actual ${pct ? `<span class="m-ov-count">${escapeHtml(pct)}</span>` : ""}</h4>
+          <div class="m-status-btns">
+            <button type="button" class="m-btn m-btn-xs m-btn-ghost" id="btn-edit-status-note">✏️ Nota</button>
+            ${statusDoc.markdown ? `<button type="button" class="m-btn m-btn-xs m-btn-ghost" id="btn-open-status-md">📖 Dossier</button>` : ""}
+          </div>
+        </div>
+        ${headline ? `<div class="m-status-headline">${escapeHtml(headline)}</div>` : ""}
+        ${note ? `<div class="m-status-note">📌 <strong>Nota ejecutiva:</strong> ${escapeHtml(note)}</div>` : ""}
+        <div class="m-status-note-editor hidden" id="m-status-note-editor">
+          <textarea class="m-textarea m-textarea-sm" id="m-status-note-input" rows="2" placeholder="Nota o directriz ejecutiva viva del proyecto...">${escapeHtml(note)}</textarea>
+          <div class="m-ov-actions" style="margin-top:6px;">
+            <button type="button" class="m-btn m-btn-xs m-btn-primary" id="btn-save-status-note">💾 Guardar nota</button>
+            <button type="button" class="m-btn m-btn-xs m-btn-ghost" id="btn-cancel-status-note">Cancelar</button>
+          </div>
+        </div>
+        ${nowTxt ? `<p>${escapeHtml(nowTxt)}</p>` : ""}
+        ${nextTxt ? `<h4>🎯 Siguiente paso</h4><p>${escapeHtml(nextTxt)}</p>` : ""}
+      `;
+    } else {
+      const completed = (projectTasks || []).filter((t) => t.status === "completed").length;
+      const pending = (projectTasks || []).filter((t) => t.status === "pending" || t.status === "in_progress").length;
+      statusBox.innerHTML = `<h4>📋 Estado Actual</h4><p>${completed} completadas · ${pending} pendientes/en curso.</p>`;
+    }
+  }
+
+  async function selectProjectDetail(projectId, opts = {}) {
+    const { autoScroll = true, scrollToOverview = false } = opts || {};
     selectedDetailProjectId = projectId;
     renderProjectsGrid(cachedProjects);
     const detail = $("m-project-detail");
@@ -189,6 +244,7 @@
       titleEl.textContent = `${proj?.icon || "📁"} ${formatShortProjectName(proj || { id: projectId })}`;
     }
     detail.classList.remove("hidden");
+    loadProjectOverview(projectId).catch(() => {});
     statusBox.innerHTML = `<div class="m-muted">Cargando Estado Actual...</div>`;
     tasksBox.innerHTML = `<div class="m-empty">Cargando tareas...</div>`;
 
@@ -213,21 +269,8 @@
       }
     }
 
-    if (statusDoc) {
-      const nowTxt = statusDoc.what_we_have_now || statusDoc.summary || "";
-      const nextTxt = statusDoc.next_steps || "";
-      const mdSnippet = !nowTxt && statusDoc.markdown ? statusDoc.markdown.slice(0, 420) : "";
-      statusBox.innerHTML = `
-        <h4>📋 Estado Actual</h4>
-        ${nowTxt ? `<p>${escapeHtml(nowTxt)}</p>` : ""}
-        ${nextTxt ? `<h4>🎯 Siguientes pasos</h4><p>${escapeHtml(nextTxt)}</p>` : ""}
-        ${mdSnippet ? `<p>${escapeHtml(mdSnippet)}</p>` : ""}
-      `;
-    } else {
-      const completed = projectTasks.filter((t) => t.status === "completed").length;
-      const pending = projectTasks.filter((t) => t.status === "pending" || t.status === "in_progress").length;
-      statusBox.innerHTML = `<h4>📋 Estado Actual</h4><p>${completed} completadas · ${pending} pendientes/en curso.</p>`;
-    }
+    if (String(projectId) !== String(selectedDetailProjectId)) return;
+    renderProjectStatusBox(projectId, statusDoc, projectTasks);
 
     // 2. Tareas pendientes / en progreso del proyecto
     const activeTasks = projectTasks.filter((t) => t.status === "pending" || t.status === "in_progress");
@@ -258,7 +301,802 @@
         })
         .join("");
     }
-    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (scrollToOverview) {
+      $("m-proj-overview")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (autoScroll) {
+      detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  // ==========================================================
+  // GENERAL DEL PROYECTO (#373): infografías, OneNote, NotebookLM,
+  // skills, validación, cambios y documentación, con gestión real.
+  // ==========================================================
+  let currentOverview = null;
+  let overviewOpenSections = new Set(
+    JSON.parse(localStorage.getItem("jarvis_mobile_ov_open") || '["links","infographics"]')
+  );
+
+  function safeUrl(u) {
+    const s = String(u || "").trim();
+    return /^(https?:\/\/|\/)/i.test(s) ? s : "";
+  }
+
+  function resolveMobileServiceUrl(rawUrl, port) {
+    const s = String(rawUrl || "").trim();
+    const host = window.location.hostname || "localhost";
+    if (s) {
+      return s.replace(/^(https?:\/\/)(?:localhost|127\.0\.0\.1)(?=[:/]|$)/i, `$1${host}`);
+    }
+    if (port) {
+      return `${window.location.protocol}//${host}:${port}`;
+    }
+    return "";
+  }
+
+  async function buildOverviewFallback(projectId) {
+    const enc = encodeURIComponent(projectId);
+    const proj = cachedProjects.find((p) => String(p.id) === String(projectId)) || {};
+    const [arch, protocols, statusDoc, tData, changesRes] = await Promise.all([
+      apiFetch(`/api/projects/${enc}/architecture`).catch(() => null),
+      apiFetch(`/api/projects/${enc}/protocols`).catch(() => []),
+      apiFetch(`/api/projects/${enc}/status-doc`).catch(() => null),
+      apiFetch(`/api/projects/${enc}/tasks`).catch(() => []),
+      apiFetch(`/api/projects/${enc}/changes?limit=8`).catch(() => null),
+    ]);
+    const scope = statusDoc?.summary_scope || {};
+    const steps = scope.detailed_process_steps || [];
+    const used = {};
+    steps.forEach((st) => {
+      String(st.skills || "")
+        .replace(/`/g, "")
+        .split(/[,;/]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((sk) => (used[sk] = used[sk] || []).push(`Paso ${st.step_num}: ${st.title}`));
+    });
+    const tasks = Array.isArray(tData) ? tData : tData?.tasks || [];
+    const inv = scope.content_inventory || {};
+    const testFiles = (inv.tests_and_validation || []).map((t) => {
+      const m = String(t).match(/`([^`]+)`\s*\((\d+)/);
+      return { file: m ? m[1] : String(t), cases: m ? Number(m[2]) : 0 };
+    });
+    const docs = [];
+    if (statusDoc?.markdown) docs.push({ name: "ESTADO_ACTUAL.md", path: "docs/ESTADO_ACTUAL.md", group: "Clave", content: statusDoc.markdown });
+    if (arch?.markdown) docs.push({ name: "ARQUITECTURA_PROCESO.md", path: "docs/ARQUITECTURA_PROCESO.md", group: "Clave", content: arch.markdown });
+    return {
+      success: true,
+      fallback: true,
+      project_id: projectId,
+      project_name: proj.name,
+      category: proj.category || scope.category,
+      description: proj.description,
+      status_note: scope.custom_note || "",
+      links: {
+        onenote_url: proj.onenote_url || statusDoc?.links?.onenote_url,
+        notebooklm_url: proj.notebooklm_url || statusDoc?.links?.notebooklm_url,
+        notebooklm_synced_at: proj.notebooklm_synced_at,
+        git_url: proj.git_url || statusDoc?.links?.git_url,
+        service_url: proj.url || statusDoc?.links?.service_url,
+        port: proj.port || scope.port,
+        summary_links: [],
+      },
+      infographics: arch?.image_url
+        ? [{ name: "Arquitectura del Proceso", path: "docs/arquitectura_proceso", url: arch.image_url, updated_at: arch.updated_at, is_architecture: true }]
+        : [],
+      architecture: { updated_at: arch?.updated_at || "", mermaid: arch?.mermaid || "" },
+      process_steps: steps,
+      skills: {
+        used: Object.entries(used).map(([skill, st]) => ({ skill, folder: skill, description: "", steps: st, in_catalog: true })),
+        catalog: [],
+      },
+      validation: {
+        protocols: Array.isArray(protocols) ? protocols : [],
+        active_tasks: tasks
+          .filter((t) => t.status === "pending" || t.status === "in_progress")
+          .map((t) => ({ ...t, validation: t.validation || t.milestone_description })),
+        tests: {
+          files: testFiles,
+          file_count: inv.counts?.test_files || testFiles.length,
+          case_count: inv.counts?.test_cases || testFiles.reduce((a, b) => a + b.cases, 0),
+        },
+        guides: [],
+        ecosystem_checks: scope.ecosystem_checks || {},
+        metrics: statusDoc?.status_metrics || { total: tasks.length, completed: tasks.filter((t) => t.status === "completed").length },
+      },
+      recent_changes: changesRes?.changes || [],
+      docs,
+    };
+  }
+
+  async function loadProjectOverview(projectId, forceToast = false) {
+    const body = $("m-ov-body");
+    if (!body || !projectId) return;
+    body.innerHTML = `<div class="m-muted">Cargando General del Proyecto...</div>`;
+    let ov = null;
+    try {
+      ov = await apiFetch(`/api/projects/${encodeURIComponent(projectId)}/overview`);
+    } catch {
+      ov = await buildOverviewFallback(projectId).catch(() => null);
+    }
+    if (String(projectId) !== String(selectedDetailProjectId)) return;
+    currentOverview = ov;
+    if (!ov) {
+      body.innerHTML = `<div class="m-empty">No se pudo cargar el General del proyecto.</div>`;
+      return;
+    }
+    renderProjectOverview(ov);
+    if (forceToast) showToast("🧭 General del proyecto actualizado");
+  }
+
+  function ovSection(key, title, count, inner) {
+    const open = overviewOpenSections.has(key) ? " open" : "";
+    const badge = count !== null && count !== undefined ? `<span class="m-ov-count">${escapeHtml(count)}</span>` : "";
+    return `<details class="m-ov-section" data-ov-key="${key}"${open}><summary><span>${title}</span>${badge}</summary><div class="m-ov-inner">${inner}</div></details>`;
+  }
+
+  function renderProjectOverview(ov) {
+    const body = $("m-ov-body");
+    if (!body) return;
+    const L = ov.links || {};
+    const M = ov.validation?.metrics || {};
+
+    // Resumen superior rápido de características generales + editor directo
+    const summaryChips = [];
+    if (ov.category) summaryChips.push(`🏷️ ${ov.category}`);
+    if (L.port) summaryChips.push(`${L.service_online ? "🟢" : "⚪"} Puerto :${L.port}`);
+    if (M.total !== undefined) summaryChips.push(`✅ ${M.completed || 0}/${M.total || 0} (${M.completion_pct ?? 0}%)`);
+    if (ov.folder_name) summaryChips.push(`📂 ${ov.folder_name}`);
+
+    const generalCardHtml = `
+      <div class="m-ov-general-card">
+        <div class="m-ov-skill-top">
+          <strong class="m-ov-proj-fullname">${escapeHtml(ov.project_name || ov.project_id || "")}</strong>
+          <div class="m-status-btns">
+            ${
+              L.service_id && !L.service_online
+                ? `<button type="button" class="m-btn m-btn-xs m-btn-primary" data-ov-start-service="${escapeHtml(L.service_id)}">▶️ Iniciar :${escapeHtml(L.port || "")}</button>`
+                : ""
+            }
+            ${
+              !ov.fallback
+                ? `<button type="button" class="m-btn m-btn-xs m-btn-ghost" id="btn-ov-edit-general">✏️ Editar General</button>`
+                : ""
+            }
+          </div>
+        </div>
+        ${summaryChips.length ? `<div class="m-ov-summary-bar">${summaryChips.map((c) => `<span class="m-ov-pill">${escapeHtml(c)}</span>`).join("")}</div>` : ""}
+        <p class="m-ov-general-desc">${escapeHtml(ov.description || "Sin descripción general registrada. Pulsa «Editar General» para definirla.")}</p>
+        <div class="m-val-editor hidden" id="m-ov-general-editor">
+          <label class="m-ov-field-label" for="m-gen-desc">Descripción general del proyecto</label>
+          <textarea class="m-textarea m-textarea-sm" id="m-gen-desc" rows="2" placeholder="Objetivo y características generales del proyecto...">${escapeHtml(ov.description || "")}</textarea>
+          <label class="m-ov-field-label" for="m-gen-cat">Categoría</label>
+          <input type="text" class="m-input-sm" id="m-gen-cat" value="${escapeHtml(ov.category || "")}" placeholder="Ej. Plataforma IA / Automatización / Web">
+          <label class="m-ov-field-label" for="m-gen-onenote">URL OneNote</label>
+          <input type="url" class="m-input-sm" id="m-gen-onenote" value="${escapeHtml(L.onenote_url || "")}" placeholder="https://onedrive.live.com/...">
+          <label class="m-ov-field-label" for="m-gen-notebooklm">URL NotebookLM</label>
+          <input type="url" class="m-input-sm" id="m-gen-notebooklm" value="${escapeHtml(L.notebooklm_url || "")}" placeholder="https://notebooklm.google.com/notebook/...">
+          <label class="m-ov-field-label" for="m-gen-url">URL Servicio / Web</label>
+          <input type="url" class="m-input-sm" id="m-gen-url" value="${escapeHtml(L.service_url || "")}" placeholder="http://localhost:8000 o https://...">
+          <div class="m-ov-actions" style="margin-top:8px;">
+            <button type="button" class="m-btn m-btn-xs m-btn-primary" id="btn-ov-save-general">💾 Guardar General</button>
+            <button type="button" class="m-btn m-btn-xs m-btn-ghost" id="btn-ov-cancel-general">Cancelar</button>
+          </div>
+        </div>
+      </div>`;
+
+    const linkBtn = (url, icon, label, sub) => {
+      const u = safeUrl(url);
+      return u
+        ? `<a class="m-ov-link" href="${escapeHtml(u)}" target="_blank" rel="noopener"><span class="m-ov-link-icon">${icon}</span><span class="m-ov-link-meta"><strong>${escapeHtml(label)}</strong><small>${escapeHtml(sub || "Abrir")}</small></span></a>`
+        : `<div class="m-ov-link disabled"><span class="m-ov-link-icon">${icon}</span><span class="m-ov-link-meta"><strong>${escapeHtml(label)}</strong><small>Sin enlazar</small></span></div>`;
+    };
+    const nbSync = L.notebooklm_synced_at
+      ? `Sync ${String(L.notebooklm_synced_at).replace("T", " ").slice(0, 16)}`
+      : "Cuaderno vivo";
+    const resolvedServiceUrl = resolveMobileServiceUrl(L.service_url, L.port);
+    const serviceSub = L.port
+      ? `${L.service_online ? "🟢 Activo" : "⚪ Local"} · :${L.port}`
+      : L.service_url
+      ? "Producción / Web"
+      : "";
+    const summaryLinks = L.summary_links || [];
+
+    const linksHtml = `
+      <div class="m-ov-links">
+        ${linkBtn(L.onenote_url, "📓", "OneNote", "Bitácora y Resumen")}
+        ${linkBtn(L.notebooklm_url, "📘", "NotebookLM", nbSync)}
+        ${linkBtn(L.git_url, "🐙", "GitHub", "Repositorio oficial")}
+        ${linkBtn(resolvedServiceUrl, "🌐", "Servicio", serviceSub)}
+      </div>
+      ${
+        summaryLinks.length
+          ? `<div class="m-ov-sub">🔗 Entregables y enlaces del Resumen (${summaryLinks.length})</div>
+             <div class="m-ov-extra-links">${summaryLinks
+               .map(
+                 (item) =>
+                   `<a class="m-link-chip" href="${escapeHtml(safeUrl(resolveMobileServiceUrl(item.url)))}" target="_blank" rel="noopener">↗️ ${escapeHtml(item.name)}</a>`
+               )
+               .join("")}</div>`
+          : ""
+      }
+      <div class="m-ov-actions">
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-action="sync-onenote">🔄 Sync OneNote</button>
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-action="sync-notebooklm">📘 Sync NotebookLM</button>
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-action="refresh-status">📋 Regenerar Estado</button>
+      </div>`;
+
+    const infos = ov.infographics || [];
+    const arch = ov.architecture || {};
+    const infoHtml = `
+      ${
+        infos.length
+          ? `<div class="m-ov-gallery">${infos
+              .map(
+                (i) => `<button type="button" class="m-ov-thumb" data-ov-image="${escapeHtml(safeUrl(i.url))}" data-ov-title="${escapeHtml(i.name)}">
+                  <div class="m-ov-thumb-img-wrap">
+                    <img src="${escapeHtml(safeUrl(i.url))}" alt="${escapeHtml(i.name)}" loading="lazy">
+                  </div>
+                  <span class="m-ov-thumb-caption"><strong>${escapeHtml(i.name)}</strong>${i.updated_at ? `<small>${escapeHtml(i.updated_at)}</small>` : ""}</span>
+                </button>`
+              )
+              .join("")}</div>`
+          : `<div class="m-muted">Aún no hay infografías generadas en /docs.</div>`
+      }
+      <div class="m-ov-actions">
+        ${arch.mermaid ? `<button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-mermaid="1">🧩 Diagrama Mermaid</button>` : ""}
+        ${arch.doc_url ? `<button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-raw-doc="${escapeHtml(safeUrl(arch.doc_url))}" data-ov-title="ARQUITECTURA_PROCESO.md">📄 Doc Arquitectura</button>` : ""}
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-action="review-architecture">🗺️ Revisar arquitectura</button>
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-action="generate-infographic">🎨 Generar infografía</button>
+      </div>`;
+
+    const used = ov.skills?.used || [];
+    const catalog = ov.skills?.catalog || [];
+    const steps = ov.process_steps || [];
+    const skillsHtml = `
+      <div class="m-ov-head-inline">
+        <span class="m-ov-sub" style="margin:0;">Skills aplicadas en este proyecto</span>
+        <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-ov-skill="00_INDICE_SKILLS_Y_PATRONES.txt">📋 Índice global</button>
+      </div>
+      ${
+        used.length
+          ? `<div class="m-ov-skill-list">${used
+              .map(
+                (s) => `<div class="m-ov-skill">
+                  <div class="m-ov-skill-top">
+                    <button type="button" class="m-chip" data-ov-skill="${escapeHtml(s.folder || s.skill)}">🧠 ${escapeHtml(s.skill)}</button>
+                    <small>${escapeHtml(s.steps.length)} paso(s)</small>
+                  </div>
+                  ${s.description ? `<p class="m-ov-skill-desc">${escapeHtml(s.description)}</p>` : ""}
+                  <small class="m-ov-skill-steps">${escapeHtml(s.steps.join(" · "))}</small>
+                </div>`
+              )
+              .join("")}</div>`
+          : `<div class="m-muted">PROCESO_PROYECTO.md aún no declara skills por paso.</div>`
+      }
+      ${
+        steps.length
+          ? `<details class="m-ov-nested"><summary>🗺️ Flujo paso a paso del proyecto (${steps.length})</summary><div class="m-ov-nested-body">${steps
+              .map(
+                (st) => `<div class="m-ov-step"><strong>Paso ${escapeHtml(st.step_num)}: ${escapeHtml(st.title)}</strong>
+                  ${st.description ? `<p>${escapeHtml(st.description)}</p>` : ""}
+                  ${st.files ? `<small>📂 ${escapeHtml(st.files)}</small>` : ""}
+                  ${st.skills ? `<small>🧠 ${escapeHtml(st.skills)}</small>` : ""}</div>`
+              )
+              .join("")}</div></details>`
+          : ""
+      }
+      ${
+        catalog.length
+          ? `<details class="m-ov-nested"><summary>📚 Catálogo global 01_Skills (${catalog.length})</summary><div class="m-ov-nested-body">${catalog
+              .map(
+                (s) => `<div class="m-ov-step"><button type="button" class="m-chip" data-ov-skill="${escapeHtml(s.folder)}">📘 ${escapeHtml(s.folder)}</button>
+                  ${s.description ? `<p>${escapeHtml(s.description)}</p>` : ""}
+                  ${
+                    s.sub_skills?.length
+                      ? `<div class="m-ov-extra-links">${s.sub_skills
+                          .map(
+                            (sub) =>
+                              `<button type="button" class="m-chip m-chip-sub" data-ov-skill="${escapeHtml(s.folder)}" data-ov-subskill="${escapeHtml(sub)}">↳ ${escapeHtml(sub)}</button>`
+                          )
+                          .join("")}</div>`
+                      : ""
+                  }</div>`
+              )
+              .join("")}</div></details>`
+          : ""
+      }`;
+
+    const V = ov.validation || {};
+    const checks = Object.entries(V.ecosystem_checks || {});
+    const protos = V.protocols || [];
+    const act = V.active_tasks || [];
+    const tests = V.tests || {};
+    const guides = V.guides || [];
+    const validationHtml = `
+      ${
+        checks.length
+          ? `<div class="m-ov-sub" style="margin-top:0;">Estado de alineación del ecosistema</div>
+             <div class="m-ov-checks">${checks
+               .map(([k, ok]) => `<span class="m-ov-check ${ok ? "ok" : "ko"}">${ok ? "✅" : "⚠️"} ${escapeHtml(k)}</span>`)
+               .join("")}</div>`
+          : ""
+      }
+      <div class="m-ov-actions">
+        <button type="button" class="m-btn m-btn-sm m-btn-ghost" data-ov-action="validation-report">🧾 Actualizar y ver Informe Validación</button>
+      </div>
+      ${
+        guides.length
+          ? `<div class="m-ov-extra-links" style="margin-top:8px;">${guides
+              .map(
+                (g) =>
+                  `<button type="button" class="m-chip" data-ov-raw-doc="${escapeHtml(safeUrl(g.url))}" data-ov-title="${escapeHtml(g.name)}">📄 ${escapeHtml(g.name)}</button>`
+              )
+              .join("")}</div>`
+          : ""
+      }
+      <div class="m-ov-sub">Protocolo obligatorio de cierre${ov.fallback ? " (solo lectura)" : " (activar / desactivar)"}</div>
+      ${
+        protos.length
+          ? `<div class="m-ov-proto-list">${protos
+              .map(
+                (p) => `<label class="m-ov-proto">
+                  <input type="checkbox" data-ov-proto-id="${escapeHtml(p.id)}" ${Number(p.is_enabled) ? "checked" : ""} ${ov.fallback ? "disabled" : ""}>
+                  <span><strong>${escapeHtml(p.title)}</strong>${p.description ? `<small>${escapeHtml(p.description)}</small>` : ""}</span>
+                </label>`
+              )
+              .join("")}</div>`
+          : `<div class="m-muted">Sin pasos de protocolo definidos.</div>`
+      }
+      <div class="m-ov-sub">✅ Cómo se van a validar las tareas activas (${act.length})</div>
+      ${
+        act.length
+          ? act
+              .slice(0, 15)
+              .map(
+                (t) => `<div class="m-ov-step" data-val-task-card="${escapeHtml(t.id)}">
+                  <div class="m-ov-skill-top">
+                    <strong>#${escapeHtml(t.id)} ${escapeHtml(t.title)}</strong>
+                    <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-ov-edit-val="${escapeHtml(t.id)}">✏️ Editar</button>
+                  </div>
+                  <small>${t.status === "in_progress" ? `⏳ En curso ${escapeHtml(t.progress_pct || 0)}%` : "⬜ Pendiente"} · 🧪 <span data-val-text="${escapeHtml(t.id)}">${escapeHtml(t.validation || "Validación técnica estándar")}</span></small>
+                  <div class="m-val-editor hidden" id="m-val-editor-${escapeHtml(t.id)}">
+                    <textarea class="m-textarea m-textarea-sm" rows="2" id="m-val-input-${escapeHtml(t.id)}" placeholder="Define cómo se va a validar esta tarea...">${escapeHtml(t.validation || "")}</textarea>
+                    <div class="m-ov-actions" style="margin-top:6px;">
+                      <button type="button" class="m-btn m-btn-xs m-btn-primary" data-ov-save-val="${escapeHtml(t.id)}">💾 Guardar validación</button>
+                      <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-ov-cancel-val="${escapeHtml(t.id)}">Cancelar</button>
+                    </div>
+                  </div>
+                </div>`
+              )
+              .join("")
+          : `<div class="m-muted">Sin tareas activas pendientes de validar (todas completadas).</div>`
+      }
+      <div class="m-ov-sub">🧪 Suite automatizada: ${escapeHtml(tests.file_count || 0)} ficheros · ${escapeHtml(tests.case_count || 0)} pruebas</div>
+      ${
+        (tests.files || []).length
+          ? `<details class="m-ov-nested"><summary>Ver suites de pruebas (${tests.files.length})</summary><ul class="m-ov-ul">${tests.files
+              .map((t) => `<li><code>${escapeHtml(t.file)}</code> (${escapeHtml(t.cases)} tests)</li>`)
+              .join("")}</ul></details>`
+          : ""
+      }`;
+
+    const changes = ov.recent_changes || [];
+    const changesHtml = changes.length
+      ? `<div class="m-ov-changes">${changes
+          .map(
+            (ch) => `<div class="m-ov-step">
+              <div class="m-ov-skill-top">
+                <strong>#${escapeHtml(ch.id)} ${escapeHtml(ch.title)}</strong>
+                ${
+                  ch.user_confirmed
+                    ? `<span class="m-ov-check ok">✅ Confirmado</span>`
+                    : `<button type="button" class="m-btn m-btn-xs m-btn-primary" data-ov-confirm-change="${escapeHtml(ch.id)}">✅ Confirmar</button>`
+                }
+              </div>
+              ${ch.solution_summary ? `<p>${escapeHtml(ch.solution_summary)}</p>` : ""}
+              ${ch.expected_behavior ? `<small>👀 <strong>Qué comprobar:</strong> ${escapeHtml(ch.expected_behavior)}</small>` : ""}
+              <div class="m-ov-extra-links" style="margin-top:6px;">
+                ${
+                  ch.commit_url
+                    ? `<a class="m-link-chip" href="${escapeHtml(safeUrl(ch.commit_url))}" target="_blank" rel="noopener">🐙 Commit ${escapeHtml(ch.commit_short || "")}</a>`
+                    : ""
+                }
+                ${
+                  ch.commit_short || ch.commit_url
+                    ? `<button type="button" class="m-chip m-chip-sub" data-ov-diff-task="${escapeHtml(ch.id)}" data-ov-diff-title="#${escapeHtml(ch.id)} ${escapeHtml(ch.title)}">🔍 Ver Diff</button>`
+                    : ""
+                }
+                ${ch.completed_at ? `<small style="align-self:center;">🕒 ${escapeHtml(String(ch.completed_at).replace("T", " ").slice(0, 16))}</small>` : ""}
+              </div>
+            </div>`
+          )
+          .join("")}</div>`
+      : `<div class="m-muted">Sin cambios recientes registrados.</div>`;
+
+    const docs = ov.docs || [];
+    const docsHtml = docs.length
+      ? `<div class="m-ov-docs">${docs
+          .map(
+            (d, idx) => `<button type="button" class="m-ov-doc" data-ov-doc-idx="${idx}">
+              <span>📄 ${escapeHtml(d.name)}</span><small>${escapeHtml(d.group || "")}${d.updated_at ? ` · ${escapeHtml(d.updated_at)}` : ""}</small>
+            </button>`
+          )
+          .join("")}</div>`
+      : `<div class="m-muted">Sin documentación disponible.</div>`;
+
+    body.innerHTML = `
+      ${generalCardHtml}
+      ${ov.fallback ? `<div class="m-muted">ℹ️ Modo compatibilidad activo.</div>` : ""}
+      ${ovSection("links", "🔗 OneNote, NotebookLM y Accesos", 4 + summaryLinks.length, linksHtml)}
+      ${ovSection("infographics", "🗺️ Infografías y Arquitectura", infos.length, infoHtml)}
+      ${ovSection("skills", "🧠 Skills y Mapa de Proceso", used.length, skillsHtml)}
+      ${ovSection("validation", "🧪 Cómo se Valida y Protocolo", protos.length, validationHtml)}
+      ${ovSection("changes", "📈 Últimos Cambios", changes.length, changesHtml)}
+      ${ovSection("docs", "📚 Documentación (/docs)", docs.length, docsHtml)}
+      <div class="m-ov-foot">${ov.generated_at ? `Actualizado ${escapeHtml(ov.generated_at)}` : ""}</div>`;
+  }
+
+  function renderMiniMarkdown(text) {
+    const lines = String(text || "").split(/\r?\n/);
+    let inCode = false;
+    const out = [];
+    for (const raw of lines) {
+      if (/^```/.test(raw.trim())) {
+        out.push(inCode ? "</pre>" : '<pre class="m-viewer-pre">');
+        inCode = !inCode;
+        continue;
+      }
+      if (inCode) {
+        out.push(escapeHtml(raw));
+        continue;
+      }
+      let l = escapeHtml(raw)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      const h = l.match(/^(#{1,4})\s+(.*)$/);
+      if (h) out.push(`<h${h[1].length + 1}>${h[2]}</h${h[1].length + 1}>`);
+      else if (/^\s*[-*]\s+/.test(l)) out.push(`<div class="m-md-li">• ${l.replace(/^\s*[-*]\s+/, "")}</div>`);
+      else if (l.trim()) out.push(`<p>${l}</p>`);
+    }
+    if (inCode) out.push("</pre>");
+    return out.join("\n");
+  }
+
+  function openViewer(title, html, openUrl = "") {
+    $("m-viewer-title").textContent = title;
+    $("m-viewer-body").innerHTML = html;
+    const a = $("m-viewer-open");
+    if (a) {
+      a.classList.toggle("hidden", !openUrl);
+      if (openUrl) a.href = openUrl;
+    }
+    $("m-viewer").classList.remove("hidden");
+    document.body.classList.add("m-no-scroll");
+  }
+
+  function closeViewer() {
+    $("m-viewer")?.classList.add("hidden");
+    document.body.classList.remove("m-no-scroll");
+  }
+
+  async function openRawDocUrl(title, url) {
+    const u = safeUrl(url);
+    if (!u) return;
+    openViewer(title, `<div class="m-muted">Cargando ${escapeHtml(title)}...</div>`, u);
+    try {
+      const res = await fetch(u);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const txt = await res.text();
+      $("m-viewer-body").innerHTML =
+        title.toLowerCase().endsWith(".json") || title.toLowerCase().endsWith(".txt")
+          ? `<pre class="m-viewer-pre">${escapeHtml(txt)}</pre>`
+          : renderMiniMarkdown(txt);
+    } catch (err) {
+      $("m-viewer-body").innerHTML = `<div class="m-empty">❌ No se pudo abrir: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function openOverviewDoc(idx) {
+    const d = (currentOverview?.docs || [])[idx];
+    if (!d) return;
+    if (d.content) {
+      openViewer(d.name, renderMiniMarkdown(d.content));
+      return;
+    }
+    return openRawDocUrl(d.name, d.url);
+  }
+
+  async function openSkillDoc(skill, subSkill = "") {
+    const catalog = currentOverview?.skills?.catalog || [];
+    const match = catalog.find(
+      (s) => s.folder.toLowerCase() === skill.toLowerCase() || s.name.toLowerCase() === skill.toLowerCase()
+    );
+    const folder = match ? match.folder : skill;
+    const label = subSkill ? `${folder} / ${subSkill}` : folder;
+    openViewer(`🧠 ${label}`, `<div class="m-muted">Cargando skill...</div>`);
+    try {
+      const qs = subSkill ? `?sub=${encodeURIComponent(subSkill)}` : "";
+      const data = await apiFetch(`/api/skills/${encodeURIComponent(folder)}/doc${qs}`);
+      $("m-viewer-body").innerHTML = folder.toLowerCase().endsWith(".txt")
+        ? `<pre class="m-viewer-pre">${escapeHtml(data.content)}</pre>`
+        : renderMiniMarkdown(data.content);
+    } catch (err) {
+      const steps = (currentOverview?.skills?.used || []).find((s) => s.skill === skill || s.folder === skill)?.steps || [];
+      $("m-viewer-body").innerHTML = `<p>No se pudo leer SKILL.md (${escapeHtml(err.message)}).</p>${
+        steps.length ? `<h3>Pasos que la usan</h3>${steps.map((s) => `<div class="m-md-li">• ${escapeHtml(s)}</div>`).join("")}` : ""
+      }`;
+    }
+  }
+
+  async function openTaskDiffViewer(taskId, title) {
+    const pid = selectedDetailProjectId;
+    if (!pid || !taskId) return;
+    openViewer(`🔍 Diff · ${title}`, `<div class="m-muted">Cargando diff de Git...</div>`);
+    try {
+      const data = await apiFetch(`/api/projects/${encodeURIComponent(pid)}/changes/${encodeURIComponent(taskId)}/diff`);
+      const files = data.files || [];
+      const filesSummary = files.length
+        ? `<div class="m-ov-sub" style="margin-top:0;">Archivos modificados (${files.length})</div><ul class="m-ov-ul" style="margin-bottom:10px;">${files
+            .slice(0, 25)
+            .map((f) => `<li><code>${escapeHtml(f.path || f)}</code>${f.insertions !== undefined ? ` (+${f.insertions}/-${f.deletions})` : ""}</li>`)
+            .join("")}</ul>`
+        : "";
+      const diffTxt = data.diff || data.patch || "Sin diff textual disponible para este commit.";
+      $("m-viewer-body").innerHTML = `${filesSummary}<pre class="m-viewer-pre">${escapeHtml(diffTxt)}</pre>`;
+    } catch (err) {
+      $("m-viewer-body").innerHTML = `<div class="m-empty">❌ No se pudo cargar el diff: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function runOverviewAction(action, btn) {
+    const pid = selectedDetailProjectId;
+    if (!pid) return;
+    const enc = encodeURIComponent(pid);
+    const map = {
+      "sync-onenote": [`/api/projects/${enc}/sync-onenote`, "POST", "📓 OneNote sincronizado"],
+      "sync-notebooklm": [`/api/projects/${enc}/sync-notebooklm`, "POST", "📘 NotebookLM sincronizado"],
+      "review-architecture": [`/api/projects/${enc}/sync-notebooklm?architecture_only=true`, "POST", "🗺️ Arquitectura revisada"],
+      "generate-infographic": [`/api/projects/${enc}/sync-notebooklm?generate_infographic=true`, "POST", "🎨 Infografía generada"],
+      "refresh-status": [`/api/projects/${enc}/status-doc?refresh=true`, "GET", "📋 Estado Actual regenerado"],
+      "validation-report": [`/api/projects/${enc}/validation-report`, "POST", "🧾 Informe de validación actualizado"],
+    };
+    const cfg = map[action];
+    if (!cfg) return;
+    const original = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "⏳ Procesando...";
+    }
+    try {
+      const res = await apiFetch(cfg[0], cfg[1] === "POST" ? { method: "POST", body: "{}" } : {});
+      if (res && res.success === false) throw new Error(res.error || res.message || res.detail || "Operación no completada");
+      showToast(res?.message ? `${cfg[2]}: ${String(res.message).slice(0, 90)}` : cfg[2]);
+      if (action === "validation-report" && res?.content) {
+        openViewer("🧾 ESTADO_VALIDACION.txt", `<pre class="m-viewer-pre">${escapeHtml(res.content)}</pre>`, safeUrl(res.report_url));
+      }
+      if (action === "refresh-status" && res?.markdown) {
+        renderProjectStatusBox(pid, res, []);
+      }
+      await loadProjectOverview(pid);
+    } catch (err) {
+      showToast(`❌ ${err.message}`, "error");
+    } finally {
+      if (btn && document.body.contains(btn)) {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    }
+  }
+
+  function wireOverviewEvents() {
+    $("btn-goto-proj-overview")?.addEventListener("click", () => {
+      const pid = $("m-project-select")?.value || cachedProjects[0]?.id;
+      switchTab("projects");
+      switchProjectsSubview("projects");
+      if (pid) selectProjectDetail(pid, { scrollToOverview: true });
+    });
+    $("btn-refresh-overview")?.addEventListener("click", () => loadProjectOverview(selectedDetailProjectId, true));
+    $("btn-viewer-close")?.addEventListener("click", closeViewer);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeViewer();
+    });
+
+    // Eventos del cuadro Estado Actual (nota ejecutiva editable + visor de dossier completo)
+    $("m-proj-status-box")?.addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-open-status-md") && currentStatusDoc?.markdown) {
+        openViewer(`📋 Estado Actual · ${currentStatusDoc.project_name || ""}`, renderMiniMarkdown(currentStatusDoc.markdown));
+        return;
+      }
+      if (e.target.closest("#btn-edit-status-note")) {
+        $("m-status-note-editor")?.classList.toggle("hidden");
+        $("m-status-note-input")?.focus();
+        return;
+      }
+      if (e.target.closest("#btn-cancel-status-note")) {
+        $("m-status-note-editor")?.classList.add("hidden");
+        return;
+      }
+      const saveBtn = e.target.closest("#btn-save-status-note");
+      if (saveBtn && selectedDetailProjectId) {
+        const noteVal = $("m-status-note-input")?.value || "";
+        saveBtn.disabled = true;
+        try {
+          const res = await apiFetch(`/api/projects/${encodeURIComponent(selectedDetailProjectId)}/status-note`, {
+            method: "POST",
+            body: JSON.stringify({ note: noteVal }),
+          });
+          showToast("💾 Nota ejecutiva guardada");
+          renderProjectStatusBox(selectedDetailProjectId, res, []);
+        } catch (err) {
+          showToast(`❌ ${err.message}`, "error");
+        } finally {
+          saveBtn.disabled = false;
+        }
+      }
+    });
+
+    const body = $("m-ov-body");
+    if (!body) return;
+    body.addEventListener(
+      "toggle",
+      (e) => {
+        const det = e.target;
+        if (!det.matches || !det.matches(".m-ov-section")) return;
+        if (det.open) overviewOpenSections.add(det.dataset.ovKey);
+        else overviewOpenSections.delete(det.dataset.ovKey);
+        localStorage.setItem("jarvis_mobile_ov_open", JSON.stringify([...overviewOpenSections]));
+      },
+      true
+    );
+    body.addEventListener("click", async (e) => {
+      const act = e.target.closest("[data-ov-action]");
+      if (act) return runOverviewAction(act.dataset.ovAction, act);
+
+      const img = e.target.closest("[data-ov-image]");
+      if (img) {
+        const u = img.dataset.ovImage;
+        return openViewer(
+          img.dataset.ovTitle || "Infografía",
+          `<div class="m-viewer-img-box"><img class="m-viewer-img" src="${escapeHtml(u)}" alt="${escapeHtml(img.dataset.ovTitle || "")}"></div>`,
+          u
+        );
+      }
+      if (e.target.closest("[data-ov-mermaid]")) {
+        return openViewer("🧩 Diagrama Mermaid", `<pre class="m-viewer-pre">${escapeHtml(currentOverview?.architecture?.mermaid || "")}</pre>`);
+      }
+      const rawDoc = e.target.closest("[data-ov-raw-doc]");
+      if (rawDoc) {
+        return openRawDocUrl(rawDoc.dataset.ovTitle || "Documento", rawDoc.dataset.ovRawDoc);
+      }
+      const doc = e.target.closest("[data-ov-doc-idx]");
+      if (doc) return openOverviewDoc(Number(doc.dataset.ovDocIdx));
+
+      const sk = e.target.closest("[data-ov-skill]");
+      if (sk) return openSkillDoc(sk.dataset.ovSkill, sk.dataset.ovSubskill || "");
+
+      const diffBtn = e.target.closest("[data-ov-diff-task]");
+      if (diffBtn) return openTaskDiffViewer(diffBtn.dataset.ovDiffTask, diffBtn.dataset.ovDiffTitle || "Cambio");
+
+      if (e.target.closest("#btn-ov-edit-general")) {
+        $("m-ov-general-editor")?.classList.toggle("hidden");
+        $("m-gen-desc")?.focus();
+        return;
+      }
+      if (e.target.closest("#btn-ov-cancel-general")) {
+        $("m-ov-general-editor")?.classList.add("hidden");
+        return;
+      }
+      const saveGenBtn = e.target.closest("#btn-ov-save-general");
+      if (saveGenBtn && selectedDetailProjectId) {
+        saveGenBtn.disabled = true;
+        try {
+          await apiFetch(`/api/projects/${encodeURIComponent(selectedDetailProjectId)}/general`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              description: $("m-gen-desc")?.value ?? "",
+              category: $("m-gen-cat")?.value ?? "",
+              onenote_url: $("m-gen-onenote")?.value ?? "",
+              notebooklm_url: $("m-gen-notebooklm")?.value ?? "",
+              service_url: $("m-gen-url")?.value ?? "",
+            }),
+          });
+          showToast("💾 Características generales guardadas");
+          await Promise.all([loadProjects(), loadProjectOverview(selectedDetailProjectId)]);
+        } catch (err) {
+          showToast(`❌ ${err.message}`, "error");
+        } finally {
+          if (document.body.contains(saveGenBtn)) saveGenBtn.disabled = false;
+        }
+        return;
+      }
+
+      const startSvcBtn = e.target.closest("[data-ov-start-service]");
+      if (startSvcBtn && selectedDetailProjectId) {
+        const svcId = startSvcBtn.dataset.ovStartService;
+        startSvcBtn.disabled = true;
+        startSvcBtn.textContent = "⏳ Arrancando...";
+        try {
+          const res = await apiFetch(`/api/services/${encodeURIComponent(svcId)}/start`, { method: "POST", body: "{}" });
+          showToast(res?.message || `▶️ Servicio ${svcId} iniciado`);
+          await loadProjectOverview(selectedDetailProjectId);
+        } catch (err) {
+          startSvcBtn.disabled = false;
+          startSvcBtn.textContent = "▶️ Iniciar";
+          showToast(`❌ ${err.message}`, "error");
+        }
+        return;
+      }
+
+      const editVal = e.target.closest("[data-ov-edit-val]");
+      if (editVal) {
+        const tid = editVal.dataset.ovEditVal;
+        $(`m-val-editor-${tid}`)?.classList.toggle("hidden");
+        $(`m-val-input-${tid}`)?.focus();
+        return;
+      }
+      const cancelVal = e.target.closest("[data-ov-cancel-val]");
+      if (cancelVal) {
+        $(`m-val-editor-${cancelVal.dataset.ovCancelVal}`)?.classList.add("hidden");
+        return;
+      }
+      const saveVal = e.target.closest("[data-ov-save-val]");
+      if (saveVal) {
+        const tid = saveVal.dataset.ovSaveVal;
+        const valInput = $(`m-val-input-${tid}`);
+        if (!valInput) return;
+        const newVal = valInput.value.trim();
+        saveVal.disabled = true;
+        try {
+          await apiFetch(`/api/tasks/${encodeURIComponent(tid)}`, {
+            method: "PUT",
+            body: JSON.stringify({ validation: newVal }),
+          });
+          const spanEl = body.querySelector(`[data-val-text="${CSS.escape(String(tid))}"]`);
+          if (spanEl) spanEl.textContent = newVal || "Validación técnica estándar";
+          $(`m-val-editor-${tid}`)?.classList.add("hidden");
+          showToast(`✅ Validación de #${tid} actualizada`);
+        } catch (err) {
+          showToast(`❌ ${err.message}`, "error");
+        } finally {
+          saveVal.disabled = false;
+        }
+        return;
+      }
+
+      const confBtn = e.target.closest("[data-ov-confirm-change]");
+      if (confBtn && selectedDetailProjectId) {
+        const tid = confBtn.dataset.ovConfirmChange;
+        confBtn.disabled = true;
+        try {
+          await apiFetch(`/api/projects/${encodeURIComponent(selectedDetailProjectId)}/changes/${encodeURIComponent(tid)}/confirm`, {
+            method: "POST",
+            body: JSON.stringify({ confirmed: true }),
+          });
+          showToast(`✅ Cambio #${tid} confirmado`);
+          await loadProjectOverview(selectedDetailProjectId);
+        } catch (err) {
+          confBtn.disabled = false;
+          showToast(`❌ ${err.message}`, "error");
+        }
+      }
+    });
+    body.addEventListener("change", async (e) => {
+      const cb = e.target.closest("[data-ov-proto-id]");
+      if (!cb) return;
+      e.stopPropagation();
+      try {
+        await apiFetch(`/api/projects/${encodeURIComponent(selectedDetailProjectId)}/protocols/${cb.dataset.ovProtoId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ is_enabled: cb.checked }),
+        });
+        showToast(cb.checked ? "✅ Paso de protocolo activado" : "⏸ Paso de protocolo desactivado");
+      } catch (err) {
+        cb.checked = !cb.checked;
+        showToast(`❌ ${err.message}`, "error");
+      }
+    });
   }
 
   function extractClickableLinks(task) {
@@ -943,6 +1781,7 @@
       switchTab("create");
       $("m-task-prompt")?.focus();
     });
+    wireOverviewEvents();
     $("btn-refresh-completed-history")?.addEventListener("click", () => loadCompletedHistory(true));
     $("m-completed-project-filter")?.addEventListener("change", renderCompletedHistory);
 
