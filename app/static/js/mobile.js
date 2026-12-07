@@ -1403,11 +1403,21 @@
     }
   }
 
-  function syncCreateButtonLabel() {
-    const btn = $("btn-smart-create");
-    if (!btn || isCreatingMobileTask) return;
-    const autoLaunch = Boolean($("m-toggle-autolaunch")?.checked);
-    btn.textContent = autoLaunch ? "🚀 Crear Tarea" : "✨ Crear Tarea";
+  function setCreateButtonsBusy(busy, autoLaunch = true) {
+    const launchBtn = $("btn-smart-create");
+    const saveBtn = $("btn-smart-save");
+    if (launchBtn) {
+      launchBtn.disabled = busy;
+      launchBtn.innerHTML = busy && autoLaunch
+        ? `<span class="m-spinner" aria-hidden="true"></span> Creando y lanzando...`
+        : "🚀 Crear y Lanzar";
+    }
+    if (saveBtn) {
+      saveBtn.disabled = busy;
+      saveBtn.innerHTML = busy && !autoLaunch
+        ? `<span class="m-spinner" aria-hidden="true"></span> Guardando...`
+        : "➕ Solo guardar";
+    }
   }
 
   function stopMobileTaskVoiceIfActive() {
@@ -1513,7 +1523,7 @@
 
   async function ensureMobileRunnerStarted() {
     try {
-      const runRes = await apiFetch("/api/queue/advance", { method: "POST", body: "{}" });
+      const runRes = await apiFetch("/api/queue/run", { method: "POST", body: "{}" });
       if (runRes && runRes.success === false) {
         return { success: false, error: runRes.error || runRes.detail || "No se pudo arrancar el ejecutor" };
       }
@@ -1616,33 +1626,25 @@
     if (autoLaunch) switchTab("queue");
   }
 
-  async function handleSmartCreate() {
+  async function handleSmartCreate(autoLaunch = true) {
     if (isCreatingMobileTask) return;
     stopMobileTaskVoiceIfActive();
     const projectId = $("m-project-select")?.value || "";
     const prompt = ($("m-task-prompt")?.value || "").trim();
-    const autoLaunch = Boolean($("m-toggle-autolaunch")?.checked);
 
     if (!projectId) return showToast("Selecciona un proyecto", "error");
     if (!prompt) return showToast("Escribe o dicta la tarea primero", "error");
 
-    const btn = $("btn-smart-create");
     isCreatingMobileTask = true;
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = autoLaunch ? "⏳ Creando y ejecutando..." : "⏳ Creando tarea...";
-    }
+    setCreateButtonsBusy(true, Boolean(autoLaunch));
 
     try {
-      await createSingleTask(projectId, prompt, autoLaunch);
+      await createSingleTask(projectId, prompt, Boolean(autoLaunch));
     } catch (err) {
       showToast(`❌ ${err.message}`, "error");
     } finally {
       isCreatingMobileTask = false;
-      if (btn) {
-        btn.disabled = false;
-        syncCreateButtonLabel();
-      }
+      setCreateButtonsBusy(false, Boolean(autoLaunch));
     }
   }
 
@@ -1898,8 +1900,7 @@
     }
 
     $("btn-m-voice-task")?.addEventListener("click", toggleMobileTaskVoice);
-    $("m-toggle-autolaunch")?.addEventListener("change", syncCreateButtonLabel);
-    syncCreateButtonLabel();
+    setCreateButtonsBusy(false, true);
 
     $("subtab-projects")?.addEventListener("click", () => switchProjectsSubview("projects"));
     $("subtab-history")?.addEventListener("click", () => switchProjectsSubview("history"));
@@ -1927,7 +1928,8 @@
     $("btn-refresh-completed-history")?.addEventListener("click", () => loadCompletedHistory(true));
     $("m-completed-project-filter")?.addEventListener("change", renderCompletedHistory);
 
-    $("btn-smart-create")?.addEventListener("click", handleSmartCreate);
+    $("btn-smart-create")?.addEventListener("click", () => handleSmartCreate(true));
+    $("btn-smart-save")?.addEventListener("click", () => handleSmartCreate(false));
 
     $("btn-advance")?.addEventListener("click", (e) =>
       triggerRunnerAction("/api/queue/advance", "▶ Cola global en ejecución", e.currentTarget)

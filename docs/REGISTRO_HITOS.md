@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 18:46:53] ✅ Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)
+
+- **ID Tarea:** `430`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solucion implementada: Se ha simplificado la creacion de tareas en JARVIS Movil (/mobile) eliminando el toggle de autolanzamiento y cualquier control de subtareas o etapas en app/templates/mobile.html, dejando dos botones directos: Crear y Lanzar (#btn-smart-create) y Solo guardar (#btn-smart-save). En app/static/js/mobile.js se ha anadido proteccion anti-doble-clic (isCreatingMobileTask + setCreateButtonsBusy con disabled y spinner .m-spinner en ambos botones durante el fetch) y se ha conectado el arranque automatico con POST /api/queue/run tras crear la tarea atomica con /api/tasks/smart-create (asignacion automatica de motor Gemini Low/Medium). Que se deberia ver y como deberia quedar: En /mobile (pestana Crear) solo aparecen los dos botones claros sin subtareas ni etapas; al pulsar cualquiera se bloquean ambos con spinner hasta completar. Validacion: pytest tests/test_mobile_pwa.py tests/test_mobile_version.py tests/test_mobile_simple_create_task430.py -> 11 passed.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 18:44:06] ✅ La tarea consiste en mejorar el botón por lo menos en el tema
 
 - **ID Tarea:** `429`

@@ -695,17 +695,42 @@ body {
   font-size: 14px;
 }
 
-/* Create Actions (Botón único en un paso con IA) */
+/* Create Actions (2 acciones simples: Crear y Lanzar / Solo guardar) */
 .m-create-actions {
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
+  margin-top: 12px;
 }
 
 .m-create-actions #btn-smart-create {
-  min-height: 52px;
+  min-height: 54px;
   font-size: 16px;
   letter-spacing: 0.01em;
+}
+
+.m-create-actions .m-btn-save-only {
+  min-height: 42px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.m-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: m-spin 0.7s linear infinite;
+}
+
+@keyframes m-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .m-btn-voice-active {

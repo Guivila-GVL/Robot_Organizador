@@ -27,8 +27,8 @@ def test_mobile_route_serves_pwa_html():
         "panel-progress",
         "panel-projects",
         "btn-smart-create",
+        "btn-smart-save",
         "btn-m-voice-task",
-        "m-toggle-autolaunch",
         "m-projects-grid",
         "m-project-detail",
         "m-completed-history-list",
@@ -38,6 +38,7 @@ def test_mobile_route_serves_pwa_html():
         assert elem_id in html, f"Falta {elem_id} en /mobile"
     assert "btn-analyze-proposal" not in html
     assert "m-toggle-decompose" not in html
+    assert "m-toggle-autolaunch" not in html
 
 
 def test_mobile_static_assets_and_manifest_are_served():
@@ -72,6 +73,7 @@ def test_mobile_static_assets_and_manifest_are_served():
     assert js_resp.status_code == 200
     for expected_js in (
         "/api/tasks/smart-create",
+        "/api/queue/run",
         "/api/queue/advance",
         "launchTaskToExecution",
         "ensureMobileRunnerStarted",

@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 18:45 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 18:48 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,8 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **76 de 77 tareas completadas (99%)**, integrando en disco 24 módulos/archivos de código, 82 endpoints API, 13 etapas documentadas en el flujo de proceso, 48 suites de test (196 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#429 «La tarea consiste en mejorar el botón por lo menos en el tema»** (En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** **Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)** [Tarea #430 · En curso] (Simplificar radicalmente la creación y el lanzamiento de tareas en **JARVIS Móvil (`/mobile`)** (`2026_Proyecto_RobotOrganizador`: `app/templates/mobile.html`, `app/static/js/mobile.js`,...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **77 de 77 tareas completadas (100%)**, integrando en disco 24 módulos/archivos de código, 82 endpoints API, 13 etapas documentadas en el flujo de proceso, 49 suites de test (200 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#430 «Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)»** (Se ha simplificado la creacion de tareas en JARVIS Movil (/mobile) eliminando el toggle de autolanzamiento y cualquier control de subtareas o etapas en app/templates/mobile.html, dejando dos botones directos: Crear y Lanzar...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -88,7 +88,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_la_tarea_consiste_revisar_la_consistenci.py` (4 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
 - `tests/test_mobile_pwa.py` (4 pruebas)
-- ... (+36 archivos de test adicionales)
+- ... (+37 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -148,6 +148,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#430 Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)** (2026-12-07): Se ha simplificado la creacion de tareas en JARVIS Movil (/mobile) eliminando el toggle de autolanzamiento y cualquier control de subtareas o etapas en app/templates/mobile.html, dejando dos botones directos: Crear y Lanzar...
 - **#429 La tarea consiste en mejorar el botón por lo menos en el tema** (2026-12-07): En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...
 - **#427 La tarea consiste revisar la consistencia de los OneNote de cada uno** (2026-12-07): Estandarizada la consistencia de OneNote en los 10 proyectos de JARVIS (app/services/onenote_service.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/main.py y app/services/watchdog_service.py). Todos los proyectos...
 - **#426 La tarea consiste en mejorar la parte de auditoría en concreto** (2026-12-07): Se añadieron atributos data-audit-point y el contenedor data-audit-notes-container en index.html, funciones collectProjectAuditPoints, buildAuditImprovementNotes, renderClientAuditNotes y handleAuditPointsClientNotes con listener de...
@@ -155,33 +156,32 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#424 Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote** (2026-12-07): creado app/services/project_auditor.py y endpoint POST /api/projects/{project_id}/audit en app/main.py que analiza estructura, docs, tests, tareas y notas existentes usando motores rápidos (OpenRouter/Groq/DeepSeek) con fallback a...
 - **#423 Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas** (2026-12-07): Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...
 - **#422 Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** (2026-12-07): Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider...
-- **#421 esto es nota de prueba para para probar que las notas que queremos entonces...** (2026-12-07): Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 99% (76/77 tareas completadas)
-- **En curso / lanzadas:** 1
+- **Progreso global:** 100% (77/77 tareas completadas)
+- **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#430 Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)** — Se ha simplificado la creacion de tareas en JARVIS Movil (/mobile) eliminando el toggle de autolanzamiento y cualquier control de subtareas o etapas en app/templates/mobile.html, dejando dos botones directos: Crear y Lanzar...
 - **#429 La tarea consiste en mejorar el botón por lo menos en el tema** — En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...
 - **#427 La tarea consiste revisar la consistencia de los OneNote de cada uno** — Estandarizada la consistencia de OneNote en los 10 proyectos de JARVIS (app/services/onenote_service.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/main.py y app/services/watchdog_service.py). Todos los proyectos...
 - **#426 La tarea consiste en mejorar la parte de auditoría en concreto** — Se añadieron atributos data-audit-point y el contenedor data-audit-notes-container en index.html, funciones collectProjectAuditPoints, buildAuditImprovementNotes, renderClientAuditNotes y handleAuditPointsClientNotes con listener de...
 - **#425 Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)** — Se ha creado el modal #validationModal en app/templates/index.html y app/static/js/app.js (abierto desde openProjectResource('validation')) con el bloque de Validación Técnica (ecosistema, tests y protocolo de 6 pasos) y la sección...
-- **#424 Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote** — creado app/services/project_auditor.py y endpoint POST /api/projects/{project_id}/audit en app/main.py que analiza estructura, docs, tests, tareas y notas existentes usando motores rápidos (OpenRouter/Groq/DeepSeek) con fallback a...
 
 **Últimos cambios en Git:**
+- `28a7bb2` feat(hito): La tarea consiste en mejorar el botón por lo menos en el tema [protocolo-completado] (2026-12-07)
 - `32636ec` feat(hito): La tarea consiste revisar la consistencia de los OneNote de cada uno [protocolo-completado] (2026-12-07)
 - `3c2e0b8` feat(onenote): estandarizar consistencia OneNote 3 fases y numerar páginas adicionales como Notas (#427) (2026-12-07)
 - `13e57f6` feat(hito): La tarea consiste en mejorar la parte de auditoría en concreto [protocolo-completado] (2026-12-07)
 - `da51b05` feat(hito): Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil) [protocolo-completado] (2026-12-07)
 - `b4af459` feat(hito): Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote [protocolo-completado] (2026-12-07)
-- `426189e` feat(hito): Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
-1. [Tarea #430 · En curso] **Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)** — Simplificar radicalmente la creación y el lanzamiento de tareas en **JARVIS Móvil (`/mobile`)** (`2026_Proyecto_RobotOrganizador`: `app/templates/mobile.html`, `app/static/js/mobile.js`,...
+- Sin mejoras pendientes registradas; proyecto al día.
 
 ## 4. Referencias Rápidas
 

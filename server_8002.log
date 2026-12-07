@@ -24590,3 +24590,40 @@ INFO:     127.0.0.1:56858 - "POST /api/tasks/429/check HTTP/1.1" 200 OK
 ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [18:45:27] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [18:45:27] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #429)...
+[18:45:39] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #429).
+[18:45:39] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #429)...
+[18:45:44] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[18:45:50] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #429 (26 archivos en commits).
+[18:45:51] [HITO] 📱 Hito #430 [plan] notificado por Telegram (éxito=True).
+[18:45:51] [PROGRESO] 📊 #430 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: simplificar /mobile eliminando cualquier resto de subtareas/etapas, reemplazar el toggle autolaunch por dos botones directos (Crear y Lanzar / Solo guardar) con bloqueo anti-doble-clic y spinner, llamar a POST /api/queue/run y añadir tests unitarios.
+INFO:     127.0.0.1:57284 - "PATCH /api/tasks/430/progress HTTP/1.1" 200 OK
+[18:45:55] [HITO] 📱 Hito #430 [development] notificado por Telegram (éxito=True).
+[18:45:55] [PROGRESO] 📊 #430 (Agente) [50%] [development] Comienza el desarrollo: modificando app/templates/mobile.html, app/static/js/mobile.js y app/static/css/mobile.css para dejar solo Crear y Lanzar / Solo guardar con protección anti-doble-clic.
+INFO:     127.0.0.1:57299 - "PATCH /api/tasks/430/progress HTTP/1.1" 200 OK
+[18:46:27] [HITO] 📱 Hito #430 [validation] notificado por Telegram (éxito=True).
+[18:46:27] [PROGRESO] 📊 #430 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando pytest en tests/test_mobile_pwa.py, tests/test_mobile_version.py y tests/test_mobile_simple_create_task430.py.
+INFO:     127.0.0.1:57399 - "PATCH /api/tasks/430/progress HTTP/1.1" 200 OK
+[18:46:56] [HITO] ✅ #430 completada [Proyecto Gestión] -> Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y d
+[18:46:56] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #430)...
+INFO:     127.0.0.1:57515 - "POST /api/tasks/430/check HTTP/1.1" 200 OK
+[18:46:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#430** completada y cerrada en `/api/tasks/430/check` sin detener ni reiniciar el servidor del puerto `8002`.
+[18:46:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[18:46:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[mobile.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/mobile.html#L93-L100)**: Eliminad
+[18:46:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Principal: **`🚀 Crear y Lanzar`** (`#btn-smart-create`).
+[18:46:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Secundario: **`➕ Solo guardar`** (`#btn-smart-save`).
+[18:46:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[mobile.js](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/js/mobile.js)**:
+[18:47:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `handleSmartCreate(autoLaunch)` crea una única tarea atómica vía `POST /api/tasks/smart-create` (asignación automática del motor Gemini `L
+[18:47:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Protección anti-doble-clic mediante `isCreatingMobileTask` y `setCreateButtonsBusy(busy, autoLaunch)`, deshabilitando ambos botones y most
+[18:47:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[mobile.css](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/css/mobile.css#L698-L732)**: Estilos
+[18:47:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests**:
+[18:47:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Actualizado [test_mobile_pwa.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_mobile_pwa.py) para
+[18:47:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Creado [test_mobile_simple_create_task430.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_mobile
+[18:47:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación
+[18:47:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `pytest tests/test_mobile_pwa.py tests/test_mobile_version.py tests/test_mobile_simple_create_task430.py -v`: **11 passed** (0 failed).
+[18:47:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos reportados a Telegram (20%, 50%, 80%) y cierre ejecutado (`POST /api/tasks/430/check` -> `completed`).
+[18:47:05] [RUNNER] 📘 Resumen Final de la tarea #430 actualizado con la salida final del agente.
+[18:47:05] [RUNNER] ✅ Tarea #430 completada en 2m 15s (Gemini 4 Hydrogen (Medium)).
+[18:47:06] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[18:48:11] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[18:48:11] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #430)...
