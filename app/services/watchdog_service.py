@@ -1554,6 +1554,32 @@ def _ensure_live_status_routes() -> None:
             )
             changed = True
 
+        if "/api/onenote/consistency" not in existing_paths:
+            async def _hot_get_onenote_consistency():
+                import app.services.onenote_service as ons
+                ons = importlib.reload(ons)
+                return ons.audit_all_projects_onenote_consistency(fix=False)
+
+            live_app.add_api_route(
+                "/api/onenote/consistency",
+                _hot_get_onenote_consistency,
+                methods=["GET"],
+            )
+            changed = True
+
+        if "/api/onenote/consistency/enforce" not in existing_paths:
+            async def _hot_enforce_onenote_consistency():
+                import app.services.onenote_service as ons
+                ons = importlib.reload(ons)
+                return ons.audit_all_projects_onenote_consistency(fix=True)
+
+            live_app.add_api_route(
+                "/api/onenote/consistency/enforce",
+                _hot_enforce_onenote_consistency,
+                methods=["POST"],
+            )
+            changed = True
+
         # Parche en caliente para selección/propuesta/modificación de motor IA sin necesidad de reiniciar :8002
         current_ver = getattr(getattr(live_app, "state", None), "_motor_patch_ver", 0)
         if current_ver < _LIVE_MOTOR_PATCH_VER:

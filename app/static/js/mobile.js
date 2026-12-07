@@ -689,7 +689,7 @@
           <li>Revisión de UX/flujos y enlaces.</li>
           <li>Revisión de tests/calidad y seguridad.</li>
           <li>Generación de 3–6 propuestas concretas.</li>
-          <li>Guardado automático como Notas + sync <code>03. Siguientes Pasos y Notas</code> en OneNote.</li>
+          <li>Guardado automático como Notas + sync <code>03. Notas y Mejoras Propuestas</code> en OneNote.</li>
           <li>Conversión 1-clic de cualquier nota a Tarea.</li>
         </ol>
         <div class="m-ov-actions">
@@ -1933,7 +1933,8 @@
           const isConverted = n.status === "converted";
           const isVoice = n.source === "voice";
           const isAudit = n.source === "audit";
-          const sourceTag = isVoice ? "🎙️ Voz" : isAudit ? "🔍 Auditoría" : "✍️ Texto";
+          const isOneNote = n.source === "onenote";
+          const sourceTag = isVoice ? "🎙️ Voz" : isAudit ? "🔍 Auditoría" : isOneNote ? "📓 OneNote" : "✍️ Texto";
           const statusTag = isConverted
             ? `✅ Convertida en #${n.converted_task_id || "?"}`
             : n.status === "archived"

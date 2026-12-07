@@ -62,7 +62,7 @@ def test_web_validation_modal_contains_audit_section_and_cache_busting(tmp_path,
     assert "Auditoría de Mejora del Proyecto" in html
     assert 'id="btnValidationAuditProject"' in html
     assert "Lanzar Auditoría de Mejora" in html
-    assert "03. Siguientes Pasos y Notas" in html
+    assert "03. Notas y Mejoras Propuestas" in html
     assert "Conversión 1-clic" in html
 
 

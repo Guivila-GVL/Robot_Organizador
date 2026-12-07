@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 18:28:43] ✅ La tarea consiste revisar la consistencia de los OneNote de cada uno
+
+- **ID Tarea:** `427`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Estandarizada la consistencia de OneNote en los 10 proyectos de JARVIS (app/services/onenote_service.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/main.py y app/services/watchdog_service.py). Todos los proyectos garantizan ahora sus 3 fases base canónicas en 1080 px (01. Resumen del Proyecto, 02. Cambios Introducidos y 03. Notas y Mejoras Propuestas) con autocuración ante páginas faltantes y protección frente a indexación asíncrona de Graph API; se vació la sección obsoleta duplicada Proyecto Gestor de Skills; y las 17 páginas adicionales existentes en OneNote (incluidas las no numeradas) pasaron a llamarse y numerarse correlativamente como Notas (04. Nota 01 — ..., 05. Nota 02 — ...) además de importarse automáticamente sin duplicados en project_notes (source=onenote, badge 📓 OneNote en Web, Móvil y OneNote) para poder convertirlas en tareas en 1 clic. Añadidos endpoints GET /api/onenote/consistency y POST /api/onenote/consistency/enforce registrados en caliente sin reiniciar :8002. Qué se debería ver y cómo debería quedar: En OneNote (Desarrollo Proyectos), cada uno de los 10 proyectos muestra exactamente 01. Resumen del Proyecto, 02. Cambios Introducidos, 03. Notas y Mejoras Propuestas y, cuando tiene páginas adicionales, todas numeradas como 04. Nota 01 — ..., 05. Nota 02 — ..., apareciendo también dentro del panel de Notas de cada proyecto en JARVIS Web y /mobile listas para pasarlas a tarea. Validación: 27/27 tests unitarios y de integración PASS en pytest (incluyendo tests/test_la_tarea_consiste_revisar_la_consistenci.py), node --check PASS en app.js y mobile.js, validacion/test_onenote_pages_all_projects.py 10/10 proyectos CONSISTENTES en vivo y verificar_alineacion_github_onenote.py 100% VERIFICADA.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 17:42:50] ✅ La tarea consiste en mejorar la parte de auditoría en concreto
 
 - **ID Tarea:** `426`

@@ -1,40 +1,67 @@
-import sys
 import os
+import sys
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE_DIR)
 sys.path.insert(0, r"D:\OneDrive\04_Desarrollo_proyectos\0000_Utilidades\03_OneNote")
+
 import graph_api
+from app.services.onenote_service import (
+    audit_all_projects_onenote_consistency,
+    validate_section_consistency,
+)
+
 
 def main():
-    print("Iniciando validación de páginas de OneNote en todos los proyectos...")
-    nbs = graph_api.get_notebooks()
-    target_group = next(g for g in graph_api.get_section_groups(nbs[0]["id"]) if "desarrollo" in g["displayName"].lower())
-    secs = graph_api.get_sections_in_group(target_group["id"])
-    
-    all_ok = True
-    print(f"Grupo encontrado: {target_group['displayName']} con {len(secs)} secciones.")
-    print("-" * 60)
-    
-    for s in secs:
-        pages = graph_api.get_pages(s["id"])
-        titles = [p["title"] for p in pages]
-        has_01 = any("01. resumen" in t.lower() for t in titles)
-        has_02 = any("02. listado" in t.lower() for t in titles)
-        has_03 = any("siguientes pasos" in t.lower() for t in titles)
-        
-        status = "✅ OK" if (has_01 and has_02 and has_03) else "❌ INCOMPLETO"
-        if not (has_01 and has_02 and has_03):
-            all_ok = False
-            
-        print(f"[{status}] Sección: {s['displayName']}")
-        for idx, t in enumerate(titles, 1):
-            print(f"      {idx}. {t}")
+    fix_mode = "--fix" in sys.argv
+    print(
+        f"Iniciando auditoría de consistencia de OneNote en todos los proyectos "
+        f"(modo={'CORRECCIÓN + VALIDACIÓN' if fix_mode else 'VALIDACIÓN'})..."
+    )
+    report = audit_all_projects_onenote_consistency(api=graph_api, fix=fix_mode)
+    if not report.get("success"):
+        print(f"❌ Error ejecutando auditoría: {report.get('error')}")
+        sys.exit(1)
+
+    if report.get("deleted_orphan_sections"):
+        print(f"🧹 Secciones obsoletas eliminadas: {report['deleted_orphan_sections']}")
+    if report.get("total_renamed_notes"):
+        print(f"🏷️ Páginas adicionales renombradas/numeradas como Notas: {report['total_renamed_notes']}")
+    if report.get("total_imported_notes"):
+        print(f"📥 Notas adicionales de OneNote importadas en JARVIS: {report['total_imported_notes']}")
+
+    print(
+        f"Proyectos auditados: {report['projects_count']} | "
+        f"Consistentes: {report['consistent_projects_count']}/{report['projects_count']}"
+    )
+    if report.get("remaining_orphan_sections"):
+        print(f"⚠️ Secciones huérfanas restantes: {report['remaining_orphan_sections']}")
+    print("-" * 72)
+
+    for proj in report["projects"]:
+        status = "✅ CONSISTENTE" if proj["consistent"] else "❌ INCONSISTENTE"
+        print(f"[{status}] {proj['project_name']} -> Sección: {proj.get('section_name')}")
+        slots = proj.get("slots") or {}
+        print(f"      01: {slots.get('01')}")
+        print(f"      02: {slots.get('02')}")
+        print(f"      03: {slots.get('03')}")
+        for en in proj.get("extra_notes") or []:
+            print(f"      {en['page_num']:02d}: {en['title']}")
+        for issue in proj.get("issues") or []:
+            print(f"      ⚠️ {issue}")
         print()
-        
-    print("-" * 60)
-    if all_ok:
-        print("RESULTADO GLOBAL: TODAS LAS SECCIONES TIENEN LA HOJA DE 'SIGUIENTES PASOS' Y EL ORDEN CANONICO.")
+
+    print("-" * 72)
+    if report["consistent"]:
+        print(
+            "RESULTADO GLOBAL: ✅ 100% CONSISTENTE (01. Resumen del Proyecto, "
+            "02. Cambios Introducidos, 03. Notas y Mejoras Propuestas y 04+ Notas numeradas)."
+        )
+        sys.exit(0)
     else:
-        print("RESULTADO GLOBAL: SE ENCONTRARON FALLOS O SECCIONES INCOMPLETAS.")
+        print("RESULTADO GLOBAL: ❌ SE DETECTARON INCONSISTENCIAS EN ONENOTE.")
+        sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

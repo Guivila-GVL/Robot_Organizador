@@ -17,7 +17,7 @@ DEFAULT_PROTOCOL_ITEMS = [
     {
         "item_key": "onenote",
         "title": "2. OneNote / Bitácora Actualizada",
-        "description": "Páginas 01. Resumen y 02. Listado de Actividades actualizadas en la sección del proyecto.",
+        "description": "Páginas 01. Resumen del Proyecto, 02. Cambios Introducidos, 03. Notas y Mejoras Propuestas y 04+ Notas numeradas consistentes en OneNote.",
         "order_index": 2
     },
     {
@@ -1362,5 +1362,18 @@ def smart_breakdown_task(prompt: str, project_id: Optional[str] = None, with_pro
         except Exception:
             pass
     return atomic
+
+
+def parse_and_validate_onenote_pages(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Parsea y valida las páginas de una sección de proyecto en OneNote garantizando:
+      - 01. Resumen del Proyecto
+      - 02. Cambios Introducidos
+      - 03. Notas y Mejoras Propuestas
+      - Resto de páginas (04+) consideradas y numeradas como Notas ('04. Nota 01 — ...').
+    """
+    from app.services.onenote_service import validate_section_consistency
+    return validate_section_consistency(pages)
+
 
 

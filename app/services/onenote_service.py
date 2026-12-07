@@ -1,13 +1,16 @@
 """
-Servicio centralizado de sincronización OneNote (Microsoft Graph API) para JARVIS.
+Servicio centralizado de sincronización y consistencia OneNote (Microsoft Graph API) para JARVIS.
 
-Garantiza:
-  - Título explícito (<title>...</title>) en todas las páginas enviadas a Graph API.
-  - Lógica anti-duplicados con lock de concurrencia y limpieza de páginas sin título o repetidas.
-  - Estándar obligatorio de ancho 1080 px en todas las tablas y contenedores (1120 px).
-  - Enlaces completos en `01. Resumen del Proyecto` (GitHub, local, Tailscale HTTPS, OneNote, NotebookLM, servicios).
-  - Sincronización de `02. Listado de Actividades` al crear/completar tareas.
-  - Sincronización de `03. Siguientes Pasos y Notas` con la tabla `project_notes` de JARVIS.
+Garantiza en TODOS los proyectos:
+  1. Estructura obligatoria de 3 fases base:
+     - `01. Resumen del Proyecto` (ficha técnica + todos los enlaces del ecosistema).
+     - `02. Cambios Introducidos` (historial cronológico inverso de cambios/actividades del proyecto).
+     - `03. Notas y Mejoras Propuestas` (notas de voz/texto/auditoría/OneNote + mejoras y siguientes pasos).
+  2. Resto de páginas de OneNote normalizadas y numeradas como Notas:
+     - `04. Nota 01 — <Título>`, `05. Nota 02 — <Título>`, ... e importadas en `project_notes` de JARVIS
+       para que se consideren mejoras propuestas convertibles en tarea en 1 clic.
+  3. Título explícito (<title>...</title>), estándar obligatorio de ancho 1080 px (contenedor 1120 px),
+     anti-duplicados con guarda de indexación asíncrona y autocuración de páginas base faltantes.
 """
 from __future__ import annotations
 
@@ -21,7 +24,7 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger("onenote_service")
@@ -34,10 +37,29 @@ DEFAULT_DB_PATH = os.path.join(
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 TITLE_SUMMARY = "01. Resumen del Proyecto"
-TITLE_ACTIVITIES = "02. Listado de Actividades"
-TITLE_NEXT_STEPS = "03. Siguientes Pasos y Notas"
+TITLE_ACTIVITIES = "02. Cambios Introducidos"
+TITLE_NEXT_STEPS = "03. Notas y Mejoras Propuestas"
 
-_SYNC_LOCK = threading.Lock()
+LEGACY_TITLES_SLOT_02 = (
+    "02. listado de actividades",
+    "02. cambios introducidos",
+    "02. cambios e hitos",
+)
+LEGACY_TITLES_SLOT_03 = (
+    "03. siguientes pasos y notas",
+    "03. siguientes pasos y evolución",
+    "03. siguientes pasos y evolucion",
+    "03. notas y mejoras propuestas",
+)
+
+_CANONICAL_NOTE_RE = re.compile(
+    r"^(\d{2})\.\s*Nota\s+(\d{2})\s*[—–\-:]\s*(.+)$",
+    flags=re.IGNORECASE,
+)
+_LEADING_NUM_RE = re.compile(r"^\s*(\d{1,2})\s*[\.\-:]\s*(.+)$")
+_LEADING_NOTA_RE = re.compile(r"^\s*Nota\s+\d{1,2}\s*[—–\-:]\s*(.+)$", flags=re.IGNORECASE)
+
+_SYNC_LOCK = threading.RLock()
 _TAILSCALE_SERVE_CACHE: Dict[str, Any] = {"ts": 0.0, "ports": {}, "domain": "desktop-jepf068.tail371773.ts.net"}
 
 
@@ -73,11 +95,189 @@ def _canonical_slot(title: Optional[str]) -> Optional[str]:
         return None
     if "01. resumen" in low or low.startswith("01."):
         return "01"
-    if "02. listado" in low or low.startswith("02."):
+    if (
+        "02. cambios" in low
+        or "02. listado" in low
+        or any(leg in low for leg in LEGACY_TITLES_SLOT_02)
+        or low.startswith("02.")
+    ):
         return "02"
-    if "siguientes pasos" in low or low.startswith("03."):
+    if (
+        "notas y mejoras" in low
+        or "siguientes pasos" in low
+        or any(leg in low for leg in LEGACY_TITLES_SLOT_03)
+        or low.startswith("03.")
+    ):
         return "03"
     return None
+
+
+def extract_clean_note_subject(raw_title: Optional[str]) -> str:
+    """
+    Extrae el asunto limpio de una página adicional de OneNote eliminando numeraciones
+    previas ('04.', '5 -') y prefijos repetidos ('Nota 01 — ...') de forma idempotente.
+    """
+    text = " ".join((raw_title or "").strip().split())
+    if not text:
+        return "Mejora propuesta"
+    for _ in range(3):
+        prev = text
+        m_can = _CANONICAL_NOTE_RE.match(text)
+        if m_can:
+            text = m_can.group(3).strip()
+            continue
+        m_num = _LEADING_NUM_RE.match(text)
+        if m_num:
+            text = m_num.group(2).strip()
+        m_nota = _LEADING_NOTA_RE.match(text)
+        if m_nota:
+            text = m_nota.group(1).strip()
+        if text == prev:
+            break
+    return text.strip(" —–-:") or "Mejora propuesta"
+
+
+def format_numbered_note_page_title(page_num: int, note_index: int, raw_title: str) -> str:
+    """
+    Formatea una página adicional de OneNote como Nota numerada del proyecto:
+    ejemplo: page_num=4, note_index=1 -> '04. Nota 01 — Estrategia de Integración IA'.
+    """
+    subject = extract_clean_note_subject(raw_title)
+    return f"{int(page_num):02d}. Nota {int(note_index):02d} — {subject}"
+
+
+def is_canonical_numbered_note_title(
+    title: Optional[str],
+    expected_page_num: Optional[int] = None,
+    expected_note_index: Optional[int] = None,
+) -> bool:
+    clean = " ".join((title or "").strip().split())
+    m = _CANONICAL_NOTE_RE.match(clean)
+    if not m:
+        return False
+    p_num = int(m.group(1))
+    n_idx = int(m.group(2))
+    subj = m.group(3).strip()
+    if not subj or _LEADING_NOTA_RE.match(subj):
+        return False
+    if expected_page_num is not None and p_num != int(expected_page_num):
+        return False
+    if expected_note_index is not None and n_idx != int(expected_note_index):
+        return False
+    return p_num >= 4 and n_idx >= 1
+
+
+def sort_extra_pages_for_numbering(extra_pages: Sequence[dict]) -> List[dict]:
+    """
+    Ordena de forma determinista las páginas adicionales (fuera de 01, 02 y 03):
+      1. Primero las que ya tenían prefijo numérico >= 04 en orden ascendente.
+      2. A continuación las páginas sin numerar, por fecha de creación ascendente y título.
+    """
+    def _sort_key(page: dict) -> Tuple[int, int, str, str]:
+        raw = " ".join((page.get("title") or "").strip().split())
+        m = _LEADING_NUM_RE.match(raw)
+        if m:
+            num = int(m.group(1))
+            if num >= 4:
+                return (0, num, page.get("createdDateTime") or "", raw.lower())
+        return (1, 9999, page.get("createdDateTime") or "", raw.lower())
+
+    return sorted(list(extra_pages), key=_sort_key)
+
+
+def validate_section_consistency(pages: Sequence[dict]) -> Dict[str, Any]:
+    """
+    Valida la consistencia de una sección de proyecto en OneNote:
+      - Exactamente 1 página `01. Resumen del Proyecto`.
+      - Exactamente 1 página `02. Cambios Introducidos`.
+      - Exactamente 1 página `03. Notas y Mejoras Propuestas`.
+      - Sin páginas vacías/sin título ni duplicadas.
+      - Todas las demás páginas renombradas y numeradas correlativamente como
+        `04. Nota 01 — ...`, `05. Nota 02 — ...`, etc.
+    """
+    issues: List[str] = []
+    slot_pages: Dict[str, List[dict]] = {"01": [], "02": [], "03": []}
+    untitled_ids: List[str] = []
+    extra_pages: List[dict] = []
+    seen_norm_titles: Dict[str, int] = {}
+
+    for p in pages:
+        raw_title = " ".join((p.get("title") or "").strip().split())
+        if not raw_title:
+            untitled_ids.append(p.get("id") or "")
+            continue
+        norm = _normalize_title(raw_title)
+        seen_norm_titles[norm] = seen_norm_titles.get(norm, 0) + 1
+        slot = _canonical_slot(raw_title)
+        if slot in slot_pages:
+            slot_pages[slot].append(p)
+        else:
+            extra_pages.append(p)
+
+    if untitled_ids:
+        issues.append(f"Existen {len(untitled_ids)} página(s) sin título.")
+
+    expected_map = {
+        "01": TITLE_SUMMARY,
+        "02": TITLE_ACTIVITIES,
+        "03": TITLE_NEXT_STEPS,
+    }
+    for slot_key, expected_title in expected_map.items():
+        found = slot_pages[slot_key]
+        if not found:
+            issues.append(f"Falta la página base obligatoria '{expected_title}'.")
+        else:
+            if len(found) > 1:
+                issues.append(f"Slot {slot_key} duplicado ({len(found)} páginas).")
+            actual_title = " ".join((found[0].get("title") or "").strip().split())
+            if actual_title != expected_title:
+                issues.append(
+                    f"Título no canónico en slot {slot_key}: '{actual_title}' (esperado '{expected_title}')."
+                )
+
+    for norm_t, count in seen_norm_titles.items():
+        if count > 1:
+            issues.append(f"Título duplicado '{norm_t}' ({count} repeticiones).")
+
+    ordered_extra = sort_extra_pages_for_numbering(extra_pages)
+    proposed_renames: List[Dict[str, str]] = []
+    normalized_extra: List[Dict[str, Any]] = []
+    for idx, ep in enumerate(ordered_extra, start=1):
+        page_num = idx + 3
+        current_title = " ".join((ep.get("title") or "").strip().split())
+        target_title = format_numbered_note_page_title(page_num, idx, current_title)
+        is_ok = is_canonical_numbered_note_title(current_title, expected_page_num=page_num, expected_note_index=idx)
+        if not is_ok:
+            issues.append(
+                f"Página adicional '{current_title}' debe numerarse como nota: '{target_title}'."
+            )
+            proposed_renames.append({
+                "page_id": ep.get("id") or "",
+                "old_title": current_title,
+                "new_title": target_title,
+            })
+        normalized_extra.append({
+            "id": ep.get("id") or "",
+            "old_title": current_title,
+            "title": target_title if not is_ok else current_title,
+            "clean_subject": extract_clean_note_subject(current_title),
+            "page_num": page_num,
+            "note_index": idx,
+            "web_url": (ep.get("links") or {}).get("oneNoteWebUrl", {}).get("href", ""),
+        })
+
+    return {
+        "consistent": len(issues) == 0,
+        "issues": issues,
+        "slots": {
+            k: (slot_pages[k][0].get("title") if slot_pages[k] else None)
+            for k in ("01", "02", "03")
+        },
+        "untitled_count": len(untitled_ids),
+        "extra_notes_count": len(ordered_extra),
+        "extra_notes": normalized_extra,
+        "proposed_renames": proposed_renames,
+    }
 
 
 def ensure_explicit_title(html_content: str, expected_title: str) -> str:
@@ -480,8 +680,8 @@ def build_activities_page_html(
 <head><title>{TITLE_ACTIVITIES}</title></head>
 <body style="font-family: Calibri, sans-serif; font-size: 11pt; color: #1e293b;">
   <div style="position:absolute;left:48px;top:48px;width:1120px;">
-  <h1 style="color: #4f46e5;">📋 Listado de Actividades y Tareas - {name}</h1>
-  <p style="color: #64748b;"><em>Sincronizado con JARVIS ({now_str}) — Orden inverso: de última completada (#{comp_total}) a primera histórica (#1)</em></p>
+  <h1 style="color: #4f46e5;">🛠️ Cambios Introducidos y Actividades - {name}</h1>
+  <p style="color: #64748b;"><em>Sincronizado con JARVIS ({now_str}) — Orden inverso: de último cambio introducido (#{comp_total}) a primero histórico (#1)</em></p>
   <hr />
   <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1;">
     <thead>
@@ -509,8 +709,9 @@ def build_next_steps_page_html(
     pending_tasks: Sequence[dict],
     notes: Optional[Sequence[dict]] = None,
     title: str = TITLE_NEXT_STEPS,
+    extra_onenote_notes: Optional[Sequence[dict]] = None,
 ) -> str:
-    """Genera el HTML estándar 1080 px para `03. Siguientes Pasos y Notas` sincronizado con JARVIS."""
+    """Genera el HTML estándar 1080 px para `03. Notas y Mejoras Propuestas` sincronizado con JARVIS."""
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
     name = html.escape(project.get("name") or "Proyecto")
     icon = project.get("icon") or "🚀"
@@ -545,13 +746,15 @@ def build_next_steps_page_html(
     notes_list = list(notes or [])
     notes_rows = ""
     if notes_list:
-        for idx_n, n in enumerate(notes_list):
-            bg_n = "#ffffff" if idx_n % 2 == 0 else "#f8fafc"
+        for idx_n, n in enumerate(notes_list, 1):
+            bg_n = "#ffffff" if idx_n % 2 == 1 else "#f8fafc"
             src = (n.get("source") or "text").lower()
             if src == "voice":
                 src_badge = "🎤 Voz"
             elif src == "audit":
                 src_badge = "🔍 Auditoría"
+            elif src == "onenote":
+                src_badge = "📓 OneNote"
             else:
                 src_badge = "📝 Texto"
             st = (n.get("status") or "active").lower()
@@ -560,8 +763,8 @@ def build_next_steps_page_html(
             elif st == "archived":
                 st_label = "📦 Archivada"
             else:
-                st_label = "💡 Activa"
-            n_title = html.escape(n.get("title") or "Nota")
+                st_label = "💡 Mejora propuesta"
+            n_title = html.escape(n.get("title") or f"Nota {idx_n:02d}")
             n_content = html.escape(n.get("content") or "").replace("\n", "<br />")
             n_date = ""
             if n.get("created_at"):
@@ -572,7 +775,7 @@ def build_next_steps_page_html(
                     n_date = str(n["created_at"])[:16]
             notes_rows += f"""
       <tr style="background-color: {bg_n};">
-        <td style="text-align: center;">{src_badge}<br /><span style="font-size: 8.5pt; color: #64748b;">{html.escape(n_date)}</span></td>
+        <td style="text-align: center;"><b>#{idx_n:02d}</b><br />{src_badge}<br /><span style="font-size: 8.5pt; color: #64748b;">{html.escape(n_date)}</span></td>
         <td><b>{n_title}</b></td>
         <td>{n_content}</td>
         <td style="text-align: center;">{st_label}</td>
@@ -581,17 +784,48 @@ def build_next_steps_page_html(
         notes_rows = """
       <tr>
         <td colspan="4" style="text-align: center; color: #64748b; font-style: italic; padding: 12px;">
-          No hay notas guardadas en JARVIS para este proyecto todavía.
+          No hay notas ni mejoras propuestas guardadas en JARVIS para este proyecto todavía.
         </td>
       </tr>"""
+
+    extra_pages_list = list(extra_onenote_notes or [])
+    extra_pages_html = ""
+    if extra_pages_list:
+        ep_rows = ""
+        for idx_ep, ep in enumerate(extra_pages_list, 1):
+            bg_ep = "#ffffff" if idx_ep % 2 == 1 else "#f8fafc"
+            ep_title = html.escape(ep.get("title") or f"{idx_ep + 3:02d}. Nota {idx_ep:02d}")
+            ep_url = (ep.get("web_url") or "").strip()
+            ep_link = f'<a href="{html.escape(ep_url)}">Abrir página en OneNote</a>' if ep_url else "Página en esta sección"
+            ep_rows += f"""
+      <tr style="background-color: {bg_ep};">
+        <td width="130" style="width: 130px; text-align: center; font-weight: bold; color: #4f46e5;">Nota {idx_ep:02d}</td>
+        <td width="690" style="width: 690px;"><b>{ep_title}</b></td>
+        <td width="260" style="width: 260px; text-align: center;">{ep_link}</td>
+      </tr>"""
+        extra_pages_html = f"""
+  <h2>📓 Páginas de Notas y Mejoras Numeradas en OneNote (04+)</h2>
+  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
+    <thead>
+      <tr style="background-color: #e2e8f0; font-weight: bold;">
+        <th width="130" style="width: 130px; text-align: center;">Nº Nota</th>
+        <th width="690" style="width: 690px;">Página de Nota / Mejora en OneNote</th>
+        <th width="260" style="width: 260px; text-align: center;">Acceso Directo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {ep_rows}
+    </tbody>
+  </table>
+"""
 
     return f"""<!DOCTYPE html>
 <html>
 <head><title>{html.escape(title)}</title></head>
 <body style="font-family: Calibri, sans-serif; font-size: 11pt; color: #1e293b; line-height: 1.5;">
   <div style="position:absolute;left:48px;top:48px;width:1120px;">
-  <h1 style="color: #4f46e5; margin-bottom: 4px;">{icon} {name} — Siguientes Pasos y Notas</h1>
-  <p style="color: #64748b; margin-top: 0;"><em>Sincronizado con Backlog y Notas de JARVIS — {now_str}</em></p>
+  <h1 style="color: #4f46e5; margin-bottom: 4px;">{icon} {name} — Notas y Mejoras Propuestas</h1>
+  <p style="color: #64748b; margin-top: 0;"><em>Sincronizado con Notas, Auditorías y Backlog de Mejoras de JARVIS — {now_str}</em></p>
   <hr style="border: 0; border-top: 2px solid #e2e8f0; margin: 15px 0;" />
 
   <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 16px; margin-bottom: 20px;">
@@ -599,7 +833,22 @@ def build_next_steps_page_html(
     <p style="margin: 0; color: #334155;"><b>Categoría:</b> {cat} | <b>Objetivo:</b> {desc}</p>
   </div>
 
-  <h2>📋 1. Siguientes Pasos a Realizar (Backlog Activo)</h2>
+  <h2>📝 1. Notas y Mejoras Propuestas del Proyecto (JARVIS + OneNote)</h2>
+  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
+    <thead>
+      <tr style="background-color: #e2e8f0; font-weight: bold;">
+        <th width="130" style="width: 130px; text-align: center;"># / Origen</th>
+        <th width="250" style="width: 250px;">Título / Nota</th>
+        <th width="540" style="width: 540px;">Detalle de la Mejora Propuesta</th>
+        <th width="160" style="width: 160px; text-align: center;">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {notes_rows}
+    </tbody>
+  </table>
+{extra_pages_html}
+  <h2>📋 2. Mejoras en Cola / Siguientes Pasos Planificados</h2>
   <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
     <thead>
       <tr style="background-color: #e2e8f0; font-weight: bold;">
@@ -610,21 +859,6 @@ def build_next_steps_page_html(
     </thead>
     <tbody>
       {steps_rows}
-    </tbody>
-  </table>
-
-  <h2>📝 2. Notas de JARVIS (Voz / Texto y Análisis de Mejora)</h2>
-  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
-    <thead>
-      <tr style="background-color: #e2e8f0; font-weight: bold;">
-        <th width="130" style="width: 130px; text-align: center;">Origen / Fecha</th>
-        <th width="250" style="width: 250px;">Título / Resumen</th>
-        <th width="540" style="width: 540px;">Contenido / Análisis</th>
-        <th width="160" style="width: 160px; text-align: center;">Estado</th>
-      </tr>
-    </thead>
-    <tbody>
-      {notes_rows}
     </tbody>
   </table>
 
@@ -669,10 +903,34 @@ def build_next_steps_page_html(
 </html>"""
 
 
-def cleanup_section_duplicates(api, section_id: str) -> Dict[str, int]:
+def _is_recent_iso_timestamp(ts: Optional[str], max_age_sec: float = 120.0) -> bool:
+    if not ts or max_age_sec <= 0:
+        return False
+    raw = str(ts).strip()
+    if len(raw) <= 10:
+        return False
+    try:
+        cleaned = raw.replace("Z", "+00:00")
+        dt = datetime.fromisoformat(cleaned)
+        if dt.tzinfo is None:
+            age = (datetime.now() - dt).total_seconds()
+        else:
+            age = (datetime.now(timezone.utc) - dt.astimezone(timezone.utc)).total_seconds()
+        return 0 <= age < max_age_sec
+    except Exception:
+        return False
+
+
+def cleanup_section_duplicates(
+    api,
+    section_id: str,
+    min_untitled_age_sec: float = 120.0,
+) -> Dict[str, int]:
     """
     Elimina páginas sin título y duplicados dentro de una sección de OneNote.
     Conserva como máximo 1 página por slot canónico (01, 02, 03) y 1 por título personalizado.
+    No elimina páginas sin título creadas hace menos de `min_untitled_age_sec` segundos
+    para evitar borrar páginas recién creadas cuyo <title> aún está siendo indexado por Graph API.
     """
     pages = api.get_pages(section_id)
     deleted_untitled = 0
@@ -690,6 +948,9 @@ def cleanup_section_duplicates(api, section_id: str) -> Dict[str, int]:
         pid = page.get("id")
         raw_title = (page.get("title") or "").strip()
         if not raw_title:
+            ts = page.get("createdDateTime") or page.get("lastModifiedDateTime")
+            if _is_recent_iso_timestamp(ts, max_age_sec=min_untitled_age_sec):
+                continue
             if pid and api.delete_page(pid):
                 deleted_untitled += 1
             continue
@@ -703,16 +964,218 @@ def cleanup_section_duplicates(api, section_id: str) -> Dict[str, int]:
                 continue
             seen_slots.add(slot)
         else:
-            if norm in seen_titles:
+            clean_subj_norm = _normalize_title(extract_clean_note_subject(raw_title))
+            dedup_key = clean_subj_norm or norm
+            if dedup_key in seen_titles:
                 if pid and api.delete_page(pid):
                     deleted_duplicates += 1
                 continue
-            seen_titles.add(norm)
+            seen_titles.add(dedup_key)
 
     return {
         "deleted_untitled": deleted_untitled,
         "deleted_duplicates": deleted_duplicates,
         "total_before": len(pages),
+    }
+
+
+def normalize_section_extra_pages_as_notes(
+    api,
+    section_id: str,
+    pages: Optional[Sequence[dict]] = None,
+) -> Dict[str, Any]:
+    """
+    Revisa todas las páginas adicionales (fuera de 01, 02 y 03) de una sección de OneNote
+    y las pasa a llamarse Notas numeradas correlativamente:
+      04. Nota 01 — <Asunto>
+      05. Nota 02 — <Asunto>
+      ...
+    """
+    current_pages = list(pages) if pages is not None else list(api.get_pages(section_id))
+    extra_pages = [
+        p for p in current_pages
+        if (p.get("title") or "").strip() and _canonical_slot(p.get("title")) is None
+    ]
+    ordered = sort_extra_pages_for_numbering(extra_pages)
+    renamed: List[Dict[str, str]] = []
+    normalized_notes: List[Dict[str, Any]] = []
+
+    for idx, ep in enumerate(ordered, start=1):
+        page_num = idx + 3
+        pid = ep.get("id") or ""
+        old_title = " ".join((ep.get("title") or "").strip().split())
+        target_title = format_numbered_note_page_title(page_num, idx, old_title)
+        clean_subj = extract_clean_note_subject(old_title)
+
+        if old_title != target_title and pid:
+            updated = False
+            if hasattr(api, "update_page_title"):
+                try:
+                    api.update_page_title(pid, target_title)
+                    updated = True
+                except Exception as exc:
+                    logger.warning("No se pudo renombrar página OneNote '%s' -> '%s': %s", old_title, target_title, exc)
+            if updated or not hasattr(api, "update_page_title"):
+                ep["title"] = target_title
+                renamed.append({
+                    "page_id": pid,
+                    "old_title": old_title,
+                    "new_title": target_title,
+                })
+
+        normalized_notes.append({
+            "id": pid,
+            "old_title": old_title,
+            "title": ep.get("title") or target_title,
+            "clean_subject": clean_subj,
+            "page_num": page_num,
+            "note_index": idx,
+            "web_url": (ep.get("links") or {}).get("oneNoteWebUrl", {}).get("href", ""),
+        })
+
+    return {
+        "renamed_count": len(renamed),
+        "renamed": renamed,
+        "extra_notes": normalized_notes,
+    }
+
+
+def extract_plain_excerpt_from_onenote_html(html_text: str, max_chars: int = 520) -> str:
+    """Extrae un resumen legible en texto plano a partir del HTML de una página OneNote."""
+    raw = (html_text or "").strip()
+    if not raw:
+        return ""
+    body = re.sub(r"<head\b[^>]*>.*?</head>", " ", raw, flags=re.IGNORECASE | re.DOTALL)
+    body = re.sub(r"<style\b[^>]*>.*?</style>", " ", body, flags=re.IGNORECASE | re.DOTALL)
+    body = re.sub(r"<script\b[^>]*>.*?</script>", " ", body, flags=re.IGNORECASE | re.DOTALL)
+    body = re.sub(r"</?(?:p|div|li|tr|h[1-6]|br|hr)\b[^>]*>", "\n", body, flags=re.IGNORECASE)
+    body = re.sub(r"<[^>]+>", " ", body)
+    body = html.unescape(body)
+    lines = []
+    for ln in body.splitlines():
+        clean_ln = " ".join(ln.split()).strip()
+        if clean_ln:
+            lines.append(clean_ln)
+    joined = "\n".join(lines).strip()
+    if len(joined) > max_chars:
+        return joined[: max_chars - 1].rstrip() + "…"
+    return joined
+
+
+def _ensure_notes_table_sqlite(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS project_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id TEXT NOT NULL,
+            title TEXT DEFAULT '',
+            content TEXT NOT NULL,
+            source TEXT DEFAULT 'text',
+            status TEXT DEFAULT 'active',
+            converted_task_id INTEGER DEFAULT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+
+
+def import_extra_onenote_pages_as_notes(
+    conn: sqlite3.Connection,
+    project_id: str,
+    extra_notes: Sequence[dict],
+    api=None,
+    fetch_html_excerpt: bool = True,
+) -> Dict[str, Any]:
+    """
+    Sincroniza e importa las páginas adicionales (04. Nota 01 — ...) de OneNote en
+    `project_notes` de JARVIS (source='onenote') para que se consideren mejoras propuestas
+    del proyecto listas para convertirse en tareas, sin duplicar notas existentes.
+    """
+    _ensure_notes_table_sqlite(conn)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    existing_rows = [
+        dict(r)
+        for r in cur.execute(
+            "SELECT id, title, content, source, status FROM project_notes WHERE project_id = ?",
+            (project_id,),
+        ).fetchall()
+    ]
+
+    by_subject: Dict[str, dict] = {}
+    for row in existing_rows:
+        subj_key = _normalize_title(extract_clean_note_subject(row.get("title")))
+        if subj_key:
+            by_subject[subj_key] = row
+
+    imported: List[Dict[str, Any]] = []
+    updated_titles: List[Dict[str, Any]] = []
+    now = datetime.now().isoformat()
+
+    for item in extra_notes:
+        note_idx = int(item.get("note_index") or 1)
+        clean_subj = extract_clean_note_subject(item.get("clean_subject") or item.get("title"))
+        subj_key = _normalize_title(clean_subj)
+        if not subj_key:
+            continue
+
+        canonical_note_title = f"Nota {note_idx:02d} — {clean_subj}"[:120]
+        page_title = item.get("title") or format_numbered_note_page_title(note_idx + 3, note_idx, clean_subj)
+        web_url = (item.get("web_url") or "").strip()
+
+        if subj_key in by_subject:
+            ex = by_subject[subj_key]
+            if ex.get("source") == "onenote" and ex.get("title") != canonical_note_title:
+                cur.execute(
+                    "UPDATE project_notes SET title = ?, updated_at = ? WHERE id = ?",
+                    (canonical_note_title, now, ex["id"]),
+                )
+                updated_titles.append({"id": ex["id"], "title": canonical_note_title})
+            continue
+
+        excerpt = ""
+        pid = item.get("id") or ""
+        if fetch_html_excerpt and api is not None and pid and hasattr(api, "get_page_content"):
+            try:
+                raw_html = api.get_page_content(pid)
+                excerpt = extract_plain_excerpt_from_onenote_html(raw_html, max_chars=480)
+            except Exception as exc:
+                logger.debug("No se pudo extraer contenido HTML de página OneNote %s: %s", pid, exc)
+
+        parts = [f"Mejora propuesta importada de OneNote ({page_title})."]
+        if excerpt:
+            parts.append(excerpt)
+        if web_url:
+            parts.append(f"Enlace OneNote: {web_url}")
+        content = "\n\n".join(parts)
+
+        cur.execute(
+            """
+            INSERT INTO project_notes (project_id, title, content, source, status, converted_task_id, created_at, updated_at)
+            VALUES (?, ?, ?, 'onenote', 'active', NULL, ?, ?)
+            """,
+            (project_id, canonical_note_title, content, now, now),
+        )
+        new_id = cur.lastrowid
+        created_note = {
+            "id": new_id,
+            "project_id": project_id,
+            "title": canonical_note_title,
+            "content": content,
+            "source": "onenote",
+            "status": "active",
+        }
+        imported.append(created_note)
+        by_subject[subj_key] = created_note
+
+    if imported or updated_titles:
+        conn.commit()
+
+    return {
+        "imported_count": len(imported),
+        "updated_count": len(updated_titles),
+        "imported": imported,
     }
 
 
@@ -850,87 +1313,356 @@ def _find_or_create_section(api, group_id: str, project_name: str, sec_map: Opti
     return sec_obj
 
 
+def cleanup_orphan_project_sections(
+    api,
+    group_id: str,
+    valid_projects: Sequence[dict],
+) -> List[Dict[str, str]]:
+    """
+    Detecta y elimina secciones duplicadas/obsoletas de alias (ej. 'Proyecto Gestor de Skills'
+    cuando ya existe la sección canónica 'Proyecto Skills') siempre que no contengan páginas
+    adicionales exclusivas fuera de 01/02/03.
+    """
+    sections = api.get_sections_in_group(group_id)
+    sec_by_norm = {s["displayName"].lower().strip(): s for s in sections}
+    canonical_names = {
+        format_project_section_name(p.get("name") or "").lower().strip()
+        for p in valid_projects
+    }
+
+    deleted_sections: List[Dict[str, str]] = []
+    for canonical_key, alias_key in SECTION_ALIASES.items():
+        if canonical_key in canonical_names and canonical_key in sec_by_norm and alias_key in sec_by_norm:
+            alias_sec = sec_by_norm[alias_key]
+            alias_pages = api.get_pages(alias_sec["id"])
+            has_custom_pages = any(
+                (p.get("title") or "").strip() and _canonical_slot(p.get("title")) is None
+                for p in alias_pages
+            )
+            if not has_custom_pages:
+                removed = False
+                if hasattr(api, "delete_section"):
+                    try:
+                        api.delete_section(alias_sec["id"])
+                        removed = True
+                        deleted_sections.append({
+                            "id": alias_sec["id"],
+                            "displayName": alias_sec["displayName"],
+                            "replaced_by": sec_by_norm[canonical_key]["displayName"],
+                            "action": "deleted_section",
+                        })
+                    except Exception as exc:
+                        logger.info(
+                            "Graph API no permite DELETE de sección '%s' (%s); vaciando páginas obsoletas.",
+                            alias_sec["displayName"],
+                            exc,
+                        )
+                if not removed:
+                    emptied = 0
+                    for ap in alias_pages:
+                        if ap.get("id"):
+                            try:
+                                api.delete_page(ap["id"])
+                                emptied += 1
+                            except Exception:
+                                pass
+                    deleted_sections.append({
+                        "id": alias_sec["id"],
+                        "displayName": alias_sec["displayName"],
+                        "replaced_by": sec_by_norm[canonical_key]["displayName"],
+                        "action": f"emptied_{emptied}_pages",
+                    })
+    return deleted_sections
+
+
 def sync_project_pages(
     project_id: str,
     db_path: str = DEFAULT_DB_PATH,
     api=None,
     pages_to_sync: Tuple[str, ...] = ("03", "02", "01"),
     sleep_sec: float = 0.8,
+    normalize_extra_notes: bool = True,
+    import_extra_notes: bool = True,
 ) -> Dict[str, Any]:
     """
-    Sincroniza las páginas 01, 02 y 03 de un proyecto en OneNote (en orden 03 -> 02 -> 01
-    para que queden ordenadas visualmente 01 arriba, 02 en medio, 03 abajo).
+    Sincroniza y garantiza la consistencia de la sección OneNote de un proyecto:
+      1. Limpia duplicados/sin título antiguos.
+      2. Normaliza y numera cualquier página adicional como Nota (`04. Nota 01 — ...`)
+         y la importa en `project_notes` de JARVIS para considerarla mejora propuesta.
+      3. Autocuración: si falta cualquiera de las 3 páginas base (`01`, `02`, `03`) o tiene
+         título heredado no canónico, fuerza la sincronización completa (`03 -> 02 -> 01`)
+         para mantener el orden visual 01 arriba, 02 en medio y 03 abajo.
+    """
+    if api is None:
+        api = get_graph_api()
+
+    with _SYNC_LOCK:
+        conn = sqlite3.connect(db_path)
+        try:
+            bundle = _fetch_project_bundle(conn, project_id)
+            if not bundle:
+                return {"success": False, "error": f"Proyecto '{project_id}' no encontrado en BD"}
+
+            project = bundle["project"]
+            notebooks = api.get_notebooks()
+            if not notebooks:
+                return {"success": False, "error": "No se encontraron blocs de notas en OneNote"}
+            nb_id = notebooks[0]["id"]
+
+            groups = api.get_section_groups(nb_id)
+            target_group = next((g for g in groups if "desarrollo" in g["displayName"].lower()), None)
+            if not target_group:
+                target_group = api.create_section_group(nb_id, "Desarrollo Proyectos")
+            group_id = target_group["id"]
+
+            sec_obj = _find_or_create_section(api, group_id, project["name"])
+            sec_id = sec_obj["id"]
+
+            cleanup_info = cleanup_section_duplicates(api, sec_id)
+            current_pages = api.get_pages(sec_id)
+
+            extra_norm_info: Dict[str, Any] = {"renamed_count": 0, "renamed": [], "extra_notes": []}
+            imported_info: Dict[str, Any] = {"imported_count": 0, "updated_count": 0, "imported": []}
+            if normalize_extra_notes:
+                extra_norm_info = normalize_section_extra_pages_as_notes(api, sec_id, pages=current_pages)
+                if import_extra_notes and extra_norm_info["extra_notes"]:
+                    imported_info = import_extra_onenote_pages_as_notes(
+                        conn,
+                        project_id,
+                        extra_norm_info["extra_notes"],
+                        api=api,
+                        fetch_html_excerpt=True,
+                    )
+                    if imported_info["imported_count"] > 0 or imported_info["updated_count"] > 0:
+                        refreshed = _fetch_project_bundle(conn, project_id)
+                        if refreshed:
+                            bundle = refreshed
+
+            # Autocuración: comprobar si alguna de las 3 páginas base falta o tiene título antiguo
+            pre_validation = validate_section_consistency(current_pages)
+            effective_sync = set(pages_to_sync)
+            expected_titles = {"01": TITLE_SUMMARY, "02": TITLE_ACTIVITIES, "03": TITLE_NEXT_STEPS}
+            for slot_key, exp_title in expected_titles.items():
+                if pre_validation["slots"].get(slot_key) != exp_title:
+                    effective_sync.add(slot_key)
+            # Si vamos a recrear 02 o 03 pero no 01, en OneNote la página recreada subiría arriba del todo;
+            # si 01 existe, para mantener orden 01 -> 02 -> 03 o bien sincronizamos en cascada los superiores.
+            if "03" in effective_sync and ("02" in effective_sync or pre_validation["slots"].get("01") != TITLE_SUMMARY):
+                effective_sync.update(("03", "02", "01"))
+            elif "02" in effective_sync and "01" not in effective_sync and pre_validation["slots"].get("01") == TITLE_SUMMARY:
+                effective_sync.add("01")
+
+            results: Dict[str, Any] = {
+                "cleanup": cleanup_info,
+                "extra_notes": extra_norm_info,
+                "imported_notes": imported_info,
+                "pages": {},
+            }
+
+            if "03" in effective_sync:
+                html_03 = build_next_steps_page_html(
+                    project,
+                    bundle["in_progress_tasks"],
+                    bundle["pending_tasks"],
+                    notes=bundle["notes"],
+                    title=TITLE_NEXT_STEPS,
+                    extra_onenote_notes=extra_norm_info.get("extra_notes"),
+                )
+                results["pages"]["03"] = upsert_page_by_title(api, sec_id, TITLE_NEXT_STEPS, html_03, sleep_sec=sleep_sec)
+
+            if "02" in effective_sync:
+                html_02 = build_activities_page_html(
+                    project,
+                    bundle["completed_tasks"],
+                    bundle["in_progress_tasks"],
+                    bundle["pending_tasks"],
+                )
+                results["pages"]["02"] = upsert_page_by_title(api, sec_id, TITLE_ACTIVITIES, html_02, sleep_sec=sleep_sec)
+
+            if "01" in effective_sync:
+                links = collect_project_links(project)
+                html_01 = build_summary_page_html(
+                    project,
+                    len(bundle["raw_tasks"]),
+                    bundle["completed_tasks"],
+                    links=links,
+                )
+                res_01 = upsert_page_by_title(api, sec_id, TITLE_SUMMARY, html_01, sleep_sec=sleep_sec)
+                results["pages"]["01"] = res_01
+
+                web_url = (
+                    res_01.get("page", {}).get("links", {}).get("oneNoteWebUrl", {}).get("href", "")
+                )
+                if web_url:
+                    conn.execute("UPDATE projects SET onenote_url = ? WHERE id = ?", (web_url, project_id))
+                    conn.commit()
+
+            return {"success": True, "project_id": project_id, "section_id": sec_id, "details": results}
+        except Exception as exc:
+            logger.error("Error sincronizando OneNote para %s: %s", project_id, exc)
+            return {"success": False, "error": str(exc)}
+        finally:
+            conn.close()
+
+
+def audit_all_projects_onenote_consistency(
+    db_path: str = DEFAULT_DB_PATH,
+    api=None,
+    fix: bool = False,
+    sleep_sec: float = 0.8,
+) -> Dict[str, Any]:
+    """
+    Audita (y opcionalmente corrige con `fix=True`) la consistencia de OneNote en TODOS
+    los proyectos registrados en JARVIS:
+      - Limpia secciones duplicadas de alias obsoletos (ej. `Proyecto Gestor de Skills`).
+      - Verifica las 3 fases obligatorias:
+        `01. Resumen del Proyecto`, `02. Cambios Introducidos`, `03. Notas y Mejoras Propuestas`.
+      - Renombra y numera el resto de páginas como Notas (`04. Nota 01 — ...`) y las
+        registra en `project_notes` como mejoras propuestas del proyecto.
     """
     if api is None:
         api = get_graph_api()
 
     conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
     try:
-        bundle = _fetch_project_bundle(conn, project_id)
-        if not bundle:
-            return {"success": False, "error": f"Proyecto '{project_id}' no encontrado en BD"}
-
-        project = bundle["project"]
-        notebooks = api.get_notebooks()
-        if not notebooks:
-            return {"success": False, "error": "No se encontraron blocs de notas en OneNote"}
-        nb_id = notebooks[0]["id"]
-
-        groups = api.get_section_groups(nb_id)
-        target_group = next((g for g in groups if "desarrollo" in g["displayName"].lower()), None)
-        if not target_group:
-            target_group = api.create_section_group(nb_id, "Desarrollo Proyectos")
-        group_id = target_group["id"]
-
-        sec_obj = _find_or_create_section(api, group_id, project["name"])
-        sec_id = sec_obj["id"]
-
-        cleanup_info = cleanup_section_duplicates(api, sec_id)
-        results: Dict[str, Any] = {"cleanup": cleanup_info, "pages": {}}
-
-        if "03" in pages_to_sync:
-            html_03 = build_next_steps_page_html(
-                project,
-                bundle["in_progress_tasks"],
-                bundle["pending_tasks"],
-                notes=bundle["notes"],
-                title=TITLE_NEXT_STEPS,
-            )
-            results["pages"]["03"] = upsert_page_by_title(api, sec_id, TITLE_NEXT_STEPS, html_03, sleep_sec=sleep_sec)
-
-        if "02" in pages_to_sync:
-            html_02 = build_activities_page_html(
-                project,
-                bundle["completed_tasks"],
-                bundle["in_progress_tasks"],
-                bundle["pending_tasks"],
-            )
-            results["pages"]["02"] = upsert_page_by_title(api, sec_id, TITLE_ACTIVITIES, html_02, sleep_sec=sleep_sec)
-
-        if "01" in pages_to_sync:
-            links = collect_project_links(project)
-            html_01 = build_summary_page_html(
-                project,
-                len(bundle["raw_tasks"]),
-                bundle["completed_tasks"],
-                links=links,
-            )
-            res_01 = upsert_page_by_title(api, sec_id, TITLE_SUMMARY, html_01, sleep_sec=sleep_sec)
-            results["pages"]["01"] = res_01
-
-            web_url = (
-                res_01.get("page", {}).get("links", {}).get("oneNoteWebUrl", {}).get("href", "")
-            )
-            if web_url:
-                conn.execute("UPDATE projects SET onenote_url = ? WHERE id = ?", (web_url, project_id))
-                conn.commit()
-
-        return {"success": True, "project_id": project_id, "section_id": sec_id, "details": results}
-    except Exception as exc:
-        logger.error("Error sincronizando OneNote para %s: %s", project_id, exc)
-        return {"success": False, "error": str(exc)}
+        projects = [
+            dict(r)
+            for r in conn.execute("SELECT * FROM projects ORDER BY order_index ASC, id ASC").fetchall()
+        ]
     finally:
         conn.close()
+
+    notebooks = api.get_notebooks()
+    if not notebooks:
+        return {"success": False, "error": "No se encontraron blocs de notas en OneNote"}
+    nb_id = notebooks[0]["id"]
+    groups = api.get_section_groups(nb_id)
+    target_group = next((g for g in groups if "desarrollo" in g["displayName"].lower()), None)
+    if not target_group:
+        if not fix:
+            return {"success": False, "consistent": False, "error": "No existe el grupo 'Desarrollo Proyectos'"}
+        target_group = api.create_section_group(nb_id, "Desarrollo Proyectos")
+    group_id = target_group["id"]
+
+    deleted_orphan_sections: List[Dict[str, str]] = []
+    if fix:
+        deleted_orphan_sections = cleanup_orphan_project_sections(api, group_id, projects)
+
+    sections = api.get_sections_in_group(group_id)
+    sec_map = {s["displayName"].lower().strip(): s for s in sections}
+
+    project_reports: List[Dict[str, Any]] = []
+    total_renamed_notes = 0
+    total_imported_notes = 0
+
+    resolved_sections: Dict[str, Optional[dict]] = {}
+    for idx_p, proj in enumerate(projects):
+        pid = proj["id"]
+        pname = proj["name"]
+        expected_sec_name = format_project_section_name(pname)
+        raw_name = sanitize_section_name(pname)
+        alias_name = SECTION_ALIASES.get(expected_sec_name.lower().strip(), "")
+        sec_obj = (
+            sec_map.get(expected_sec_name.lower().strip())
+            or sec_map.get(raw_name.lower().strip())
+            or (sec_map.get(alias_name) if alias_name else None)
+        )
+        if fix:
+            if idx_p > 0 and sleep_sec > 0:
+                time.sleep(min(sleep_sec, 1.2))
+            sync_res = sync_project_pages(
+                pid,
+                db_path=db_path,
+                api=api,
+                pages_to_sync=("03", "02", "01"),
+                sleep_sec=sleep_sec,
+                normalize_extra_notes=True,
+                import_extra_notes=True,
+            )
+            sync_details = sync_res.get("details") or {}
+            total_renamed_notes += (sync_details.get("extra_notes") or {}).get("renamed_count", 0)
+            total_imported_notes += (sync_details.get("imported_notes") or {}).get("imported_count", 0)
+            if sync_res.get("section_id"):
+                sec_obj = {"id": sync_res["section_id"], "displayName": expected_sec_name}
+        resolved_sections[pid] = sec_obj
+
+    if fix and sleep_sec > 0:
+        time.sleep(max(2.0, sleep_sec))
+
+    for proj in projects:
+        pid = proj["id"]
+        pname = proj["name"]
+        expected_sec_name = format_project_section_name(pname)
+        sec_obj = resolved_sections.get(pid)
+
+        if not sec_obj:
+            project_reports.append({
+                "project_id": pid,
+                "project_name": pname,
+                "section_name": expected_sec_name,
+                "consistent": False,
+                "issues": [f"No existe la sección '{expected_sec_name}' en OneNote."],
+                "slots": {"01": None, "02": None, "03": None},
+                "extra_notes": [],
+            })
+            continue
+
+        pages = api.get_pages(sec_obj["id"])
+        val = validate_section_consistency(pages)
+        if fix and not val["consistent"] and val["untitled_count"] > 0 and sleep_sec > 0:
+            # Reintento breve por indexación asíncrona de títulos recién creados en Microsoft Graph
+            for _ in range(3):
+                time.sleep(2.5)
+                pages = api.get_pages(sec_obj["id"])
+                val = validate_section_consistency(pages)
+                if val["consistent"] or val["untitled_count"] == 0:
+                    break
+
+        project_reports.append({
+            "project_id": pid,
+            "project_name": pname,
+            "section_id": sec_obj["id"],
+            "section_name": sec_obj.get("displayName", expected_sec_name),
+            "consistent": val["consistent"],
+            "issues": val["issues"],
+            "slots": val["slots"],
+            "extra_notes_count": val["extra_notes_count"],
+            "extra_notes": val["extra_notes"],
+            "proposed_renames": val["proposed_renames"],
+        })
+
+    # Comprobar si quedan secciones huérfanas con páginas obsoletas en el grupo
+    final_sections = api.get_sections_in_group(group_id)
+    expected_sec_names_lower = {format_project_section_name(p["name"]).lower().strip() for p in projects}
+    known_legacy_aliases = {v.lower().strip() for k, v in SECTION_ALIASES.items() if k in expected_sec_names_lower}
+    orphan_sections: List[str] = []
+    emptied_legacy_sections: List[str] = []
+    for s in final_sections:
+        s_low = s["displayName"].lower().strip()
+        if s_low in expected_sec_names_lower:
+            continue
+        if s_low in known_legacy_aliases:
+            rem_pages = api.get_pages(s["id"])
+            if len(rem_pages) == 0:
+                emptied_legacy_sections.append(s["displayName"])
+                continue
+        orphan_sections.append(s["displayName"])
+
+    all_consistent = all(r["consistent"] for r in project_reports) and len(orphan_sections) == 0
+    return {
+        "success": True,
+        "consistent": all_consistent,
+        "fix_applied": fix,
+        "projects_count": len(project_reports),
+        "consistent_projects_count": sum(1 for r in project_reports if r["consistent"]),
+        "deleted_orphan_sections": deleted_orphan_sections,
+        "emptied_legacy_sections": emptied_legacy_sections,
+        "remaining_orphan_sections": orphan_sections,
+        "total_renamed_notes": total_renamed_notes,
+        "total_imported_notes": total_imported_notes,
+        "projects": project_reports,
+    }
 
 
 def trigger_project_onenote_sync_async(

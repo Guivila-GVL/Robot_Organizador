@@ -365,6 +365,22 @@ async def sync_all_onenote_endpoint(force_next_steps: bool = False):
     res = sync_onenote_project("all", force_next_steps=force_next_steps)
     return res
 
+@app.get("/api/onenote/consistency")
+async def get_onenote_consistency_endpoint():
+    import importlib
+    import app.services.onenote_service as ons
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        ons = importlib.reload(ons)
+    return ons.audit_all_projects_onenote_consistency(fix=False)
+
+@app.post("/api/onenote/consistency/enforce")
+async def enforce_onenote_consistency_endpoint():
+    import importlib
+    import app.services.onenote_service as ons
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        ons = importlib.reload(ons)
+    return ons.audit_all_projects_onenote_consistency(fix=True)
+
 @app.post("/api/projects/{project_id}/sync-notebooklm")
 async def sync_notebooklm_endpoint(
     project_id: str,
@@ -1665,7 +1681,7 @@ async def create_project_note(project_id: str, note_data: ProjectNoteCreate):
     if not content:
         raise HTTPException(status_code=400, detail="El contenido de la nota no puede estar vacío.")
     source = (note_data.source or "text").strip().lower()
-    if source not in ("text", "voice", "audit"):
+    if source not in ("text", "voice", "audit", "onenote"):
         source = "text"
     title = _derive_note_title(content, note_data.title or "")
     now = datetime.now().isoformat()

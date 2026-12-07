@@ -23,7 +23,7 @@ _CODE_EXTS = {".py", ".js", ".ts", ".tsx", ".html", ".css", ".md", ".json", ".ps
 SKILL_KEYWORDS: Dict[str, List[str]] = {
     "02_n8n_Antigravity": ["n8n", "workflow", "webhook", "automatiz", "flujo de trabajo", "nodo"],
     "n8n_developer": ["n8n", "nodo code", "workflow"],
-    "02_OneNote_Management": ["onenote", "bitácora", "bitacora", "listado de actividades", "resumen del proyecto", "graph"],
+    "02_OneNote_Management": ["onenote", "bitácora", "bitacora", "cambios introducidos", "notas y mejoras", "listado de actividades", "resumen del proyecto", "graph"],
     "03_Gestion_Proyecto": ["tarea", "protocolo", "hito", "cierre", "docs", "proceso_proyecto", "registro_hitos", "telegram"],
     "04_NotebookLM_Antigravity": ["notebooklm", "cuaderno", "arquitectura", "infograf", "audio", "research"],
     "05_Alta_Nuevo_Proyecto": ["nuevo proyecto", "alta de proyecto", "alta proyecto", "crear proyecto", "inicializar proyecto", "nomenclatura"],
@@ -215,7 +215,7 @@ def build_closure_protocol() -> List[Dict[str, str]]:
         {"key": "docs", "title": "Actualizar documentación del proyecto",
          "detail": "Actualizar `docs/PROCESO_PROYECTO.md` (pasos/skills afectados) y registrar el hito en `docs/REGISTRO_HITOS.md`."},
         {"key": "onenote", "title": "Sincronizar OneNote",
-         "detail": "`01. Resumen`, `02. Listado de Actividades` y páginas de fase con estándar `1080 px`; verificar alineación con la Skill 06 (`verificar_alineacion_github_onenote.py`)."},
+         "detail": "`01. Resumen del Proyecto`, `02. Cambios Introducidos`, `03. Notas y Mejoras Propuestas` y páginas adicionales numeradas como Notas (`04. Nota 01 — ...`) con estándar `1080 px`; verificar alineación con la Skill 06 (`verificar_alineacion_github_onenote.py`)."},
         {"key": "architecture", "title": "Revisar arquitectura y NotebookLM",
          "detail": "Revisar `docs/ARQUITECTURA_PROCESO.md` y sincronizar el cuaderno `[Proyecto] <Nombre>` de NotebookLM."},
         {"key": "tests_git", "title": "Tests + Git Snapshot & Push",

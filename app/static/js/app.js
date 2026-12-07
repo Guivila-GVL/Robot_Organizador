@@ -5510,6 +5510,7 @@ function buildNotesListHtml(filtered, query) {
   return filtered.map(note => {
     const isVoice = note.source === 'voice';
     const isAudit = note.source === 'audit';
+    const isOneNote = note.source === 'onenote';
     const isConverted = note.status === 'converted';
     const isArchived = note.status === 'archived';
     const isEditing = state.editingNoteId === note.id;
@@ -5518,6 +5519,8 @@ function buildNotesListHtml(filtered, query) {
       ? '<span class="note-badge note-badge-voice">🎙️ Nota de voz</span>'
       : isAudit
       ? '<span class="note-badge note-badge-audit">🔍 Auditoría</span>'
+      : isOneNote
+      ? '<span class="note-badge note-badge-text">📓 OneNote</span>'
       : '<span class="note-badge note-badge-text">✍️ Texto</span>';
 
     let statusBadge = '<span class="note-badge note-badge-active">💡 Idea activa</span>';

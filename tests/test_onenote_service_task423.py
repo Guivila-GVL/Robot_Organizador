@@ -166,7 +166,7 @@ class TestOneNoteServiceTask423(unittest.TestCase):
 
     def test_activities_html_1080px_and_title(self):
         html_02 = ons.build_activities_page_html(self.project, self.completed, self.in_progress, self.pending)
-        self.assertIn("<title>02. Listado de Actividades</title>", html_02)
+        self.assertIn(f"<title>{ons.TITLE_ACTIVITIES}</title>", html_02)
         self._assert_1080_standard(html_02)
         self.assertIn("Hito completado", html_02)
         self.assertIn("Hito en curso", html_02)
@@ -176,7 +176,7 @@ class TestOneNoteServiceTask423(unittest.TestCase):
         html_03 = ons.build_next_steps_page_html(
             self.project, self.in_progress, self.pending, notes=self.notes
         )
-        self.assertIn("<title>03. Siguientes Pasos y Notas</title>", html_03)
+        self.assertIn(f"<title>{ons.TITLE_NEXT_STEPS}</title>", html_03)
         self._assert_1080_standard(html_03)
         self.assertIn("Idea de mejora voz", html_03)
         self.assertIn("Añadir resumen diario por Telegram", html_03)
@@ -191,8 +191,8 @@ class TestOneNoteServiceTask423(unittest.TestCase):
         self.assertIn("<title>01. Resumen del Proyecto</title>", out)
 
         raw_no_head = "<div>Sin head</div>"
-        out2 = ons.ensure_explicit_title(raw_no_head, "02. Listado de Actividades")
-        self.assertIn("<title>02. Listado de Actividades</title>", out2)
+        out2 = ons.ensure_explicit_title(raw_no_head, ons.TITLE_ACTIVITIES)
+        self.assertIn(f"<title>{ons.TITLE_ACTIVITIES}</title>", out2)
 
         with self.assertRaises(ValueError):
             ons.ensure_explicit_title(raw, "   ")
@@ -215,7 +215,7 @@ class TestOneNoteServiceTask423(unittest.TestCase):
         html_02 = ons.build_activities_page_html(self.project, self.completed, self.in_progress, self.pending)
         ons.upsert_page_by_title(api, "sec-1", ons.TITLE_ACTIVITIES, html_02, sleep_sec=0)
         ons.upsert_page_by_title(api, "sec-1", ons.TITLE_ACTIVITIES, html_02, sleep_sec=0)
-        titles_02 = [p["title"] for p in api.get_pages("sec-1") if "02. listado" in p["title"].lower()]
+        titles_02 = [p["title"] for p in api.get_pages("sec-1") if ons._canonical_slot(p["title"]) == "02"]
         self.assertEqual(len(titles_02), 1)
 
     def test_sync_project_pages_end_to_end_with_temp_db(self):
@@ -267,9 +267,9 @@ class TestOneNoteServiceTask423(unittest.TestCase):
             pages = api.get_pages("sec-1")
             titles = [p["title"] for p in pages]
             self.assertEqual(titles, [
-                "03. Siguientes Pasos y Notas",
-                "02. Listado de Actividades",
-                "01. Resumen del Proyecto",
+                ons.TITLE_NEXT_STEPS,
+                ons.TITLE_ACTIVITIES,
+                ons.TITLE_SUMMARY,
             ])
             self.assertIn("Nota JARVIS", pages[0]["html"])
         finally:
