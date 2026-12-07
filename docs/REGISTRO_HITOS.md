@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 15:27:35] ✅ Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote
+
+- **ID Tarea:** `424`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: creado app/services/project_auditor.py y endpoint POST /api/projects/{project_id}/audit en app/main.py que analiza estructura, docs, tests, tareas y notas existentes usando motores rápidos (OpenRouter/Groq/DeepSeek) con fallback a Gemini CLI y respaldo heurístico, guarda 3-6 propuestas como Notas en project_notes con source=audit y dispara sincronización asíncrona de 03. Siguientes Pasos y Notas en OneNote (onenote_service.py con badge 🔍 Auditoría). Añadido botón 🔍 Auditar Proyecto en General del Proyecto en Web PC (index.html, app.js, style.css) y JARVIS Móvil (/mobile: mobile.html, mobile.js) con estado de progreso, refresco inmediato de notas y apertura/scroll al listado para pasarlas a tarea en 1 clic. Qué se debería ver y cómo debería quedar: en Web PC (cabecera de Protocolo y Gestión Centralizada) y en /mobile (sección General del Proyecto) aparece el botón 🔍 Auditar Proyecto; al pulsarlo se muestran 3-6 notas nuevas con etiqueta 🔍 Auditoría listas para convertir en tareas y sincronizadas en OneNote. Validación: ejecutado pytest sobre tests/test_project_audit.py, tests/test_onenote_service_task423.py, tests/test_project_notes_polish_task420.py y tests/test_mobile_project_overview.py con 22 passed en 11.18s sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 15:24:24] ✅ Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas
 
 - **ID Tarea:** `423`

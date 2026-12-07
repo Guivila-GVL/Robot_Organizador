@@ -899,6 +899,7 @@
       if (pid) selectProjectDetail(pid, { scrollToOverview: true });
     });
     $("btn-refresh-overview")?.addEventListener("click", () => loadProjectOverview(selectedDetailProjectId, true));
+    $("btn-audit-project")?.addEventListener("click", () => auditMobileProject());
     $("btn-viewer-close")?.addEventListener("click", closeViewer);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeViewer();
@@ -1906,7 +1907,8 @@
         .map((n) => {
           const isConverted = n.status === "converted";
           const isVoice = n.source === "voice";
-          const sourceTag = isVoice ? "🎙️ Voz" : "✍️ Texto";
+          const isAudit = n.source === "audit";
+          const sourceTag = isVoice ? "🎙️ Voz" : isAudit ? "🔍 Auditoría" : "✍️ Texto";
           const statusTag = isConverted
             ? `✅ Convertida en #${n.converted_task_id || "?"}`
             : n.status === "archived"
@@ -1959,6 +1961,40 @@
       } catch (err) {
         const listEl = $("m-notes-list");
         if (listEl) listEl.innerHTML = `<div class="m-muted">No se pudieron cargar las notas.</div>`;
+      }
+    }
+
+    async function auditMobileProject() {
+      const pid = selectedDetailProjectId;
+      if (!pid) {
+        showToast("Selecciona un proyecto primero", "error");
+        return;
+      }
+      const btn = $("btn-audit-project");
+      const origText = btn ? btn.textContent : "🔍 Auditar Proyecto";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Auditando...";
+      }
+      showToast("🔍 Auditando proyecto y generando notas de mejora...");
+      try {
+        const res = await apiFetch(`/api/projects/${encodeURIComponent(pid)}/audit`, {
+          method: "POST",
+        });
+        mobileNotesFilter = "active";
+        document.querySelectorAll("[data-m-notes-filter]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mNotesFilter === "active");
+        });
+        await loadMobileProjectNotes(pid);
+        showToast(`🔍 Auditoría lista: ${res.count || 0} notas creadas`);
+        $("m-proj-notes-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        showToast(`❌ ${err.message || "Error al auditar"}`, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
       }
     }
 

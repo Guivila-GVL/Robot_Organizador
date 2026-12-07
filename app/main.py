@@ -1665,7 +1665,7 @@ async def create_project_note(project_id: str, note_data: ProjectNoteCreate):
     if not content:
         raise HTTPException(status_code=400, detail="El contenido de la nota no puede estar vacío.")
     source = (note_data.source or "text").strip().lower()
-    if source not in ("text", "voice"):
+    if source not in ("text", "voice", "audit"):
         source = "text"
     title = _derive_note_title(content, note_data.title or "")
     now = datetime.now().isoformat()
@@ -1690,6 +1690,32 @@ async def create_project_note(project_id: str, note_data: ProjectNoteCreate):
         return {"success": True, "id": new_id, "note": created}
     finally:
         conn.close()
+
+
+@app.post("/api/projects/{project_id}/audit")
+async def audit_project_endpoint(project_id: str):
+    """Audita el proyecto con IA rápida (OpenRouter/Groq/DeepSeek + fallback Gemini), guarda 3-6 Notas y sincroniza OneNote (03)."""
+    from app.services.project_auditor import run_project_audit
+
+    conn = get_db_connection()
+    try:
+        _ensure_project_notes_table(conn)
+        res = run_project_audit(project_id, conn)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    finally:
+        conn.close()
+
+    onenote_sync_triggered = False
+    try:
+        from app.services.onenote_service import trigger_project_onenote_sync_async
+        trigger_project_onenote_sync_async(project_id, pages_to_sync=("03",))
+        onenote_sync_triggered = True
+    except Exception:
+        onenote_sync_triggered = False
+
+    res["onenote_sync_triggered"] = onenote_sync_triggered
+    return res
 
 @app.put("/api/notes/{note_id}")
 async def update_project_note(note_id: int, note_data: ProjectNoteUpdate):

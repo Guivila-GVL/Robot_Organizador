@@ -24176,3 +24176,40 @@ INFO:     127.0.0.1:60342 - "POST /api/tasks/423/check HTTP/1.1" 200 OK
 ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [15:25:42] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [15:25:42] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #423)...
+[15:25:52] [HITO] 📱 Hito #424 [plan] notificado por Telegram (éxito=True).
+[15:25:52] [PROGRESO] 📊 #424 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: servicio project_auditor.py (motores rápidos OpenRouter/Groq/DeepSeek + fallback Gemini), endpoint POST /api/projects/{id}/audit que guarda 3-6 notas con origen audit y sincroniza 03 en OneNote, y botón Auditar Proyecto en Web PC y /mobile.
+INFO:     127.0.0.1:60806 - "PATCH /api/tasks/424/progress HTTP/1.1" 200 OK
+[15:25:54] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #423).
+[15:25:54] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #423)...
+[15:25:57] [HITO] 📱 Hito #424 [development] notificado por Telegram (éxito=True).
+[15:25:57] [PROGRESO] 📊 #424 (Agente) [50%] [development] Comienza el desarrollo: creación de app/services/project_auditor.py, endpoint POST /api/projects/{project_id}/audit en app/main.py, soporte Auditoría en OneNote y botones en Web PC y /mobile.
+INFO:     127.0.0.1:60829 - "PATCH /api/tasks/424/progress HTTP/1.1" 200 OK
+[15:25:59] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[15:26:06] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #423 (8 archivos en commits).
+[15:26:55] [HITO] 📱 Hito #424 [validation] notificado por Telegram (éxito=True).
+[15:26:55] [PROGRESO] 📊 #424 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: creación de tests/test_project_audit.py y ejecución de pytest para verificar endpoint, notas de auditoría, OneNote y UI Web/Móvil.
+INFO:     127.0.0.1:61056 - "PATCH /api/tasks/424/progress HTTP/1.1" 200 OK
+[15:27:38] [HITO] ✅ #424 completada [Proyecto Gestión] -> Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas d
+[15:27:38] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #424)...
+INFO:     127.0.0.1:61315 - "POST /api/tasks/424/check HTTP/1.1" 200 OK
+[15:27:41] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha implementado y cerrado la **tarea 424** (**Botón `🔍 Auditar Proyecto` en JARVIS → Notas del proyecto → OneNote**) sin detener ni reini
+[15:27:41] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Resumen de cambios
+[15:27:41] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **Servicio de Auditoría y Endpoint Backend:**
+[15:27:41] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Creado [project_auditor.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/project_auditor.py): i
+[15:27:42] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadido `POST /api/projects/{project_id}/audit` en [main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/ap
+[15:27:42] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Actualizado [onenote_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/onenote_service.p
+[15:27:42] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **UI Web PC y JARVIS Móvil (`/mobile`):**
+[15:27:43] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Web PC:** añadido el botón `#btnAuditProject` (`🔍 Auditar Proyecto`) en [index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Pr
+[15:27:43] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **JARVIS Móvil (`/mobile`):** añadido el botón `#btn-audit-project` (`🔍 Auditar Proyecto`) en [mobile.html](file:///D:/OneDrive/04_Desarro
+[15:27:43] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Documentación y Tests:**
+[15:27:43] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Actualizado [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_PROYECTO.md#L61-
+[15:27:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Creado [test_project_audit.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_project_audit.py).
+[15:27:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y cierre
+[15:27:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Ejecutado `python -m pytest tests/test_project_audit.py tests/test_onenote_service_task423.py tests/test_project_notes_polish_task420.py t
+[15:27:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Reportados hitos 20%, 50%, 80% y cerrada la tarea 424 vía `POST http://127.0.0.1:8002/api/tasks/424/check` (`new_status: "completed"`, `te
+[15:27:48] [RUNNER] 📘 Resumen Final de la tarea #424 actualizado con la salida final del agente.
+[15:27:48] [RUNNER] ✅ Tarea #424 completada en 3m 02s (Gemini 4 Hydrogen (Medium)).
+[15:27:49] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[15:28:53] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[15:28:53] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #424)...

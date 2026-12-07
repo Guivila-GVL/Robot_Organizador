@@ -3906,6 +3906,43 @@ async function syncActiveProjectOneNote() {
 }
 window.syncActiveProjectOneNote = syncActiveProjectOneNote;
 
+async function auditActiveProject() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const btn = document.getElementById('btnAuditProject');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Auditando...';
+  }
+  showToast('🔍 Auditando proyecto y generando propuestas de mejora...', 'info');
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/audit`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.detail || data.error || 'No se pudo completar la auditoría');
+    }
+    if (state.notesSubfilter === 'converted') {
+      setNotesSubfilter('active');
+    }
+    await loadProjectNotes(projId, true);
+    const engineLabel = data.engine ? ` (${data.engine})` : '';
+    showToast(`🔍 Auditoría completada${engineLabel}: ${data.count || 0} notas creadas y sincronizadas con OneNote`, 'success');
+    if (typeof openProjectNotesModal === 'function') {
+      openProjectNotesModal();
+    }
+    updateActivityConsole();
+  } catch (e) {
+    console.error('Error en auditoría de proyecto:', e);
+    showToast(e.message || 'Error de conexión al auditar proyecto', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml || '🔍 Auditar Proyecto';
+    }
+  }
+}
+window.auditActiveProject = auditActiveProject;
+
 async function syncActiveProjectNotebookLM(force = false) {
   const projId = state.activeProjectId || 'gestion_proyectos';
   const btn = document.getElementById('btnSyncNotebookLM');
@@ -5208,12 +5245,15 @@ function buildNotesListHtml(filtered, query) {
 
   return filtered.map(note => {
     const isVoice = note.source === 'voice';
+    const isAudit = note.source === 'audit';
     const isConverted = note.status === 'converted';
     const isArchived = note.status === 'archived';
     const isEditing = state.editingNoteId === note.id;
 
     const sourceBadge = isVoice
       ? '<span class="note-badge note-badge-voice">🎙️ Nota de voz</span>'
+      : isAudit
+      ? '<span class="note-badge note-badge-audit">🔍 Auditoría</span>'
       : '<span class="note-badge note-badge-text">✍️ Texto</span>';
 
     let statusBadge = '<span class="note-badge note-badge-active">💡 Idea activa</span>';

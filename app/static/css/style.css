@@ -4372,6 +4372,11 @@ input:checked + .slider:before {
   color: #fdba74;
   border: 1px solid rgba(251, 146, 60, 0.4);
 }
+.note-badge-audit {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
 
 .note-badge-text {
   background: rgba(59, 130, 246, 0.18);

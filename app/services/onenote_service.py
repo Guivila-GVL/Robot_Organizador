@@ -548,7 +548,12 @@ def build_next_steps_page_html(
         for idx_n, n in enumerate(notes_list):
             bg_n = "#ffffff" if idx_n % 2 == 0 else "#f8fafc"
             src = (n.get("source") or "text").lower()
-            src_badge = "🎤 Voz" if src == "voice" else "📝 Texto"
+            if src == "voice":
+                src_badge = "🎤 Voz"
+            elif src == "audit":
+                src_badge = "🔍 Auditoría"
+            else:
+                src_badge = "📝 Texto"
             st = (n.get("status") or "active").lower()
             if st == "converted":
                 st_label = "✅ Convertida en tarea"
