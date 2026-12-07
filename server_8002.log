@@ -24104,3 +24104,75 @@ INFO:     127.0.0.1:50491 - "POST /api/tasks/422/check HTTP/1.1" 200 OK
 [13:19:35] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
 [13:20:28] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #422).
 [13:20:28] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #422)...
+[13:20:36] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #422).
+[13:20:36] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #422)...
+[13:20:41] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[13:20:48] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #422 (14 archivos en commits).
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[14:47:46] [MOTOR] 🧠 Tarea #423 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Complejidad Media-Alta (Claude Low))
+INFO:     127.0.0.1:59328 - "POST /api/tasks HTTP/1.1" 200 OK
+[14:47:46] [TAREA] 🚀 #423 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Reorganización integral de OneNote (todos los proyectos): borrar dupli
+INFO:     127.0.0.1:59331 - "POST /api/tasks/423/launch HTTP/1.1" 200 OK
+[14:47:47] [MOTOR] 🧠 Tarea #424 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Máxima Complejidad)
+INFO:     127.0.0.1:59333 - "POST /api/tasks HTTP/1.1" 200 OK
+[14:47:47] [TAREA] 🚀 #424 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mej
+INFO:     127.0.0.1:59335 - "POST /api/tasks/424/launch HTTP/1.1" 200 OK
+[14:47:47] [RUNNER] ▶️ Lanzando ejecución automática de 2 tarea(s) en secuencia...
+INFO:     127.0.0.1:59336 - "POST /api/queue/run HTTP/1.1" 200 OK
+[14:47:47] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[14:47:47] [RUNNER] 🎯 Motor asignado para tarea #423: Gemini 4 Hydrogen (Medium) (modo: auto).
+[14:47:47] [RUNNER] 🚀 Ejecutando tarea #423 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[14:47:48] [PROGRESO] 📊 #423 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[14:49:15] [HITO] 📱 Hito #423 [plan] notificado por Telegram (éxito=True).
+[14:49:15] [PROGRESO] 📊 #423 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: crear app/services/onenote_service.py con lógica anti-duplicados (título explícito + lock + limpieza de sin-título), ampliar 01 Resumen con todos los links (GitHub, local, Tailscale HTTPS, OneNote, NotebookLM, servicios), sincronizar 03 Siguientes Pasos y Notas con project_notes, conectar hooks en app/main.py y limpiar duplicados en OneNote.
+INFO:     127.0.0.1:64179 - "PATCH /api/tasks/423/progress HTTP/1.1" 200 OK
+[14:49:26] [HITO] 📱 Hito #423 [development] notificado por Telegram (éxito=True).
+[14:49:26] [PROGRESO] 📊 #423 (Agente) [50%] [development] Comienza el desarrollo: creando app/services/onenote_service.py con lógica anti-duplicados, HTML 1080px, links completos en 01 Resumen, sincronización de 03 Siguientes Pasos y Notas con project_notes, y hooks en app/main.py.
+INFO:     127.0.0.1:64261 - "PATCH /api/tasks/423/progress HTTP/1.1" 200 OK
+[14:51:27] [HITO] 📱 Hito #423 [validation] notificado por Telegram (éxito=True).
+[14:51:28] [PROGRESO] 📊 #423 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando tests unitarios de onenote_service.py, HTML 1080px y verificando la limpieza y sincronización real en OneNote.
+INFO:     127.0.0.1:64746 - "PATCH /api/tasks/423/progress HTTP/1.1" 200 OK
+[15:06:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] Los cambios en `app/services/onenote_service.py`, `app/main.py`, `0000_Utilidades/03_OneNote/sync_desarrollo_proyectos.py` y los tests en `t
+[15:06:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] La limpieza de páginas duplicadas/sin título y sincronización completa de OneNote vía Microsoft Graph API (`task-74`) sigue ejecutándose en
+[15:06:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] `task-74` sigue avanzando en la limpieza de páginas sin título/duplicadas (ya limpió `Proyecto Automatización`: 11 eliminadas) y continuará
+[15:07:15] [RUNNER] [Gemini 4 Hydrogen (Medium)] La limpieza y sincronización de los 10 proyectos en OneNote (`task-74`) ha finalizado correctamente, y los 10 tests unitarios pasan (`10 pas
+[15:07:15] [RUNNER] [Gemini 4 Hydrogen (Medium)] Estoy esperando la finalización de `validacion/test_onenote_pages_all_projects.py` (`task-89`) para confirmar el estado final de cada secció
+[15:07:47] [RUNNER] [Gemini 4 Hydrogen (Medium)] Detecté que `validacion/test_onenote_pages_all_projects.py` reportó páginas sin título y secciones incompletas tras la sincronización; estoy
+[15:08:57] [RUNNER] [Gemini 4 Hydrogen (Medium)] He corregido el bug en `upsert_page_by_title` (evitando borrar páginas recién creadas mientras Graph API indexa su título, y forzando `updat
+[15:08:57] [RUNNER] [Gemini 4 Hydrogen (Medium)] La re-sincronización completa de los 10 proyectos (`task-103`) está corriendo en segundo plano; espero su finalización para validar todas la
+[15:19:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] `DELETE /sections/{id}` devuelve 503 en Graph API Consumer, así que vacié las páginas de la sección duplicada `Proyecto Skills` y relancé la
+[15:19:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] `task-107` ya ha sincronizado 4/10 proyectos (`Proyecto Gestión`, `Proyecto Videos`, `Proyecto Comentarista`, `Proyecto Energia`) con éxito
+[15:20:15] [RUNNER] [Gemini 4 Hydrogen (Medium)] Los 10 proyectos se sincronizaron con `success=True`. Estoy ejecutando `validacion/test_onenote_pages_all_projects.py` (`task-115`) para con
+[15:23:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] Actualicé `upsert_page_by_title` para forzar siempre `update_page_title` tras `create_page` (asegurando que Graph API indexe el título en el
+[15:23:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] `task-120` ya ha parcheado los títulos en `Proyecto Automatización`, `Proyecto Certificado Humano`, `Proyecto Comentarista`, `Proyecto Energ
+[15:24:15] [RUNNER] [Gemini 4 Hydrogen (Medium)] Los 13 títulos faltantes en Graph API han sido parcheados (`TOTAL_PATCHED=13`) y los 10 tests unitarios pasan (`10 passed in 0.43s`). Espero
+[15:24:27] [HITO] ✅ #423 completada [Proyecto Gestión] -> Reorganización integral de OneNote (todos los proyectos): borrar
+[15:24:27] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #423)...
+INFO:     127.0.0.1:60342 - "POST /api/tasks/423/check HTTP/1.1" 200 OK
+[15:24:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#423** completada y cerrada en JARVIS (`new_status: completed`, protocolo activado y notificación enviada por Telegram) sin detener
+[15:24:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[15:24:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[onenote_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/onenote_service.py)**:
+[15:24:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Lógica anti-duplicados con `_SYNC_LOCK`, `ensure_explicit_title`, `cleanup_section_duplicates` y `upsert_page_by_title` (incluyendo `updat
+[15:24:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Generación HTML con contenedor `1120px` y tablas estándar `1080 px` (`build_summary_page_html`, `build_activities_page_html`, `build_next_
+[15:24:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Ampliación de `01. Resumen del Proyecto` mediante `collect_project_links` con GitHub, URL local, URL Tailscale HTTPS (`tailscale serve sta
+[15:24:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Sincronización de `03. Siguientes Pasos y Notas` con todas las notas de `project_notes` en JARVIS (voz 🎤 y texto 📝, estado y fecha).
+[15:24:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py)**:
+[15:24:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hooks asíncronos (`trigger_project_onenote_sync_async`) al crear tareas (`create_task`), completar tareas (`update_task`) y crear/editar/e
+[15:24:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[sync_desarrollo_proyectos.py](file:///D:/OneDrive/04_Desarrollo_proyectos/0000_Utilidades/03_OneNote/sync_desarrollo_proyectos.py)**:
+[15:24:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Delegación de `sync_project_internal` a `app.services.onenote_service.sync_project_pages` manteniendo compatibilidad con los tests existen
+[15:24:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[test_onenote_service_task423.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_onenote_service_
+[15:24:33] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Suite de tests unitarios para anti-duplicados, `<title>` explícito, estándar `1080 px`, enlaces de `01`, notas de JARVIS en `03`, flujo co
+[15:24:33] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Limpieza y validación ejecutada
+[15:24:33] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Limpieza OneNote (`Desarrollo Proyectos`)**: eliminadas las páginas sin título (`Proyecto Automatización`: 11, `Proyecto Gestión`: 20, `
+[15:24:33] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests unitarios** (`python -m pytest tests/test_onenote_service_task423.py tests/test_onenote_sync_next_steps.py -v`): **10 passed in 0.
+[15:24:33] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Validación en OneNote** (`python validacion/test_onenote_pages_all_projects.py`): **11/11 secciones `[✅ OK]`** (`RESULTADO GLOBAL: TODAS
+[15:24:40] [RUNNER] 📘 Resumen Final de la tarea #423 actualizado con la salida final del agente.
+[15:24:40] [RUNNER] ✅ Tarea #423 completada en 36m 45s (Gemini 4 Hydrogen (Medium)).
+[15:24:41] [RUNNER] 🔄 Comienza la siguiente tarea: #424 [Proyecto Gestión] Añadir botón 'Auditar Proyecto' en JARVIS que genere pr (motor: Gemini 4 Hydrogen (Medium))...
+[15:24:42] [RUNNER] 🎯 Motor asignado para tarea #424: Gemini 4 Hydrogen (Medium) (modo: auto).
+[15:24:42] [RUNNER] 🚀 Ejecutando tarea #424 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[15:24:42] [PROGRESO] 📊 #424 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[15:25:42] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[15:25:42] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #423)...

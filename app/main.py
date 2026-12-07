@@ -835,6 +835,11 @@ async def create_task(task_data: TaskCreate):
     conn.commit()
     conn.close()
     log_activity("MOTOR", f"🧠 Tarea #{new_id} analizada -> Motor propuesto: {proposed_model} ({rec['complexity_label']})")
+    try:
+        from app.services.onenote_service import trigger_project_onenote_sync_async
+        trigger_project_onenote_sync_async(task_data.project_id, pages_to_sync=("03", "02", "01"))
+    except Exception:
+        pass
     return {
         "success": True,
         "task_id": new_id,
@@ -1251,6 +1256,12 @@ async def update_task(task_id: int, updates: TaskUpdate):
         try:
             from app.services.execution_queue import sync_execution_queue_file
             sync_execution_queue_file()
+        except Exception:
+            pass
+    if existing and updated_row and updated_row["status"] == "completed" and existing.get("status") != "completed":
+        try:
+            from app.services.onenote_service import trigger_project_onenote_sync_async
+            trigger_project_onenote_sync_async(existing.get("project_id"), pages_to_sync=("03", "02", "01"))
         except Exception:
             pass
     return {
@@ -1671,6 +1682,11 @@ async def create_project_note(project_id: str, note_data: ProjectNoteCreate):
         conn.commit()
         cursor.execute("SELECT * FROM project_notes WHERE id = ?", (new_id,))
         created = dict(cursor.fetchone())
+        try:
+            from app.services.onenote_service import trigger_project_onenote_sync_async
+            trigger_project_onenote_sync_async(project_id, pages_to_sync=("03", "02", "01"))
+        except Exception:
+            pass
         return {"success": True, "id": new_id, "note": created}
     finally:
         conn.close()
@@ -1706,6 +1722,11 @@ async def update_project_note(note_id: int, note_data: ProjectNoteUpdate):
         conn.commit()
         cursor.execute("SELECT * FROM project_notes WHERE id = ?", (note_id,))
         updated = dict(cursor.fetchone())
+        try:
+            from app.services.onenote_service import trigger_project_onenote_sync_async
+            trigger_project_onenote_sync_async(existing["project_id"], pages_to_sync=("03", "02", "01"))
+        except Exception:
+            pass
         return {"success": True, "note": updated}
     finally:
         conn.close()
@@ -1716,11 +1737,18 @@ async def delete_project_note(note_id: int):
     try:
         _ensure_project_notes_table(conn)
         cursor = conn.cursor()
-        cursor.execute("SELECT id FROM project_notes WHERE id = ?", (note_id,))
-        if not cursor.fetchone():
+        cursor.execute("SELECT id, project_id FROM project_notes WHERE id = ?", (note_id,))
+        note_row = cursor.fetchone()
+        if not note_row:
             raise HTTPException(status_code=404, detail="Nota no encontrada.")
+        note_proj_id = note_row["project_id"]
         cursor.execute("DELETE FROM project_notes WHERE id = ?", (note_id,))
         conn.commit()
+        try:
+            from app.services.onenote_service import trigger_project_onenote_sync_async
+            trigger_project_onenote_sync_async(note_proj_id, pages_to_sync=("03", "02", "01"))
+        except Exception:
+            pass
         return {"success": True, "deleted_id": note_id}
     finally:
         conn.close()

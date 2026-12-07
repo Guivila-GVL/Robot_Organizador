@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 13:20 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 15:25 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,8 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **70 de 70 tareas completadas (100%)**, integrando en disco 22 módulos/archivos de código, 79 endpoints API, 11 etapas documentadas en el flujo de proceso, 42 suites de test (168 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#422 «Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)»** (Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **71 de 72 tareas completadas (99%)**, integrando en disco 23 módulos/archivos de código, 79 endpoints API, 11 etapas documentadas en el flujo de proceso, 43 suites de test (175 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#423 «Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas»** (Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote** [Tarea #424 · En curso] (Implementar en `2026_Proyecto_RobotOrganizador` (`app/main.py`, `app/services/`, `app/templates/index.html`, `app/static/js/app.js` y `/mobile`) una funcionalidad periódica de...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -52,11 +52,11 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `app/services/final_summary.py`
 - `app/services/milestone_checker.py`
 - `app/services/model_selector.py`
+- `app/services/onenote_service.py`
 - `app/services/project_overview.py`
 - `app/services/project_scanner.py`
 - `app/services/project_status.py`
-- `app/services/queue_runner.py`
-- ... y 4 módulos/archivos de código adicionales en el repositorio.
+- ... y 5 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
 - **API FastAPI (79 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture`, `GET /api/projects/{project_id}/architecture/image`, `GET /api/projects/{project_id}/status-doc` (+67 rutas adicionales)
@@ -88,7 +88,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_mobile_strategy_doc.py` (3 pruebas)
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
-- ... (+30 archivos de test adicionales)
+- ... (+31 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -140,6 +140,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#423 Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas** (2026-12-07): Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...
 - **#422 Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** (2026-12-07): Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider...
 - **#421 esto es nota de prueba para para probar que las notas que queremos entonces...** (2026-12-07): Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...
 - **#420 Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla** (2026-12-07): (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...
@@ -147,36 +148,35 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** (2026-12-07): Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
 - **#413 Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)** (2026-12-07): Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la...
 - **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** (2026-12-06): Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
-- **#411 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)** (2026-12-06): Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (70/70 tareas completadas)
-- **En curso / lanzadas:** 0
+- **Progreso global:** 99% (71/72 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#423 Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas** — Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...
 - **#422 Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** — Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider...
 - **#421 esto es nota de prueba para para probar que las notas que queremos entonces...** — Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...
 - **#420 Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla** — (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...
 - **#419 Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global** — 1) En app/services/queue_runner.py se han implementado timeouts configurables (10 min externos aider/DeepSeek/OpenRouter/Groq, 25 min agy.exe y 6 min de inactividad sin salida ni cambio de hito/progreso en DB) mediante lector no...
-- **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** — Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
 
 **Últimos cambios en Git:**
+- `6d69372` feat(hito): Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero) [protocolo-completado] (2026-12-07)
 - `295f6e8` feat(hito): esto es nota de prueba para para probar que las notas que queremos entonces... [protocolo-completado] (2026-12-07)
 - `d9c77e3` feat(hito): Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla [protocolo-completado] (2026-12-07)
 - `709bb5a` feat(hito): Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global [protocolo-completado] (2026-12-07)
 - `e5ddb78` feat(hito): Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI [protocolo-completado] (2026-12-07)
 - `9601e1a` feat(hito): Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil) [protocolo-completado] (2026-12-07)
-- `2287179` feat(hito): Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS [protocolo-completado] (2026-12-06)
 
 ## 3. Siguientes Propuestas de Mejora
 
-- Sin mejoras pendientes registradas; proyecto al día.
+1. [Tarea #424 · En curso] **Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote** — Implementar en `2026_Proyecto_RobotOrganizador` (`app/main.py`, `app/services/`, `app/templates/index.html`, `app/static/js/app.js` y `/mobile`) una funcionalidad periódica de...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7Cf51048c0-6f3e-4251-90c6-4b99a0ee6901%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7C780fbf2f-9607-44c1-9436-3291dd83c154%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

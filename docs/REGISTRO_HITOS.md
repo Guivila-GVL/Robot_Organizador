@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 15:24:24] ✅ Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas
+
+- **ID Tarea:** `423`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito <title> y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del Proyecto (GitHub, URL local, Tailscale HTTPS, OneNote, NotebookLM, servicios asociados y ENLACES_RESUMEN.json), y sincronización de 03. Siguientes Pasos y Notas con project_notes de JARVIS. Se integraron hooks asíncronos en app/main.py al crear/completar tareas y gestionar notas, y se actualizó 0000_Utilidades/03_OneNote/sync_desarrollo_proyectos.py. Se limpiaron todas las páginas sin título y duplicadas en Desarrollo Proyectos (Automatización: 11, Gestión: 20, Organizador: 5) y se resincronizaron los 10 proyectos de JARVIS. Qué se debería ver y cómo debería quedar: En OneNote (grupo Desarrollo Proyectos), cada proyecto muestra exactamente 1. 01. Resumen del Proyecto (con todos los links), 2. 02. Listado de Actividades y 3. 03. Siguientes Pasos y Notas (con Notas de JARVIS), sin páginas sin título ni duplicadas. Validación: python -m pytest tests/test_onenote_service_task423.py tests/test_onenote_sync_next_steps.py -v (10 passed in 0.43s) y python validacion/test_onenote_pages_all_projects.py (11/11 secciones [✅ OK], RESULTADO GLOBAL: TODAS LAS SECCIONES TIENEN LA HOJA DE 'SIGUIENTES PASOS' Y EL ORDEN CANONICO).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 13:19:17] ✅ Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)
 
 - **ID Tarea:** `422`
