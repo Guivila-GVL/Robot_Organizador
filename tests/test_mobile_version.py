@@ -76,8 +76,6 @@ def test_phase3_manifest_mobile_pwa_and_smart_polling():
     for endpoint in [
         "/api/projects",
         "/api/tasks/smart-create",
-        "/api/tasks/analyze-decomposition",
-        "/api/tasks/decompose",
         "/api/queue",
         "/api/queue/advance",
         "/api/queue/pause",
@@ -85,3 +83,5 @@ def test_phase3_manifest_mobile_pwa_and_smart_polling():
         "/api/watchdog/status",
     ]:
         assert endpoint in js, f"mobile.js debe usar el endpoint {endpoint}"
+    assert "/api/tasks/analyze-decomposition" not in js
+    assert "/api/tasks/decompose" not in js

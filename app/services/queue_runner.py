@@ -1027,6 +1027,8 @@ def start_queue_runner() -> Dict[str, Any]:
 
         if RUNNER_STATE["running"] or (_loop_thread is not None and _loop_thread.is_alive()):
             RUNNER_STATE["running"] = True
+            RUNNER_STATE["stop_requested"] = False
+            _set_queue_paused_by_quota(False)
             return {"success": True, "already_running": True, "status": get_runner_status()}
 
         q = get_launched_queue()

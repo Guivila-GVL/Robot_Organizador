@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 18:44:06] ✅ La tarea consiste en mejorar el botón por lo menos en el tema
+
+- **ID Tarea:** `429`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el flujo de desglose multi-paso («Desglosar con IA si es compleja» y subtareas), dejando un único botón principal «🚀 Crear Tarea» (siempre con IA y siempre en un único paso atómico), botón integrado «🎙️ Dictar» con cancelación AbortController de llamadas intermedias a recommend-model durante el dictado y protección anti-doble-pulsación. En general (app/services/project_scanner.py, app/services/ai_proposal.py y app/static/js/app.js) se eliminó la partición artificial por longitud (>220 caracteres) en subtareas para que cualquier tarea dictada se cree y proponga siempre en un solo paso. Se repararon de extremo a extremo los botones de lanzar/poner en ejecución (app/main.py, app/services/queue_runner.py, app/services/watchdog_service.py v9 en caliente sin reiniciar :8002, mobile.js y app.js): tanto al crear con «🚀 Poner en ejecución al crear» activo como al pulsar «🚀 Poner en Ejecución» / «🚀 Ejecutar» en Pendientes, Proyectos, Validación, Cola Global o Notas, se valida la respuesta real del servidor, se sube la tarea a la Cola Global, se arranca automáticamente el ejecutor (start_runner / POST /api/queue/advance limpiando stop_requested) y se refrescan todas las vistas en pantalla. Qué se debería ver y cómo debería quedar: Al abrir /mobile en Crear aparece un único botón grande «🚀 Crear Tarea», botón «🎙️ Dictar» y la casilla «🚀 Poner en ejecución al crear» marcada por defecto, sin botones de «Analizar con IA» ni «Desglosar en subtareas»; al dictar cualquier tarea y pulsar «Crear Tarea» (o «🚀 Poner en Ejecución» sobre una pendiente), se crea en un solo paso y arranca su ejecución inmediata en la Cola Global. Validación: 43/43 tests PASS en pytest (incluyendo 5/5 en tests/test_la_tarea_consiste_en_mejorar_el_boton_po.py), node --check PASS en mobile.js, app.js y sw-mobile.js, prueba HTTP real contra :8002/mobile y /api/tasks/smart-create PASS sin reiniciar FastAPI, y verificar_alineacion_github_onenote.py 100% VERIFICADA.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 18:28:43] ✅ La tarea consiste revisar la consistencia de los OneNote de cada uno
 
 - **ID Tarea:** `427`

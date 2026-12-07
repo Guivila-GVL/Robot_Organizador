@@ -62,7 +62,7 @@
     <!-- TAB 1: CREAR -->
     <section class="m-tab-panel active" id="panel-create" role="tabpanel">
       <div class="m-card">
-        <h2 class="m-card-title">➕ Nueva Tarea con IA</h2>
+        <h2 class="m-card-title">➕ Nueva Tarea</h2>
 
         <div class="m-label-row">
           <label class="m-label" for="m-project-select" style="margin:0;">Proyecto</label>
@@ -72,8 +72,12 @@
           <option value="">Cargando proyectos...</option>
         </select>
 
-        <label class="m-label" for="m-task-prompt">Idea o instrucción (puedes dictar con el micrófono del teclado)</label>
-        <textarea id="m-task-prompt" class="m-textarea" rows="5" placeholder="Ej: Añadir filtro por fecha en el informe mensual y validarlo con pruebas..."></textarea>
+        <div class="m-label-row">
+          <label class="m-label" for="m-task-prompt" style="margin:0;">Idea o instrucción (siempre con IA en 1 solo paso)</label>
+          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-m-voice-task" title="Dictar tarea por voz">🎙️ Dictar</button>
+        </div>
+        <textarea id="m-task-prompt" class="m-textarea" rows="5" placeholder="Dicta o escribe lo que necesitas... (se crea siempre con IA en un solo paso)"></textarea>
+        <div id="m-task-voice-status" class="m-muted hidden" style="margin-top:4px;font-size:12px;"></div>
 
         <div class="m-create-model-box" id="m-create-model-box">
           <div class="m-create-model-head">
@@ -83,53 +87,20 @@
           <select id="m-create-model-select" class="m-select m-select-compact">
             <option value="">✨ Automático (analizar tarea y proponer el mejor motor)</option>
           </select>
-          <div class="m-model-reason-hint" id="m-create-model-reason">Al escribir la tarea se analizará su complejidad para no desaprovechar los mejores motores.</div>
+          <div class="m-model-reason-hint" id="m-create-model-reason">Al escribir o dictar la tarea se analizará su complejidad y se creará en un único paso.</div>
         </div>
 
         <div class="m-toggles">
           <label class="m-toggle-row">
-            <input type="checkbox" id="m-toggle-decompose" checked>
-            <span>Desglosar con IA si es compleja</span>
-          </label>
-          <label class="m-toggle-row">
             <input type="checkbox" id="m-toggle-autolaunch" checked>
-            <span>Lanzar directo a la Cola Global</span>
+            <span>🚀 Poner en ejecución al crear (Cola Global)</span>
           </label>
         </div>
 
         <div class="m-create-actions">
-          <button type="button" class="m-btn m-btn-ghost" id="btn-analyze-proposal">
-            🧠 Analizar con IA
+          <button type="button" class="m-btn m-btn-ai m-btn-block" id="btn-smart-create">
+            🚀 Crear Tarea
           </button>
-          <button type="button" class="m-btn m-btn-ai" id="btn-smart-create">
-            ✨ Crear con IA
-          </button>
-        </div>
-      </div>
-
-      <!-- AI Proposal Preview Card -->
-      <div class="m-card hidden" id="m-proposal-preview">
-        <div class="m-section-head">
-          <h3 class="m-card-title">🧠 Propuesta técnica IA</h3>
-          <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-close-proposal" aria-label="Cerrar propuesta">✕</button>
-        </div>
-        <div class="m-proposal-title" id="m-proposal-title"></div>
-        <div class="m-skills-chips" id="m-proposal-skills"></div>
-        <ol class="m-proposal-steps" id="m-proposal-steps"></ol>
-        <details class="m-proposal-details">
-          <summary>Ver propuesta completa</summary>
-          <pre class="m-proposal-raw" id="m-proposal-raw"></pre>
-        </details>
-      </div>
-
-      <!-- Decomposition Preview Card -->
-      <div class="m-card hidden" id="m-decompose-preview">
-        <h3 class="m-card-title">🧩 Subtareas propuestas</h3>
-        <p class="m-muted" id="m-decompose-reason"></p>
-        <ul class="m-subtask-list" id="m-subtask-list"></ul>
-        <div class="m-actions-split">
-          <button type="button" class="m-btn m-btn-primary" id="btn-confirm-decompose">✅ Crear subtareas</button>
-          <button type="button" class="m-btn m-btn-ghost" id="btn-create-single">Crear como 1 tarea</button>
         </div>
       </div>
     </section>

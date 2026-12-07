@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 07/12/2026 18:05. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 07/12/2026 18:45. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos), validador de estructura de páginas OneNote (`parse_and_validate_onenote_pages`) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
@@ -33,9 +33,9 @@
 - **Programas / Archivos:** `app/services/change_tracker.py, app/main.py, app/database.py, app/services/queue_runner.py, app/services/task_protocol.py, app/services/milestone_checker.py, app/static/js/app.js`
 - **Skills utilizadas:** `03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
 
-## Paso 7: Versión Móvil PWA (`/mobile`), General del Proyecto y Acceso LAN/Tailscale
-- **Descripción:** Expone el servidor FastAPI en `0.0.0.0:8002` para acceso desde LAN/Tailscale y ofrece la PWA instalable (`/mobile` + `/sw-mobile.js`) con 4 pestañas (`Crear`, `Cola`, `Avance` y `Proyectos` con panel `🧭 General del Proyecto`, `Estado Actual`, `Validación Técnica`, `Notas` e `Histórico`).
-- **Programas / Archivos:** `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/services/project_overview.py, app/services/watchdog_service.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json, app/static/sw-mobile.js`
+## Paso 7: Versión Móvil PWA (`/mobile`), Creación Unificada en 1 Paso con Dictado, General del Proyecto y Acceso LAN/Tailscale
+- **Descripción:** Expone el servidor FastAPI en `0.0.0.0:8002` para acceso desde LAN/Tailscale y ofrece la PWA instalable (`/mobile` + `/sw-mobile.js`) con 4 pestañas (`Crear`, `Cola`, `Avance` y `Proyectos` con panel `🧭 General del Proyecto`, `Estado Actual`, `Validación Técnica`, `Notas` e `Histórico`). La pestaña `Crear` integra dictado por voz (`🎙️ Dictar` con cancelación `AbortController` de previsualizaciones en curso), un único botón directo `🚀 Crear Tarea` que estructura siempre con IA en **un solo paso** (sin desgloses multi-etapa) y puesta en ejecución inmediata arrancando automáticamente el runner de la Cola Global (`start_runner` / `POST /api/queue/advance`), tanto al crear como desde los botones `🚀 Poner en Ejecución` / `🚀 Ejecutar` de Pendientes, Proyectos, Validación y Notas.
+- **Programas / Archivos:** `arranque_unificado_pc.py, lanzador_escritorio.py, run_uvicorn_hidden.py, app/main.py, app/services/project_overview.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/templates/mobile.html, app/static/css/mobile.css, app/static/js/mobile.js, app/static/manifest-mobile.json, app/static/sw-mobile.js, tests/test_la_tarea_consiste_en_mejorar_el_boton_po.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto, 02_OneNote_Management, 04_NotebookLM_Antigravity, 06_Alineacion_GitHub_OneNote`
 
 ## Paso 8: Análisis con IA (Propuesta + Pasos + Skills + Protocolo) y Resumen Final Rico

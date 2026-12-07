@@ -36,6 +36,8 @@ CORE_SKILLS = ["03_Gestion_Proyecto"]
 
 # Áreas funcionales -> (palabras clave, patrones de ficheros)
 AREA_RULES: List[Dict[str, Any]] = [
+    {"area": "Aplicación móvil PWA (/mobile)", "keys": ["móvil", "movil", "mobile", "pwa", "dictar", "dictado", "micrófono", "microfono"],
+     "files": ["app/templates/mobile.html", "app/static/js/mobile.js", "app/static/css/mobile.css", "app/static/sw-mobile.js"]},
     {"area": "Frontend / UI web", "keys": ["ui", "interfaz", "frontend", "botón", "boton", "modal", "pantalla", "web", "ficha", "render", "vista", "css", "html"],
      "files": ["app/static/js/app.js", "app/templates/index.html", "app/static/css/style.css"]},
     {"area": "API / Backend FastAPI", "keys": ["api", "endpoint", "backend", "servidor", "fastapi", "post ", "get ", "smart-create"],
@@ -229,13 +231,7 @@ def build_closure_protocol() -> List[Dict[str, str]]:
 # 4. Propuesta completa
 # ---------------------------------------------------------------------------
 def _split_actions(prompt: str) -> List[str]:
-    try:
-        from app.services.project_scanner import analyze_task_decomposition
-        decomp = analyze_task_decomposition(prompt, force_split_phases=False)
-        if decomp.get("is_complex"):
-            return [st.get("title", "") for st in decomp.get("subtasks", []) if st.get("title")][:6]
-    except Exception:
-        pass
+    """Mantiene siempre propuesta unificada en un solo flujo directo sin desglosar en múltiples subtareas."""
     return []
 
 

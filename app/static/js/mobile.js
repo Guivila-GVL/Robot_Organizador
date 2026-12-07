@@ -1,13 +1,15 @@
 (() => {
   const POLL_MS = 4000;
   let pollTimer = null;
-  let pendingSubtasks = null;
-  let pendingPrompt = "";
-  let pendingProjectId = "";
   let cachedProjects = [];
   let selectedDetailProjectId = "";
   let completedHistoryItems = [];
-  let analyzedProposalData = null;
+  let isCreatingMobileTask = false;
+  let mobileModelPreviewAbort = null;
+  let mobileTaskVoiceRec = null;
+  let mobileTaskVoiceActive = false;
+  let mobileTaskVoiceBase = "";
+  let mobileTaskVoiceFinal = "";
 
   const PROJECT_SHORT_NAMES = {
     gestion_proyectos: "Pro. Gestión",
@@ -293,11 +295,18 @@
                 <span class="m-q-project">${escapeHtml(sel)}</span>
               </div>
               <div class="m-q-title">${escapeHtml(t.title)}</div>
-              ${
-                !isProg
-                  ? `<div class="m-q-actions"><button type="button" class="m-btn m-btn-primary" data-launch-id="${t.id}">🚀 Lanzar a Cola</button></div>`
-                  : ""
-              }
+              <div class="m-model-picker-row">
+                <select class="m-model-select-inline" data-model-task-id="${t.id}" aria-label="Motor tarea #${t.id}">
+                  ${buildMobileModelOptions(sel, prop)}
+                </select>
+              </div>
+              <div class="m-q-actions">
+                ${
+                  !isProg
+                    ? `<button type="button" class="m-btn m-btn-primary" data-launch-id="${t.id}">🚀 Poner en Ejecución</button>`
+                    : `<button type="button" class="m-btn m-btn-ghost" data-pause-task-id="${t.id}">⏸ Devolver a Pendientes</button>`
+                }
+              </div>
             </div>`;
         })
         .join("");
@@ -658,7 +667,14 @@
                 (t) => `<div class="m-ov-step" data-val-task-card="${escapeHtml(t.id)}">
                   <div class="m-ov-skill-top">
                     <strong>#${escapeHtml(t.id)} ${escapeHtml(t.title)}</strong>
-                    <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-ov-edit-val="${escapeHtml(t.id)}">✏️ Editar</button>
+                    <div style="display:flex;gap:4px;align-items:center;">
+                      ${
+                        t.status !== "in_progress"
+                          ? `<button type="button" class="m-btn m-btn-xs m-btn-primary" data-launch-id="${escapeHtml(t.id)}">🚀 Ejecutar</button>`
+                          : ""
+                      }
+                      <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-ov-edit-val="${escapeHtml(t.id)}">✏️ Editar</button>
+                    </div>
                   </div>
                   <small>${t.status === "in_progress" ? `⏳ En curso ${escapeHtml(t.progress_pct || 0)}%` : "⬜ Pendiente"} · 🧪 <span data-val-text="${escapeHtml(t.id)}">${escapeHtml(t.validation || "Validación técnica estándar")}</span></small>
                   <div class="m-val-editor hidden" id="m-val-editor-${escapeHtml(t.id)}">
@@ -1292,7 +1308,7 @@
       sel.value = "";
     }
     if (rsn) {
-      rsn.textContent = "Al escribir la tarea se analizará su complejidad para no desaprovechar los mejores motores.";
+      rsn.textContent = "Al escribir o dictar la tarea se analizará su complejidad y se creará en un único paso.";
     }
   }
 
@@ -1303,14 +1319,24 @@
     const rsn = $("m-create-model-reason");
     if (!sel) return;
     if (!prompt) {
+      if (mobileModelPreviewAbort) {
+        try { mobileModelPreviewAbort.abort(); } catch {}
+        mobileModelPreviewAbort = null;
+      }
       resetMobileCreateModelBox();
       return;
     }
     if (forceResetOverride) mobileCreateManualOverride = false;
     const manualChosen = mobileCreateManualOverride ? sel.value : "";
+    if (mobileModelPreviewAbort) {
+      try { mobileModelPreviewAbort.abort(); } catch {}
+    }
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    mobileModelPreviewAbort = controller;
     try {
       const rec = await apiFetch("/api/tasks/recommend-model", {
         method: "POST",
+        signal: controller ? controller.signal : undefined,
         body: JSON.stringify({
           project_id: projectId,
           title: prompt.slice(0, 90),
@@ -1327,7 +1353,11 @@
         rsn.textContent = `💡 ${rec.reason || prop}`;
       }
     } catch {
-      // ignore offline preview error
+      // ignore aborted or offline preview error
+    } finally {
+      if (mobileModelPreviewAbort === controller) {
+        mobileModelPreviewAbort = null;
+      }
     }
   }
 
@@ -1362,7 +1392,7 @@
             </div>
             ${t.model_selection_reason ? `<div class="m-model-reason-hint">💡 ${escapeHtml(t.model_selection_reason)}</div>` : ""}
             <div class="m-q-actions">
-              <button type="button" class="m-btn m-btn-primary" data-launch-id="${t.id}">🚀 Lanzar a Cola</button>
+              <button type="button" class="m-btn m-btn-primary" data-launch-id="${t.id}">🚀 Poner en Ejecución</button>
             </div>
           </div>`;
           }
@@ -1373,55 +1403,158 @@
     }
   }
 
-  async function analyzeProposalWithAI() {
-    const projectId = $("m-project-select")?.value || "gestion_proyectos";
-    const prompt = ($("m-task-prompt")?.value || "").trim();
-    if (!prompt) return showToast("Escribe o dicta una idea primero", "error");
+  function syncCreateButtonLabel() {
+    const btn = $("btn-smart-create");
+    if (!btn || isCreatingMobileTask) return;
+    const autoLaunch = Boolean($("m-toggle-autolaunch")?.checked);
+    btn.textContent = autoLaunch ? "🚀 Crear Tarea" : "✨ Crear Tarea";
+  }
 
-    const btn = $("btn-analyze-proposal");
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "⏳ Analizando...";
-    }
-    try {
-      const data = await apiFetch("/api/tasks/analyze-proposal", {
-        method: "POST",
-        body: JSON.stringify({ project_id: projectId, prompt }),
-      });
-      const proposal = data?.proposal;
-      if (!proposal || !proposal.markdown) {
-        return showToast("No se pudo generar la propuesta", "error");
-      }
-      analyzedProposalData = data;
-      $("m-proposal-title").textContent = data.title || prompt.slice(0, 80);
-      $("m-proposal-skills").innerHTML = (proposal.skills || [])
-        .map((s) => `<span class="m-skill-chip">🧠 ${escapeHtml(s.name)}</span>`)
-        .join("");
-      $("m-proposal-steps").innerHTML = (proposal.steps || [])
-        .map((st) => `<li>${escapeHtml(typeof st === "string" ? st : st.title || st.step || "")}</li>`)
-        .join("");
-      $("m-proposal-raw").textContent = proposal.markdown;
-      $("m-proposal-preview").classList.remove("hidden");
-
-      if (data.proposed_model && !mobileCreateManualOverride) {
-        const sel = $("m-create-model-select");
-        if (sel) sel.innerHTML = buildMobileModelOptions("", data.proposed_model, true);
-        const rsn = $("m-create-model-reason");
-        if (rsn && data.model_selection_reason) rsn.textContent = `💡 ${data.model_selection_reason}`;
-      }
-      showToast(`🧠 Propuesta lista (${(proposal.steps || []).length} pasos)`);
-    } catch (err) {
-      showToast(`❌ ${err.message}`, "error");
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "🧠 Analizar con IA";
-      }
+  function stopMobileTaskVoiceIfActive() {
+    if (mobileTaskVoiceActive && mobileTaskVoiceRec) {
+      mobileTaskVoiceActive = false;
+      try {
+        mobileTaskVoiceRec.stop();
+      } catch {}
     }
   }
 
-  // Smart Create & Decomposition
+  function toggleMobileTaskVoice() {
+    const btn = $("btn-m-voice-task");
+    const statusEl = $("m-task-voice-status");
+    const inputEl = $("m-task-prompt");
+
+    if (mobileTaskVoiceActive && mobileTaskVoiceRec) {
+      stopMobileTaskVoiceIfActive();
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      if (statusEl) {
+        statusEl.classList.remove("hidden");
+        statusEl.textContent = "ℹ️ Usa el micrófono del teclado del móvil o escribe la tarea directamente.";
+      }
+      showToast("Usa el micrófono del teclado del móvil para dictar", "error");
+      inputEl?.focus();
+      return;
+    }
+
+    mobileTaskVoiceBase = (inputEl?.value || "").trim();
+    mobileTaskVoiceFinal = "";
+    const rec = new SpeechRecognition();
+    rec.lang = "es-ES";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    mobileTaskVoiceRec = rec;
+    mobileTaskVoiceActive = true;
+
+    if (btn) {
+      btn.textContent = "⏹️ Detener";
+      btn.classList.add("m-btn-voice-active");
+    }
+    if (statusEl) {
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "🎙️ Escuchando tarea (es-ES)...";
+    }
+
+    rec.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const chunk = event.results[i][0].transcript;
+        if (event.results[i].isFinal) mobileTaskVoiceFinal += chunk.trim() + " ";
+        else interim += chunk;
+      }
+      const spoken = (mobileTaskVoiceFinal + interim).trim();
+      if (inputEl && spoken) {
+        inputEl.value = [mobileTaskVoiceBase, spoken].filter(Boolean).join(" ");
+        clearTimeout(mobileCreatePreviewTimer);
+        mobileCreatePreviewTimer = setTimeout(() => refreshMobileCreateModelPreview(false), 600);
+      }
+      if (statusEl) statusEl.textContent = spoken ? `🎙️ ${spoken}` : "🎙️ Escuchando...";
+    };
+
+    rec.onerror = (event) => {
+      mobileTaskVoiceActive = false;
+      if (btn) {
+        btn.textContent = "🎙️ Dictar";
+        btn.classList.remove("m-btn-voice-active");
+      }
+      if (statusEl && event.error !== "no-speech" && event.error !== "aborted") {
+        statusEl.textContent = `⚠️ Error de micrófono (${event.error}). Puedes usar el micrófono del teclado.`;
+      }
+    };
+
+    rec.onend = () => {
+      mobileTaskVoiceActive = false;
+      mobileTaskVoiceRec = null;
+      if (btn) {
+        btn.textContent = "🎙️ Dictar";
+        btn.classList.remove("m-btn-voice-active");
+      }
+      if (statusEl) statusEl.classList.add("hidden");
+      if (($("m-task-prompt")?.value || "").trim()) {
+        refreshMobileCreateModelPreview(false);
+      }
+    };
+
+    try {
+      rec.start();
+    } catch {
+      mobileTaskVoiceActive = false;
+      if (btn) {
+        btn.textContent = "🎙️ Dictar";
+        btn.classList.remove("m-btn-voice-active");
+      }
+      showToast("No se pudo iniciar el micrófono", "error");
+    }
+  }
+
+  async function ensureMobileRunnerStarted() {
+    try {
+      const runRes = await apiFetch("/api/queue/advance", { method: "POST", body: "{}" });
+      if (runRes && runRes.success === false) {
+        return { success: false, error: runRes.error || runRes.detail || "No se pudo arrancar el ejecutor" };
+      }
+      return runRes || { success: true };
+    } catch (err) {
+      return { success: false, error: err.message || "Error al arrancar la cola" };
+    }
+  }
+
+  async function launchTaskToExecution(taskId, selectedModel = "") {
+    const launchPayload = { start_runner: true };
+    if (selectedModel && String(selectedModel).trim()) {
+      launchPayload.selected_model = String(selectedModel).trim();
+    }
+    const launchRes = await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}/launch`, {
+      method: "POST",
+      body: JSON.stringify(launchPayload),
+    });
+    if (!launchRes || launchRes.success === false) {
+      throw new Error(launchRes?.error || launchRes?.detail || "No se pudo poner la tarea en ejecución");
+    }
+    const runRes = launchRes.runner_started
+      ? launchRes.runner || { success: true }
+      : await ensureMobileRunnerStarted();
+    const pid = $("m-project-select")?.value;
+    await Promise.all([
+      refreshLiveState(),
+      loadProjects().catch(() => {}),
+      pid ? loadPendingTasks(pid) : Promise.resolve(),
+      selectedDetailProjectId ? selectProjectDetail(selectedDetailProjectId, { autoScroll: false }) : Promise.resolve(),
+    ]);
+    return { launchRes, runRes };
+  }
+
+  // Creación siempre con IA en un único paso directo (sin desglose multi-paso)
   async function createSingleTask(projectId, prompt, autoLaunch) {
+    if (mobileModelPreviewAbort) {
+      try { mobileModelPreviewAbort.abort(); } catch {}
+      mobileModelPreviewAbort = null;
+    }
+    clearTimeout(mobileCreatePreviewTimer);
     const chosenCreateModel = mobileCreateManualOverride
       ? ($("m-create-model-select")?.value || "").trim()
       : "";
@@ -1430,133 +1563,86 @@
       prompt,
       selected_model: chosenCreateModel,
       auto_launch: Boolean(autoLaunch),
+      start_runner: Boolean(autoLaunch),
     };
-    if (analyzedProposalData?.proposal?.markdown) {
-      payload.proposal = analyzedProposalData.proposal.markdown;
-      if (analyzedProposalData.title) payload.title = analyzedProposalData.title;
-    }
     const res = await apiFetch("/api/tasks/smart-create", {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    if (autoLaunch && !res.launched && res.task_id) {
-      await apiFetch(`/api/tasks/${res.task_id}/launch`, {
-        method: "POST",
-        body: JSON.stringify({ selected_model: chosenCreateModel || res.selected_model || res.proposed_model || "" }),
-      });
+    if (!res || res.success === false) {
+      throw new Error(res?.error || res?.detail || "No se pudo crear la tarea");
     }
-    $("m-task-prompt").value = "";
-    analyzedProposalData = null;
-    $("m-proposal-preview")?.classList.add("hidden");
+    let runRes = res.runner || null;
+    if (autoLaunch && res.task_id) {
+      if (!res.launched) {
+        const lRes = await apiFetch(`/api/tasks/${encodeURIComponent(res.task_id)}/launch`, {
+          method: "POST",
+          body: JSON.stringify({
+            selected_model: chosenCreateModel || res.selected_model || res.proposed_model || "",
+            start_runner: true,
+          }),
+        });
+        if (lRes && lRes.success === false) {
+          throw new Error(lRes.error || "Tarea creada pero no se pudo poner en ejecución");
+        }
+        runRes = lRes?.runner || runRes;
+      }
+      if (!res.runner_started && !runRes?.started && !runRes?.already_running) {
+        runRes = await ensureMobileRunnerStarted();
+      }
+    }
+    if ($("m-task-prompt")) $("m-task-prompt").value = "";
     resetMobileCreateModelBox();
-    $("m-decompose-preview").classList.add("hidden");
-    pendingSubtasks = null;
     const activeM = res.selected_model || res.proposed_model || "";
     const mHint = activeM ? ` · 🤖 ${activeM}` : "";
-    showToast(
-      autoLaunch
-        ? `✅ Tarea #${res.task_id} creada y lanzada${mHint}`
-        : `✅ Tarea #${res.task_id} creada${mHint}`
-    );
-    await Promise.all([refreshLiveState(), loadPendingTasks(projectId)]);
+    if (autoLaunch) {
+      const activeId = runRes?.status?.current_task_id;
+      const inQueueMsg =
+        runRes?.already_running && activeId && Number(activeId) !== Number(res.task_id)
+          ? `🚀 Tarea #${res.task_id} creada y en cola (activa #${activeId})${mHint}`
+          : `🚀 Tarea #${res.task_id} creada y en ejecución${mHint}`;
+      showToast(inQueueMsg);
+    } else {
+      showToast(`✅ Tarea #${res.task_id} creada en Pendientes${mHint}`);
+    }
+    await Promise.all([
+      refreshLiveState(),
+      loadProjects().catch(() => {}),
+      loadPendingTasks(projectId),
+      selectedDetailProjectId === projectId
+        ? selectProjectDetail(projectId, { autoScroll: false })
+        : Promise.resolve(),
+    ]);
     if (autoLaunch) switchTab("queue");
   }
 
   async function handleSmartCreate() {
-    const projectId = $("m-project-select").value;
-    const prompt = $("m-task-prompt").value.trim();
-    const useDecompose = $("m-toggle-decompose").checked;
-    const autoLaunch = $("m-toggle-autolaunch").checked;
+    if (isCreatingMobileTask) return;
+    stopMobileTaskVoiceIfActive();
+    const projectId = $("m-project-select")?.value || "";
+    const prompt = ($("m-task-prompt")?.value || "").trim();
+    const autoLaunch = Boolean($("m-toggle-autolaunch")?.checked);
 
     if (!projectId) return showToast("Selecciona un proyecto", "error");
-    if (!prompt) return showToast("Escribe o dicta una idea primero", "error");
+    if (!prompt) return showToast("Escribe o dicta la tarea primero", "error");
 
     const btn = $("btn-smart-create");
-    btn.disabled = true;
-    btn.textContent = "⏳ Procesando con IA...";
+    isCreatingMobileTask = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = autoLaunch ? "⏳ Creando y ejecutando..." : "⏳ Creando tarea...";
+    }
 
     try {
-      if (useDecompose) {
-        const analysis = await apiFetch("/api/tasks/analyze-decomposition", {
-          method: "POST",
-          body: JSON.stringify({ project_id: projectId, prompt }),
-        });
-        const subtasks = analysis.subtasks || [];
-        if (analysis.should_decompose && subtasks.length > 1) {
-          pendingSubtasks = subtasks;
-          pendingPrompt = prompt;
-          pendingProjectId = projectId;
-          $("m-decompose-reason").textContent =
-            analysis.reason || `Se proponen ${subtasks.length} subtareas ordenadas.`;
-          $("m-subtask-list").innerHTML = subtasks
-            .map(
-              (st, idx) => {
-                const stProp = st.proposed_model || "Gemini 4 Carbon (Medium)";
-                const stSel = st.selected_model || stProp;
-                return `
-              <li class="m-subtask-item">
-                <div class="m-subtask-title">${idx + 1}. ${escapeHtml(st.title)}</div>
-                <div class="m-subtask-desc">${escapeHtml(st.description || "")}</div>
-                <div class="m-model-picker-row">
-                  <select class="m-model-select-inline" data-subtask-model-idx="${idx}" aria-label="Motor subtarea ${idx + 1}">
-                    ${buildMobileModelOptions(stSel, stProp, false)}
-                  </select>
-                </div>
-              </li>`;
-              }
-            )
-            .join("");
-          $("m-decompose-preview").classList.remove("hidden");
-          showToast(`🧩 IA propone ${subtasks.length} subtareas`);
-          return;
-        }
-      }
       await createSingleTask(projectId, prompt, autoLaunch);
     } catch (err) {
       showToast(`❌ ${err.message}`, "error");
     } finally {
-      btn.disabled = false;
-      btn.textContent = "✨ Crear con IA";
-    }
-  }
-
-  async function confirmDecompose() {
-    if (!pendingSubtasks || !pendingProjectId) return;
-    const autoLaunch = $("m-toggle-autolaunch").checked;
-    const btn = $("btn-confirm-decompose");
-    btn.disabled = true;
-    try {
-      const subtasksWithModels = pendingSubtasks.map((st, idx) => {
-        const picker = document.querySelector(`[data-subtask-model-idx="${idx}"]`);
-        return {
-          ...st,
-          selected_model: picker ? picker.value : st.selected_model || st.proposed_model || "",
-        };
-      });
-      const res = await apiFetch("/api/tasks/decompose", {
-        method: "POST",
-        body: JSON.stringify({
-          project_id: pendingProjectId,
-          original_prompt: pendingPrompt,
-          subtasks: subtasksWithModels,
-        }),
-      });
-      const ids = res.created_ids || res.task_ids || [];
-      if (autoLaunch && ids.length) {
-        for (const id of ids) {
-          await apiFetch(`/api/tasks/${id}/launch`, { method: "POST", body: "{}" });
-        }
+      isCreatingMobileTask = false;
+      if (btn) {
+        btn.disabled = false;
+        syncCreateButtonLabel();
       }
-      $("m-task-prompt").value = "";
-      $("m-decompose-preview").classList.add("hidden");
-      pendingSubtasks = null;
-      showToast(`✅ ${ids.length || "Varias"} subtareas creadas`);
-      await Promise.all([refreshLiveState(), loadPendingTasks(pendingProjectId)]);
-      if (autoLaunch) switchTab("queue");
-    } catch (err) {
-      showToast(`❌ ${err.message}`, "error");
-    } finally {
-      btn.disabled = false;
     }
   }
 
@@ -1578,24 +1664,40 @@
     });
   }
 
-  function renderQueue(tasks) {
+  function renderQueue(tasks, runner = {}) {
     $("m-queue-count").textContent = String(tasks.length);
     const list = $("m-queue-list");
     if (!tasks.length) {
-      list.innerHTML = `<div class="m-empty">La Cola Global está vacía. Crea o lanza una tarea.</div>`;
+      list.innerHTML = `<div class="m-empty">La Cola Global está vacía. Crea o pon en ejecución una tarea.</div>`;
       return;
     }
+    const isRunning = Boolean(runner && runner.running);
+    const currentId = runner ? Number(runner.current_task_id || 0) : 0;
     list.innerHTML = tasks
       .map(
         (t, idx) => {
           const prop = t.proposed_model || "Gemini 4 Carbon (Medium)";
           const sel = t.selected_model || prop;
+          const isCurrent = isRunning && currentId === Number(t.id);
+          const badgeLabel = isCurrent
+            ? `⚡ Ejecutando ${t.progress_pct || 0}%`
+            : isRunning
+            ? `⏳ Cola #${idx + 1}`
+            : `🚀 Lista #${idx + 1} (${t.progress_pct || 0}%)`;
+          const primaryActionBtn = isCurrent
+            ? `<button type="button" class="m-btn m-btn-warn" data-pause-runner="1">⏸ Pausar</button>`
+            : !isRunning
+            ? `<button type="button" class="m-btn m-btn-primary" data-run-task-id="${t.id}" data-queue-idx="${idx}">🚀 Ejecutar</button>`
+            : `<button type="button" class="m-btn m-btn-primary" data-prioritize-task-id="${t.id}" data-queue-idx="${idx}" ${
+                idx <= 1 ? "disabled" : ""
+              }>⏫ Priorizar</button>`;
+          const pauseTaskBtn = !isCurrent
+            ? `<button type="button" class="m-btn m-btn-ghost" data-pause-task-id="${t.id}" title="Devolver a Pendientes">⏸ Quitar</button>`
+            : "";
           return `
-        <div class="m-queue-card ${t.status === "in_progress" ? "in-progress" : ""}">
+        <div class="m-queue-card ${isCurrent || t.status === "in_progress" ? "in-progress" : ""}">
           <div class="m-q-head">
-            <span class="m-q-badge ${escapeHtml(t.status)}">#${t.id} · ${
-          t.status === "in_progress" ? `En curso ${t.progress_pct || 0}%` : "En cola"
-        }</span>
+            <span class="m-q-badge ${escapeHtml(t.status)}">#${t.id} · ${escapeHtml(badgeLabel)}</span>
             <span class="m-q-project">${escapeHtml(t.project_icon || "📁")} ${escapeHtml(
           t.project_name || ""
         )}</span>
@@ -1608,12 +1710,13 @@
           </div>
           <div class="m-q-actions">
             <button type="button" class="m-btn m-btn-ghost" data-move-id="${t.id}" data-dir="up" ${
-          idx === 0 ? "disabled" : ""
+          idx === 0 || (isRunning && idx <= 1) ? "disabled" : ""
         }>⬆</button>
             <button type="button" class="m-btn m-btn-ghost" data-move-id="${t.id}" data-dir="down" ${
-          idx === tasks.length - 1 ? "disabled" : ""
+          idx === tasks.length - 1 || isCurrent ? "disabled" : ""
         }>⬇</button>
-            <button type="button" class="m-btn m-btn-primary" data-advance-btn="1">▶ Avanzar</button>
+            ${primaryActionBtn}
+            ${pauseTaskBtn}
           </div>
         </div>`;
         }
@@ -1707,7 +1810,7 @@
       $("m-runner-log").textContent = lastCleanLog || "En espera. Sin eventos operativos recientes.";
 
       updateMilestones(pct, activeTask ? activeTask.status : "");
-      renderQueue(tasks);
+      renderQueue(tasks, runner);
       renderWatchdog(wd);
       renderHistory(runner);
     } catch {
@@ -1715,13 +1818,25 @@
     }
   }
 
-  async function triggerRunnerAction(endpoint, okMsg) {
+  async function triggerRunnerAction(endpoint, okMsg, btn = null) {
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
     try {
       const res = await apiFetch(endpoint, { method: "POST", body: "{}" });
-      showToast(res.message || okMsg);
+      if (res && res.success === false) {
+        throw new Error(res.error || res.detail || "No se pudo ejecutar la acción");
+      }
+      if (res?.already_running) {
+        const curId = res.status?.current_task_id;
+        showToast(curId ? `⚡ Ejecución activa en Tarea #${curId}` : "⚡ La Cola Global ya está en ejecución");
+      } else {
+        showToast(res?.message || okMsg);
+      }
       await refreshLiveState();
     } catch (err) {
       showToast(`❌ ${err.message}`, "error");
+    } finally {
+      if (btn && document.body.contains(btn)) btn.disabled = false;
     }
   }
 
@@ -1768,7 +1883,7 @@
     if (mPromptEl) {
       mPromptEl.addEventListener("input", () => {
         clearTimeout(mobileCreatePreviewTimer);
-        mobileCreatePreviewTimer = setTimeout(() => refreshMobileCreateModelPreview(false), 320);
+        mobileCreatePreviewTimer = setTimeout(() => refreshMobileCreateModelPreview(false), 520);
       });
     }
     const mCreateSel = $("m-create-model-select");
@@ -1782,10 +1897,10 @@
       btnMAnalyze.addEventListener("click", () => refreshMobileCreateModelPreview(true));
     }
 
-    $("btn-analyze-proposal")?.addEventListener("click", analyzeProposalWithAI);
-    $("btn-close-proposal")?.addEventListener("click", () => {
-      $("m-proposal-preview")?.classList.add("hidden");
-    });
+    $("btn-m-voice-task")?.addEventListener("click", toggleMobileTaskVoice);
+    $("m-toggle-autolaunch")?.addEventListener("change", syncCreateButtonLabel);
+    syncCreateButtonLabel();
+
     $("subtab-projects")?.addEventListener("click", () => switchProjectsSubview("projects"));
     $("subtab-history")?.addEventListener("click", () => switchProjectsSubview("history"));
     $("btn-goto-history")?.addEventListener("click", () => {
@@ -1812,29 +1927,16 @@
     $("btn-refresh-completed-history")?.addEventListener("click", () => loadCompletedHistory(true));
     $("m-completed-project-filter")?.addEventListener("change", renderCompletedHistory);
 
-    $("btn-smart-create").addEventListener("click", handleSmartCreate);
-    $("btn-confirm-decompose").addEventListener("click", confirmDecompose);
-    $("btn-create-single").addEventListener("click", async () => {
-      if (!pendingProjectId || !pendingPrompt) return;
-      try {
-        await createSingleTask(
-          pendingProjectId,
-          pendingPrompt,
-          $("m-toggle-autolaunch").checked
-        );
-      } catch (err) {
-        showToast(`❌ ${err.message}`, "error");
-      }
-    });
+    $("btn-smart-create")?.addEventListener("click", handleSmartCreate);
 
-    $("btn-advance").addEventListener("click", () =>
-      triggerRunnerAction("/api/queue/advance", "▶ Cola global iniciada")
+    $("btn-advance")?.addEventListener("click", (e) =>
+      triggerRunnerAction("/api/queue/advance", "▶ Cola global en ejecución", e.currentTarget)
     );
-    $("btn-pause").addEventListener("click", () =>
-      triggerRunnerAction("/api/queue/pause", "⏸ Cola pausada")
+    $("btn-pause")?.addEventListener("click", (e) =>
+      triggerRunnerAction("/api/queue/pause", "⏸ Cola pausada", e.currentTarget)
     );
-    $("btn-stop").addEventListener("click", () =>
-      triggerRunnerAction("/api/queue/stop", "⏹ Cola detenida")
+    $("btn-stop")?.addEventListener("click", (e) =>
+      triggerRunnerAction("/api/queue/stop", "⏹ Cola detenida", e.currentTarget)
     );
 
     $("btn-refresh-queue").addEventListener("click", async () => {
@@ -1854,37 +1956,131 @@
       }
     });
 
-    // Delegated actions in Queue & Pending lists
+    // Delegated actions in Queue, Pending & Project Detail lists
     document.addEventListener("click", async (e) => {
       const moveBtn = e.target.closest("[data-move-id]");
       if (moveBtn) {
+        if (moveBtn.disabled) return;
+        moveBtn.disabled = true;
         const id = moveBtn.dataset.moveId;
         const dir = moveBtn.dataset.dir;
         try {
-          await apiFetch(`/api/queue/${id}/move/${dir}`, { method: "POST", body: "{}" });
+          const mRes = await apiFetch(`/api/queue/${id}/move/${dir}`, { method: "POST", body: "{}" });
+          if (mRes && mRes.success === false) throw new Error(mRes.error || "No se pudo mover");
           await refreshLiveState();
         } catch (err) {
           showToast(`❌ ${err.message}`, "error");
+        } finally {
+          if (document.body.contains(moveBtn)) moveBtn.disabled = false;
         }
         return;
       }
 
       const launchBtn = e.target.closest("[data-launch-id]");
       if (launchBtn) {
+        if (launchBtn.disabled) return;
         const id = launchBtn.dataset.launchId;
+        const origLabel = launchBtn.textContent;
+        const card = launchBtn.closest(".m-queue-card, .m-ov-step");
+        const inlineModel = card?.querySelector("[data-model-task-id]")?.value || "";
+        launchBtn.disabled = true;
+        launchBtn.textContent = "⏳ Ejecutando...";
         try {
-          await apiFetch(`/api/tasks/${id}/launch`, { method: "POST", body: "{}" });
-          showToast(`🚀 Tarea #${id} lanzada a la cola`);
-          const pid = $("m-project-select").value;
-          await Promise.all([refreshLiveState(), pid ? loadPendingTasks(pid) : Promise.resolve()]);
+          const { runRes } = await launchTaskToExecution(id, inlineModel);
+          const activeId = runRes?.status?.current_task_id;
+          showToast(
+            runRes?.already_running && activeId && Number(activeId) !== Number(id)
+              ? `🚀 Tarea #${id} subida a ejecución (en cola tras #${activeId})`
+              : `🚀 Tarea #${id} puesta en ejecución`
+          );
         } catch (err) {
+          if (document.body.contains(launchBtn)) {
+            launchBtn.disabled = false;
+            launchBtn.textContent = origLabel;
+          }
           showToast(`❌ ${err.message}`, "error");
         }
         return;
       }
 
-      if (e.target.closest("[data-advance-btn]")) {
-        triggerRunnerAction("/api/queue/advance", "▶ Cola global iniciada");
+      const runTaskBtn = e.target.closest("[data-run-task-id]");
+      if (runTaskBtn) {
+        if (runTaskBtn.disabled) return;
+        const id = runTaskBtn.dataset.runTaskId;
+        const idx = Number(runTaskBtn.dataset.queueIdx || 0);
+        runTaskBtn.disabled = true;
+        runTaskBtn.textContent = "⏳ Iniciando...";
+        try {
+          for (let step = 0; step < idx; step++) {
+            await apiFetch(`/api/queue/${id}/move/up`, { method: "POST", body: "{}" });
+          }
+          const runRes = await ensureMobileRunnerStarted();
+          if (runRes && runRes.success === false) {
+            throw new Error(runRes.error || "No se pudo iniciar la ejecución");
+          }
+          showToast(`🚀 Ejecutando tarea #${id}`);
+          await refreshLiveState();
+        } catch (err) {
+          if (document.body.contains(runTaskBtn)) {
+            runTaskBtn.disabled = false;
+            runTaskBtn.textContent = "🚀 Ejecutar";
+          }
+          showToast(`❌ ${err.message}`, "error");
+        }
+        return;
+      }
+
+      const prioBtn = e.target.closest("[data-prioritize-task-id]");
+      if (prioBtn) {
+        if (prioBtn.disabled) return;
+        const id = prioBtn.dataset.prioritizeTaskId;
+        const idx = Number(prioBtn.dataset.queueIdx || 0);
+        prioBtn.disabled = true;
+        try {
+          for (let step = 1; step < idx; step++) {
+            await apiFetch(`/api/queue/${id}/move/up`, { method: "POST", body: "{}" });
+          }
+          showToast(`⏫ Tarea #${id} colocada como siguiente en ejecutar`);
+          await refreshLiveState();
+        } catch (err) {
+          if (document.body.contains(prioBtn)) prioBtn.disabled = false;
+          showToast(`❌ ${err.message}`, "error");
+        }
+        return;
+      }
+
+      const pauseTaskBtn = e.target.closest("[data-pause-task-id]");
+      if (pauseTaskBtn) {
+        if (pauseTaskBtn.disabled) return;
+        const id = pauseTaskBtn.dataset.pauseTaskId;
+        pauseTaskBtn.disabled = true;
+        try {
+          const pRes = await apiFetch(`/api/tasks/${encodeURIComponent(id)}/pause`, { method: "POST", body: "{}" });
+          if (pRes && pRes.success === false) throw new Error(pRes.error || "No se pudo pausar");
+          showToast(`⏸ Tarea #${id} devuelta a Pendientes`);
+          const pid = $("m-project-select")?.value;
+          await Promise.all([
+            refreshLiveState(),
+            loadProjects().catch(() => {}),
+            pid ? loadPendingTasks(pid) : Promise.resolve(),
+            selectedDetailProjectId ? selectProjectDetail(selectedDetailProjectId, { autoScroll: false }) : Promise.resolve(),
+          ]);
+        } catch (err) {
+          if (document.body.contains(pauseTaskBtn)) pauseTaskBtn.disabled = false;
+          showToast(`❌ ${err.message}`, "error");
+        }
+        return;
+      }
+
+      const pauseRunnerBtn = e.target.closest("[data-pause-runner]");
+      if (pauseRunnerBtn) {
+        triggerRunnerAction("/api/queue/pause", "⏸ Cola pausada", pauseRunnerBtn);
+        return;
+      }
+
+      const advBtn = e.target.closest("[data-advance-btn]");
+      if (advBtn) {
+        triggerRunnerAction("/api/queue/advance", "▶ Cola global en ejecución", advBtn);
         return;
       }
 
@@ -2230,18 +2426,22 @@
           if (!res.note_deleted) {
             await apiFetch(`/api/notes/${noteId}`, { method: "DELETE" }).catch(() => {});
           }
+          if (autoLaunch) {
+            await ensureMobileRunnerStarted();
+          }
           showToast(
             autoLaunch
-              ? `🚀 Convertida en Tarea #${res.task_id} y lanzada`
+              ? `🚀 Convertida en Tarea #${res.task_id} y puesta en ejecución`
               : `➡️ Convertida en Tarea #${res.task_id}`
           );
+          const pid = $("m-project-select")?.value;
           await Promise.all([
+            refreshLiveState(),
+            loadProjects().catch(() => {}),
+            pid ? loadPendingTasks(pid) : Promise.resolve(),
             loadMobileProjectNotes(selectedDetailProjectId),
             selectProjectDetail(selectedDetailProjectId, { autoScroll: false }),
           ]);
-          if (autoLaunch && typeof loadQueue === "function") {
-            await loadQueue();
-          }
         } catch (err) {
           cardButtons.forEach((b) => { b.disabled = false; });
           showToast(`❌ ${err.message}`, "error");

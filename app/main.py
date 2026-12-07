@@ -155,6 +155,9 @@ class SmartTaskCreate(BaseModel):
     prompt: str
     selected_model: Optional[str] = ""
     auto_launch: Optional[bool] = False
+    start_runner: Optional[bool] = False
+    title: Optional[str] = None
+    proposal: Optional[str] = None
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
@@ -182,6 +185,7 @@ class TaskLaunchRequest(BaseModel):
     milestone_description: Optional[str] = None
     selected_model: Optional[str] = None
     engine_mode: Optional[str] = None
+    start_runner: Optional[bool] = False
 
 class ModelRecommendRequest(BaseModel):
     project_id: Optional[str] = ""
@@ -901,12 +905,18 @@ async def smart_create_task_endpoint(req: SmartTaskCreate):
     )
     res = await create_task(task_obj)
     if isinstance(res, dict) and res.get("success"):
-        res["title"] = structured["title"]
+        final_title = (req.title or "").strip() or structured["title"]
+        res["title"] = final_title
         res["structured"] = structured
+        res["single_step"] = True
         if req.auto_launch and res.get("task_id"):
             launch_res = launch_task(res["task_id"], selected_model=res.get("selected_model"))
             res["launched"] = bool(launch_res.get("success"))
             res["queue_order"] = launch_res.get("queue_order")
+            if req.start_runner and res["launched"]:
+                run_res = start_queue_runner()
+                res["runner_started"] = bool(run_res.get("success"))
+                res["runner"] = run_res
     return res
 
 @app.post("/api/tasks/analyze-proposal")
@@ -1552,7 +1562,12 @@ async def launch_task_endpoint(task_id: int, req: Optional[TaskLaunchRequest] = 
             kwargs["selected_model"] = req.selected_model.strip()
         if req.engine_mode is not None and req.engine_mode.strip():
             kwargs["engine_mode"] = req.engine_mode.strip()
-    return launch_task(task_id, **kwargs)
+    res = launch_task(task_id, **kwargs)
+    if req and req.start_runner and isinstance(res, dict) and res.get("success"):
+        run_res = start_queue_runner()
+        res["runner_started"] = bool(run_res.get("success"))
+        res["runner"] = run_res
+    return res
 
 @app.post("/api/tasks/{task_id}/pause")
 async def pause_task_endpoint(task_id: int):

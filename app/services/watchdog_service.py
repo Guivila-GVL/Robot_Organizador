@@ -1474,7 +1474,7 @@ def build_agent_prompt_for_task(task_id: int) -> Dict[str, Any]:
     }
 
 
-_LIVE_MOTOR_PATCH_VER = 8
+_LIVE_MOTOR_PATCH_VER = 9
 
 
 def _ensure_live_status_routes() -> None:
@@ -1814,12 +1814,19 @@ def _ensure_live_status_routes() -> None:
                     "selected_model": chosen_sel,
                     "model_selection_reason": structured.get("model_selection_reason") or "",
                 })
-                res["title"] = structured["title"]
+                res["title"] = (p.get("title") or "").strip() or structured["title"]
                 res["structured"] = structured
+                res["single_step"] = True
                 if p.get("auto_launch") and res.get("task_id"):
                     launch_res = _eq.launch_task(res["task_id"], selected_model=res.get("selected_model"))
                     res["launched"] = bool(launch_res.get("success"))
                     res["queue_order"] = launch_res.get("queue_order")
+                    if p.get("start_runner") and res["launched"]:
+                        import app.services.queue_runner as _qr
+                        _qr.RUNNER_STATE["stop_requested"] = False
+                        run_res = _qr.start_queue_runner()
+                        res["runner_started"] = bool(run_res.get("success"))
+                        res["runner"] = run_res
                 return res
 
             async def _hot_models_tasks_overview(project_id: Optional[str] = None, recalibrate_pending: bool = False):
@@ -1998,7 +2005,14 @@ def _ensure_live_status_routes() -> None:
                     kwargs["priority"] = str(p["priority"]).strip()
                 if p.get("selected_model") and str(p["selected_model"]).strip():
                     kwargs["selected_model"] = str(p["selected_model"]).strip()
-                return _eq.launch_task(task_id, **kwargs)
+                res = _eq.launch_task(task_id, **kwargs)
+                if p.get("start_runner") and isinstance(res, dict) and res.get("success"):
+                    import app.services.queue_runner as _qr
+                    _qr.RUNNER_STATE["stop_requested"] = False
+                    run_res = _qr.start_queue_runner()
+                    res["runner_started"] = bool(run_res.get("success"))
+                    res["runner"] = run_res
+                return res
 
             async def _hot_project_overview(project_id: str):
                 import app.services.project_overview as po

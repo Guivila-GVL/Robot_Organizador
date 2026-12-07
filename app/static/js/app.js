@@ -1634,13 +1634,21 @@ async function executeSingleSmartCreate(prompt, autoLaunch = false) {
     if (data.success) {
       if (input) input.value = '';
       resetQuickMotorPreview();
-      if (autoLaunch && !data.launched && data.task_id) {
-        await fetch(`/api/tasks/${data.task_id}/launch`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ selected_model: chosenQuickModel || data.selected_model || data.proposed_model || '' })
-        });
-        data.launched = true;
+      if (autoLaunch && data.task_id) {
+        if (!data.launched) {
+          await fetch(`/api/tasks/${data.task_id}/launch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              selected_model: chosenQuickModel || data.selected_model || data.proposed_model || '',
+              start_runner: true
+            })
+          });
+          data.launched = true;
+        }
+        try {
+          await fetch('/api/queue/run', { method: 'POST' });
+        } catch (_) {}
       }
       const createdTitle = data.title ? `"${data.title}"` : 'inteligente';
       const activeM = data.selected_model || data.proposed_model || '';
@@ -2383,11 +2391,8 @@ function openTaskModal(task = null) {
 
   const btnModalDecomp = document.getElementById('btnModalDecompose');
   if (btnModalDecomp) {
-    btnModalDecomp.style.display = task ? 'inline-block' : 'none';
-    btnModalDecomp.onclick = () => {
-      closeModal('taskModal');
-      openDecomposeModalForTask(task.id);
-    };
+    // Eliminado el desglose multi-paso en la interfaz: siempre creación/edición en un solo paso
+    btnModalDecomp.style.display = 'none';
   }
 
   taskModal.classList.add('open');
@@ -2789,7 +2794,8 @@ async function confirmLaunchTask() {
     priority,
     milestone_type,
     selected_model,
-    engine_mode
+    engine_mode,
+    start_runner: true
   };
 
   try {
@@ -2800,9 +2806,12 @@ async function confirmLaunchTask() {
     });
     const data = await res.json();
     if (data.success) {
+      if (!data.runner_started) {
+        try { await fetch('/api/queue/run', { method: 'POST' }); } catch (_) {}
+      }
       closeModal('launchModal');
       const modelNote = data.selected_model ? ` · 🤖 ${data.selected_model}` : '';
-      showToast(`🚀 Tarea #${taskId} guardada y subida a la Cola Global (#${data.queue_order || 'en secuencia'}${modelNote})`, 'success');
+      showToast(`🚀 Tarea #${taskId} guardada y puesta en ejecución (#${data.queue_order || 'en secuencia'}${modelNote})`, 'success');
       await loadTasks(state.activeProjectId);
       renderProjectsList(projectSearchEl.value.toLowerCase());
       await refreshGlobalQueueBadge();
@@ -2816,10 +2825,17 @@ async function confirmLaunchTask() {
 
 async function executeDirectLaunch(taskId) {
   try {
-    const res = await fetch(`/api/tasks/${taskId}/launch`, { method: 'POST' });
+    const res = await fetch(`/api/tasks/${taskId}/launch`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ start_runner: true })
+    });
     const data = await res.json();
     if (data.success) {
-      showToast(`🚀 Tarea añadida a la Cola Global (#${data.queue_order || 'en secuencia'})`, 'success');
+      if (!data.runner_started) {
+        try { await fetch('/api/queue/run', { method: 'POST' }); } catch (_) {}
+      }
+      showToast(`🚀 Tarea puesta en ejecución en Cola Global (#${data.queue_order || 'en secuencia'})`, 'success');
       await loadTasks(state.activeProjectId);
       renderProjectsList(projectSearchEl.value.toLowerCase());
       await refreshGlobalQueueBadge();

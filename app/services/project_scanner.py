@@ -1257,8 +1257,8 @@ def analyze_task_decomposition(prompt: str, force_split_phases: bool = False, pr
     lower = clean.lower()
     explicit_split_requested = any(w in lower for w in ['subtarea', 'subtareas', 'dividir', 'en varias tareas', 'desglosar', 'fases', 'etapas'])
 
-    # Si se fuerza o se pide explícitamente y aún no se ha podido desglosar
-    if not is_complex and (force_split_phases or explicit_split_requested or len(clean) > 220):
+    # Si se fuerza o se pide explícitamente dividir en subtareas (nunca solo por longitud del dictado)
+    if not is_complex and (force_split_phases or explicit_split_requested):
         base_title = synthesize_smart_title(clean)
         candidate_parts = [
             f"Planificación y arquitectura para {base_title}",
@@ -1322,20 +1322,20 @@ def build_ai_proposal(prompt: str, project_id: Optional[str] = None, project_fol
 
 def smart_breakdown_task(prompt: str, project_id: Optional[str] = None, with_proposal: bool = True) -> Dict[str, Any]:
     """
-    Desglosa una frase o idea en lenguaje natural en una tarea estructurada con
-    título corto y enfocado mediante síntesis semántica, descripción completa,
-    criterio de validación concreto, prioridad sugerida, motor IA propuesto y análisis de descomposición en subtareas.
-    Incluye además la propuesta técnica estilo Antigravity («Analizar con IA»).
+    Desglosa una frase o idea en lenguaje natural siempre en UNA SOLA tarea atómica (1 solo paso),
+    con título corto y enfocado mediante síntesis semántica, descripción completa,
+    criterio de validación concreto, prioridad sugerida, motor IA propuesto y propuesta técnica IA.
     """
     clean = prompt.strip()
     if not clean:
         return {}
     atomic = _build_atomic_task(clean, project_id=project_id)
-    decomp = analyze_task_decomposition(clean, force_split_phases=False, project_id=project_id)
 
-    atomic["is_complex"] = decomp.get("is_complex", False)
-    atomic["reason"] = decomp.get("reason", "")
-    atomic["subtasks"] = decomp.get("subtasks", [])
+    atomic["single_step"] = True
+    atomic["is_complex"] = False
+    atomic["should_decompose"] = False
+    atomic["reason"] = "Creación directa en un solo paso con IA."
+    atomic["subtasks"] = []
     if with_proposal:
         proposal = build_ai_proposal(clean, project_id=project_id, title=atomic.get("title"))
         atomic["proposal"] = proposal
