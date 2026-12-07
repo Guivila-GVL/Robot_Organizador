@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 15:29 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 15:38 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,7 +25,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **72 de 72 tareas completadas (100%)**, integrando en disco 24 módulos/archivos de código, 80 endpoints API, 15 etapas documentadas en el flujo de proceso, 44 suites de test (180 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#424 «Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote»** (creado app/services/project_auditor.py y endpoint POST /api/projects/{project_id}/audit en app/main.py que analiza estructura, docs, tests, tareas y notas existentes usando motores rápidos (OpenRouter/Groq/DeepSeek) con fallback a...)
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **73 de 73 tareas completadas (100%)**, integrando en disco 24 módulos/archivos de código, 80 endpoints API, 15 etapas documentadas en el flujo de proceso, 45 suites de test (184 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#425 «Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)»** (Se ha creado el modal #validationModal en app/templates/index.html y app/static/js/app.js (abierto desde openProjectResource('validation')) con el bloque de Validación Técnica (ecosistema, tests y protocolo de 6 pasos) y la sección...)
 - **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
@@ -88,7 +88,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_mobile_strategy_doc.py` (3 pruebas)
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
-- ... (+32 archivos de test adicionales)
+- ... (+33 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -156,6 +156,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#425 Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)** (2026-12-07): Se ha creado el modal #validationModal en app/templates/index.html y app/static/js/app.js (abierto desde openProjectResource('validation')) con el bloque de Validación Técnica (ecosistema, tests y protocolo de 6 pasos) y la sección...
 - **#424 Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote** (2026-12-07): creado app/services/project_auditor.py y endpoint POST /api/projects/{project_id}/audit en app/main.py que analiza estructura, docs, tests, tareas y notas existentes usando motores rápidos (OpenRouter/Groq/DeepSeek) con fallback a...
 - **#423 Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas** (2026-12-07): Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...
 - **#422 Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** (2026-12-07): Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider...
@@ -163,29 +164,28 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#420 Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla** (2026-12-07): (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...
 - **#419 Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global** (2026-12-07): 1) En app/services/queue_runner.py se han implementado timeouts configurables (10 min externos aider/DeepSeek/OpenRouter/Groq, 25 min agy.exe y 6 min de inactividad sin salida ni cambio de hito/progreso en DB) mediante lector no...
 - **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** (2026-12-07): Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
-- **#413 Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)** (2026-12-07): Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (72/72 tareas completadas)
+- **Progreso global:** 100% (73/73 tareas completadas)
 - **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#425 Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)** — Se ha creado el modal #validationModal en app/templates/index.html y app/static/js/app.js (abierto desde openProjectResource('validation')) con el bloque de Validación Técnica (ecosistema, tests y protocolo de 6 pasos) y la sección...
 - **#424 Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote** — creado app/services/project_auditor.py y endpoint POST /api/projects/{project_id}/audit en app/main.py que analiza estructura, docs, tests, tareas y notas existentes usando motores rápidos (OpenRouter/Groq/DeepSeek) con fallback a...
 - **#423 Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas** — Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...
 - **#422 Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** — Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider...
 - **#421 esto es nota de prueba para para probar que las notas que queremos entonces...** — Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...
-- **#420 Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla** — (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...
 
 **Últimos cambios en Git:**
+- `b4af459` feat(hito): Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote [protocolo-completado] (2026-12-07)
 - `426189e` feat(hito): Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas [protocolo-completado] (2026-12-07)
 - `6d69372` feat(hito): Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero) [protocolo-completado] (2026-12-07)
 - `295f6e8` feat(hito): esto es nota de prueba para para probar que las notas que queremos entonces... [protocolo-completado] (2026-12-07)
 - `d9c77e3` feat(hito): Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla [protocolo-completado] (2026-12-07)
 - `709bb5a` feat(hito): Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global [protocolo-completado] (2026-12-07)
-- `e5ddb78` feat(hito): Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 

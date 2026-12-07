@@ -680,7 +680,24 @@
               .map((t) => `<li><code>${escapeHtml(t.file)}</code> (${escapeHtml(t.cases)} tests)</li>`)
               .join("")}</ul></details>`
           : ""
-      }`;
+      }
+      <div class="m-ov-audit-box" id="m-val-audit-section" style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(139,92,246,0.4);">
+        <div class="m-ov-sub" style="margin-top:0;">🔍 Auditoría de Mejora del Proyecto</div>
+        <p style="font-size:12px;opacity:0.85;margin:4px 0 8px;">Proceso paso a paso para detectar mejoras, guardarlas como Notas y sincronizar OneNote:</p>
+        <ol style="font-size:11.5px;margin:0 0 10px 16px;padding:0;line-height:1.45;opacity:0.9;">
+          <li>Revisión de código/arquitectura y deuda técnica.</li>
+          <li>Revisión de UX/flujos y enlaces.</li>
+          <li>Revisión de tests/calidad y seguridad.</li>
+          <li>Generación de 3–6 propuestas concretas.</li>
+          <li>Guardado automático como Notas + sync <code>03. Siguientes Pasos y Notas</code> en OneNote.</li>
+          <li>Conversión 1-clic de cualquier nota a Tarea.</li>
+        </ol>
+        <div class="m-ov-actions">
+          <button type="button" class="m-btn m-btn-sm m-btn-ai" id="btn-m-val-audit" data-ov-action="launch-audit">🔍 Lanzar Auditoría de Mejora</button>
+        </div>
+        <div id="m-val-audit-status" class="m-muted hidden" style="margin-top:8px;font-size:12px;"></div>
+        <div id="m-val-audit-results" style="margin-top:8px;"></div>
+      </div>`;
 
     const changes = ov.recent_changes || [];
     const changesHtml = changes.length
@@ -854,6 +871,9 @@
   async function runOverviewAction(action, btn) {
     const pid = selectedDetailProjectId;
     if (!pid) return;
+    if (action === "launch-audit") {
+      return auditMobileProjectFromValidation(btn);
+    }
     const enc = encodeURIComponent(pid);
     const map = {
       "sync-onenote": [`/api/projects/${enc}/sync-onenote`, "POST", "📓 OneNote sincronizado"],
@@ -955,6 +975,11 @@
     body.addEventListener("click", async (e) => {
       const act = e.target.closest("[data-ov-action]");
       if (act) return runOverviewAction(act.dataset.ovAction, act);
+
+      if (e.target.closest("[data-m-val-goto-notes]")) {
+        $("m-proj-notes-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
 
       const img = e.target.closest("[data-ov-image]");
       if (img) {
@@ -1992,6 +2017,64 @@
         showToast(`❌ ${err.message || "Error al auditar"}`, "error");
       } finally {
         if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+    }
+
+    async function auditMobileProjectFromValidation(btn) {
+      const pid = selectedDetailProjectId;
+      if (!pid) {
+        showToast("Selecciona un proyecto primero", "error");
+        return;
+      }
+      const statusEl = $("m-val-audit-status");
+      const resultsEl = $("m-val-audit-results");
+      const origText = btn ? btn.textContent : "🔍 Lanzar Auditoría de Mejora";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Auditando...";
+      }
+      if (statusEl) {
+        statusEl.classList.remove("hidden");
+        statusEl.textContent = "⏳ Analizando código, UX, tests y guardando 3–6 propuestas en Notas + OneNote...";
+      }
+      if (resultsEl) resultsEl.innerHTML = "";
+      try {
+        const res = await apiFetch(`/api/projects/${encodeURIComponent(pid)}/audit`, {
+          method: "POST",
+        });
+        mobileNotesFilter = "active";
+        document.querySelectorAll("[data-m-notes-filter]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mNotesFilter === "active");
+        });
+        await loadMobileProjectNotes(pid);
+        const notes = Array.isArray(res.notes) ? res.notes : [];
+        const engineLabel = res.engine ? ` (${res.engine})` : "";
+        if (statusEl) {
+          statusEl.textContent = `✅ Auditoría completada${engineLabel}: ${res.count || notes.length} notas guardadas y sincronizadas con OneNote.`;
+        }
+        if (resultsEl) {
+          resultsEl.innerHTML = `
+            ${notes.map((n) => `
+              <div class="m-task-card" style="padding:8px;margin-bottom:6px;">
+                <div style="font-weight:600;font-size:12px;">${escapeHtml(n.title || "Propuesta")}</div>
+                <div style="font-size:11.5px;opacity:0.85;margin-top:2px;">${escapeHtml(n.content || "")}</div>
+              </div>
+            `).join("")}
+            <button type="button" class="m-btn m-btn-xs m-btn-primary" data-m-val-goto-notes="1" style="margin-top:4px;">📝 Ir a Notas del Proyecto para pasar a tarea</button>
+          `;
+        }
+        showToast(`🔍 Auditoría lista: ${res.count || notes.length} notas creadas`);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove("hidden");
+          statusEl.textContent = `❌ ${err.message || "Error al auditar"}`;
+        }
+        showToast(`❌ ${err.message || "Error al auditar"}`, "error");
+      } finally {
+        if (btn && document.body.contains(btn)) {
           btn.disabled = false;
           btn.textContent = origText;
         }

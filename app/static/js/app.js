@@ -743,6 +743,9 @@ async function rescanProjects() {
 }
 
 async function openProjectResource(resourceKey) {
+  if (resourceKey === 'validation' && typeof openProjectValidationModal === 'function') {
+    return openProjectValidationModal();
+  }
   const targetProjId = state.activeProjectId || 'gestion_proyectos';
 
   const isWebResource = (resourceKey === 'onenote' || resourceKey === 'git' || resourceKey === 'notebooklm');
@@ -3942,6 +3945,194 @@ async function auditActiveProject() {
   }
 }
 window.auditActiveProject = auditActiveProject;
+
+function _renderValidationTechOverview(ov) {
+  const V = (ov && ov.validation) || {};
+  const checks = Object.entries(V.ecosystem_checks || {});
+  const protos = V.protocols || [];
+  const activeTasks = V.active_tasks || [];
+  const tests = V.tests || {};
+  const testFiles = tests.files || [];
+
+  const checksHtml = checks.length
+    ? `<div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.8rem;">
+        ${checks.map(([k, ok]) => `<span style="padding:0.25rem 0.55rem; border-radius:999px; font-size:0.75rem; font-weight:600; background:${ok ? 'rgba(16,185,129,0.16)' : 'rgba(245,158,11,0.16)'}; border:1px solid ${ok ? 'rgba(16,185,129,0.45)' : 'rgba(245,158,11,0.45)'}; color:${ok ? '#6ee7b7' : '#fcd34d'};">${ok ? '✅' : '⚠️'} ${escapeHtml(k)}</span>`).join('')}
+      </div>`
+    : '';
+
+  const testsHtml = `
+    <div style="background:rgba(15,23,42,0.6); border:1px solid var(--border-subtle); border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.8rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <strong style="font-size:0.86rem; color:var(--text-white);">🧪 Suite Automatizada de Tests</strong>
+        <span style="font-size:0.78rem; color:#93c5fd; font-weight:600;">${escapeHtml(String(tests.file_count || 0))} ficheros · ${escapeHtml(String(tests.case_count || 0))} pruebas</span>
+      </div>
+      ${testFiles.length ? `
+        <details style="margin-top:0.45rem;">
+          <summary style="cursor:pointer; font-size:0.77rem; color:var(--text-muted);">Ver ficheros de test (${testFiles.length})</summary>
+          <ul style="margin:0.45rem 0 0 1.1rem; font-size:0.75rem; color:var(--text-muted); max-height:140px; overflow-y:auto;">
+            ${testFiles.map(t => `<li><code>${escapeHtml(t.file || '')}</code> (${escapeHtml(String(t.cases || 0))} tests)</li>`).join('')}
+          </ul>
+        </details>
+      ` : '<div style="font-size:0.77rem; color:var(--text-muted); margin-top:0.35rem;">Sin ficheros de test detectados en /tests.</div>'}
+    </div>`;
+
+  const protosHtml = `
+    <div style="background:rgba(15,23,42,0.6); border:1px solid var(--border-subtle); border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.8rem;">
+      <strong style="display:block; font-size:0.86rem; color:var(--text-white); margin-bottom:0.45rem;">📋 Protocolo Obligatorio de 6 Pasos</strong>
+      ${protos.length ? `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:0.4rem;">
+          ${protos.map(p => `
+            <div style="font-size:0.76rem; padding:0.4rem 0.55rem; border-radius:6px; background:rgba(30,41,59,0.55); border:1px solid var(--border-subtle);">
+              <span style="color:${Number(p.is_enabled) ? '#6ee7b7' : 'var(--text-muted)'}; font-weight:600;">${Number(p.is_enabled) ? '☑️' : '⬜'} ${escapeHtml(p.title || '')}</span>
+              ${p.description ? `<div style="color:var(--text-muted); font-size:0.72rem; margin-top:0.15rem;">${escapeHtml(p.description)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : '<div style="font-size:0.77rem; color:var(--text-muted);">Protocolo estándar de 6 pasos activo (/docs, OneNote, NotebookLM, Git, Skills, Telegram).</div>'}
+    </div>`;
+
+  const activeHtml = activeTasks.length
+    ? `<details style="background:rgba(15,23,42,0.6); border:1px solid var(--border-subtle); border-radius:10px; padding:0.65rem 0.9rem;">
+        <summary style="cursor:pointer; font-size:0.82rem; font-weight:600; color:var(--text-white);">⏳ Tareas activas y criterio de validación (${activeTasks.length})</summary>
+        <div style="margin-top:0.5rem; display:flex; flex-direction:column; gap:0.4rem; max-height:180px; overflow-y:auto;">
+          ${activeTasks.slice(0, 12).map(t => `
+            <div style="font-size:0.76rem; padding:0.45rem 0.6rem; border-radius:6px; background:rgba(30,41,59,0.65); border:1px solid var(--border-subtle);">
+              <strong>#${escapeHtml(String(t.id))} ${escapeHtml(t.title || '')}</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">🧪 ${escapeHtml(t.validation || 'Validación técnica estándar')}</div>
+            </div>
+          `).join('')}
+        </div>
+      </details>`
+    : '';
+
+  return checksHtml + testsHtml + protosHtml + activeHtml;
+}
+
+async function openProjectValidationModal() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const modal = document.getElementById('validationModal');
+  if (!modal) return;
+  const proj = (state.projects || []).find(p => p.id === projId);
+  const titleEl = document.getElementById('validationModalTitle');
+  const metaEl = document.getElementById('validationModalMeta');
+  const techEl = document.getElementById('validationTechContent');
+  const statusEl = document.getElementById('validationAuditStatus');
+  const resultsEl = document.getElementById('validationAuditResults');
+
+  if (titleEl) titleEl.textContent = `🧪 Validación Técnica · ${(proj && proj.name) || projId}`;
+  if (metaEl) metaEl.textContent = 'Cargando estado de validación, tests, protocolo de 6 pasos y Auditoría de Mejora...';
+  if (techEl) techEl.innerHTML = '<span style="color:var(--text-muted);">Analizando estado de validación técnica...</span>';
+  if (statusEl) { statusEl.style.display = 'none'; statusEl.innerHTML = ''; }
+  if (resultsEl) resultsEl.innerHTML = '';
+
+  modal.classList.add('open');
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/overview`);
+    const ov = await res.json();
+    if (!res.ok) throw new Error(ov.detail || 'No se pudo cargar la validación técnica');
+    const M = (ov.validation && ov.validation.metrics) || {};
+    if (metaEl) {
+      metaEl.textContent = `Completado: ${M.completed || 0}/${M.total || 0} (${M.completion_pct || 0}%) · Tests y Auditoría de Mejora integrados`;
+    }
+    if (techEl) techEl.innerHTML = _renderValidationTechOverview(ov);
+  } catch (err) {
+    if (metaEl) metaEl.textContent = 'Vista de Validación Técnica y Auditoría de Mejora';
+    if (techEl) techEl.innerHTML = `<div style="color:#fca5a5; font-size:0.82rem;">⚠️ ${escapeHtml(err.message || 'Error al cargar detalle de validación')}</div>`;
+  }
+}
+window.openProjectValidationModal = openProjectValidationModal;
+
+async function openValidationLocalReport() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/open-resource/validation`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message || 'Informe de validación generado y abierto', 'success');
+    } else {
+      showToast(data.error || 'No se pudo abrir el informe local', 'error');
+    }
+  } catch (err) {
+    showToast('Error al generar el informe local de validación', 'error');
+  }
+}
+window.openValidationLocalReport = openValidationLocalReport;
+
+async function auditActiveProjectFromValidation() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  const btn = document.getElementById('btnValidationAuditProject');
+  const statusEl = document.getElementById('validationAuditStatus');
+  const resultsEl = document.getElementById('validationAuditResults');
+  const origHtml = btn ? btn.innerHTML : '🔍 Lanzar Auditoría de Mejora';
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Auditando proyecto...';
+  }
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.innerHTML = '⏳ <strong>Ejecutando Auditoría de Mejora:</strong> analizando código, UX, tests y generando 3–6 propuestas en Notas + OneNote...';
+  }
+  if (resultsEl) resultsEl.innerHTML = '';
+
+  try {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projId)}/audit`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.detail || data.error || 'No se pudo completar la auditoría');
+    }
+    if (state.notesSubfilter === 'converted') {
+      setNotesSubfilter('active');
+    }
+    await loadProjectNotes(projId, true);
+    updateActivityConsole();
+
+    const notes = Array.isArray(data.notes) ? data.notes : [];
+    const engineLabel = data.engine ? ` (${data.engine})` : '';
+    const syncText = data.onenote_sync_triggered ? ' · OneNote (03) sincronizado' : '';
+    if (statusEl) {
+      statusEl.innerHTML = `✅ <strong>Auditoría completada${escapeHtml(engineLabel)}:</strong> ${escapeHtml(String(data.count || notes.length))} notas de mejora guardadas${escapeHtml(syncText)}.`;
+    }
+    if (resultsEl) {
+      resultsEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.5rem;">
+          ${notes.map(n => `
+            <div style="background:rgba(30,41,59,0.75); border:1px solid var(--border-subtle); border-radius:8px; padding:0.6rem 0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap;">
+                <strong style="font-size:0.82rem; color:var(--text-white);">${escapeHtml(n.title || 'Propuesta de mejora')}</strong>
+                <div style="display:flex; gap:0.35rem;">
+                  <button type="button" class="btn btn-xs btn-primary" onclick="convertNoteToTask(${Number(n.id)}, false)">➡️ Pasar a tarea</button>
+                  <button type="button" class="btn btn-xs btn-outline" onclick="convertNoteToTask(${Number(n.id)}, true)">🚀 Pasar y lanzar</button>
+                </div>
+              </div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.25rem; white-space:pre-wrap;">${escapeHtml(n.content || '')}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:0.75rem; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-xs btn-primary" onclick="closeModal('validationModal'); openProjectNotesModal();">
+            📝 Abrir Notas del Proyecto para gestionarlas
+          </button>
+        </div>
+      `;
+    }
+    showToast(`🔍 Auditoría completada${engineLabel}: ${data.count || notes.length} notas creadas`, 'success');
+  } catch (e) {
+    console.error('Error en auditoría desde Validación:', e);
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.innerHTML = `❌ <strong>Error en auditoría:</strong> ${escapeHtml(e.message || 'Error de conexión')}`;
+    }
+    showToast(e.message || 'Error al auditar proyecto', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+window.auditActiveProjectFromValidation = auditActiveProjectFromValidation;
 
 async function syncActiveProjectNotebookLM(force = false) {
   const projId = state.activeProjectId || 'gestion_proyectos';

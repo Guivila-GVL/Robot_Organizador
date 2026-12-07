@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 15:36:39] ✅ Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)
+
+- **ID Tarea:** `425`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha creado el modal #validationModal en app/templates/index.html y app/static/js/app.js (abierto desde openProjectResource('validation')) con el bloque de Validación Técnica (ecosistema, tests y protocolo de 6 pasos) y la sección integrada '🔍 Auditoría de Mejora del Proyecto' (guía paso a paso de 6 puntos, botón '🔍 Lanzar Auditoría de Mejora' conectado a POST /api/projects/{project_id}/audit, progreso en vivo, listado de propuestas con conversión 1-clic a tarea y acceso directo a Notas). En JARVIS Móvil (app/static/js/mobile.js) se ha integrado igualmente la sección '🔍 Auditoría de Mejora del Proyecto' con sus 6 pasos y botón dentro del bloque de Validación Técnica, manteniendo el acceso rápido en General y el cache-busting (?v={{ v }}) en Web y Móvil. Qué se debería ver y cómo debería quedar: Al pulsar '🧪 Validación Técnica' en Web o abrir la sección de Validación en Móvil (/mobile), se muestra el estado de validación junto con el bloque de Auditoría de Mejora y el botón para lanzarla, guardando las propuestas en Notas y sincronizando OneNote (03). Validación: 15/15 tests PASS en tests/test_validation_audit_integration.py, tests/test_project_audit.py y tests/test_mobile_project_overview.py, más node --check PASS en app.js y mobile.js sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 15:27:35] ✅ Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote
 
 - **ID Tarea:** `424`

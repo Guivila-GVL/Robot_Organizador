@@ -1024,6 +1024,90 @@
     </div>
   </div>
 
+  <!-- Modal: Validación Técnica y Auditoría de Mejora -->
+  <div class="modal-overlay" id="validationModal">
+    <div class="modal-dialog modal-dialog-wide" style="max-width: 980px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="validationModalTitle">🧪 Validación Técnica</h3>
+          <small id="validationModalMeta" style="color: var(--text-muted); font-size: 0.78rem;">Tests, estado de validación, protocolo de 6 pasos y Auditoría de Mejora</small>
+        </div>
+        <button class="modal-close" onclick="closeModal('validationModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 78vh; overflow-y: auto;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem; justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-secondary" onclick="openProjectValidationModal()" title="Recargar estado de validación, tests y protocolo">
+              🔄 Actualizar Validación
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" id="btnValidationLocalReport" onclick="openValidationLocalReport()" title="Generar ESTADO_VALIDACION.txt y abrir la carpeta /validacion">
+              🧾 Informe y Carpeta Local
+            </button>
+          </div>
+          <button type="button" class="btn btn-xs btn-outline" onclick="closeModal('validationModal'); openProjectNotesModal();" title="Ir directamente al panel de Notas del Proyecto">
+            📝 Ir a Notas del Proyecto
+          </button>
+        </div>
+
+        <!-- Bloque 1: Validación Técnica (Ecosistema, Tests, Tareas y Protocolo de 6 pasos) -->
+        <div id="validationTechContent" style="margin-bottom:1rem;">
+          <span style="color:var(--text-muted);">Cargando estado de validación técnica...</span>
+        </div>
+
+        <!-- Bloque 2: Auditoría de Mejora del Proyecto -->
+        <section class="validation-audit-card" id="validationAuditSection" style="background:rgba(15,23,42,0.72); border:1px solid rgba(139,92,246,0.45); border-radius:12px; padding:1rem 1.1rem;">
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+            <div>
+              <h4 style="margin:0; font-size:1rem; color:var(--text-white); display:flex; align-items:center; gap:0.45rem;">
+                <span>🔍</span>
+                <span>Auditoría de Mejora del Proyecto</span>
+              </h4>
+              <p style="margin:0.25rem 0 0; font-size:0.79rem; color:var(--text-muted);">
+                Diagnóstico automatizado con IA para detectar mejoras accionables, guardarlas como Notas y sincronizar OneNote.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnValidationAuditProject" onclick="auditActiveProjectFromValidation()" style="font-weight:600; box-shadow:0 4px 14px rgba(139,92,246,0.35);">
+              🔍 Lanzar Auditoría de Mejora
+            </button>
+          </div>
+
+          <div class="validation-audit-steps" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.55rem; margin-bottom:0.85rem;">
+            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+              <strong style="color:#c4b5fd;">1. Código y arquitectura</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">Revisión de código/arquitectura y deuda técnica.</div>
+            </div>
+            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+              <strong style="color:#c4b5fd;">2. UX, flujos y enlaces</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">Revisión de UX/flujos y enlaces en Web y Móvil.</div>
+            </div>
+            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+              <strong style="color:#c4b5fd;">3. Tests, calidad y seguridad</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">Revisión de tests/calidad, validaciones y seguridad.</div>
+            </div>
+            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+              <strong style="color:#c4b5fd;">4. 3–6 propuestas concretas</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">Generación de 3–6 propuestas concretas priorizadas.</div>
+            </div>
+            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+              <strong style="color:#c4b5fd;">5. Notas + Sync OneNote (03)</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">Guardado automático como Notas del proyecto y sincronización con <code>03. Siguientes Pasos y Notas</code> en OneNote.</div>
+            </div>
+            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+              <strong style="color:#c4b5fd;">6. Conversión 1-clic a Tarea</strong>
+              <div style="color:var(--text-muted); margin-top:0.15rem;">Conversión 1-clic de cualquier nota generada a Tarea.</div>
+            </div>
+          </div>
+
+          <div id="validationAuditStatus" style="display:none; margin-bottom:0.75rem; padding:0.6rem 0.8rem; border-radius:8px; font-size:0.81rem; background:rgba(30,41,59,0.85); border:1px solid rgba(96,165,250,0.35);"></div>
+          <div id="validationAuditResults"></div>
+        </section>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('validationModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Notas del Proyecto (Gestión, Activas, Dictado por Voz y Conversión a Tarea) -->
   <div class="modal-overlay" id="projectNotesModal">
     <div class="modal-dialog modal-dialog-wide" style="max-width: 960px;">
