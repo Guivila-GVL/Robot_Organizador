@@ -689,6 +689,20 @@
               </label>
               <span class="toggle-label">Reenviar a través de Webhook de n8n</span>
             </div>
+            <div class="form-row" style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              <div class="form-group">
+                <label for="settingTimeoutExternalMin">Timeout Externos (min)</label>
+                <input type="number" min="1" step="1" id="settingTimeoutExternalMin" placeholder="10">
+              </div>
+              <div class="form-group">
+                <label for="settingTimeoutAgyMin">Timeout agy.exe (min)</label>
+                <input type="number" min="1" step="1" id="settingTimeoutAgyMin" placeholder="25">
+              </div>
+              <div class="form-group">
+                <label for="settingTimeoutInactivityMin">Timeout Inactividad (min)</label>
+                <input type="number" min="1" step="1" id="settingTimeoutInactivityMin" placeholder="6">
+              </div>
+            </div>
           </form>
         </div>
       </div>

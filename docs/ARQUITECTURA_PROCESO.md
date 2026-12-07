@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Gestión
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 07/12/2026 12:53 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 66/67 tareas.
+> **Última revisión:** 07/12/2026 13:00 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 67/68 tareas.
 
 ## Esquema Visual del Proceso
 

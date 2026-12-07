@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 12:59:25] ✅ Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global
+
+- **ID Tarea:** `419`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: 1) En app/services/queue_runner.py se han implementado timeouts configurables (10 min externos aider/DeepSeek/OpenRouter/Groq, 25 min agy.exe y 6 min de inactividad sin salida ni cambio de hito/progreso en DB) mediante lector no bloqueante de stdout, terminación limpia (terminate/kill) del subproceso y escalado automático al siguiente motor disponible (priorizando agy.exe si el motor atascado era externo). 2) Aviso automático por Telegram (@JARVIS_Guivila_proyectos_bot) indicando #ID, motor anterior y nuevo motor al escalar por timeout. 3) En app/services/model_selector.py se añadió requires_mcp_tools() y la regla anti-aider para que tareas con OneNote, NotebookLM, MCP o n8n vayan directamente a agy.exe (empezando por Gemini 4 Neon Low) sin asignarse a motores externos. 4) Configuración expuesta en /api/settings (app/main.py) y modal de Ajustes (index.html + app.js). Qué se debería ver y cómo debería quedar: En Ajustes aparecen los 3 campos de timeout en minutos, las tareas MCP se proponen con agy.exe y si un motor se atasca la Cola Global escala al siguiente y avisa por Telegram. Validación: 10/10 tests PASS en pytest tests/test_queue_timeout_and_mcp_routing.py tests/test_queue_runner_clean_logs.py (4.23s) y servidor puerto 8002 operativo (HTTP 200).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 12:52:15] ✅ Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI
 
 - **ID Tarea:** `415`

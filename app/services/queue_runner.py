@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import time
+import queue
 import shutil
 import threading
 import subprocess
@@ -31,6 +32,45 @@ from app.services.activity_logger import log_activity
 
 AGY_EXE = r"C:\Users\guill\.gemini\bin\agy.exe"
 WORKSPACE_ROOT = r"D:\OneDrive\04_Desarrollo_proyectos"
+
+# Timeouts por defecto (en segundos) para ejecución de motores y detección de inactividad
+DEFAULT_EXTERNAL_ENGINE_TIMEOUT_S = 10 * 60   # 10 min para motores externos (aider/DeepSeek/OpenRouter/Groq)
+DEFAULT_AGY_ENGINE_TIMEOUT_S = 25 * 60        # 25 min para agy.exe (Antigravity)
+DEFAULT_INACTIVITY_TIMEOUT_S = 6 * 60         # 6 min sin salida ni cambio de hito/progreso
+_PROGRESS_POLL_INTERVAL_S = 10.0              # Frecuencia de sondeo de progreso en DB
+
+
+def _read_timeout_setting_seconds(setting_key: str, default_seconds: int) -> int:
+    """Lee un timeout configurado en minutos desde settings y lo devuelve en segundos."""
+    try:
+        raw = get_setting(setting_key, "")
+        if raw is not None and str(raw).strip() != "":
+            mins = float(str(raw).strip().replace(",", "."))
+            if mins > 0:
+                return max(1, int(round(mins * 60)))
+    except Exception:
+        pass
+    return default_seconds
+
+
+def is_external_model(model_info: Optional[Dict[str, Any]]) -> bool:
+    if not model_info:
+        return False
+    provider = (model_info.get("provider") or "").lower()
+    return bool(model_info.get("is_external") or provider in ("openrouter", "groq", "deepseek", "ollama"))
+
+
+def get_engine_timeouts(model_info: Optional[Dict[str, Any]] = None) -> Dict[str, int]:
+    """Devuelve max_execution_s e inactivity_s aplicables al motor indicado."""
+    if is_external_model(model_info):
+        max_exec = _read_timeout_setting_seconds("queue_timeout_external_min", DEFAULT_EXTERNAL_ENGINE_TIMEOUT_S)
+    else:
+        max_exec = _read_timeout_setting_seconds("queue_timeout_agy_min", DEFAULT_AGY_ENGINE_TIMEOUT_S)
+    inactivity = _read_timeout_setting_seconds("queue_timeout_inactivity_min", DEFAULT_INACTIVITY_TIMEOUT_S)
+    return {
+        "max_execution_s": max_exec,
+        "inactivity_s": inactivity,
+    }
 
 # Preservar el estado singleton del runner entre recargas en caliente (importlib.reload)
 # para evitar que un reload borre _loop_thread/_active_task_ids/RUNNER_STATE y permita
@@ -145,7 +185,12 @@ def get_runner_status() -> Dict[str, Any]:
         "agy_available": os.path.exists(AGY_EXE),
         "auto_advance": RUNNER_STATE.get("auto_advance", True),
         "mode": RUNNER_STATE.get("mode", "continuous"),
-        "paused_by_quota": is_queue_paused_by_quota()
+        "paused_by_quota": is_queue_paused_by_quota(),
+        "timeouts_min": {
+            "external": round(_read_timeout_setting_seconds("queue_timeout_external_min", DEFAULT_EXTERNAL_ENGINE_TIMEOUT_S) / 60, 1),
+            "agy": round(_read_timeout_setting_seconds("queue_timeout_agy_min", DEFAULT_AGY_ENGINE_TIMEOUT_S) / 60, 1),
+            "inactivity": round(_read_timeout_setting_seconds("queue_timeout_inactivity_min", DEFAULT_INACTIVITY_TIMEOUT_S) / 60, 1),
+        },
     }
 
 
@@ -153,6 +198,8 @@ def _pick_next_available_model(
     tried_models: List[str],
     preferred_model: Optional[str] = None,
     engine_mode: str = "auto",
+    allow_external: bool = True,
+    prefer_antigravity: bool = False,
 ) -> Optional[Dict[str, Any]]:
     from app.services.external_llm import get_available_external_models
     from app.services.model_selector import normalize_engine_mode
@@ -161,32 +208,37 @@ def _pick_next_available_model(
     canonical_tried = [canonical_model_name(t) for t in tried_models]
     wd = get_watchdog_status()
     models = wd.get("models", [])
-    ext_models = get_available_external_models(check_ollama_live=False) if mode in ("auto", "free") else []
+    ext_models = (
+        get_available_external_models(check_ollama_live=False)
+        if (allow_external and mode in ("auto", "free"))
+        else []
+    )
 
     # 0. Si la tarea tiene un motor propuesto/seleccionado y está disponible, usarlo primero
     if preferred_model:
         c_pref = canonical_model_name(preferred_model)
         if c_pref not in canonical_tried:
-            if mode in ("auto", "free"):
+            if allow_external and not prefer_antigravity and mode in ("auto", "free"):
                 for em in ext_models:
                     if canonical_model_name(em["name"]) == c_pref:
                         return em
-            if mode in ("auto", "antigravity"):
+            if mode in ("auto", "antigravity") or not allow_external:
                 for m in models:
                     if canonical_model_name(m["name"]) == c_pref:
                         if not m.get("is_exhausted") and m.get("quota_remaining_pct", 0) > 0:
                             return m
                         break
 
-    # 0.5. En modo 'free', priorizar motores externos gratuitos
+    # 0.5. En modo 'free', priorizar motores externos gratuitos (salvo si la tarea exige MCP)
     if mode == "free":
-        for em in ext_models:
-            if em.get("is_free", True) and canonical_model_name(em["name"]) not in canonical_tried:
-                return em
-        return None
+        if allow_external:
+            for em in ext_models:
+                if em.get("is_free", True) and canonical_model_name(em["name"]) not in canonical_tried:
+                    return em
+            return None
 
     # 1. En modo 'auto', si hay motores gratuitos o DeepSeek Directo disponibles y aún no probados, usarlos antes de subir si no hay preferido
-    if mode == "auto" and not preferred_model:
+    if allow_external and not prefer_antigravity and mode == "auto" and not preferred_model:
         for em in ext_models:
             if canonical_model_name(em["name"]) not in canonical_tried:
                 return em
@@ -221,7 +273,7 @@ def _pick_next_available_model(
         return low_agy[0]
 
     # 4. Fallback en modo 'auto': si Gemini/Claude están agotados, usar motor externo (gratis o DeepSeek)
-    if mode == "auto":
+    if allow_external and mode == "auto":
         for em in ext_models:
             if canonical_model_name(em["name"]) not in canonical_tried:
                 return em
@@ -406,10 +458,54 @@ def _build_headless_prompt(
     )
 
 
+def _terminate_process(proc: Any) -> None:
+    """Termina limpiamente un subproceso y fuerza kill() si no responde en unos segundos."""
+    if proc is None:
+        return
+    try:
+        if proc.poll() is not None:
+            return
+    except Exception:
+        return
+    try:
+        proc.terminate()
+    except Exception:
+        pass
+    try:
+        proc.wait(timeout=3)
+        return
+    except Exception:
+        pass
+    try:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=2)
+    except Exception:
+        pass
+
+
+def _get_task_progress_marker(task_id: int) -> Optional[tuple]:
+    """Lee un marcador ligero del progreso/hito actual de la tarea en DB para detectar actividad."""
+    try:
+        conn = get_db_connection()
+        row = conn.execute(
+            "SELECT progress_pct, current_step, stage FROM tasks WHERE id = ?",
+            (task_id,),
+        ).fetchone()
+        conn.close()
+        if row:
+            return (row["progress_pct"], row["current_step"], row["stage"])
+    except Exception:
+        pass
+    return None
+
+
 def _run_single_task_with_model(
     task: Dict[str, Any],
     model_info: Dict[str, Any],
     switched_from_models: Optional[List[Dict[str, str]]] = None,
+    max_execution_s: Optional[int] = None,
+    inactivity_s: Optional[int] = None,
 ) -> Dict[str, Any]:
     global _active_process
 
@@ -476,6 +572,10 @@ def _run_single_task_with_model(
     cmd = adapter.build_command(prompt, model_info, project_folder, task)
 
     try:
+        timeouts = get_engine_timeouts(model_info)
+        eff_max_exec_s = max_execution_s if max_execution_s is not None else timeouts["max_execution_s"]
+        eff_inactivity_s = inactivity_s if inactivity_s is not None else timeouts["inactivity_s"]
+
         creation_flags = 0x08000000  # CREATE_NO_WINDOW
         sub_env = adapter.build_env(model_info)
         proc = subprocess.Popen(
@@ -492,18 +592,98 @@ def _run_single_task_with_model(
         _active_process = proc
         output_lines: List[str] = []
         start_ts = time.time()
+        last_activity_ts = start_ts
+        last_progress_poll_ts = start_ts
+        last_progress_marker = _get_task_progress_marker(task_id)
         RUNNER_STATE["task_started_at"] = datetime.now().isoformat()
 
-        if proc.stdout:
-            for line in proc.stdout:
-                if RUNNER_STATE["stop_requested"]:
-                    proc.terminate()
-                    break
-                clean_ln = line.strip()
-                if clean_ln:
-                    output_lines.append(clean_ln)
-                    if not _is_cli_noise_line(clean_ln):
-                        _log_event(f"[{model_name}] {clean_ln[:140]}")
+        line_q: "queue.Queue[Optional[str]]" = queue.Queue()
+
+        def _stdout_reader() -> None:
+            try:
+                if proc.stdout:
+                    for raw_line in proc.stdout:
+                        line_q.put(raw_line)
+            except Exception:
+                pass
+            finally:
+                line_q.put(None)
+
+        reader_thread = threading.Thread(target=_stdout_reader, daemon=True)
+        reader_thread.start()
+
+        stream_eof = False
+        timeout_reason: Optional[str] = None
+        timeout_detail: str = ""
+
+        while True:
+            try:
+                item = line_q.get(timeout=0.5)
+                if item is None:
+                    stream_eof = True
+                else:
+                    clean_ln = item.strip()
+                    if clean_ln:
+                        last_activity_ts = time.time()
+                        output_lines.append(clean_ln)
+                        if not _is_cli_noise_line(clean_ln):
+                            _log_event(f"[{model_name}] {clean_ln[:140]}")
+            except queue.Empty:
+                pass
+
+            if RUNNER_STATE["stop_requested"]:
+                _terminate_process(proc)
+                break
+
+            now_ts = time.time()
+            if now_ts - last_progress_poll_ts >= _PROGRESS_POLL_INTERVAL_S:
+                last_progress_poll_ts = now_ts
+                cur_marker = _get_task_progress_marker(task_id)
+                if cur_marker is not None and cur_marker != last_progress_marker:
+                    last_progress_marker = cur_marker
+                    last_activity_ts = now_ts
+
+            elapsed_now = now_ts - start_ts
+            if eff_max_exec_s and elapsed_now > eff_max_exec_s:
+                timeout_reason = "execution_timeout"
+                timeout_detail = f"superó el tiempo máximo ({_format_duration(eff_max_exec_s)})"
+                _log_event(
+                    f"⏱️ Timeout máximo de ejecución ({_format_duration(eff_max_exec_s)}) superado en tarea #{task_id} "
+                    f"con {model_name}. Terminando subproceso..."
+                )
+                _terminate_process(proc)
+                break
+
+            inactivity_now = now_ts - last_activity_ts
+            if eff_inactivity_s and inactivity_now > eff_inactivity_s:
+                timeout_reason = "inactivity_timeout"
+                timeout_detail = f"inactividad sin cambios ni salida durante {_format_duration(eff_inactivity_s)}"
+                _log_event(
+                    f"💤 Timeout de inactividad ({_format_duration(eff_inactivity_s)}) en tarea #{task_id} "
+                    f"con {model_name}. Terminando subproceso..."
+                )
+                _terminate_process(proc)
+                break
+
+            if stream_eof and line_q.empty():
+                break
+            if proc.poll() is not None and stream_eof and line_q.empty():
+                break
+
+        if timeout_reason is not None:
+            elapsed_s = int(time.time() - start_ts)
+            _active_process = None
+            full_output = "\n".join(output_lines)
+            return {
+                "returncode": -1,
+                "quota_error": False,
+                "invalid_model": False,
+                "timeout_error": True,
+                "timeout_reason": timeout_reason,
+                "timeout_detail": timeout_detail,
+                "elapsed_s": elapsed_s,
+                "output": full_output[-1200:] if full_output else timeout_detail,
+            }
 
         rc = proc.wait(timeout=30)
         elapsed_s = int(time.time() - start_ts)
@@ -520,6 +700,7 @@ def _run_single_task_with_model(
             "returncode": rc,
             "quota_error": is_quota_err,
             "invalid_model": is_invalid_model,
+            "timeout_error": False,
             "elapsed_s": elapsed_s,
             "output": full_output[-1200:] if full_output else ""
         }
@@ -586,19 +767,29 @@ def _runner_loop() -> None:
 
             try:
                 # Determinar motor adecuado para esta tarea (seleccionado por usuario o propuesto por complejidad)
+                from app.services.model_selector import recommend_model_for_task, requires_mcp_tools
+                needs_mcp = requires_mcp_tools(task)
                 engine_mode = (task.get("engine_mode") or "auto").strip().lower()
                 raw_selected = (task.get("selected_model") or task.get("proposed_model") or "").strip()
                 if raw_selected:
                     preferred_model = canonical_model_name(raw_selected)
                     _log_event(f"🎯 Motor asignado para tarea #{task_id}: {preferred_model} (modo: {engine_mode}).")
                 else:
-                    from app.services.model_selector import recommend_model_for_task
                     rec = recommend_model_for_task(task, prefer_available=True, engine_mode=engine_mode)
                     preferred_model = rec["proposed_model"]
                     _log_event(f"🧠 Motor propuesto automáticamente para tarea #{task_id}: {preferred_model} ({rec['reason']}).")
 
+                prefer_antigravity_next = False
                 while not RUNNER_STATE["stop_requested"]:
-                    model_info = _pick_next_available_model(tried_models, preferred_model=preferred_model, engine_mode=engine_mode)
+                    pick_kwargs: Dict[str, Any] = {
+                        "preferred_model": preferred_model,
+                        "engine_mode": engine_mode,
+                    }
+                    if needs_mcp:
+                        pick_kwargs["allow_external"] = False
+                    if prefer_antigravity_next:
+                        pick_kwargs["prefer_antigravity"] = True
+                    model_info = _pick_next_available_model(tried_models, **pick_kwargs)
                     if not model_info:
                         _log_event("⏳ Todos los motores disponibles están agotados (429). Deteniendo cola.")
                         update_task_progress(
@@ -663,6 +854,66 @@ def _runner_loop() -> None:
                     if res.get("invalid_model"):
                         _log_event(f"⚠️ Motor {model_info['name']} retirado/inválido en agy CLI. Saltando automáticamente al siguiente motor...")
                         continue
+
+                    if res.get("timeout_error"):
+                        t_detail = res.get("timeout_detail") or "tiempo máximo superado"
+                        was_external = is_external_model(model_info)
+                        if was_external:
+                            prefer_antigravity_next = True
+                        switched_from_models.append({
+                            "model": model_info["name"],
+                            "reason": t_detail,
+                        })
+                        next_pick_kwargs: Dict[str, Any] = {
+                            "preferred_model": None,
+                            "engine_mode": engine_mode,
+                        }
+                        if needs_mcp:
+                            next_pick_kwargs["allow_external"] = False
+                        if prefer_antigravity_next:
+                            next_pick_kwargs["prefer_antigravity"] = True
+                        next_m = _pick_next_available_model(tried_models, **next_pick_kwargs)
+                        if next_m:
+                            _log_event(
+                                f"⏱️ Escalado automático por timeout en tarea #{task_id}: "
+                                f"{model_info['name']} ({t_detail}) → {next_m['name']}."
+                            )
+                            try:
+                                send_telegram_message(
+                                    f"⏱️ <b>Escalado Automático por Timeout:</b>\n"
+                                    f"• Tarea: <b>#{task_id}</b> {task['title']}\n"
+                                    f"• Superó el tiempo máximo con: <b>{model_info['name']}</b> ({t_detail})\n"
+                                    f"• Reintentando automáticamente con: <b>{next_m['name']}</b>"
+                                )
+                            except Exception:
+                                pass
+                            preferred_model = None
+                            continue
+
+                        from app.services.execution_queue import pause_task
+                        _log_event(
+                            f"⚠️ Tarea #{task_id} superó el tiempo máximo con {model_info['name']} y no quedan más motores disponibles. "
+                            f"Apartando tarea para revisión..."
+                        )
+                        update_task_progress(
+                            task_id,
+                            current_step=f"⏱️ Pausada por timeout ({model_info['name']})",
+                            note=f"Superó el tiempo máximo ({t_detail}) y no hay otro motor disponible.",
+                            author="Cola Global"
+                        )
+                        pause_task(task_id)
+                        try:
+                            send_telegram_message(
+                                f"⏱️ <b>Tarea #{task_id} Pausada por Timeout:</b>\n"
+                                f"• Proyecto: {task['project_name']}\n"
+                                f"• Tarea: {task['title']}\n"
+                                f"• Motor: <b>{model_info['name']}</b> ({t_detail})\n"
+                                f"• Sin motores alternativos disponibles."
+                            )
+                        except Exception:
+                            pass
+                        task_finished = True
+                        break
 
                     if res.get("returncode") == 0:
                         # Comprobar si la tarea sigue abierta; si sí, cerrarla con el protocolo oficial

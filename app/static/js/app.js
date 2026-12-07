@@ -2521,6 +2521,12 @@ async function openSettingsModal() {
     document.getElementById('settingN8nWebhook').value = settings.n8n_webhook_url || '';
     document.getElementById('settingNotifyTelegram').checked = settings.notify_telegram_enabled !== 'false';
     document.getElementById('settingNotifyViaN8n').checked = settings.notify_via_n8n === 'true';
+    const extEl = document.getElementById('settingTimeoutExternalMin');
+    if (extEl) extEl.value = settings.queue_timeout_external_min || '10';
+    const agyEl = document.getElementById('settingTimeoutAgyMin');
+    if (agyEl) agyEl.value = settings.queue_timeout_agy_min || '25';
+    const inactEl = document.getElementById('settingTimeoutInactivityMin');
+    if (inactEl) inactEl.value = settings.queue_timeout_inactivity_min || '6';
 
     settingsModal.classList.add('open');
   } catch (err) {
@@ -2534,7 +2540,10 @@ async function saveSettings() {
     telegram_chat_id: document.getElementById('settingChatId').value.trim(),
     n8n_webhook_url: document.getElementById('settingN8nWebhook').value.trim(),
     notify_telegram_enabled: document.getElementById('settingNotifyTelegram').checked ? 'true' : 'false',
-    notify_via_n8n: document.getElementById('settingNotifyViaN8n').checked ? 'true' : 'false'
+    notify_via_n8n: document.getElementById('settingNotifyViaN8n').checked ? 'true' : 'false',
+    queue_timeout_external_min: (document.getElementById('settingTimeoutExternalMin')?.value || '10').trim(),
+    queue_timeout_agy_min: (document.getElementById('settingTimeoutAgyMin')?.value || '25').trim(),
+    queue_timeout_inactivity_min: (document.getElementById('settingTimeoutInactivityMin')?.value || '6').trim()
   };
 
   try {

@@ -169,6 +169,27 @@ PROJECT_DOMAIN_HINTS: Dict[str, str] = {
 }
 
 
+MCP_REQUIRED_KEYWORDS = ("onenote", "notebooklm", "mcp", "n8n")
+
+
+def requires_mcp_tools(
+    task: Optional[Dict[str, Any]] = None,
+    *,
+    title: str = "",
+    description: str = "",
+    validation: str = "",
+    ai_proposal: str = "",
+) -> bool:
+    """Detecta si una tarea menciona herramientas MCP (OneNote, NotebookLM, n8n, MCP) que requieren agy.exe."""
+    if task:
+        title = title or task.get("title") or ""
+        description = description or task.get("description") or ""
+        validation = validation or task.get("validation") or task.get("milestone_description") or ""
+        ai_proposal = ai_proposal or task.get("ai_proposal") or ""
+    full_text = " ".join([title, description, validation, ai_proposal]).lower()
+    return any(_keyword_matches(kw, full_text) for kw in MCP_REQUIRED_KEYWORDS)
+
+
 def _keyword_matches(keyword: str, text: str) -> bool:
     kw = keyword.strip().lower()
     if not kw:
@@ -376,8 +397,24 @@ def recommend_model_for_task(
 
     free_ext_models = [m for m in ext_models if m.get("is_free", True)]
     deepseek_ext_models = [m for m in ext_models if m.get("provider") == "deepseek"]
+    needs_mcp = requires_mcp_tools(
+        title=title,
+        description=description,
+        validation=validation,
+        ai_proposal=ai_proposal,
+    )
 
-    if mode == "free":
+    if needs_mcp:
+        # Tareas con OneNote / NotebookLM / n8n / MCP requieren herramientas MCP nativas de agy.exe (no aider externo)
+        is_external = False
+        is_free = False
+        provider = "antigravity"
+        if ideal_model not in DEFAULT_MODELS_INFO:
+            proposed_model = canonical_model_name("Gemini 4 Neon (Low)")
+        saving_hint = "Requiere herramientas MCP (OneNote/NotebookLM/n8n) → asignado directamente a agy.exe (sin aider externo)"
+        if mode == "free":
+            availability_note = " [Modo Gratuito omitido: tarea MCP requiere agy.exe]"
+    elif mode == "free":
         if free_ext_models:
             chosen_ext = free_ext_models[0]
             proposed_model = chosen_ext["name"]
@@ -433,7 +470,7 @@ def recommend_model_for_task(
                     )
                     proposed_model = canonical_model_name(available[0]["name"])
                     availability_note = f" [{ideal_model} sin cuota → alternativa disponible]"
-                elif mode == "auto" and (deepseek_ext_models or free_ext_models):
+                elif not needs_mcp and mode == "auto" and (deepseek_ext_models or free_ext_models):
                     chosen_ext = (deepseek_ext_models or free_ext_models)[0]
                     proposed_model = chosen_ext["name"]
                     is_external = True
@@ -462,6 +499,7 @@ def recommend_model_for_task(
         "is_external": is_external,
         "is_free": is_free,
         "provider": provider,
+        "requires_mcp": needs_mcp,
         "reason": reason_text,
     }
 

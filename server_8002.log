@@ -20725,3 +20725,122 @@ INFO:     127.0.0.1:55685 - "POST /api/tasks/415/check HTTP/1.1" 200 OK
 [12:52:57] [PROGRESO] 📊 #418 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
 [12:53:09] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #415).
 [12:53:09] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #415)...
+INFO:     127.0.0.1:55977 - "GET /static/css/style.css?v=1796644399 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55977 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56046 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55976 - "GET /static/js/app.js?v=1796644399 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56056 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55982 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[12:53:22] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #415).
+[12:53:22] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #415)...
+[12:53:23] [HITO] 📱 Hito #418 [plan] notificado por Telegram (éxito=True).
+[12:53:23] [PROGRESO] 📊 #418 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: motor reutilizable en tests/qa_personas/ (orquestador Python + Playwright Node de web/) con 5 perfiles (Desktop y Móvil 390x844), telemetría de red/consola/overflow/tiempos, capturas en docs/qa_personas/ronda_01/ e informe RONDA_01.md con notas /10.
+INFO:     127.0.0.1:56135 - "PATCH /api/tasks/418/progress HTTP/1.1" 200 OK
+[12:53:27] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[12:53:36] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #415 (12 archivos en commits).
+[12:53:37] [HITO] 📱 Hito #418 [development] notificado por Telegram (éxito=True).
+[12:53:37] [PROGRESO] 📊 #418 (Agente) [50%] [development] Comienza el desarrollo: implementando tests/qa_personas/qa_runner.mjs (Playwright) y tests/qa_personas/run_qa_personas.py con los 5 perfiles QA, telemetría y capturas.
+INFO:     127.0.0.1:56384 - "PATCH /api/tasks/418/progress HTTP/1.1" 200 OK
+[12:54:34] [HITO] 📱 Hito #418 [validation] notificado por Telegram (éxito=True).
+[12:54:34] [PROGRESO] 📊 #418 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando Ronda 1 real de los 5 Robots QA contra https://human-certified.vercel.app.
+INFO:     127.0.0.1:57344 - "PATCH /api/tasks/418/progress HTTP/1.1" 200 OK
+[12:55:25] [RUNNER] [Gemini 4 Hydrogen (Medium)] He lanzado la ejecución de la **Ronda 1** de los 5 Robots QA sobre `https://human-certified.vercel.app` y he actualizado [PROCESO_PROYECTO.m
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/1/to-task HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/1/to-task HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/1/to-task HTTP/1.1" 404 Not Found
+[12:55:52] [HITO] ✅ #418 completada [Proyecto Certificado Humano] -> Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Rond
+[12:55:52] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Certificado Humano' (Tarea #418)...
+INFO:     127.0.0.1:58608 - "POST /api/tasks/418/check HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/1/to-task HTTP/1.1" 404 Not Found
+[12:55:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] La tarea **418** (*Suite de Robots QA por Perfiles y Ronda 1 de Auditoría UX sobre Certificado Humano*) ha sido completada, validada, subida
+[12:55:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Resumen de lo implementado
+[12:55:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **Motor reutilizable de Robots QA (`08_Synthetic_QA_Personas`):**
+[12:55:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] - [run_qa_personas.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Certificado_Humano/tests/qa_personas/run_qa_personas.py): o
+[12:55:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] - [qa_runner.mjs](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Certificado_Humano/tests/qa_personas/qa_runner.mjs): motor Playw
+[12:55:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Ronda 1 ejecutada sobre `https://human-certified.vercel.app`:**
+[12:55:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Informe completo en [RONDA_01.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Certificado_Humano/docs/qa_personas/RONDA_01.m
+[12:55:55] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **0 errores** de consola, `pageerror` ni HTTP `4xx`/`5xx`, y `0px` de overflow horizontal en móvil.
+[12:55:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **7 hallazgos priorizados** (`4 Major`, `3 Minor`) con propuestas concretas para la Ronda 2 (verificador público de sellos en landing, `/v
+[12:55:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] - 16 capturas de pantalla y telemetría guardadas en [telemetry.json](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Certificado_H
+[12:55:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Documentación actualizada:**
+[12:55:56] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Registrado el **Paso 6** en [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Certificado_Humano/docs/PROCES
+[12:55:59] [RUNNER] 📘 Resumen Final de la tarea #418 actualizado con la salida final del agente.
+[12:55:59] [RUNNER] ✅ Tarea #418 completada en 2m 59s (Gemini 4 Hydrogen (Medium)).
+[12:55:59] [RUNNER] 🔄 Comienza la siguiente tarea: #419 [Proyecto Gestión] Timeout máximo por motor y escalado automático al sigui (motor: Gemini 4 Hydrogen (Medium))...
+[12:56:01] [RUNNER] 🎯 Motor asignado para tarea #419: Gemini 4 Hydrogen (Medium) (modo: auto).
+[12:56:01] [RUNNER] 🚀 Ejecutando tarea #419 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[12:56:01] [PROGRESO] 📊 #419 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+INFO:     127.0.0.1:58269 - "POST /api/projects/gestion_proyectos/notes/1/to-task HTTP/1.1" 404 Not Found
+[12:56:40] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Certificado Humano' (Tarea #418).
+[12:56:40] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Certificado Humano' (Tarea #418)...
+[12:56:52] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Certificado Humano' (Tarea #418).
+[12:56:52] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Certificado Humano' (Tarea #418)...
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes HTTP/1.1" 200 OK
+[12:56:56] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Certificado Humano'.
+[12:56:58] [HITO] 📱 Hito #419 [plan] notificado por Telegram (éxito=True).
+[12:56:58] [PROGRESO] 📊 #419 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: timeouts configurables (ejecución e inactividad) con lector no bloqueante en queue_runner.py, terminación limpia del subproceso y escalado automático al siguiente motor con aviso Telegram, más regla anti-aider para tareas MCP (OneNote/NotebookLM/n8n) en model_selector.py.
+INFO:     127.0.0.1:59870 - "PATCH /api/tasks/419/progress HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/2/to-task HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/3/to-task HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/3/to-task HTTP/1.1" 404 Not Found
+[12:57:04] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #418 (25 archivos en commits).
+[12:57:10] [HITO] 📱 Hito #419 [development] notificado por Telegram (éxito=True).
+[12:57:10] [PROGRESO] 📊 #419 (Agente) [50%] [development] Comienza el desarrollo: implementando regla MCP en model_selector.py, timeouts y escalado automático con aviso Telegram en queue_runner.py, y configuración en UI/API.
+INFO:     127.0.0.1:60088 - "PATCH /api/tasks/419/progress HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "DELETE /api/notes/1 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "DELETE /api/notes/2 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "DELETE /api/notes/3 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found
+[12:58:16] [HITO] 📱 Hito #419 [validation] notificado por Telegram (éxito=True).
+[12:58:16] [PROGRESO] 📊 #419 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: creación y ejecución de tests unitarios de timeout, escalado automático, aviso Telegram y regla MCP.
+INFO:     127.0.0.1:61254 - "PATCH /api/tasks/419/progress HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found
+INFO:     100.93.70.66:0 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61371 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61371 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found
+[12:58:54] [RUNNER] [Gemini 4 Hydrogen (Medium)] Testing in progress; waiting for `pytest` (`task-63`) to finish so I can inspect the two failures in `test_queue_timeout_and_mcp_routing.py`
+[12:59:33] [HITO] ✅ #419 completada [Proyecto Gestión] -> Timeout máximo por motor y escalado automático al siguiente motor
+[12:59:33] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #419)...
+INFO:     127.0.0.1:62476 - "POST /api/tasks/419/check HTTP/1.1" 200 OK
+[12:59:35] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#419** completada y cerrada con éxito.
+[12:59:35] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios implementados
+[12:59:36] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **Timeouts configurables y lector no bloqueante** ([queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrgan
+[12:59:36] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadidos `get_engine_timeouts()`, `is_external_model()`, `_terminate_process()` y `_get_task_progress_marker()`.
+[12:59:36] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Valores por defecto configurables vía `settings`: **10 min** (`queue_timeout_external_min`) para motores externos (`aider`/DeepSeek/OpenRo
+[12:59:37] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `_run_single_task_with_model` lee `stdout` en un hilo lector con cola no bloqueante; al superar cualquiera de los límites, termina limpiam
+[12:59:37] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Escalado automático al siguiente motor y aviso por Telegram** ([queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proye
+[12:59:37] [RUNNER] [Gemini 4 Hydrogen (Medium)] - En `_runner_loop`, cuando `res.get("timeout_error")` es verdadero, se registra el relevo en `switched_from_models`, se selecciona el sigui
+[12:59:38] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Regla anti-aider para tareas con herramientas MCP** ([model_selector.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_Robo
+[12:59:38] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadida `requires_mcp_tools()` para detectar menciones a `OneNote`, `NotebookLM`, `MCP` o `n8n`.
+[12:59:38] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `recommend_model_for_task()` asigna estas tareas directamente a `agy.exe` (empezando por `Gemini 4 Neon (Low)` en tareas ligeras) y evita
+[12:59:38] [RUNNER] [Gemini 4 Hydrogen (Medium)] 4. **Configuración en API y UI** ([main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py), [index.
+[12:59:39] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadidos `queue_timeout_external_min`, `queue_timeout_agy_min` y `queue_timeout_inactivity_min` en `SettingsUpdate`, `GET /api/settings`,
+[12:59:39] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación
+[12:59:39] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Tests unitarios ejecutados en [test_queue_timeout_and_mcp_routing.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrgan
+[12:59:39] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Servidor FastAPI en el puerto `8002` intacto y respondiendo (`HTTP 200` en `/api/queue/runner-status`).
+[12:59:39] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos 1 (20%), 2 (50%), 3 (80%) y cierre (`POST /api/tasks/419/check`) ejecutados correctamente.
+[12:59:47] [RUNNER] 📘 Resumen Final de la tarea #419 actualizado con la salida final del agente.
+[12:59:47] [RUNNER] ✅ Tarea #419 completada en 3m 38s (Gemini 4 Hydrogen (Medium)).
+[12:59:48] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796644789 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796644789 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+[13:00:01] [MOTOR] 🧠 Tarea #420 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Máxima Complejidad)
+INFO:     127.0.0.1:62892 - "POST /api/tasks HTTP/1.1" 200 OK
+[13:00:01] [TAREA] 🚀 #420 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar boto
+INFO:     127.0.0.1:62895 - "POST /api/tasks/420/launch HTTP/1.1" 200 OK
+[13:00:01] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:62897 - "POST /api/queue/run HTTP/1.1" 200 OK
+[13:00:01] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[13:00:02] [RUNNER] 🎯 Motor asignado para tarea #420: Gemini 4 Hydrogen (Medium) (modo: auto).
+[13:00:02] [RUNNER] 🚀 Ejecutando tarea #420 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[13:00:02] [PROGRESO] 📊 #420 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[13:00:24] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #419).
+[13:00:24] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #419)...
+INFO:     127.0.0.1:62983 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found

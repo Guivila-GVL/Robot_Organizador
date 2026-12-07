@@ -233,6 +233,9 @@ class SettingsUpdate(BaseModel):
     n8n_webhook_url: Optional[str] = None
     notify_telegram_enabled: Optional[str] = None
     notify_via_n8n: Optional[str] = None
+    queue_timeout_external_min: Optional[str] = None
+    queue_timeout_agy_min: Optional[str] = None
+    queue_timeout_inactivity_min: Optional[str] = None
 
 class ProjectNoteCreate(BaseModel):
     content: str
@@ -1570,7 +1573,11 @@ async def get_all_settings():
     cursor.execute("SELECT key, value FROM settings")
     rows = cursor.fetchall()
     conn.close()
-    return {r["key"]: r["value"] for r in rows}
+    res = {r["key"]: r["value"] for r in rows}
+    res.setdefault("queue_timeout_external_min", "10")
+    res.setdefault("queue_timeout_agy_min", "25")
+    res.setdefault("queue_timeout_inactivity_min", "6")
+    return res
 
 @app.post("/api/settings")
 async def update_settings(settings: SettingsUpdate):
