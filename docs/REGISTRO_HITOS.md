@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 13:02:52] ✅ Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla
+
+- **ID Tarea:** `420`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado _convert_note_to_task_impl en app/main.py para eliminar automáticamente la nota de project_notes tras convertirla en tarea y devolver note_deleted=True. (3) Blindados convertNoteToTask en app/static/js/app.js y el handler [data-m-note-to-task] en app/static/js/mobile.js con deshabilitado anti-doble-clic, fallback a /api/notes/{id}/convert-to-task si el proceso :8002 en memoria no se ha reiniciado, borrado automático vía DELETE si note_deleted es falso, refresco de notas/tareas/cola y toast con #ID. Qué se debería ver y cómo debería quedar: al guardar una nota sin título aparece con título breve de 2-4 palabras; al pulsar Pasar a tarea o Pasar y lanzar en Web o /mobile, la tarea se crea/lanza con toast #ID y la nota desaparece de la lista de Notas. Validación: 10 passed en pytest (test_project_notes_polish_task420.py, test_project_notes_modal_task415.py, test_project_notes_evolution.py) y node --check OK en app.js y mobile.js sin reiniciar :8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 12:59:25] ✅ Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global
 
 - **ID Tarea:** `419`

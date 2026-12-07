@@ -5540,17 +5540,37 @@ async function deleteProjectNote(noteId) {
 }
 
 async function convertNoteToTask(noteId, autoLaunch = false) {
-  if (!state.activeProjectId) return;
+  if (!state.activeProjectId) {
+    showToast('Selecciona un proyecto primero', 'error');
+    return;
+  }
+  const noteButtons = document.querySelectorAll(`#note-${noteId} button`);
+  noteButtons.forEach((b) => { b.disabled = true; });
   try {
-    const res = await fetch(`/api/projects/${encodeURIComponent(state.activeProjectId)}/notes/${noteId}/to-task`, {
+    const payload = JSON.stringify({ auto_launch: Boolean(autoLaunch) });
+    let res = await fetch(`/api/projects/${encodeURIComponent(state.activeProjectId)}/notes/${noteId}/to-task`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ auto_launch: Boolean(autoLaunch) })
+      body: payload
     });
-    const data = await res.json();
+    if (res.status === 404) {
+      res = await fetch(`/api/notes/${noteId}/convert-to-task`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      });
+    }
+    const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.success) throw new Error(data.detail || 'Error al convertir nota');
-    await loadProjectNotes(state.activeProjectId, true);
-    await loadTasks(state.activeProjectId, true);
+
+    if (!data.note_deleted) {
+      await fetch(`/api/notes/${noteId}`, { method: 'DELETE' }).catch(() => {});
+    }
+
+    await Promise.all([
+      loadProjectNotes(state.activeProjectId, true),
+      loadTasks(state.activeProjectId, true),
+    ]);
     if (autoLaunch && typeof loadQueue === 'function') {
       await loadQueue();
     }
@@ -5561,6 +5581,7 @@ async function convertNoteToTask(noteId, autoLaunch = false) {
       'success'
     );
   } catch (err) {
+    noteButtons.forEach((b) => { b.disabled = false; });
     console.error('Error convirtiendo nota a tarea:', err);
     showToast(err.message || 'Error al convertir la nota en tarea', 'error');
   }

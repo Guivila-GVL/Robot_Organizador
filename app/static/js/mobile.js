@@ -2090,12 +2090,26 @@
       if (toTaskBtn && selectedDetailProjectId) {
         const noteId = Number(toTaskBtn.dataset.mNoteToTask);
         const autoLaunch = toTaskBtn.dataset.launch === "1";
-        toTaskBtn.disabled = true;
+        const cardButtons = toTaskBtn.closest("[data-m-note-id]")?.querySelectorAll("button") || [toTaskBtn];
+        cardButtons.forEach((b) => { b.disabled = true; });
         try {
-          const res = await apiFetch(
-            `/api/projects/${encodeURIComponent(selectedDetailProjectId)}/notes/${noteId}/to-task`,
-            { method: "POST", body: JSON.stringify({ auto_launch: autoLaunch }) }
-          );
+          const reqOpts = { method: "POST", body: JSON.stringify({ auto_launch: autoLaunch }) };
+          let res;
+          try {
+            res = await apiFetch(
+              `/api/projects/${encodeURIComponent(selectedDetailProjectId)}/notes/${noteId}/to-task`,
+              reqOpts
+            );
+          } catch (primaryErr) {
+            if (String(primaryErr?.message || "").includes("404") || String(primaryErr?.message || "").includes("Not Found")) {
+              res = await apiFetch(`/api/notes/${noteId}/convert-to-task`, reqOpts);
+            } else {
+              throw primaryErr;
+            }
+          }
+          if (!res.note_deleted) {
+            await apiFetch(`/api/notes/${noteId}`, { method: "DELETE" }).catch(() => {});
+          }
           showToast(
             autoLaunch
               ? `🚀 Convertida en Tarea #${res.task_id} y lanzada`
@@ -2105,8 +2119,11 @@
             loadMobileProjectNotes(selectedDetailProjectId),
             selectProjectDetail(selectedDetailProjectId, { autoScroll: false }),
           ]);
+          if (autoLaunch && typeof loadQueue === "function") {
+            await loadQueue();
+          }
         } catch (err) {
-          toTaskBtn.disabled = false;
+          cardButtons.forEach((b) => { b.disabled = false; });
           showToast(`❌ ${err.message}`, "error");
         }
         return;

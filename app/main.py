@@ -1627,12 +1627,10 @@ def _derive_note_title(content: str, explicit_title: str = "") -> str:
     clean_title = (explicit_title or "").strip()
     if clean_title:
         return clean_title[:120]
-    lines = [ln.strip() for ln in (content or "").splitlines() if ln.strip()]
-    first_line = lines[0] if lines else "Idea sin título"
-    if len(first_line) <= 80:
-        return first_line
-    cut = first_line[:77].rsplit(" ", 1)[0].strip()
-    return (cut or first_line[:77]) + "..."
+    import importlib
+    import app.services.project_scanner as ps
+    importlib.reload(ps)
+    return ps.synthesize_note_title(content)
 
 @app.get("/api/projects/{project_id}/notes")
 async def get_project_notes(project_id: str):
@@ -1772,7 +1770,6 @@ async def _convert_note_to_task_impl(
     if req.validation and req.validation.strip():
         override_fields["validation"] = req.validation.strip()
 
-    now = datetime.now().isoformat()
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
@@ -1782,15 +1779,10 @@ async def _convert_note_to_task_impl(
                 f"UPDATE tasks SET {set_clause} WHERE id = ?",
                 (*override_fields.values(), new_task_id),
             )
-        cursor.execute("""
-            UPDATE project_notes
-            SET status = 'converted', converted_task_id = ?, updated_at = ?
-            WHERE id = ?
-        """, (new_task_id, now, note_id))
+        # Eliminar automáticamente la nota tras convertirla en tarea para evitar duplicados
+        cursor.execute("DELETE FROM project_notes WHERE id = ?", (note_id,))
         conn.commit()
 
-        cursor.execute("SELECT * FROM project_notes WHERE id = ?", (note_id,))
-        updated_note = dict(cursor.fetchone())
         cursor.execute("SELECT * FROM tasks WHERE id = ?", (new_task_id,))
         created_task = dict(cursor.fetchone())
     finally:
@@ -1806,7 +1798,9 @@ async def _convert_note_to_task_impl(
     return {
         "success": True,
         "task_id": new_task_id,
-        "note": updated_note,
+        "deleted_note_id": note_id,
+        "note_deleted": True,
+        "note": None,
         "task": created_task,
         "launched": launched,
         "queue_order": queue_order,

@@ -96,10 +96,11 @@ def test_project_scoped_note_to_task_endpoint(tmp_path, monkeypatch):
     assert data["launched"] is False
     task_id = data["task_id"]
     assert task_id > 0
-    assert data["note"]["status"] == "converted"
-    assert data["note"]["converted_task_id"] == task_id
+    assert data["note_deleted"] is True
+    assert data["deleted_note_id"] == note_id
     assert data["task"]["project_id"] == "proj_one"
     assert data["task"]["status"] == "pending"
+    assert all(n["id"] != note_id for n in client.get("/api/projects/proj_one/notes").json())
 
     # Also test auto_launch=True (mocking launch_task to avoid touching live queue)
     create_res2 = client.post(

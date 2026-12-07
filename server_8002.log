@@ -20844,3 +20844,44 @@ INFO:     127.0.0.1:62897 - "POST /api/queue/run HTTP/1.1" 200 OK
 [13:00:24] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #419).
 [13:00:24] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #419)...
 INFO:     127.0.0.1:62983 - "POST /api/projects/gestion_proyectos/notes/4/to-task HTTP/1.1" 404 Not Found
+[13:00:33] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #419).
+[13:00:33] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #419)...
+[13:00:38] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[13:00:54] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #419 (17 archivos en commits).
+C:\Users\guill\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\openapi\utils.py:303: UserWarning: Duplicate Operation ID _hot_update_task_model_api_tasks__task_id__model_patch for function _hot_update_task_model at D:\OneDrive\04_Desarrollo_proyectos\2026_Proyecto_RobotOrganizador\app\services\watchdog_service.py
+  warnings.warn(message, stacklevel=1)
+INFO:     127.0.0.1:63754 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63810 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63866 - "POST /api/projects/certificado_humano/open-resource/onenote?open_browser=false HTTP/1.1" 200 OK
+[13:01:26] [HITO] 📱 Hito #420 [plan] notificado por Telegram (éxito=True).
+[13:01:26] [PROGRESO] 📊 #420 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: sintetizar título breve de 2-4 palabras en project_scanner.py reutilizando synthesize_smart_title, eliminar la nota de project_notes tras convertirla en _convert_note_to_task_impl, y blindar los botones Pasar a tarea / Pasar y lanzar en app.js y mobile.js con fallback y refresco.
+INFO:     127.0.0.1:64384 - "PATCH /api/tasks/420/progress HTTP/1.1" 200 OK
+[13:01:32] [HITO] 📱 Hito #420 [development] notificado por Telegram (éxito=True).
+[13:01:32] [PROGRESO] 📊 #420 (Agente) [50%] [development] Comienza el desarrollo: síntesis de título de 2-4 palabras para notas, borrado automático de la nota al convertirla en tarea en main.py y corrección de botones Pasar a tarea / Pasar y lanzar en app.js y mobile.js.
+INFO:     127.0.0.1:64492 - "PATCH /api/tasks/420/progress HTTP/1.1" 200 OK
+[13:02:27] [HITO] 📱 Hito #420 [validation] notificado por Telegram (éxito=True).
+[13:02:27] [PROGRESO] 📊 #420 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando tests unitarios de síntesis de título, conversión a tarea, borrado automático y handlers Web/Móvil.
+INFO:     127.0.0.1:65257 - "PATCH /api/tasks/420/progress HTTP/1.1" 200 OK
+[13:02:44] [RUNNER] [Gemini 4 Hydrogen (Medium)] He implementado la síntesis de títulos de 2–4 palabras, el borrado automático de la nota al convertirla en tarea y los ajustes en Web y JARV
+[13:02:56] [HITO] ✅ #420 completada [Proyecto Gestión] -> Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar
+[13:02:56] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #420)...
+INFO:     127.0.0.1:65401 - "POST /api/tasks/420/check HTTP/1.1" 200 OK
+[13:02:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#420** completada y cerrada en `completed` sin detener ni reiniciar el servidor en `:8002`.
+[13:02:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[13:02:58] [RUNNER] [Gemini 4 Hydrogen (Medium)] 1. **Título automático inteligente (2–4 palabras clave):**
+[13:02:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadido [`synthesize_note_title`](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/project_scanner.
+[13:02:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Conectado en [`_derive_note_title`](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py#L1626-L1633) de
+[13:02:59] [RUNNER] [Gemini 4 Hydrogen (Medium)] 2. **Botones «Pasar a tarea» y «Pasar y lanzar» + borrado automático de la nota:**
+[13:03:00] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Actualizado [`_convert_note_to_task_impl`](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py#L1728-L1
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Blindados [`convertNoteToTask`](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/static/js/app.js#L5542-L558
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] 3. **Tests unitarios:**
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Creado [test_project_notes_polish_task420.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_projec
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `python -m pytest tests\test_project_notes_polish_task420.py tests\test_project_notes_modal_task415.py tests\test_project_notes_evolution.
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `node --check app\static\js\app.js` y `node --check app\static\js\mobile.js`: sin errores de sintaxis.
+[13:03:01] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Hitos (20%, 50%, 80%) y cierre (`POST /api/tasks/420/check`) notificados por Telegram.
+[13:03:05] [RUNNER] 📘 Resumen Final de la tarea #420 actualizado con la salida final del agente.
+[13:03:05] [RUNNER] ✅ Tarea #420 completada en 2m 59s (Gemini 4 Hydrogen (Medium)).
+[13:03:07] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[13:03:41] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #420).
+[13:03:41] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #420)...

@@ -1080,6 +1080,63 @@ def synthesize_smart_title(prompt: str) -> str:
     return title[:80]
 
 
+_NOTE_TITLE_STOPWORDS = {
+    "el", "la", "los", "las", "un", "una", "unos", "unas", "lo",
+    "de", "del", "al", "a", "en", "por", "para", "con", "sin", "sobre",
+    "entre", "hacia", "desde", "hasta", "y", "o", "u", "e", "que", "como",
+    "cuando", "donde", "cual", "cuales", "su", "sus", "mi", "mis", "tu", "tus",
+    "este", "esta", "estos", "estas", "ese", "esa", "esos", "esas",
+    "se", "me", "te", "nos", "les", "le", "ya", "muy", "más", "mas",
+}
+
+
+def synthesize_note_title(content: str) -> str:
+    """
+    Sintetiza un título breve de 2 a 4 palabras clave a partir del contenido de una nota
+    (texto o dictado por voz), reutilizando la lógica de síntesis de tareas inteligentes.
+    """
+    clean = " ".join((content or "").strip().split())
+    if not clean:
+        return "Idea rápida"
+
+    base_title = synthesize_smart_title(clean)
+    if not base_title or base_title == "Nueva Tarea":
+        base_title = clean_fillers_recursively(clean) or clean
+
+    raw_tokens = base_title.split()
+    cleaned_tokens = []
+    for tok in raw_tokens:
+        stripped = tok.strip("«»\"'.,;:!?()[]{}")
+        if stripped:
+            cleaned_tokens.append(stripped)
+
+    if not cleaned_tokens:
+        return "Idea rápida"
+
+    # Seleccionar palabras clave (omitiendo artículos, preposiciones y conectores)
+    keywords = [t for t in cleaned_tokens if t.lower() not in _NOTE_TITLE_STOPWORDS]
+
+    if len(keywords) >= 2:
+        selected = keywords[:4]
+    elif len(cleaned_tokens) <= 4:
+        selected = cleaned_tokens
+    else:
+        selected = keywords[:]
+        for t in cleaned_tokens:
+            if t not in selected:
+                selected.append(t)
+            if len(selected) >= 3:
+                break
+
+    while len(selected) > 2 and selected[-1].lower() in _NOTE_TITLE_STOPWORDS:
+        selected.pop()
+
+    result = " ".join(selected[:4]).strip()
+    if not result:
+        return "Idea rápida"
+    return result[0].upper() + result[1:]
+
+
 
 def _build_atomic_task(prompt: str, project_id: Optional[str] = None) -> Dict[str, Any]:
     """
