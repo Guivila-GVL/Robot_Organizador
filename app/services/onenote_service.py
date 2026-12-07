@@ -703,6 +703,212 @@ def build_activities_page_html(
 </html>"""
 
 
+def _strip_html_fragment(fragment: str) -> str:
+    txt = re.sub(r"<[^>]+>", " ", fragment or "")
+    txt = html.unescape(txt)
+    return " ".join(txt.split()).strip()
+
+
+def _truncate_text(text: str, max_chars: int) -> str:
+    clean = " ".join((text or "").split()).strip()
+    if len(clean) <= max_chars:
+        return clean
+    return clean[: max_chars - 1].rstrip(" ,;:-") + "…"
+
+
+def _is_boilerplate_note_line(line: str, norm_title: str = "", norm_subject: str = "") -> bool:
+    low = _normalize_title(line)
+    if not low:
+        return True
+    if low.startswith("mejora propuesta importada de onenote"):
+        return True
+    if low.startswith("enlace onenote:"):
+        return True
+    if low.startswith("http://") or low.startswith("https://"):
+        return True
+    if norm_title and low == norm_title:
+        return True
+    if norm_subject and low == norm_subject:
+        return True
+    return False
+
+
+def extract_note_summary_and_proposals(
+    raw_content: str,
+    title: str = "",
+    max_summary_chars: int = 260,
+    max_proposals: int = 4,
+) -> Dict[str, Any]:
+    """
+    Extrae un resumen conciso y la lista de propuestas clave a partir del HTML
+    de una hoja de nota OneNote (04+) o del contenido textual guardado en `project_notes`.
+    """
+    raw = (raw_content or "").strip()
+    if not raw:
+        return {"summary": "", "proposals": []}
+
+    norm_title = _normalize_title(title)
+    norm_subject = _normalize_title(extract_clean_note_subject(title)) if title else ""
+
+    proposals: List[str] = []
+    seen_prop_keys: set = set()
+
+    def _add_proposal(candidate: str) -> None:
+        if len(proposals) >= max_proposals:
+            return
+        cleaned = re.sub(r"^\s*(?:[-•*▪▫▸►]+|\d+[\.\)])\s*", "", (candidate or "").strip())
+        cleaned = _truncate_text(cleaned, 145)
+        if not cleaned or len(cleaned) < 6:
+            return
+        if _is_boilerplate_note_line(cleaned, norm_title=norm_title, norm_subject=norm_subject):
+            return
+        key = _normalize_title(cleaned)
+        if key in seen_prop_keys:
+            return
+        seen_prop_keys.add(key)
+        proposals.append(cleaned)
+
+    is_html = bool(re.search(r"<[a-zA-Z][^>]*>", raw))
+    if is_html:
+        body = re.sub(r"<head\b[^>]*>.*?</head>", " ", raw, flags=re.IGNORECASE | re.DOTALL)
+        body = re.sub(r"<style\b[^>]*>.*?</style>", " ", body, flags=re.IGNORECASE | re.DOTALL)
+        body = re.sub(r"<script\b[^>]*>.*?</script>", " ", body, flags=re.IGNORECASE | re.DOTALL)
+
+        # 1. Elementos explicitos de propuestas/tareas en HTML (to-do y listas <li>)
+        for m in re.finditer(
+            r"<(?:p|div)[^>]*data-tag=['\"]to-do['\"][^>]*>(.*?)</(?:p|div)>",
+            body,
+            flags=re.IGNORECASE | re.DOTALL,
+        ):
+            _add_proposal(_strip_html_fragment(m.group(1)))
+
+        for m in re.finditer(r"<li\b[^>]*>(.*?)</li>", body, flags=re.IGNORECASE | re.DOTALL):
+            _add_proposal(_strip_html_fragment(m.group(1)))
+
+        plain_text = extract_plain_excerpt_from_onenote_html(body, max_chars=2400)
+    else:
+        plain_text = raw
+
+    lines: List[str] = []
+    for ln in plain_text.splitlines():
+        clean_ln = " ".join(ln.split()).strip()
+        if not clean_ln:
+            continue
+        if _is_boilerplate_note_line(clean_ln, norm_title=norm_title, norm_subject=norm_subject):
+            continue
+        lines.append(clean_ln)
+
+    # 2. Viñetas o líneas con lenguaje de propuesta si aún faltan propuestas
+    proposal_verb_re = re.compile(
+        r"\b(propon\w*|mejor\w*|añad\w*|agreg\w*|implement\w*|crea\w*|integr\w*|automatiz\w*|optimiz\w*|refactor\w*|revis\w*|unific\w*|habilit\w*|soport\w*|permit\w*|incluir|usar|definir|mostrar)\b",
+        flags=re.IGNORECASE,
+    )
+    for ln in lines:
+        if re.match(r"^\s*(?:[-•*▪▫▸►]+|\d+[\.\)])\s+", ln):
+            _add_proposal(ln)
+
+    if len(proposals) < max_proposals:
+        for ln in lines:
+            if proposal_verb_re.search(ln):
+                _add_proposal(ln)
+
+    # 3. Resumen ejecutivo: priorizar líneas descriptivas (no redundantes con el título)
+    summary_parts: List[str] = []
+    total_len = 0
+    for ln in lines:
+        clean_ln = re.sub(r"^\s*(?:[-•*▪▫▸►]+|\d+[\.\)])\s*", "", ln).strip()
+        if not clean_ln:
+            continue
+        if summary_parts and _normalize_title(clean_ln) == _normalize_title(summary_parts[-1]):
+            continue
+        sep = " · " if summary_parts else ""
+        if total_len + len(sep) + len(clean_ln) > max_summary_chars:
+            if not summary_parts:
+                summary_parts.append(_truncate_text(clean_ln, max_summary_chars))
+            break
+        summary_parts.append(clean_ln)
+        total_len += len(sep) + len(clean_ln)
+        if len(summary_parts) >= 3:
+            break
+
+    summary = " · ".join(summary_parts).strip()
+
+    # Si solo había una frase idéntica en summary y proposals, evitar duplicarla visualmente
+    if len(proposals) == 1 and _normalize_title(proposals[0]) == _normalize_title(summary):
+        proposals = []
+
+    return {
+        "summary": summary,
+        "proposals": proposals,
+    }
+
+
+def enrich_extra_onenote_notes(
+    extra_notes: Sequence[dict],
+    notes: Optional[Sequence[dict]] = None,
+    api=None,
+    html_cache: Optional[Dict[str, str]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Enriquece la lista de páginas de notas adicionales de OneNote (04+) con:
+      - `summary`: resumen de lo que contiene la hoja.
+      - `proposals`: lista de propuestas/acciones clave contenidas en la hoja.
+      - `status` / `converted_task_id`: estado enlazado desde `project_notes` de JARVIS.
+    """
+    notes_by_subject: Dict[str, dict] = {}
+    for n in notes or []:
+        subj_key = _normalize_title(extract_clean_note_subject(n.get("title")))
+        if subj_key and subj_key not in notes_by_subject:
+            notes_by_subject[subj_key] = n
+
+    cache = html_cache if html_cache is not None else {}
+    enriched: List[Dict[str, Any]] = []
+
+    for idx_ep, raw_ep in enumerate(extra_notes or [], start=1):
+        ep = dict(raw_ep)
+        pid = ep.get("id") or ""
+        ep_title = ep.get("title") or format_numbered_note_page_title(idx_ep + 3, idx_ep, ep.get("clean_subject") or "")
+        clean_subj = extract_clean_note_subject(ep.get("clean_subject") or ep_title)
+        subj_key = _normalize_title(clean_subj)
+        linked_note = notes_by_subject.get(subj_key)
+
+        if linked_note:
+            ep.setdefault("status", linked_note.get("status") or "active")
+            ep.setdefault("converted_task_id", linked_note.get("converted_task_id"))
+        else:
+            ep.setdefault("status", "active")
+
+        has_summary = bool((ep.get("summary") or "").strip())
+        has_proposals = bool(ep.get("proposals"))
+
+        if not has_summary and not has_proposals:
+            raw_source = ""
+            if pid and pid in cache:
+                raw_source = cache[pid]
+            elif api is not None and pid and hasattr(api, "get_page_content"):
+                try:
+                    fetched = api.get_page_content(pid)
+                    if fetched:
+                        cache[pid] = fetched
+                        raw_source = fetched
+                except Exception as exc:
+                    logger.debug("No se pudo leer contenido HTML de hoja OneNote %s: %s", pid, exc)
+
+            parsed = extract_note_summary_and_proposals(raw_source, title=ep_title) if raw_source else {"summary": "", "proposals": []}
+            if not parsed["summary"] and not parsed["proposals"] and linked_note:
+                parsed = extract_note_summary_and_proposals(linked_note.get("content") or "", title=ep_title)
+
+            ep["summary"] = parsed["summary"]
+            ep["proposals"] = parsed["proposals"]
+        else:
+            ep["summary"] = (ep.get("summary") or "").strip()
+            ep["proposals"] = list(ep.get("proposals") or [])
+
+        enriched.append(ep)
+
+    return enriched
+
+
 def build_next_steps_page_html(
     project: dict,
     in_progress_tasks: Sequence[dict],
@@ -711,39 +917,108 @@ def build_next_steps_page_html(
     title: str = TITLE_NEXT_STEPS,
     extra_onenote_notes: Optional[Sequence[dict]] = None,
 ) -> str:
-    """Genera el HTML estándar 1080 px para `03. Notas y Mejoras Propuestas` sincronizado con JARVIS."""
+    """
+    Genera el HTML estándar 1080 px para `03. Notas y Mejoras Propuestas` sincronizado con JARVIS.
+    Prioriza:
+      1. Resumen ejecutivo del resto de hojas de notas (04+) con su contenido y propuestas clave.
+      2. Notas y mejoras propuestas registradas en JARVIS (voz, texto, OneNote).
+      3. Estado actual de las tareas del proyecto (en progreso y pendientes).
+    """
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
     name = html.escape(project.get("name") or "Proyecto")
     icon = project.get("icon") or "🚀"
     desc = html.escape(project.get("description") or "Sin descripción definida.")
     cat = html.escape(project.get("category") or "General")
 
+    notes_list = list(notes or [])
     active_tasks = list(in_progress_tasks) + list(pending_tasks)
-    steps_rows = ""
-    if active_tasks:
-        for t in active_tasks:
-            t_title = html.escape(t.get("title") or "")
-            t_desc = html.escape(t.get("description") or "")
-            t_prio = html.escape((t.get("priority") or "media").upper())
-            is_ip = t.get("status") == "in_progress"
-            st_badge = "⏳ En Progreso" if is_ip else "⬜ Pendiente"
-            bg = "#fffbeb" if is_ip else "#f8fafc"
-            color = "#b45309" if is_ip else "#475569"
-            steps_rows += f"""
-      <tr style="background-color: {bg};">
-        <td style="text-align: center; font-weight: bold; color: {color};">{st_badge}</td>
-        <td><b>{t_title}</b><br /><span style="color: #64748b; font-size: 9.5pt;">{t_desc}</span></td>
-        <td style="text-align: center; font-weight: bold;">{t_prio}</td>
+
+    # Enriquecer hojas de notas 04+ con resumen y propuestas (o derivar de notas source='onenote' si no se pasaron)
+    enriched_extra: List[Dict[str, Any]] = []
+    if extra_onenote_notes:
+        enriched_extra = enrich_extra_onenote_notes(extra_onenote_notes, notes=notes_list, api=None)
+    else:
+        onenote_only = [n for n in notes_list if (n.get("source") or "").lower() == "onenote"]
+        for idx_on, n in enumerate(onenote_only, start=1):
+            parsed = extract_note_summary_and_proposals(n.get("content") or "", title=n.get("title") or "")
+            enriched_extra.append({
+                "id": f"note-{n.get('id', idx_on)}",
+                "title": format_numbered_note_page_title(idx_on + 3, idx_on, n.get("title") or f"Nota {idx_on:02d}"),
+                "clean_subject": extract_clean_note_subject(n.get("title") or ""),
+                "page_num": idx_on + 3,
+                "note_index": idx_on,
+                "web_url": "",
+                "status": n.get("status") or "active",
+                "converted_task_id": n.get("converted_task_id"),
+                "summary": parsed["summary"],
+                "proposals": parsed["proposals"],
+            })
+
+    # Contadores para el resumen ejecutivo superior
+    extra_count = len(enriched_extra)
+    active_notes_count = sum(1 for n in notes_list if (n.get("status") or "active").lower() == "active")
+    converted_notes_count = sum(1 for n in notes_list if (n.get("status") or "").lower() == "converted")
+    in_progress_count = len(in_progress_tasks)
+    pending_count = len(pending_tasks)
+
+    # 1. Tabla principal: Resumen del resto de hojas de notas (04+) y sus propuestas
+    if enriched_extra:
+        ep_rows = ""
+        for idx_ep, ep in enumerate(enriched_extra, 1):
+            bg_ep = "#ffffff" if idx_ep % 2 == 1 else "#f8fafc"
+            note_idx = int(ep.get("note_index") or idx_ep)
+            ep_title = html.escape(ep.get("title") or f"{note_idx + 3:02d}. Nota {note_idx:02d}")
+            ep_url = (ep.get("web_url") or "").strip()
+            ep_link = (
+                f'<br /><a href="{html.escape(ep_url)}" style="font-size: 9pt;">Abrir hoja ↗</a>'
+                if ep_url
+                else ""
+            )
+            ep_status = (ep.get("status") or "active").lower()
+            if ep_status == "converted":
+                ep_st_badge = '<span style="color: #047857; font-size: 8.5pt;">✅ En tarea</span>'
+            elif ep_status == "archived":
+                ep_st_badge = '<span style="color: #64748b; font-size: 8.5pt;">📦 Archivada</span>'
+            else:
+                ep_st_badge = '<span style="color: #b45309; font-size: 8.5pt;">💡 Propuesta</span>'
+
+            ep_summary = (ep.get("summary") or "").strip()
+            ep_proposals = [p for p in (ep.get("proposals") or []) if (p or "").strip()]
+
+            detail_parts: List[str] = []
+            if ep_summary:
+                detail_parts.append(f"<span>{html.escape(ep_summary)}</span>")
+            if ep_proposals:
+                prop_items = "".join(
+                    f'<li style="margin: 2px 0;">{html.escape(prop)}</li>'
+                    for prop in ep_proposals
+                )
+                detail_parts.append(
+                    f'<div style="margin-top: 6px;"><b style="color: #312e81; font-size: 9.5pt;">Propuestas clave:</b>'
+                    f'<ul style="margin: 4px 0 0 18px; padding: 0;">{prop_items}</ul></div>'
+                )
+            if not detail_parts:
+                detail_parts.append(
+                    '<span style="color: #64748b; font-style: italic;">Hoja de nota registrada sin texto resumible todavía.</span>'
+                )
+
+            ep_rows += f"""
+      <tr style="background-color: {bg_ep};">
+        <td width="150" style="width: 150px; text-align: center; vertical-align: top;">
+          <b style="color: #4f46e5;">Nota {note_idx:02d}</b><br />{ep_st_badge}{ep_link}
+        </td>
+        <td width="230" style="width: 230px; vertical-align: top;"><b>{ep_title}</b></td>
+        <td width="700" style="width: 700px; vertical-align: top;">{"".join(detail_parts)}</td>
       </tr>"""
     else:
-        steps_rows = """
+        ep_rows = """
       <tr>
         <td colspan="3" style="text-align: center; color: #64748b; font-style: italic; padding: 12px;">
-          Actualmente no hay tareas pendientes en la cola. ¡Espacio preparado para planificar los próximos hitos!
+          No hay hojas adicionales de notas (04+) en esta sección todavía. Cuando añadas hojas 04+, aparecerá aquí automáticamente el resumen de su contenido y propuestas.
         </td>
       </tr>"""
 
-    notes_list = list(notes or [])
+    # 2. Tabla de notas rápidas y mejoras registradas en JARVIS
     notes_rows = ""
     if notes_list:
         for idx_n, n in enumerate(notes_list, 1):
@@ -775,10 +1050,10 @@ def build_next_steps_page_html(
                     n_date = str(n["created_at"])[:16]
             notes_rows += f"""
       <tr style="background-color: {bg_n};">
-        <td style="text-align: center;"><b>#{idx_n:02d}</b><br />{src_badge}<br /><span style="font-size: 8.5pt; color: #64748b;">{html.escape(n_date)}</span></td>
-        <td><b>{n_title}</b></td>
-        <td>{n_content}</td>
-        <td style="text-align: center;">{st_label}</td>
+        <td width="130" style="width: 130px; text-align: center;"><b>#{idx_n:02d}</b><br />{src_badge}<br /><span style="font-size: 8.5pt; color: #64748b;">{html.escape(n_date)}</span></td>
+        <td width="250" style="width: 250px;"><b>{n_title}</b></td>
+        <td width="540" style="width: 540px;">{n_content}</td>
+        <td width="160" style="width: 160px; text-align: center;">{st_label}</td>
       </tr>"""
     else:
         notes_rows = """
@@ -788,36 +1063,30 @@ def build_next_steps_page_html(
         </td>
       </tr>"""
 
-    extra_pages_list = list(extra_onenote_notes or [])
-    extra_pages_html = ""
-    if extra_pages_list:
-        ep_rows = ""
-        for idx_ep, ep in enumerate(extra_pages_list, 1):
-            bg_ep = "#ffffff" if idx_ep % 2 == 1 else "#f8fafc"
-            ep_title = html.escape(ep.get("title") or f"{idx_ep + 3:02d}. Nota {idx_ep:02d}")
-            ep_url = (ep.get("web_url") or "").strip()
-            ep_link = f'<a href="{html.escape(ep_url)}">Abrir página en OneNote</a>' if ep_url else "Página en esta sección"
-            ep_rows += f"""
-      <tr style="background-color: {bg_ep};">
-        <td width="130" style="width: 130px; text-align: center; font-weight: bold; color: #4f46e5;">Nota {idx_ep:02d}</td>
-        <td width="690" style="width: 690px;"><b>{ep_title}</b></td>
-        <td width="260" style="width: 260px; text-align: center;">{ep_link}</td>
+    # 3. Tabla de estado actual de las tareas (en progreso y pendientes)
+    steps_rows = ""
+    if active_tasks:
+        for t in active_tasks:
+            t_title = html.escape(t.get("title") or "")
+            t_desc = html.escape(t.get("description") or "")
+            t_prio = html.escape((t.get("priority") or "media").upper())
+            is_ip = t.get("status") == "in_progress"
+            st_badge = "⏳ En Progreso" if is_ip else "⬜ Pendiente"
+            bg = "#fffbeb" if is_ip else "#f8fafc"
+            color = "#b45309" if is_ip else "#475569"
+            steps_rows += f"""
+      <tr style="background-color: {bg};">
+        <td width="140" style="width: 140px; text-align: center; font-weight: bold; color: {color};">{st_badge}</td>
+        <td width="840" style="width: 840px;"><b>{t_title}</b><br /><span style="color: #64748b; font-size: 9.5pt;">{t_desc}</span></td>
+        <td width="100" style="width: 100px; text-align: center; font-weight: bold;">{t_prio}</td>
       </tr>"""
-        extra_pages_html = f"""
-  <h2>📓 Páginas de Notas y Mejoras Numeradas en OneNote (04+)</h2>
-  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
-    <thead>
-      <tr style="background-color: #e2e8f0; font-weight: bold;">
-        <th width="130" style="width: 130px; text-align: center;">Nº Nota</th>
-        <th width="690" style="width: 690px;">Página de Nota / Mejora en OneNote</th>
-        <th width="260" style="width: 260px; text-align: center;">Acceso Directo</th>
-      </tr>
-    </thead>
-    <tbody>
-      {ep_rows}
-    </tbody>
-  </table>
-"""
+    else:
+        steps_rows = """
+      <tr>
+        <td colspan="3" style="text-align: center; color: #64748b; font-style: italic; padding: 12px;">
+          Actualmente no hay tareas en progreso ni pendientes en la cola.
+        </td>
+      </tr>"""
 
     return f"""<!DOCTYPE html>
 <html>
@@ -825,15 +1094,38 @@ def build_next_steps_page_html(
 <body style="font-family: Calibri, sans-serif; font-size: 11pt; color: #1e293b; line-height: 1.5;">
   <div style="position:absolute;left:48px;top:48px;width:1120px;">
   <h1 style="color: #4f46e5; margin-bottom: 4px;">{icon} {name} — Notas y Mejoras Propuestas</h1>
-  <p style="color: #64748b; margin-top: 0;"><em>Sincronizado con Notas, Auditorías y Backlog de Mejoras de JARVIS — {now_str}</em></p>
+  <p style="color: #64748b; margin-top: 0;"><em>Resumen de hojas de notas (04+), propuestas y estado actual de tareas — Sincronizado desde JARVIS: {now_str}</em></p>
   <hr style="border: 0; border-top: 2px solid #e2e8f0; margin: 15px 0;" />
 
-  <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 16px; margin-bottom: 20px;">
-    <h3 style="margin: 0 0 6px 0; color: #1e1b4b;">🎯 Propósito y Visión General</h3>
-    <p style="margin: 0; color: #334155;"><b>Categoría:</b> {cat} | <b>Objetivo:</b> {desc}</p>
+  <div style="background-color: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 16px; margin-bottom: 16px;">
+    <h3 style="margin: 0 0 6px 0; color: #1e1b4b;">📌 Resumen Ejecutivo de Notas y Estado de Tareas</h3>
+    <p style="margin: 0 0 8px 0; color: #334155;"><b>Categoría:</b> {cat} | <b>Objetivo:</b> {desc}</p>
   </div>
 
-  <h2>📝 1. Notas y Mejoras Propuestas del Proyecto (JARVIS + OneNote)</h2>
+  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
+    <tr style="background-color: #eef2ff;">
+      <td width="270" style="width: 270px; text-align: center;"><b>📓 Hojas de Notas (04+)</b><br /><span style="font-size: 13pt; color: #4338ca;"><b>{extra_count}</b></span></td>
+      <td width="270" style="width: 270px; text-align: center;"><b>💡 Propuestas Activas / Convertidas</b><br /><span style="font-size: 13pt; color: #0f766e;"><b>{active_notes_count}</b></span> <span style="color: #64748b; font-size: 9.5pt;">({converted_notes_count} en tarea)</span></td>
+      <td width="270" style="width: 270px; text-align: center;"><b>⏳ Tareas en Progreso</b><br /><span style="font-size: 13pt; color: #b45309;"><b>{in_progress_count}</b></span></td>
+      <td width="270" style="width: 270px; text-align: center;"><b>⬜ Tareas Pendientes</b><br /><span style="font-size: 13pt; color: #475569;"><b>{pending_count}</b></span></td>
+    </tr>
+  </table>
+
+  <h2>📚 1. Resumen del Resto de Hojas de Notas (04+) y sus Propuestas</h2>
+  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
+    <thead>
+      <tr style="background-color: #e2e8f0; font-weight: bold;">
+        <th width="150" style="width: 150px; text-align: center;">Hoja / Estado</th>
+        <th width="230" style="width: 230px;">Página de Nota (04+)</th>
+        <th width="700" style="width: 700px;">Resumen del Contenido y Propuestas Clave</th>
+      </tr>
+    </thead>
+    <tbody>
+      {ep_rows}
+    </tbody>
+  </table>
+
+  <h2>📝 2. Notas y Mejoras Propuestas en JARVIS (Voz, Texto y OneNote)</h2>
   <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
     <thead>
       <tr style="background-color: #e2e8f0; font-weight: bold;">
@@ -847,13 +1139,13 @@ def build_next_steps_page_html(
       {notes_rows}
     </tbody>
   </table>
-{extra_pages_html}
-  <h2>📋 2. Mejoras en Cola / Siguientes Pasos Planificados</h2>
+
+  <h2>📋 3. Estado Actual de las Tareas (En Progreso y Pendientes)</h2>
   <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
     <thead>
       <tr style="background-color: #e2e8f0; font-weight: bold;">
         <th width="140" style="width: 140px; text-align: center;">Estado</th>
-        <th width="840" style="width: 840px;">Paso / Tarea Planificada</th>
+        <th width="840" style="width: 840px;">Tarea / Siguiente Paso</th>
         <th width="100" style="width: 100px; text-align: center;">Prioridad</th>
       </tr>
     </thead>
@@ -861,43 +1153,6 @@ def build_next_steps_page_html(
       {steps_rows}
     </tbody>
   </table>
-
-  <h2>🗺️ 3. Hoja de Ruta de Evolución (Horizontes de Trabajo)</h2>
-  <table border="1" cellpadding="8" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
-    <thead>
-      <tr style="background-color: #e2e8f0;">
-        <th width="360" style="width: 360px; color: #0f766e; font-weight: bold;">🌱 Horizonte 1: Inmediato & Consolidación</th>
-        <th width="360" style="width: 360px; color: #1d4ed8; font-weight: bold;">⚡ Horizonte 2: Nuevas Funciones & Automatización</th>
-        <th width="360" style="width: 360px; color: #6d28d9; font-weight: bold;">🚀 Horizonte 3: Escalabilidad & Visión Futura</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="vertical-align: top;">
-        <td style="background-color: #f0fdf4;">
-          <p data-tag="to-do">Completar las tareas activas y verificar en /validacion</p>
-          <p data-tag="to-do">Refinar la documentación técnica y bitácoras en /docs</p>
-          <p data-tag="to-do">Optimizar la estabilidad operativa y rendimiento</p>
-        </td>
-        <td style="background-color: #eff6ff;">
-          <p data-tag="to-do">Automatizar flujos periódicos o integraciones de fondo</p>
-          <p data-tag="to-do">Conectar con otros servicios y herramientas del ecosistema</p>
-          <p data-tag="to-do">Mejorar alertas de observabilidad y reportes en Telegram</p>
-        </td>
-        <td style="background-color: #faf5ff;">
-          <p data-tag="to-do">Integrar agentes IA avanzados y herramientas MCP especializadas</p>
-          <p data-tag="to-do">Apertura y accesibilidad multidispositivo (móvil, tablet, escritorio)</p>
-          <p data-tag="to-do">Desarrollo de nuevas capacidades estratégicas de alto impacto</p>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <h2>💡 4. Banco de Ideas, Hipótesis y Mejoras Futuras</h2>
-  <div style="background-color: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 16px; margin-bottom: 20px;">
-    <p style="margin: 0 0 8px 0; font-weight: bold; color: #92400e;">Espacio de ideación abierta:</p>
-    <p data-tag="to-do">Explorar sinergias con otros proyectos del workspace</p>
-    <p data-tag="to-do">Evaluar métricas y retroalimentación de uso real</p>
-  </div>
   </div>
 </body>
 </html>"""
@@ -1086,6 +1341,7 @@ def import_extra_onenote_pages_as_notes(
     extra_notes: Sequence[dict],
     api=None,
     fetch_html_excerpt: bool = True,
+    html_cache: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     """
     Sincroniza e importa las páginas adicionales (04. Nota 01 — ...) de OneNote en
@@ -1138,7 +1394,9 @@ def import_extra_onenote_pages_as_notes(
         pid = item.get("id") or ""
         if fetch_html_excerpt and api is not None and pid and hasattr(api, "get_page_content"):
             try:
-                raw_html = api.get_page_content(pid)
+                raw_html = html_cache[pid] if (html_cache is not None and pid in html_cache) else api.get_page_content(pid)
+                if html_cache is not None and raw_html:
+                    html_cache[pid] = raw_html
                 excerpt = extract_plain_excerpt_from_onenote_html(raw_html, max_chars=480)
             except Exception as exc:
                 logger.debug("No se pudo extraer contenido HTML de página OneNote %s: %s", pid, exc)
@@ -1423,6 +1681,7 @@ def sync_project_pages(
 
             extra_norm_info: Dict[str, Any] = {"renamed_count": 0, "renamed": [], "extra_notes": []}
             imported_info: Dict[str, Any] = {"imported_count": 0, "updated_count": 0, "imported": []}
+            html_cache: Dict[str, str] = {}
             if normalize_extra_notes:
                 extra_norm_info = normalize_section_extra_pages_as_notes(api, sec_id, pages=current_pages)
                 if import_extra_notes and extra_norm_info["extra_notes"]:
@@ -1432,6 +1691,7 @@ def sync_project_pages(
                         extra_norm_info["extra_notes"],
                         api=api,
                         fetch_html_excerpt=True,
+                        html_cache=html_cache,
                     )
                     if imported_info["imported_count"] > 0 or imported_info["updated_count"] > 0:
                         refreshed = _fetch_project_bundle(conn, project_id)
@@ -1460,13 +1720,20 @@ def sync_project_pages(
             }
 
             if "03" in effective_sync:
+                enriched_extra_notes = enrich_extra_onenote_notes(
+                    extra_norm_info.get("extra_notes") or [],
+                    notes=bundle["notes"],
+                    api=api,
+                    html_cache=html_cache,
+                )
+                extra_norm_info["extra_notes"] = enriched_extra_notes
                 html_03 = build_next_steps_page_html(
                     project,
                     bundle["in_progress_tasks"],
                     bundle["pending_tasks"],
                     notes=bundle["notes"],
                     title=TITLE_NEXT_STEPS,
-                    extra_onenote_notes=extra_norm_info.get("extra_notes"),
+                    extra_onenote_notes=enriched_extra_notes,
                 )
                 results["pages"]["03"] = upsert_page_by_title(api, sec_id, TITLE_NEXT_STEPS, html_03, sleep_sec=sleep_sec)
 

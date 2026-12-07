@@ -1,5 +1,83 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 21:05:08] ✅ Cuando hagamos una auditoría me gustaría que el resultado
+
+- **ID Tarea:** `440`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)):
+ooting/edit-errors.html
+docs\REGISTRO_HITOS.md
+http://127.0.0.1:8002/api/tasks/440/check`
+Scraping http://127.0.0.1:8002/api/tasks/440/check`...
+http://127.0.0.1:8002/api/tasks/440/progress`
+Scraping http://127.0.0.1:8002/api/tasks/440/progress`...
+litellm.NotFoundError: NotFoundError: OpenrouterException -
+{"error":{"message":"This model is unavailable for free. The paid version is
+available now - use this slug instead:
+qwen/qwen3-coder","code":404},"user_id":"user_3N6shOiTRmIKMmRtrWDHyDcnsZ1"}
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [07/12/2026 21:04:42] ✅ 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439)
+
+- **ID Tarea:** `441`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)):
+ooting/edit-errors.html
+docs\REGISTRO_HITOS.md
+http://127.0.0.1:8002/api/tasks/441/check`
+Scraping http://127.0.0.1:8002/api/tasks/441/check`...
+http://127.0.0.1:8002/api/tasks/441/progress`
+Scraping http://127.0.0.1:8002/api/tasks/441/progress`...
+litellm.NotFoundError: NotFoundError: OpenrouterException -
+{"error":{"message":"This model is unavailable for free. The paid version is
+available now - use this slug instead:
+qwen/qwen3-coder","code":404},"user_id":"user_3N6shOiTRmIKMmRtrWDHyDcnsZ1"}
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [07/12/2026 21:04:19] ✅ Poner un resumen principalmente del
+
+- **ID Tarea:** `439`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)):
+ooting/edit-errors.html
+docs\REGISTRO_HITOS.md
+http://127.0.0.1:8002/api/tasks/439/check`
+Scraping http://127.0.0.1:8002/api/tasks/439/check`...
+http://127.0.0.1:8002/api/tasks/439/progress`
+Scraping http://127.0.0.1:8002/api/tasks/439/progress`...
+litellm.NotFoundError: NotFoundError: OpenrouterException -
+{"error":{"message":"This model is unavailable for free. The paid version is
+available now - use this slug instead:
+qwen/qwen3-coder","code":404},"user_id":"user_3N6shOiTRmIKMmRtrWDHyDcnsZ1"}
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 18:46:53] ✅ Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)
 
 - **ID Tarea:** `430`

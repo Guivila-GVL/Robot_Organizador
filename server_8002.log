@@ -24627,3 +24627,237 @@ INFO:     127.0.0.1:57515 - "POST /api/tasks/430/check HTTP/1.1" 200 OK
 ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [18:48:11] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [18:48:11] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #430)...
+[18:48:23] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #430).
+[18:48:23] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #430)...
+[18:48:27] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[18:48:34] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #430 (27 archivos en commits).
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-decomposition HTTP/1.1" 200 OK
+[19:06:04] [MOTOR] 🧠 Tarea #439 analizada -> Motor propuesto: Gemini 4 Neon (Medium) (Complejidad Media-Ágil)
+[19:06:04] [TAREA] 🚀 #439 lanzada a En Progreso [Gemini 4 Neon (Medium)]: Poner un resumen principalmente del
+INFO:     100.93.70.66:0 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-decomposition HTTP/1.1" 200 OK
+[19:07:09] [MOTOR] 🧠 Tarea #440 analizada -> Motor propuesto: Gemini 4 Neon (Medium) (Complejidad Media-Ágil)
+[19:07:09] [TAREA] 🚀 #440 lanzada a En Progreso [Gemini 4 Neon (Medium)]: Cuando hagamos una auditoría me gustaría que el resultado
+INFO:     100.93.70.66:0 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+[20:58:38] [RUNNER] ▶️ Lanzando ejecución automática de 2 tarea(s) en secuencia...
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[20:58:38] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[20:58:38] [RUNNER] 🎯 Motor asignado para tarea #439: Gemini 4 Neon (Medium) (modo: auto).
+[20:58:38] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Neon (Medium) (gemini-4-neon-medium)
+[20:58:38] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Neon (Medium).
+[21:01:27] [HITO] 📱 Hito #439 [plan] notificado por Telegram (éxito=True).
+[21:01:27] [PROGRESO] 📊 #439 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: enriquecer las hojas de notas 04+ en onenote_service.py extrayendo su resumen y propuestas clave desde HTML/project_notes, y rediseñar 03. Notas y Mejoras Propuestas para priorizar el resumen ejecutivo de hojas de notas (04+) con sus propuestas, notas JARVIS y estado actual de tareas en formato 1080px.
+INFO:     127.0.0.1:64621 - "PATCH /api/tasks/439/progress HTTP/1.1" 200 OK
+[21:01:50] [HITO] 📱 Hito #439 [development] notificado por Telegram (éxito=True).
+[21:01:50] [PROGRESO] 📊 #439 (Agente) [50%] [development] Comienza el desarrollo: implementando extracción de resumen y propuestas de hojas de notas 04+, enriquecimiento con caché HTML y nuevo diseño de 03. Notas y Mejoras Propuestas en app/services/onenote_service.py.
+INFO:     127.0.0.1:64694 - "PATCH /api/tasks/439/progress HTTP/1.1" 200 OK
+[21:03:08] [RUNNER] [Gemini 4 Neon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m53s.
+[21:03:08] [RUNNER] [Gemini 4 Neon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:09] [RUNNER] ⚠️ Gemini 4 Neon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:10] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Carbon (Low) (gemini-4-carbon-low)
+[21:03:10] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Low)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Low).
+[21:03:15] [RUNNER] [Gemini 4 Carbon (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m46s.
+[21:03:15] [RUNNER] [Gemini 4 Carbon (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:15] [RUNNER] ⚠️ Gemini 4 Carbon (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:16] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Neon (Low) (gemini-4-neon-low)
+[21:03:16] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (Low)... · Worker autónomo iniciado con motor Gemini 4 Neon (Low).
+[21:03:20] [RUNNER] [Gemini 4 Neon (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m41s.
+[21:03:20] [RUNNER] [Gemini 4 Neon (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:21] [RUNNER] ⚠️ Gemini 4 Neon (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:22] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Hydrogen (Low) (gemini-4-hydrogen-low)
+[21:03:22] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Low)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Low).
+[21:03:26] [RUNNER] [Gemini 4 Hydrogen (Low)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m35s.
+[21:03:26] [RUNNER] [Gemini 4 Hydrogen (Low)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:27] [RUNNER] ⚠️ Gemini 4 Hydrogen (Low) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:28] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[21:03:28] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[21:03:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m29s.
+[21:03:32] [RUNNER] [Gemini 4 Hydrogen (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:32] [RUNNER] ⚠️ Gemini 4 Hydrogen (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:34] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[21:03:34] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+[21:03:38] [RUNNER] [Gemini 4 Carbon (Medium)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m23s.
+[21:03:38] [RUNNER] [Gemini 4 Carbon (Medium)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:39] [RUNNER] ⚠️ Gemini 4 Carbon (Medium) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:39] [RUNNER] 🚀 Ejecutando tarea #439 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[21:03:40] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[21:03:44] [RUNNER] [Gemini 4 Neon (High)] error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 1h38m17s.
+[21:03:44] [RUNNER] [Gemini 4 Neon (High)] AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits
+[21:03:44] [RUNNER] ⚠️ Gemini 4 Neon (High) alcanzó límite de cuota (429). Saltando al siguiente motor...
+[21:03:45] [RUNNER] 🚀 Ejecutando tarea #439 con motor: OpenRouter: Qwen3 Coder (:free) (qwen/qwen3-coder:free)
+[21:03:49] [PROGRESO] 📊 #439 (Cola Global) [10%] [started] ⚡ Ejecutando con OpenRouter: Qwen3 Coder (:free)... · Worker autónomo iniciado con motor OpenRouter: Qwen3 Coder (:free).
+[21:03:53] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Can't initialize prompt toolkit: No Windows console found. Are you running
+[21:03:53] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] cmd.exe?
+[21:03:53] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] ───────────────────────────────────────────────────────────────────────────────
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Aider v0.86.2
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Model: openrouter/qwen/qwen3-coder:free with whole edit format
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Git repo: .git with 119 files
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Repo-map: using 4096 tokens, auto refresh
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] app\services\ai_proposal.py
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] app\services\project_scanner.py
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\ARQUITECTURA_PROCESO.md
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\PROCESO_PROYECTO.md
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Warning: it's best to only add files that need changes to the chat.
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] https://aider.chat/docs/troubleshooting/edit-errors.html
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\REGISTRO_HITOS.md
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] http://127.0.0.1:8002/api/tasks/439/check`
+[21:03:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Scraping http://127.0.0.1:8002/api/tasks/439/check`...
+INFO:     127.0.0.1:65290 - "GET /api/tasks/439/check%60 HTTP/1.1" 404 Not Found
+[21:04:11] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] http://127.0.0.1:8002/api/tasks/439/progress`
+[21:04:11] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Scraping http://127.0.0.1:8002/api/tasks/439/progress`...
+INFO:     127.0.0.1:65298 - "GET /api/tasks/439/progress%60 HTTP/1.1" 404 Not Found
+[21:04:18] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] litellm.NotFoundError: NotFoundError: OpenrouterException -
+[21:04:18] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] {"error":{"message":"This model is unavailable for free. The paid version is
+[21:04:18] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] available now - use this slug instead:
+[21:04:18] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] qwen/qwen3-coder","code":404},"user_id":"user_3N6shOiTRmIKMmRtrWDHyDcnsZ1"}
+[21:04:19] [RUNNER] 📋 Ejecutando protocolo de cierre para tarea #439...
+[21:04:19] [PROGRESO] 📊 #439 (Agente) [95%] 📋 Ejecutando protocolo de cierre (Docs, OneNote, Git, Telegram)...
+[21:04:22] [HITO] ✅ #439 completada [Proyecto Gestión] -> Poner un resumen principalmente del
+[21:04:22] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #439)...
+[21:04:26] [RUNNER] 📘 Resumen Final de la tarea #439 actualizado con la salida final del agente.
+[21:04:26] [RUNNER] ✅ Tarea #439 completada en 30s (OpenRouter: Qwen3 Coder (:free)).
+[21:04:26] [COLA] 🔍 Creada tarea de validación #441 al frente de la Cola Global con OpenRouter: Qwen3 Coder (:free) tras cambio de motor en #439.
+[21:04:26] [RUNNER] 🔍 Cambio de motor en #439: añadida tarea de validación #441 al frente de la Cola Global con OpenRouter: Qwen3 Coder (:free).
+[21:04:27] [RUNNER] 🔄 Comienza la siguiente tarea: #441 [Proyecto Gestión] 🔍 [Validación Cambio de Motor] Poner un resumen princip (motor: OpenRouter: Qwen3 Coder (:free))...
+[21:04:28] [RUNNER] 🎯 Motor asignado para tarea #441: OpenRouter: Qwen3 Coder (:free) (modo: auto).
+[21:04:28] [RUNNER] 🚀 Ejecutando tarea #441 con motor: OpenRouter: Qwen3 Coder (:free) (qwen/qwen3-coder:free)
+[21:04:28] [PROGRESO] 📊 #441 (Cola Global) [10%] [started] ⚡ Ejecutando con OpenRouter: Qwen3 Coder (:free)... · Worker autónomo iniciado con motor OpenRouter: Qwen3 Coder (:free).
+[21:04:30] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Can't initialize prompt toolkit: No Windows console found. Are you running
+[21:04:30] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] cmd.exe?
+[21:04:30] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] ───────────────────────────────────────────────────────────────────────────────
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Aider v0.86.2
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Model: openrouter/qwen/qwen3-coder:free with whole edit format
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Git repo: .git with 119 files
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Repo-map: using 4096 tokens, auto refresh
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] app\services\ai_proposal.py
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] app\services\project_scanner.py
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\ARQUITECTURA_PROCESO.md
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\PROCESO_PROYECTO.md
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Warning: it's best to only add files that need changes to the chat.
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] https://aider.chat/docs/troubleshooting/edit-errors.html
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\REGISTRO_HITOS.md
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] http://127.0.0.1:8002/api/tasks/441/check`
+[21:04:34] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Scraping http://127.0.0.1:8002/api/tasks/441/check`...
+INFO:     127.0.0.1:65406 - "GET /api/tasks/441/check%60 HTTP/1.1" 404 Not Found
+[21:04:38] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] http://127.0.0.1:8002/api/tasks/441/progress`
+[21:04:38] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Scraping http://127.0.0.1:8002/api/tasks/441/progress`...
+INFO:     127.0.0.1:65416 - "GET /api/tasks/441/progress%60 HTTP/1.1" 404 Not Found
+[21:04:41] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] litellm.NotFoundError: NotFoundError: OpenrouterException -
+[21:04:41] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] {"error":{"message":"This model is unavailable for free. The paid version is
+[21:04:41] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] available now - use this slug instead:
+[21:04:41] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] qwen/qwen3-coder","code":404},"user_id":"user_3N6shOiTRmIKMmRtrWDHyDcnsZ1"}
+[21:04:42] [RUNNER] 📋 Ejecutando protocolo de cierre para tarea #441...
+[21:04:42] [PROGRESO] 📊 #441 (Agente) [95%] 📋 Ejecutando protocolo de cierre (Docs, OneNote, Git, Telegram)...
+[21:04:45] [HITO] ✅ #441 completada [Proyecto Gestión] -> 🔍 [Validación Cambio de Motor] Poner un resumen principalmente de
+[21:04:45] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #441)...
+[21:04:52] [RUNNER] 📘 Resumen Final de la tarea #441 actualizado con la salida final del agente.
+[21:04:52] [RUNNER] ✅ Tarea #441 completada en 13s (OpenRouter: Qwen3 Coder (:free)).
+[21:04:52] [RUNNER] 🔄 Comienza la siguiente tarea: #440 [Proyecto Gestión] Cuando hagamos una auditoría me gustaría que el resulta (motor: Gemini 4 Neon (Medium))...
+[21:04:53] [RUNNER] 🎯 Motor asignado para tarea #440: Gemini 4 Neon (Medium) (modo: auto).
+[21:04:53] [RUNNER] 🚀 Ejecutando tarea #440 con motor: OpenRouter: Qwen3 Coder (:free) (qwen/qwen3-coder:free)
+[21:04:53] [PROGRESO] 📊 #440 (Cola Global) [10%] [started] ⚡ Ejecutando con OpenRouter: Qwen3 Coder (:free)... · Worker autónomo iniciado con motor OpenRouter: Qwen3 Coder (:free).
+[21:04:55] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Can't initialize prompt toolkit: No Windows console found. Are you running
+[21:04:55] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] cmd.exe?
+[21:04:55] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] ───────────────────────────────────────────────────────────────────────────────
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Aider v0.86.2
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Model: openrouter/qwen/qwen3-coder:free with whole edit format
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Git repo: .git with 119 files
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Repo-map: using 4096 tokens, auto refresh
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] app\services\ai_proposal.py
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] app\services\project_scanner.py
+[21:04:59] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\ARQUITECTURA_PROCESO.md
+[21:05:00] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\PROCESO_PROYECTO.md
+[21:05:00] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Warning: it's best to only add files that need changes to the chat.
+[21:05:00] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] https://aider.chat/docs/troubleshooting/edit-errors.html
+[21:05:00] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] docs\REGISTRO_HITOS.md
+[21:05:00] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] http://127.0.0.1:8002/api/tasks/440/check`
+[21:05:00] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Scraping http://127.0.0.1:8002/api/tasks/440/check`...
+INFO:     127.0.0.1:65530 - "GET /api/tasks/440/check%60 HTTP/1.1" 404 Not Found
+[21:05:03] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] http://127.0.0.1:8002/api/tasks/440/progress`
+[21:05:03] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] Scraping http://127.0.0.1:8002/api/tasks/440/progress`...
+INFO:     127.0.0.1:49156 - "GET /api/tasks/440/progress%60 HTTP/1.1" 404 Not Found
+[21:05:07] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] litellm.NotFoundError: NotFoundError: OpenrouterException -
+[21:05:07] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] {"error":{"message":"This model is unavailable for free. The paid version is
+[21:05:07] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] available now - use this slug instead:
+[21:05:07] [RUNNER] [OpenRouter: Qwen3 Coder (:free)] qwen/qwen3-coder","code":404},"user_id":"user_3N6shOiTRmIKMmRtrWDHyDcnsZ1"}
+[21:05:08] [RUNNER] 📋 Ejecutando protocolo de cierre para tarea #440...
+[21:05:08] [PROGRESO] 📊 #440 (Agente) [95%] 📋 Ejecutando protocolo de cierre (Docs, OneNote, Git, Telegram)...
+[21:05:11] [HITO] ✅ #440 completada [Proyecto Gestión] -> Cuando hagamos una auditoría me gustaría que el resultado
+[21:05:11] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #440)...
+[21:05:17] [RUNNER] 📘 Resumen Final de la tarea #440 actualizado con la salida final del agente.
+[21:05:17] [RUNNER] ✅ Tarea #440 completada en 14s (OpenRouter: Qwen3 Coder (:free)).
+[21:05:19] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[21:05:37] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[21:05:37] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #439)...
