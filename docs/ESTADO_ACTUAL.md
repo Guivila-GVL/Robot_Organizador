@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 18:28 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 18:30 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -172,12 +172,12 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#423 Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas** — Se creó app/services/onenote_service.py con lógica anti-duplicados (lock de concurrencia, título explícito y actualización de índice vía update_page_title), tablas con ancho estándar 1080 px, tabla completa de enlaces en 01. Resumen del...
 
 **Últimos cambios en Git:**
+- `3c2e0b8` feat(onenote): estandarizar consistencia OneNote 3 fases y numerar páginas adicionales como Notas (#427) (2026-12-07)
 - `13e57f6` feat(hito): La tarea consiste en mejorar la parte de auditoría en concreto [protocolo-completado] (2026-12-07)
 - `da51b05` feat(hito): Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil) [protocolo-completado] (2026-12-07)
 - `b4af459` feat(hito): Añadir botón 'Auditar Proyecto' en JARVIS que genere propuestas de mejora directamente como Notas del proyecto y las sincronice a OneNote [protocolo-completado] (2026-12-07)
 - `426189e` feat(hito): Reorganización integral de OneNote (todos los proyectos): borrar duplicados, ampliar 01 Resumen con links y sincronizar 02 Actividades y 03 Siguientes Pasos y Notas [protocolo-completado] (2026-12-07)
 - `6d69372` feat(hito): Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero) [protocolo-completado] (2026-12-07)
-- `295f6e8` feat(hito): esto es nota de prueba para para probar que las notas que queremos entonces... [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 

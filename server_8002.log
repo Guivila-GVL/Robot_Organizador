@@ -24409,3 +24409,127 @@ INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-decomposition HTTP/1.1" 200 
 ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [17:44:08] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [17:44:08] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #426)...
+[17:44:18] [MOTOR] 🧠 Tarea #427 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+[17:44:18] [TAREA] 🚀 #427 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: La tarea consiste revisar la consistencia de los OneNote de cada uno
+INFO:     100.93.70.66:0 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+[17:44:20] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #426).
+[17:44:20] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #426)...
+[17:44:24] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[17:44:27] [MOTOR] 🧠 Tarea #428 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+[17:44:27] [TAREA] 🚀 #428 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: La tarea consiste revisar la consistencia de los OneNote de cada uno
+[17:44:27] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #426 (9 archivos en commits).
+INFO:     100.93.70.66:0 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-proposal HTTP/1.1" 200 OK
+[17:44:37] [RUNNER] ▶️ Lanzando ejecución automática de 2 tarea(s) en secuencia...
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[17:44:37] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[17:44:37] [RUNNER] 🎯 Motor asignado para tarea #427: Gemini 4 Carbon (Medium) (modo: auto).
+[17:44:38] [RUNNER] 🚀 Ejecutando tarea #427 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[17:44:38] [PROGRESO] 📊 #427 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/recommend-model HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-decomposition HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-proposal HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-decomposition HTTP/1.1" 200 OK
+[17:46:11] [MOTOR] 🧠 Tarea #429 analizada -> Motor propuesto: Gemini 4 Carbon (Medium) (Complejidad Media)
+[17:46:12] [TAREA] 🚀 #429 lanzada a En Progreso [Gemini 4 Carbon (Medium)]: La tarea consiste en mejorar el botón por lo menos en el tema
+INFO:     100.93.70.66:0 - "POST /api/tasks/smart-create HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/tasks/analyze-proposal HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+[17:46:47] [COLA] 🔀 Secuencia reordenada: tarea #428 movida (down).
+INFO:     100.93.70.66:0 - "POST /api/queue/428/move/down HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "POST /api/queue/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58741 - "DELETE /api/tasks/428 HTTP/1.1" 200 OK
+[17:49:40] [MOTOR] 🧠 Tarea #430 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Máxima Complejidad)
+INFO:     127.0.0.1:58746 - "POST /api/tasks HTTP/1.1" 200 OK
+[17:49:40] [TAREA] 🚀 #430 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar
+INFO:     127.0.0.1:58751 - "POST /api/tasks/430/launch HTTP/1.1" 200 OK
+[17:53:30] [HITO] 📱 Hito #427 [plan] notificado por Telegram (éxito=True).
+[17:53:30] [PROGRESO] 📊 #427 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: auditadas las 11 secciones reales en OneNote; se estandarizarán las 3 páginas base (01. Resumen del Proyecto, 02. Cambios Introducidos, 03. Notas y Mejoras Propuestas), se numerarán e importarán las páginas restantes como Notas (04. Nota 01...) y se blindará la autocuración en onenote_service.py.
+INFO:     127.0.0.1:60665 - "PATCH /api/tasks/427/progress HTTP/1.1" 200 OK
+[17:53:53] [RUNNER] [Gemini 4 Carbon (Medium)] He completado la auditoría inicial del código y de las secciones reales en OneNote (detectando la sección duplicada `Proyecto Gestor de Skil
+[17:55:07] [HITO] 📱 Hito #427 [development] notificado por Telegram (éxito=True).
+[17:55:07] [PROGRESO] 📊 #427 (Agente) [50%] [development] Comienza el desarrollo: actualización de onenote_service.py, project_scanner.py, ai_proposal.py, main.py, watchdog_service.py y vistas web/móvil para consistencia OneNote (01 Resumen, 02 Cambios Introducidos, 03 Notas y Mejoras Propuestas y 04+ Notas numeradas).
+INFO:     127.0.0.1:61005 - "PATCH /api/tasks/427/progress HTTP/1.1" 200 OK
+[18:24:01] [RUNNER] [Gemini 4 Carbon (Medium)] He completado el desarrollo del servicio de consistencia y normalización en [onenote_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos
+[18:24:01] [RUNNER] [Gemini 4 Carbon (Medium)] La documentación de proceso ([PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/docs/PROCESO_P
+[18:24:01] [RUNNER] [Gemini 4 Carbon (Medium)] La normalización en vivo sobre OneNote sigue avanzando correctamente (ya ha completado `Proyecto Gestión` y `Proyecto Videos`, renombrando e
+[18:25:35] [HITO] 📱 Hito #427 [validation] notificado por Telegram (éxito=True).
+[18:25:35] [PROGRESO] 📊 #427 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de suite pytest, verificación en vivo de las 10 secciones de OneNote (17 páginas adicionales numeradas e importadas como Notas) y alineación Skill 06.
+INFO:     127.0.0.1:51777 - "PATCH /api/tasks/427/progress HTTP/1.1" 200 OK
+[18:27:32] [RUNNER] [Gemini 4 Carbon (Medium)] Ya han pasado en verde los 27 tests unitarios y de integración, y he verificado en vivo contra `:8002` que las páginas adicionales de OneNot
+[18:28:53] [HITO] ✅ #427 completada [Proyecto Gestión] -> La tarea consiste revisar la consistencia de los OneNote de cada
+[18:28:53] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #427)...
+INFO:     127.0.0.1:52473 - "POST /api/tasks/427/check HTTP/1.1" 200 OK
+[18:28:58] [RUNNER] [Gemini 4 Carbon (Medium)] La validación real sobre Microsoft Graph OneNote ha confirmado el **100% de consistencia en los 10 proyectos** (`10/10 CONSISTENTES`), junto
+[18:29:45] [RUNNER] [Gemini 4 Carbon (Medium)] Se ha completado y cerrado de principio a fin la **Tarea #427** (*Revisar la consistencia de los OneNote de cada uno de los proyectos*) sin
+[18:29:45] [RUNNER] [Gemini 4 Carbon (Medium)] ### 🛠️ Solución Implementada
+[18:29:46] [RUNNER] [Gemini 4 Carbon (Medium)] 1. **Estructura canónica obligatoria de 3 fases en todos los proyectos (`1080 px`):**
+[18:29:46] [RUNNER] [Gemini 4 Carbon (Medium)] - `01. Resumen del Proyecto` (ficha técnica + todos los enlaces del ecosistema).
+[18:29:46] [RUNNER] [Gemini 4 Carbon (Medium)] - `02. Cambios Introducidos` (historial cronológico inverso de cambios completados y actividades).
+[18:29:46] [RUNNER] [Gemini 4 Carbon (Medium)] - `03. Notas y Mejoras Propuestas` (notas de voz, texto, auditoría y OneNote + siguientes pasos).
+[18:29:47] [RUNNER] [Gemini 4 Carbon (Medium)] - Autocuración integrada en [onenote_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/one
+[18:29:47] [RUNNER] [Gemini 4 Carbon (Medium)] 2. **Normalización, numeración e importación del resto de páginas como Notas (`04+`):**
+[18:29:48] [RUNNER] [Gemini 4 Carbon (Medium)] - Las **17 páginas adicionales** existentes en OneNote (incluidas las no numeradas) han pasado a llamarse y numerarse correlativamente como
+[18:29:48] [RUNNER] [Gemini 4 Carbon (Medium)] - Todas ellas se importan automáticamente (de forma idempotente, sin duplicar) en `project_notes` (`source="onenote"`, badge `📓 OneNote` en
+[18:29:49] [RUNNER] [Gemini 4 Carbon (Medium)] 3. **Validador y endpoints REST en caliente:**
+[18:29:50] [RUNNER] [Gemini 4 Carbon (Medium)] - Añadidos `parse_and_validate_onenote_pages` en [project_scanner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganiz
+[18:29:50] [RUNNER] [Gemini 4 Carbon (Medium)] ### ✅ Validación y Cierre
+[18:29:51] [RUNNER] [Gemini 4 Carbon (Medium)] - **Tests unitarios e integración:** `27/27 PASS` (`pytest` incluyendo [test_la_tarea_consiste_revisar_la_consistenci.py](file:///D:/OneDriv
+[18:29:52] [RUNNER] [Gemini 4 Carbon (Medium)] - **Validación real en Microsoft Graph OneNote:** [test_onenote_pages_all_projects.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proy
+[18:29:53] [RUNNER] [Gemini 4 Carbon (Medium)] - **Documentación, Git y Telegram:** Actualizados [PROCESO_PROYECTO.md](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrgan
+[18:30:01] [RUNNER] 📘 Resumen Final de la tarea #427 actualizado con la salida final del agente.
+[18:30:01] [RUNNER] ✅ Tarea #427 completada en 45m 15s (Gemini 4 Carbon (Medium)).
+[18:30:01] [RUNNER] 🔄 Comienza la siguiente tarea: #429 [Proyecto Gestión] La tarea consiste en mejorar el botón por lo menos en e (motor: Gemini 4 Carbon (Medium))...
+[18:30:03] [RUNNER] 🎯 Motor asignado para tarea #429: Gemini 4 Carbon (Medium) (modo: auto).
+[18:30:03] [RUNNER] 🚀 Ejecutando tarea #429 con motor: Gemini 4 Carbon (Medium) (gemini-4-carbon-medium)
+[18:30:03] [PROGRESO] 📊 #429 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Carbon (Medium)... · Worker autónomo iniciado con motor Gemini 4 Carbon (Medium).
+ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[18:30:08] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[18:30:08] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #427)...
