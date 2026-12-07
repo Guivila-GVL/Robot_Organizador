@@ -138,17 +138,28 @@ def test_progressive_ladder_free_deepseek_gemini_low_med_high_claude():
     ]
 
     with patch("app.services.model_selector.get_available_external_models", return_value=fake_ext_all):
-        # Nivel 1: Gratuito (0 €) para tarea simple (< 25)
+        # Nivel 1 en modo 'auto': empieza siempre por Gemini 4 Neon (Low) en agy.exe (nunca externos)
         r1 = recommend_model_for_task(
             title="Corregir typo en README.md",
             description="Ajustar texto CSS",
             priority="baja",
             engine_mode="auto",
         )
-        assert r1["proposed_model"] == "OpenRouter: Qwen3 Coder (:free)"
-        assert r1["is_free"] is True
+        assert r1["proposed_model"] == "Gemini 4 Neon (Low)"
+        assert r1["is_external"] is False
+        assert r1["provider"] == "antigravity"
 
-        # Nivel 2: DeepSeek Directo (Tokens) para tarea moderada (25..47)
+        # Modo manual 'free': solo si el usuario lo fuerza explícitamente
+        r1_free = recommend_model_for_task(
+            title="Corregir typo en README.md",
+            description="Ajustar texto CSS",
+            priority="baja",
+            engine_mode="free",
+        )
+        assert r1_free["proposed_model"] == "OpenRouter: Qwen3 Coder (:free)"
+        assert r1_free["is_free"] is True
+
+        # Nivel 2 en modo 'auto' para tarea moderada (25..47): Gemini 4 (nunca DeepSeek)
         r2 = recommend_model_for_task(
             title="Añadir botón y tabla en panel de historial",
             description="Implementar filtro por estado y endpoint rápido de consulta en FastAPI",
@@ -156,8 +167,9 @@ def test_progressive_ladder_free_deepseek_gemini_low_med_high_claude():
             engine_mode="auto",
         )
         assert 25 <= r2["complexity_score"] < 48
-        assert r2["proposed_model"] in ("DeepSeek: Flash", "DeepSeek: V4 Pro")
-        assert r2["provider"] == "deepseek"
+        assert r2["proposed_model"].startswith("Gemini 4")
+        assert r2["is_external"] is False
+        assert r2["provider"] == "antigravity"
 
         # Nivel 3 (modo Antigravity): prioriza Gemini Low antes que Medium/High
         r3_low = recommend_model_for_task(

@@ -210,7 +210,7 @@ def _pick_next_available_model(
     models = wd.get("models", [])
     ext_models = (
         get_available_external_models(check_ollama_live=False)
-        if (allow_external and mode in ("auto", "free"))
+        if (allow_external and mode == "free")
         else []
     )
 
@@ -218,7 +218,7 @@ def _pick_next_available_model(
     if preferred_model:
         c_pref = canonical_model_name(preferred_model)
         if c_pref not in canonical_tried:
-            if allow_external and not prefer_antigravity and mode in ("auto", "free"):
+            if allow_external and not prefer_antigravity and mode == "free":
                 for em in ext_models:
                     if canonical_model_name(em["name"]) == c_pref:
                         return em
@@ -229,7 +229,7 @@ def _pick_next_available_model(
                             return m
                         break
 
-    # 0.5. En modo 'free', priorizar motores externos gratuitos (salvo si la tarea exige MCP)
+    # 0.5. En modo 'free' (solo manual), priorizar motores externos gratuitos (salvo si la tarea exige MCP)
     if mode == "free":
         if allow_external:
             for em in ext_models:
@@ -237,19 +237,15 @@ def _pick_next_available_model(
                     return em
             return None
 
-    # 1. En modo 'auto', si hay motores gratuitos o DeepSeek Directo disponibles y aún no probados, usarlos antes de subir si no hay preferido
-    if allow_external and not prefer_antigravity and mode == "auto" and not preferred_model:
-        for em in ext_models:
-            if canonical_model_name(em["name"]) not in canonical_tried:
-                return em
-
-    # 2. Motores Antigravity no agotados con cuota razonable (> 10%), priorizando Gemini Low -> Medium -> High -> Claude
+    # 1. En modo 'auto' y 'antigravity', las tareas completas se ejecutan siempre con agy.exe:
+    # Gemini 4 Neon (Low) -> Carbon (Low) -> Hydrogen (Low) -> Medium -> High -> Claude
     def _agy_pick_order(m: Dict[str, Any]):
         c_name = canonical_model_name(m["name"])
         lvl = (m.get("level") or "Medium").lower()
         is_claude = "claude" in c_name.lower()
         lvl_w = {"low": 0, "medium": 1, "high": 2}.get(lvl, 1)
-        return (1 if is_claude else 0, lvl_w, -int(m.get("quota_remaining_pct", 0) or 0))
+        family_w = 0 if "neon" in c_name.lower() else (1 if "carbon" in c_name.lower() else 2)
+        return (1 if is_claude else 0, lvl_w, family_w, -int(m.get("quota_remaining_pct", 0) or 0))
 
     healthy_agy = [
         m for m in models
@@ -261,7 +257,7 @@ def _pick_next_available_model(
         healthy_agy.sort(key=_agy_pick_order)
         return healthy_agy[0]
 
-    # 3. Respaldo Antigravity: cualquier motor no agotado con algo de cuota
+    # 2. Respaldo Antigravity: cualquier motor no agotado con algo de cuota
     low_agy = [
         m for m in models
         if canonical_model_name(m["name"]) not in canonical_tried
@@ -272,11 +268,6 @@ def _pick_next_available_model(
         low_agy.sort(key=_agy_pick_order)
         return low_agy[0]
 
-    # 4. Fallback en modo 'auto': si Gemini/Claude están agotados, usar motor externo (gratis o DeepSeek)
-    if allow_external and mode == "auto":
-        for em in ext_models:
-            if canonical_model_name(em["name"]) not in canonical_tried:
-                return em
     return None
 
 

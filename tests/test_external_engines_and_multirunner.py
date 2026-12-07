@@ -116,7 +116,7 @@ def test_smart_model_selector_savings_and_modes():
 
     with patch("app.services.model_selector.get_available_external_models", return_value=fake_ext), \
          patch("app.services.model_selector.get_watchdog_status", return_value=fake_wd_ok):
-        # 1. Tarea ligera (< 25/100) en modo Auto (Ahorro) -> elige motor gratuito
+        # 1. Tarea ligera (< 25/100) en modo Auto -> agy.exe (Gemini 4 Neon Low), NUNCA motor externo/aider
         rec_auto = recommend_model_for_task(
             title="Corregir typo en README",
             description="Ajustar texto de etiqueta CSS",
@@ -124,9 +124,10 @@ def test_smart_model_selector_savings_and_modes():
             engine_mode="auto",
         )
         assert rec_auto["complexity_score"] < 25
-        assert rec_auto["proposed_model"] == "OpenRouter: Qwen3 Coder (:free)"
-        assert rec_auto["is_external"] is True
-        assert rec_auto["is_free"] is True
+        assert rec_auto["proposed_model"] == "Gemini 4 Neon (Low)"
+        assert rec_auto["is_external"] is False
+        assert rec_auto["is_free"] is False
+        assert rec_auto["provider"] == "antigravity"
 
         # 2. Misma tarea en modo Solo Antigravity -> NO elige motor externo
         rec_agy = recommend_model_for_task(
@@ -138,7 +139,7 @@ def test_smart_model_selector_savings_and_modes():
         assert rec_agy["is_external"] is False
         assert rec_agy["proposed_model"].startswith("Gemini")
 
-        # 3. Tarea compleja en modo Motor Gratuito -> fuerza motor gratuito
+        # 3. Tarea compleja en modo Motor Gratuito (forzado manualmente) -> usa motor gratuito
         rec_free = recommend_model_for_task(
             title="Refactorizar arquitectura FastAPI y concurrencia",
             description="Cambios profundos en backend y SQLite",
@@ -148,7 +149,7 @@ def test_smart_model_selector_savings_and_modes():
         assert rec_free["is_external"] is True
         assert rec_free["proposed_model"] == "OpenRouter: Qwen3 Coder (:free)"
 
-    # 4. Cuando Gemini/Claude están agotados, Auto hace fallback a motor gratuito
+    # 4. Cuando Gemini/Claude están agotados en modo Auto, NO hace fallback a motor externo (evita aider)
     with patch("app.services.model_selector.get_available_external_models", return_value=fake_ext), \
          patch("app.services.model_selector.get_watchdog_status", return_value=fake_wd_exhausted):
         rec_fb = recommend_model_for_task(
@@ -157,8 +158,8 @@ def test_smart_model_selector_savings_and_modes():
             prefer_available=True,
             engine_mode="auto",
         )
-        assert rec_fb["is_external"] is True
-        assert rec_fb["proposed_model"] == "OpenRouter: Qwen3 Coder (:free)"
+        assert rec_fb["is_external"] is False
+        assert rec_fb["provider"] == "antigravity"
 
 
 def test_multirunner_adapter_and_pick_model():

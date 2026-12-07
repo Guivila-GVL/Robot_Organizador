@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 13:19:17] ✅ Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)
+
+- **ID Tarea:** `422`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se actualizaron app/services/model_selector.py (recommend_model_for_task) y app/services/queue_runner.py (_pick_next_available_model) para que en modo auto ninguna tarea completa se asigne ni haga fallback a motores externos/aider (DeepSeek/OpenRouter/Groq), ejecutándose siempre con agy.exe empezando por Gemini 4 Neon (Low) -> Gemini 4 Carbon (Low) -> Gemini 4 Hydrogen (Low) -> Medium -> High -> Claude. Se mantiene el modo manual free únicamente si el usuario lo fuerza explícitamente (y sin MCP), y las llamadas rápidas de análisis/títulos/resúmenes (ai_proposal.py, final_summary.py, smart_title) siguen usando OpenRouter/Groq/DeepSeek. Qué se debería ver y cómo debería quedar: Al crear o encolar tareas en modo auto, las tareas sencillas muestran como motor asignado Gemini 4 Neon/Carbon/Hydrogen (Low) y no DeepSeek/OpenRouter/Groq, mientras que las propuestas IA y resúmenes finales siguen usando motores gratuitos/económicos. Validación: Ejecutados 34 tests unitarios (test_task422_agy_only_auto.py, test_external_engines_and_multirunner.py, test_model_selection.py, test_unified_ladder_and_panel.py, test_queue_timeout_and_mcp_routing.py, test_ai_proposal_and_final_summary.py, test_smart_title.py) con resultado 34 passed, sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 13:14:43] ✅ esto es nota de prueba para para probar que las notas que queremos entonces...
 
 - **ID Tarea:** `421`

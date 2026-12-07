@@ -24070,3 +24070,37 @@ INFO:     127.0.0.1:65240 - "POST /api/tasks/421/check HTTP/1.1" 200 OK
 [13:15:49] [RUNNER] [Gemini 4 Hydrogen (Medium)] He iniciado la ejecución de los tests existentes para verificar la línea base antes de aplicar los cambios. Esperando a que finalice la ejec
 [13:15:50] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #421).
 [13:15:50] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #421)...
+[13:15:59] [HITO] 📱 Hito #422 [plan] notificado por Telegram (éxito=True).
+[13:15:59] [PROGRESO] 📊 #422 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: separar motores externos (solo para análisis/títulos/resúmenes y modo manual free) de la Cola Global en modo auto, que usará exclusivamente agy.exe empezando por Gemini 4 Neon/Carbon/Hydrogen (Low).
+INFO:     127.0.0.1:49235 - "PATCH /api/tasks/422/progress HTTP/1.1" 200 OK
+[13:16:01] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #421).
+[13:16:01] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #421)...
+[13:16:06] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[13:16:13] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #421 (7 archivos en commits).
+[13:16:20] [HITO] 📱 Hito #422 [development] notificado por Telegram (éxito=True).
+[13:16:20] [PROGRESO] 📊 #422 (Agente) [50%] [development] Comienza el desarrollo: actualizando model_selector.py y queue_runner.py para usar exclusivamente agy.exe (Gemini Low primero) en modo auto y reservar motores externos a análisis/resúmenes/títulos o modo manual free.
+INFO:     127.0.0.1:49318 - "PATCH /api/tasks/422/progress HTTP/1.1" 200 OK
+[13:16:48] [RUNNER] [Gemini 4 Hydrogen (Medium)] He aplicado los cambios en `model_selector.py` y `queue_runner.py` y estoy ejecutando los tests para identificar las aserciones que debemos
+[13:17:28] [HITO] 📱 Hito #422 [validation] notificado por Telegram (éxito=True).
+[13:17:28] [PROGRESO] 📊 #422 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecutando tests unitarios de model_selector, queue_runner, ai_proposal, final_summary y tests específicos de la tarea 422.
+INFO:     127.0.0.1:49904 - "PATCH /api/tasks/422/progress HTTP/1.1" 200 OK
+[13:19:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] He añadido los tests unitarios de la tarea 422, actualizado las aserciones de los tests existentes y lanzado la validación completa con `pyt
+[13:19:25] [HITO] ✅ #422 completada [Proyecto Gestión] -> Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resú
+[13:19:25] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #422)...
+INFO:     127.0.0.1:50491 - "POST /api/tasks/422/check HTTP/1.1" 200 OK
+[13:19:27] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha completado la **Tarea #422** en `2026_Proyecto_RobotOrganizador` sin reiniciar el servidor FastAPI del puerto `8002`:
+[13:19:27] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[13:19:28] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[model_selector.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/model_selector.py#L391-L450)
+[13:19:29] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[queue_runner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/queue_runner.py#L211-L270)**:
+[13:19:29] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Llamadas rápidas de texto**: [ai_proposal.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/ai
+[13:19:29] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests**:
+[13:19:30] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Creado [test_task422_agy_only_auto.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_task422_agy_o
+[13:19:30] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Actualizadas las aserciones de [test_external_engines_and_multirunner.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotO
+[13:19:30] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación y Cierre
+[13:19:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Ejecutados 34 tests con `python -m pytest` (`test_task422_agy_only_auto.py`, `test_external_engines_and_multirunner.py`, `test_model_selec
+[13:19:31] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Reportados los hitos `20%`, `50%` y `80%` a `http://127.0.0.1:8002/api/tasks/422/progress` y cerrada la tarea vía `POST http://127.0.0.1:8
+[13:19:34] [RUNNER] 📘 Resumen Final de la tarea #422 actualizado con la salida final del agente.
+[13:19:34] [RUNNER] ✅ Tarea #422 completada en 4m 21s (Gemini 4 Hydrogen (Medium)).
+[13:19:35] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[13:20:28] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #422).
+[13:20:28] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #422)...

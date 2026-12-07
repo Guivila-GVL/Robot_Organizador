@@ -33,7 +33,7 @@ def test_recommend_model_scales_with_complexity():
         milestone_type="manual",
     )
     assert simple["complexity_level"] in ("minima", "baja")
-    assert simple["proposed_model"] in ("Gemini 4 Neon (Medium)", "Gemini 4 Hydrogen (Low)")
+    assert simple["proposed_model"] in ("Gemini 4 Neon (Low)", "Gemini 4 Carbon (Low)", "Gemini 4 Hydrogen (Low)")
 
     medium = recommend_model_for_task(
         title="Añadir endpoint de exportación CSV y modal en UI",
@@ -92,10 +92,10 @@ def test_pick_next_available_model_respects_preferred_model():
         assert picked is not None
         assert picked["name"] == "Gemini 4 Carbon (Medium)"
 
-        # Si el modelo preferido ya fue intentado (p. ej. fallo 429), hace fallback al siguiente disponible
+        # Si el modelo preferido ya fue intentado (p. ej. fallo 429), hace fallback al siguiente disponible (Gemini antes que Claude)
         fallback = _pick_next_available_model(["Gemini 4 Carbon (Medium)"], preferred_model="Gemini 4 Carbon (Medium)")
         assert fallback is not None
-        assert fallback["name"] == "Claude Opus 5.5 (Medium)"
+        assert fallback["name"] == "Gemini 4 Neon (Medium)"
 
 
 def test_api_create_recommend_and_override_on_launch(tmp_path, monkeypatch):
@@ -124,7 +124,7 @@ def test_api_create_recommend_and_override_on_launch(tmp_path, monkeypatch):
     assert res_create.status_code == 200
     created = res_create.json()
     task_id = created["task_id"]
-    assert created["proposed_model"] in ("Gemini 4 Neon (Medium)", "Gemini 4 Hydrogen (Low)")
+    assert created["proposed_model"] in ("Gemini 4 Neon (Low)", "Gemini 4 Carbon (Low)", "Gemini 4 Hydrogen (Low)")
     assert created["selected_model"] == created["proposed_model"]
 
     # 2. Consultar recomendación para la tarea
@@ -190,7 +190,7 @@ def test_smart_create_decompose_and_inline_model_modification(tmp_path, monkeypa
     updated_count = backfill_missing_task_models()
     assert updated_count >= 1
     legacy_task = client.get(f"/api/tasks/{legacy_id}").json()
-    assert legacy_task["proposed_model"] in ("Gemini 4 Neon (Medium)", "Gemini 4 Hydrogen (Low)")
+    assert legacy_task["proposed_model"] in ("Gemini 4 Neon (Low)", "Gemini 4 Carbon (Low)", "Gemini 4 Hydrogen (Low)")
     assert legacy_task["selected_model"] == legacy_task["proposed_model"]
 
     # 1. Smart-create en otro proyecto (Videos) -> no desaprovecha Opus/Sonnet en tarea ligera

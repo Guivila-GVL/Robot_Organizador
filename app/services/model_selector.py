@@ -389,14 +389,13 @@ def recommend_model_for_task(
     provider = "antigravity"
 
     ext_models: List[Dict[str, Any]] = []
-    if mode in ("auto", "free"):
+    if mode == "free":
         try:
             ext_models = get_available_external_models(check_ollama_live=False)
         except Exception:
             ext_models = []
 
     free_ext_models = [m for m in ext_models if m.get("is_free", True)]
-    deepseek_ext_models = [m for m in ext_models if m.get("provider") == "deepseek"]
     needs_mcp = requires_mcp_tools(
         title=title,
         description=description,
@@ -421,32 +420,16 @@ def recommend_model_for_task(
             is_external = True
             is_free = True
             provider = chosen_ext.get("provider", "external")
-            saving_hint = "Modo Motor Gratuito: 0% consumo de cuota Gemini/Claude"
+            saving_hint = "Modo Motor Gratuito (manual): 0% consumo de cuota Gemini/Claude"
         elif ext_models:
             chosen_ext = ext_models[0]
             proposed_model = chosen_ext["name"]
             is_external = True
             is_free = bool(chosen_ext.get("is_free", False))
             provider = chosen_ext.get("provider", "external")
-            saving_hint = "Modo Motor Externo: 0% consumo de cuota Gemini/Claude"
+            saving_hint = "Modo Motor Externo (manual): 0% consumo de cuota Gemini/Claude"
         else:
             availability_note = " [Modo Gratuito solicitado pero sin motores externos configurados → Antigravity]"
-    elif mode == "auto" and score < FREE_ELIGIBLE_MAX_SCORE and free_ext_models:
-        chosen_ext = free_ext_models[0]
-        proposed_model = chosen_ext["name"]
-        is_external = True
-        is_free = True
-        provider = chosen_ext.get("provider", "external")
-        saving_hint = f"Nivel 1 Gratuito (complejidad {score}/100 < {FREE_ELIGIBLE_MAX_SCORE}): 0€ sin gastar tokens ni Gemini/Claude"
-    elif mode == "auto" and score < DEEPSEEK_ELIGIBLE_MAX_SCORE and deepseek_ext_models:
-        # Nivel 2: DeepSeek Directo ultra-económico (deepseek-flash para <38, deepseek-v4-pro para 38..47)
-        target_cli = "deepseek-flash" if score < 38 else "deepseek-v4-pro"
-        chosen_ds = next((m for m in deepseek_ext_models if m.get("cli_id") == target_cli), deepseek_ext_models[0])
-        proposed_model = chosen_ds["name"]
-        is_external = True
-        is_free = False
-        provider = "deepseek"
-        saving_hint = f"Nivel 2 Tokens DeepSeek ({chosen_ds['cli_id']}, complejidad {score}/100): reserva cuota Antigravity"
 
     if not is_external and prefer_available:
         try:
@@ -470,13 +453,6 @@ def recommend_model_for_task(
                     )
                     proposed_model = canonical_model_name(available[0]["name"])
                     availability_note = f" [{ideal_model} sin cuota → alternativa disponible]"
-                elif not needs_mcp and mode == "auto" and (deepseek_ext_models or free_ext_models):
-                    chosen_ext = (deepseek_ext_models or free_ext_models)[0]
-                    proposed_model = chosen_ext["name"]
-                    is_external = True
-                    is_free = bool(chosen_ext.get("is_free", False))
-                    provider = chosen_ext.get("provider", "external")
-                    availability_note = " [Gemini/Claude agotados → fallback automático a motor externo]"
         except Exception:
             pass
 

@@ -134,13 +134,12 @@ def test_runner_loop_escalates_on_timeout_and_notifies_telegram(tmp_path):
     conn = db_mod.get_db_connection()
     cur = conn.execute(
         "INSERT INTO tasks (project_id, title, description, status, queue_order, selected_model, engine_mode, created_at) "
-        "VALUES ('proj_test', 'Tarea escalado timeout', 'Debe escalar', 'in_progress', 1, 'DeepSeek: Flash', 'auto', datetime('now'))"
+        "VALUES ('proj_test', 'Tarea escalado timeout', 'Debe escalar', 'in_progress', 1, 'Gemini 4 Neon (Low)', 'auto', datetime('now'))"
     )
     task_id = cur.lastrowid
     conn.commit()
     conn.close()
 
-    deepseek_model = {"name": "DeepSeek: Flash", "cli_id": "deepseek-flash", "provider": "deepseek", "is_external": True}
     neon_model = {
         "name": "Gemini 4 Neon (Low)",
         "cli_id": "gemini-4-neon-low",
@@ -150,14 +149,23 @@ def test_runner_loop_escalates_on_timeout_and_notifies_telegram(tmp_path):
         "quota_remaining_pct": 100,
         "level": "Low",
     }
-    wd_mock = {"models": [neon_model]}
+    carbon_model = {
+        "name": "Gemini 4 Carbon (Low)",
+        "cli_id": "gemini-4-carbon-low",
+        "provider": "antigravity",
+        "is_external": False,
+        "is_exhausted": False,
+        "quota_remaining_pct": 100,
+        "level": "Low",
+    }
+    wd_mock = {"models": [neon_model, carbon_model]}
 
     run_calls = []
     tg_messages = []
 
     def fake_run(task, model_info, switched_from_models=None):
         run_calls.append((model_info["name"], list(switched_from_models or [])))
-        if model_info["name"] == "DeepSeek: Flash":
+        if model_info["name"] == "Gemini 4 Neon (Low)":
             return {
                 "returncode": -1,
                 "quota_error": False,
@@ -188,7 +196,7 @@ def test_runner_loop_escalates_on_timeout_and_notifies_telegram(tmp_path):
     qr._loop_thread = None
 
     with (
-        mock.patch("app.services.external_llm.get_available_external_models", return_value=[deepseek_model]),
+        mock.patch("app.services.external_llm.get_available_external_models", return_value=[]),
         mock.patch.object(qr, "get_watchdog_status", return_value=wd_mock),
         mock.patch.object(qr, "_run_single_task_with_model", side_effect=fake_run),
         mock.patch.object(qr, "check_and_complete_task", side_effect=fake_complete),
@@ -199,11 +207,11 @@ def test_runner_loop_escalates_on_timeout_and_notifies_telegram(tmp_path):
     ):
         qr._runner_loop()
 
-    assert [c[0] for c in run_calls] == ["DeepSeek: Flash", "Gemini 4 Neon (Low)"]
+    assert [c[0] for c in run_calls] == ["Gemini 4 Neon (Low)", "Gemini 4 Carbon (Low)"]
     assert len(run_calls[1][1]) == 1
-    assert run_calls[1][1][0]["model"] == "DeepSeek: Flash"
+    assert run_calls[1][1][0]["model"] == "Gemini 4 Neon (Low)"
     assert any(
-        f"#{task_id}" in msg and "DeepSeek: Flash" in msg and "Gemini 4 Neon (Low)" in msg
+        f"#{task_id}" in msg and "Gemini 4 Neon (Low)" in msg and "Gemini 4 Carbon (Low)" in msg
         for msg in tg_messages
     )
 
@@ -215,7 +223,7 @@ def test_model_selector_mcp_rule_skips_aider_and_uses_agy():
     ]
 
     with mock.patch("app.services.model_selector.get_available_external_models", return_value=fake_ext):
-        # 1. Tarea ligera SIN MCP sí puede ir a motor externo
+        # 1. Tarea ligera SIN MCP en modo 'auto' tampoco va a motor externo -> agy.exe (Gemini 4 Neon Low)
         non_mcp = recommend_model_for_task(
             title="Corregir typo en README.md",
             description="Ajustar texto en documentación",
@@ -223,7 +231,8 @@ def test_model_selector_mcp_rule_skips_aider_and_uses_agy():
             engine_mode="auto",
         )
         assert non_mcp["requires_mcp"] is False
-        assert non_mcp["is_external"] is True
+        assert non_mcp["is_external"] is False
+        assert non_mcp["proposed_model"] == "Gemini 4 Neon (Low)"
 
         # 2. Tareas con OneNote / NotebookLM / MCP / n8n NUNCA van a aider/externos -> agy.exe (empezando por Gemini 4 Neon Low)
         for keyword in ("OneNote", "NotebookLM", "MCP", "n8n"):
