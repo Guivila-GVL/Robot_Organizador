@@ -1725,7 +1725,7 @@ async def create_project_note(project_id: str, note_data: ProjectNoteCreate):
 
 @app.post("/api/projects/{project_id}/audit")
 async def audit_project_endpoint(project_id: str):
-    """Audita el proyecto con IA rápida (OpenRouter/Groq/DeepSeek + fallback Gemini), guarda 3-6 Notas y sincroniza OneNote (03)."""
+    """Audita el proyecto con plantilla fija de 8 dimensiones, guarda Notas y sincroniza OneNote (04 y 03)."""
     from app.services.project_auditor import run_project_audit
 
     conn = get_db_connection()
@@ -1740,7 +1740,7 @@ async def audit_project_endpoint(project_id: str):
     onenote_sync_triggered = False
     try:
         from app.services.onenote_service import trigger_project_onenote_sync_async
-        trigger_project_onenote_sync_async(project_id, pages_to_sync=("03",))
+        trigger_project_onenote_sync_async(project_id, pages_to_sync=("04", "03"))
         onenote_sync_triggered = True
     except Exception:
         onenote_sync_triggered = False

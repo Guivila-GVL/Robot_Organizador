@@ -67,7 +67,7 @@ def test_audit_endpoint_creates_notes_and_triggers_onenote_sync(tmp_path, monkey
     assert 3 <= data["count"] <= 6
     assert data["count"] == 4
     assert data["onenote_sync_triggered"] is True
-    assert sync_calls == [("proj_audit", ("03",))]
+    assert sync_calls == [("proj_audit", ("04", "03"))]
 
     # Verificar que se guardaron en project_notes con source='audit'
     notes_resp = client.get("/api/projects/proj_audit/notes")

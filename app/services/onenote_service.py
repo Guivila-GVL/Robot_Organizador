@@ -39,6 +39,7 @@ CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 TITLE_SUMMARY = "01. Resumen del Proyecto"
 TITLE_ACTIVITIES = "02. Cambios Introducidos"
 TITLE_NEXT_STEPS = "03. Notas y Mejoras Propuestas"
+TITLE_AUDIT = "04. Auditoría del Proyecto"
 
 LEGACY_TITLES_SLOT_02 = (
     "02. listado de actividades",
@@ -109,6 +110,8 @@ def _canonical_slot(title: Optional[str]) -> Optional[str]:
         or low.startswith("03.")
     ):
         return "03"
+    if "04. auditoria" in low or "04. auditoría" in low:
+        return "04"
     return None
 
 
@@ -211,6 +214,9 @@ def validate_section_consistency(pages: Sequence[dict]) -> Dict[str, Any]:
         slot = _canonical_slot(raw_title)
         if slot in slot_pages:
             slot_pages[slot].append(p)
+        elif slot == "04":
+            # 04. Auditoría del Proyecto es un slot canónico reservado (no se renombra como Nota)
+            continue
         else:
             extra_pages.append(p)
 
@@ -1403,6 +1409,170 @@ def build_next_steps_page_html(
 </html>"""
 
 
+def build_audit_page_html(
+    project: dict,
+    audit_report: dict,
+    title: str = TITLE_AUDIT,
+) -> str:
+    """
+    Genera el HTML estándar 1080 px para `04. Auditoría del Proyecto` con:
+      - Cabecera y Semáforo Global (Nota X.X / 10, 🟢 Bien / 🟡 Regular / 🔴 Mal, fecha)
+      - Tabla fija de 8 Dimensiones Auditadas (280 + 120 + 100 + 580 = 1080 px)
+      - 💪 Puntos Fuertes
+      - ⚠️ Puntos Débiles y Riesgos (Crítico / Alto / Medio)
+      - 🚀 Propuestas de Mejora por Proceso (240 + 560 + 140 + 140 = 1080 px)
+    """
+    from app.services.project_auditor import FIXED_AUDIT_DIMENSIONS, score_to_traffic_light
+
+    name = html.escape(project.get("name") or "Proyecto")
+    icon = project.get("icon") or "🔍"
+    audit_date = html.escape(str(audit_report.get("audit_date") or datetime.now().strftime("%d/%m/%Y %H:%M")))
+
+    raw_dims = list(audit_report.get("dimensions") or [])
+    by_name = {str(d.get("name") or "").strip().lower(): d for d in raw_dims if isinstance(d, dict)}
+
+    dims_normalized: List[Dict[str, Any]] = []
+    for fixed_name in FIXED_AUDIT_DIMENSIONS:
+        d = by_name.get(fixed_name.lower())
+        if d:
+            try:
+                sc = round(max(0.0, min(10.0, float(d.get("score", 6.0)))), 1)
+            except Exception:
+                sc = 6.0
+            st = str(d.get("status") or score_to_traffic_light(sc))
+            ev = str(d.get("evidence") or "Sin evidencia registrada.")
+        else:
+            sc = 6.0
+            st = score_to_traffic_light(sc)
+            ev = "Pendiente de evaluación detallada."
+        dims_normalized.append({"name": fixed_name, "score": sc, "status": st, "evidence": ev})
+
+    try:
+        overall_score = round(float(audit_report.get("overall_score")), 1)
+    except Exception:
+        overall_score = round(sum(d["score"] for d in dims_normalized) / len(dims_normalized), 1)
+    overall_status = str(audit_report.get("overall_status") or score_to_traffic_light(overall_score))
+
+    if "🟢" in overall_status:
+        badge_bg, badge_fg, badge_border = "#dcfce7", "#166534", "#86efac"
+    elif "🟡" in overall_status:
+        badge_bg, badge_fg, badge_border = "#fef9c3", "#854d0e", "#fde047"
+    else:
+        badge_bg, badge_fg, badge_border = "#fee2e2", "#991b1b", "#fca5a5"
+
+    dim_rows = ""
+    for idx, dim in enumerate(dims_normalized):
+        bg = "#f8fafc" if idx % 2 == 1 else "#ffffff"
+        d_name = html.escape(dim["name"])
+        d_status = html.escape(dim["status"])
+        d_score = f"{dim['score']:.1f} / 10"
+        d_ev = html.escape(dim["evidence"])
+        dim_rows += f"""
+    <tr style="background-color: {bg};">
+      <td width="280" style="width: 280px; font-weight: bold;">{idx + 1}. {d_name}</td>
+      <td width="120" style="width: 120px; text-align: center; font-weight: bold;">{d_status}</td>
+      <td width="100" style="width: 100px; text-align: center; font-weight: bold;">{d_score}</td>
+      <td width="580" style="width: 580px;">{d_ev}</td>
+    </tr>"""
+
+    strengths = [str(s) for s in (audit_report.get("strengths") or []) if str(s).strip()]
+    strengths_html = "".join(
+        f'<li style="margin-bottom: 6px;">{html.escape(s)}</li>' for s in strengths
+    ) or "<li>Sin puntos fuertes registrados.</li>"
+
+    weaknesses = [w for w in (audit_report.get("weaknesses") or []) if isinstance(w, dict)]
+    if weaknesses:
+        weak_items = ""
+        for w in weaknesses:
+            sev = str(w.get("severity") or "Medio")
+            if "crít" in sev.lower() or "crit" in sev.lower():
+                sev_color = "#dc2626"
+            elif "alt" in sev.lower():
+                sev_color = "#d97706"
+            else:
+                sev_color = "#0284c7"
+            w_title = html.escape(str(w.get("title") or "Riesgo"))
+            w_detail = html.escape(str(w.get("detail") or ""))
+            weak_items += (
+                f'<li style="margin-bottom: 6px;">'
+                f'<b style="color: {sev_color};">[{html.escape(sev)}]</b> '
+                f'<b>{w_title}:</b> {w_detail}</li>'
+            )
+    else:
+        weak_items = "<li>No se detectaron riesgos críticos en esta auditoría.</li>"
+
+    improvements = [imp for imp in (audit_report.get("improvements") or []) if isinstance(imp, dict)]
+    if improvements:
+        imp_rows = ""
+        for idx, imp in enumerate(improvements):
+            bg = "#f8fafc" if idx % 2 == 1 else "#ffffff"
+            proc = html.escape(str(imp.get("process") or imp.get("category") or "General"))
+            prop = html.escape(str(imp.get("proposal") or ""))
+            impact = html.escape(str(imp.get("impact") or imp.get("priority") or "Media"))
+            effort = html.escape(str(imp.get("effort") or "Medio"))
+            imp_rows += f"""
+    <tr style="background-color: {bg};">
+      <td width="240" style="width: 240px; font-weight: bold;">{proc}</td>
+      <td width="560" style="width: 560px;">{prop}</td>
+      <td width="140" style="width: 140px; text-align: center;">{impact}</td>
+      <td width="140" style="width: 140px; text-align: center;">{effort}</td>
+    </tr>"""
+    else:
+        imp_rows = """
+    <tr>
+      <td colspan="4" width="1080" style="width: 1080px; text-align: center; color: #64748b;">Sin propuestas de mejora registradas.</td>
+    </tr>"""
+
+    return f"""<!DOCTYPE html>
+<html>
+<head><title>{html.escape(title)}</title></head>
+<body style="font-family: Calibri, sans-serif; font-size: 11pt; color: #1e293b;">
+  <div style="position:absolute;left:48px;top:48px;width:1120px;">
+  <h1 style="color: #4f46e5;">{icon} {name} — Auditoría del Proyecto</h1>
+  <p style="color: #64748b;"><em>Auditoría estructurada JARVIS (estándar 8 dimensiones) · Fecha: {audit_date}</em></p>
+  <table border="1" cellpadding="10" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: {badge_border}; background-color: {badge_bg}; margin-bottom: 16px;">
+    <tr>
+      <td width="360" style="width: 360px; font-size: 13pt; font-weight: bold; color: {badge_fg};">Nota Global: {overall_score:.1f} / 10</td>
+      <td width="360" style="width: 360px; font-size: 13pt; font-weight: bold; text-align: center; color: {badge_fg};">Estado: {html.escape(overall_status)}</td>
+      <td width="360" style="width: 360px; text-align: right; color: {badge_fg};">Fecha: {audit_date}</td>
+    </tr>
+  </table>
+  <hr />
+  <h2>📊 8 Dimensiones Auditadas</h2>
+  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 18px;">
+    <thead>
+      <tr style="background-color: #0f172a; color: #ffffff;">
+        <th width="280" style="width: 280px; text-align: left;">Dimensión</th>
+        <th width="120" style="width: 120px; text-align: center;">Estado</th>
+        <th width="100" style="width: 100px; text-align: center;">Nota /10</th>
+        <th width="580" style="width: 580px; text-align: left;">Hallazgo real y evidencia</th>
+      </tr>
+    </thead>
+    <tbody>{dim_rows}
+    </tbody>
+  </table>
+  <h2>💪 Puntos Fuertes</h2>
+  <ul style="margin-bottom: 16px;">{strengths_html}</ul>
+  <h2>⚠️ Puntos Débiles y Riesgos</h2>
+  <ul style="margin-bottom: 16px;">{weak_items}</ul>
+  <h2>🚀 Propuestas de Mejora por Proceso</h2>
+  <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
+    <thead>
+      <tr style="background-color: #1e293b; color: #ffffff;">
+        <th width="240" style="width: 240px; text-align: left;">Proceso</th>
+        <th width="560" style="width: 560px; text-align: left;">Propuesta concreta</th>
+        <th width="140" style="width: 140px; text-align: center;">Impacto</th>
+        <th width="140" style="width: 140px; text-align: center;">Esfuerzo</th>
+      </tr>
+    </thead>
+    <tbody>{imp_rows}
+    </tbody>
+  </table>
+  </div>
+</body>
+</html>"""
+
+
 def _is_recent_iso_timestamp(ts: Optional[str], max_age_sec: float = 120.0) -> bool:
     if not ts or max_age_sec <= 0:
         return False
@@ -1963,6 +2133,13 @@ def sync_project_pages(
                 "imported_notes": imported_info,
                 "pages": {},
             }
+
+            if "04" in effective_sync:
+                from app.services.project_auditor import load_project_audit_report
+                audit_report_data = load_project_audit_report(project_id)
+                if audit_report_data:
+                    html_04 = build_audit_page_html(project, audit_report_data, title=TITLE_AUDIT)
+                    results["pages"]["04"] = upsert_page_by_title(api, sec_id, TITLE_AUDIT, html_04, sleep_sec=sleep_sec)
 
             if "03" in effective_sync:
                 enriched_extra_notes = enrich_extra_onenote_notes(
