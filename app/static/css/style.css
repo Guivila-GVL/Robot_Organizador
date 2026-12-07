@@ -4501,3 +4501,20 @@ input:checked + .slider:before {
   flex-direction: column;
   gap: 0.55rem;
 }
+
+.general-notes-section.general-notes-in-modal {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.general-notes-in-modal .general-notes-list {
+  max-height: 46vh;
+}
+
+.protocol-notes-badge {
+  margin-left: 0.35rem;
+  font-size: 0.7rem;
+  padding: 0.08rem 0.42rem;
+  vertical-align: middle;
+}

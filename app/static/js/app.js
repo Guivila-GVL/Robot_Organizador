@@ -5115,12 +5115,41 @@ function updateNotesCounters() {
     ['generalNotesCountActive', activeCount],
     ['generalNotesCountAll', totalCount],
     ['generalNotesCountConverted', convertedCount],
+    ['protocolNotesBadge', activeCount],
   ];
   ids.forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   });
+
+  const subtitleEl = document.getElementById('protocolNotesSubtitle');
+  if (subtitleEl) {
+    subtitleEl.textContent = totalCount > 0
+      ? `${activeCount} activa${activeCount === 1 ? '' : 's'} · ${totalCount} en total`
+      : 'Activas, dictado por voz y paso a tarea';
+  }
+  const modalMetaEl = document.getElementById('projectNotesModalMeta');
+  if (modalMetaEl) {
+    modalMetaEl.textContent = `${activeCount} activa${activeCount === 1 ? '' : 's'} · ${convertedCount} convertida${convertedCount === 1 ? '' : 's'} · ${totalCount} en total`;
+  }
 }
+
+async function openProjectNotesModal() {
+  const modal = document.getElementById('projectNotesModal');
+  if (!modal) return;
+  const proj = (state.projects || []).find(p => p.id === state.activeProjectId);
+  const titleEl = document.getElementById('projectNotesModalTitle');
+  if (titleEl) {
+    titleEl.textContent = proj ? `📝 Notas del Proyecto · ${proj.name}` : '📝 Notas del Proyecto';
+  }
+  modal.classList.add('open');
+  updateNotesCounters();
+  renderNotesList();
+  if (state.activeProjectId) {
+    await loadProjectNotes(state.activeProjectId, true);
+  }
+}
+window.openProjectNotesModal = openProjectNotesModal;
 
 async function loadProjectNotes(projectId, silent = false) {
   if (!projectId) return;
@@ -5223,7 +5252,7 @@ function buildNotesListHtml(filtered, query) {
           ${!isConverted
             ? `<button type="button" class="btn btn-xs btn-primary" onclick="convertNoteToTask(${note.id}, false)" title="Convertir esta nota en una tarea del proyecto con análisis IA">➡️ Pasar a tarea</button>
                <button type="button" class="btn btn-xs btn-launch" onclick="convertNoteToTask(${note.id}, true)" title="Convertir en tarea y lanzarla a la Cola Global">🚀 Pasar y lanzar</button>`
-            : `<button type="button" class="btn btn-xs btn-outline" onclick="switchFilterTab('pending')" title="Ir a la pestaña de Pendientes">📋 Ver en Pendientes</button>`
+            : `<button type="button" class="btn btn-xs btn-outline" onclick="closeModal('projectNotesModal'); switchFilterTab('pending')" title="Ir a la pestaña de Pendientes">📋 Ver en Pendientes</button>`
           }
           <button type="button" class="btn btn-xs btn-secondary" onclick="startEditNote(${note.id})" title="Editar esta nota">✏️ Editar</button>
           <button type="button" class="btn btn-xs btn-secondary" onclick="toggleArchiveNote(${note.id}, '${note.status}')" title="${isArchived ? 'Restaurar a Ideas Activas' : 'Archivar en Histórico'}">
@@ -5446,8 +5475,9 @@ function cancelEditNote() {
 }
 
 async function saveEditNote(noteId) {
-  const titleEl = document.getElementById(`edit-note-title-${noteId}`);
-  const contentEl = document.getElementById(`edit-note-content-${noteId}`);
+  const modalRoot = document.querySelector('#projectNotesModal.open');
+  const titleEl = (modalRoot && modalRoot.querySelector(`#edit-note-title-${noteId}`)) || document.getElementById(`edit-note-title-${noteId}`);
+  const contentEl = (modalRoot && modalRoot.querySelector(`#edit-note-content-${noteId}`)) || document.getElementById(`edit-note-content-${noteId}`);
   const title = (titleEl?.value || '').trim();
   const content = (contentEl?.value || '').trim();
   if (!content) {

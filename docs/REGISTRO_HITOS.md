@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 12:52:15] ✅ Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI
+
+- **ID Tarea:** `415`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas #protocolNotesBadge) dentro de la cuadrícula general protocolGrid junto a OneNote, Validación Técnica y Estado Actual. Al pulsarlo se ejecuta openProjectNotesModal() y se abre el modal #projectNotesModal con todo el panel diseñado (filtros Activas/Todas/Convertidas, búsqueda, dictado por voz es-ES, edición, archivado y paso a tarea/lanzamiento). Qué se debería ver y cómo debería quedar: Al entrar en cualquier proyecto en la web principal, ya no aparece la sección de notas desplegada debajo de Protocolo y Gestión Centralizada; en su lugar aparece el botón «📝 Notas del Proyecto» dentro de las tarjetas generales (junto a Estado Actual y Validación Técnica) mostrando el número de notas activas, y al hacer clic se abre el modal completo de gestión de notas. Validación: 6/6 tests pasados (tests/test_project_notes_modal_task415.py y tests/test_project_notes_evolution.py), node --check app/static/js/app.js sin errores y verificación en vivo sobre http://127.0.0.1:8002/.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 12:03:55] ✅ Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)
 
 - **ID Tarea:** `413`

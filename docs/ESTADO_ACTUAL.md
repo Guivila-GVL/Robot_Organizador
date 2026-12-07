@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 12:05 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 12:53 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,8 +25,10 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **65 de 65 tareas completadas (100%)**, integrando en disco 22 módulos/archivos de código, 79 endpoints API, 11 etapas documentadas en el flujo de proceso, 37 suites de test (150 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#413 «Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)»** (Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **66 de 67 tareas completadas (99%)**, integrando en disco 22 módulos/archivos de código, 79 endpoints API, 11 etapas documentadas en el flujo de proceso, 38 suites de test (153 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#415 «Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI»** (Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global** [Tarea #419 · En curso] (Implementar en `2026_Proyecto_RobotOrganizador` (`app/services/queue_runner.py`, `app/services/model_selector.py` y UI/config):
+
+1. **Timeout máximo por ejecución y por inactividad...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -88,7 +90,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_mobile_strategy_doc.py` (3 pruebas)
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
-- ... (+25 archivos de test adicionales)
+- ... (+26 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -133,13 +135,14 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
    - *Qué hace:* Integra `external_llm.py` (OpenRouter `:free`, Groq y DeepSeek Directo con consulta de cuota diaria y saldo USD en vivo) con prioridad automática y fallback a Gemini en `ai_proposal.py` y `final_summary.py`. Añade `RunnerAdapter` (`AgyRunnerAdapter` y `ExternalCliRunnerAdapter` con `aider`/`opencode` o `external_agent_runner.py`) en `queue_runner.py`, selección progresiva de ahorro en `model_selector.py` y control por tarea (`engine_mode`: `auto` / `free` / `antigravity`). La tarjeta lateral del Watchdog muestra únicamente el motor actualmente en ejecución con su barra de cuota/estado y el botón `🔀 Motores` (sin pastillas inferiores de proveedores externos), concentrando toda la información unificada de estado, cuota y saldo de los motores activos (OpenRouter `:free`, Groq, DeepSeek Directo y Antigravity Gemini Low/Medium/High y Claude, excluyendo Ollama) dentro del modal `#modelsModal`.
    - *Archivos clave:* `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example, tests/test_watchdog_clean_card_task410.py`
    - *Skills aplicadas:* `03_Gestion_Proyecto`
-11. **Categoría «Notas» por Proyecto (Captura Rápida, Dictado por Voz, Histórico y Conversión a Tarea)**
-   - *Qué hace:* Incorpora una pestaña dedicada `📝 Notas` (`data-filter="notes"`) en todos los proyectos con persistencia en la tabla SQLite `project_notes` y endpoints REST (`GET/POST /api/projects/{id}/notes`, `PUT/DELETE /api/notes/{id}`, `POST /api/notes/{id}/convert-to-task`). Permite guardar ideas rápidas por texto (`Ctrl+Enter`), grabar notas por voz con un botón dedicado (`#btnRecordVoiceNote`) que transcribe automáticamente mediante Web Speech API (`es-ES`) y guarda la nota, consultar el histórico completo filtrado por estado (`Ideas Activas`, `Histórico`, `Pasadas a Tarea`) y búsqueda, editar/archivar/eliminar notas y convertir cualquier nota en una tarea pendiente del proyecto en un clic.
-   - *Archivos clave:* `app/database.py, app/main.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css, tests/test_project_notes_category.py`
+11. **Notas del Proyecto (Acceso en General/Protocolo con Modal Dedicado, Dictado por Voz y Conversión a Tarea)**
+   - *Qué hace:* Incorpora la gestión de notas de evolución por proyecto con persistencia en la tabla SQLite `project_notes` y endpoints REST (`GET/POST /api/projects/{id}/notes`, `PUT/DELETE /api/notes/{id}`, `POST /api/projects/{id}/notes/{note_id}/to-task`, `POST /api/notes/{id}/convert-to-task`). En la vista Web PC, el acceso **📝 Notas del Proyecto** (`#protocolNotesItem`, con contador en vivo de notas activas `#protocolNotesBadge`) se ubica dentro del bloque general `Protocolo y Gestión Centralizada (JARVIS)` (`#protocolGrid`, junto a OneNote, Validación Técnica y Estado Actual) sin ocupar espacio expandido en la página principal; al pulsarlo abre el modal `#projectNotesModal` (`openProjectNotesModal()`) con filtros (`Activas`, `Todas`, `Convertidas`), búsqueda, dictado por voz (`es-ES` mediante Web Speech API), edición, archivado y conversión directa en tarea (`➡️ Pasar a tarea` / `🚀 Pasar y lanzar`), además de la pestaña dedicada `📝 Notas` y su vista integrada en JARVIS Móvil (`/mobile`).
+   - *Archivos clave:* `app/database.py, app/main.py, app/templates/index.html, app/templates/mobile.html, app/static/js/app.js, app/static/js/mobile.js, app/static/css/style.css, tests/test_project_notes_category.py, tests/test_project_notes_evolution.py, tests/test_project_notes_modal_task415.py`
    - *Skills aplicadas:* `03_Gestion_Proyecto`
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** (2026-12-07): Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
 - **#413 Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)** (2026-12-07): Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la...
 - **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** (2026-12-06): Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
 - **#411 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)** (2026-12-06): Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...
@@ -147,36 +150,37 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#409 Añadir una nueva categoría en todos los proyectos que fuera notas** (2026-12-06): Añadida la categoría Notas (pestaña 📝 Notas) en todos los proyectos con tabla SQLite project_notes (app/database.py), endpoints REST completos en app/main.py (GET/POST /api/projects/{id}/notes, PUT/DELETE /api/notes/{id} y POST...
 - **#403 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395)** (2026-12-06): Auditoría integral post-cambio de motor de la tarea #395 completada sin regresiones ni huecos pendientes. Verificado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1, consulta de saldo en vivo GET...
 - **#395 Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas** (2026-12-06): Integrado DeepSeek Directo (deepseek-flash y deepseek-v4-pro en https://api.deepseek.com/v1) en external_llm.py, ai_proposal.py, final_summary.py y Multi-Runner (aider/external_agent_runner en queue_runner.py), con consulta en vivo de...
-- **#394 🔍 [Validación Cambio de Motor] Integración de motores gratuitos/externos (OpenRouter :free, Groq y Ollama) (Tarea #386)** (2026-12-06): Auditoría integral post-cambio de motor de la tarea #386 completada. Se verificaron las 4 fases (OpenRouter :free/Groq/Ollama en ai_proposal.py y final_summary.py con fallback a Gemini; RunnerAdapter y selector inteligente de ahorro en...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (65/65 tareas completadas)
-- **En curso / lanzadas:** 0
+- **Progreso global:** 99% (66/67 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** — Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
 - **#413 Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)** — Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la...
 - **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** — Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
 - **#411 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)** — Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...
 - **#410 Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores** — Eliminado el contenedor de pastillas inferiores #watchdogExternalProviders en app/templates/index.html y el renderizado de chips inferiores (extEl y othersEl) en loadWatchdogStatus() de app/static/js/app.js, dejando en la tarjeta...
-- **#409 Añadir una nueva categoría en todos los proyectos que fuera notas** — Añadida la categoría Notas (pestaña 📝 Notas) en todos los proyectos con tabla SQLite project_notes (app/database.py), endpoints REST completos en app/main.py (GET/POST /api/projects/{id}/notes, PUT/DELETE /api/notes/{id} y POST...
 
 **Últimos cambios en Git:**
+- `9601e1a` feat(hito): Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil) [protocolo-completado] (2026-12-07)
 - `2287179` feat(hito): Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS [protocolo-completado] (2026-12-06)
 - `fae15ba` feat(hito): 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410) [protocolo-completado] (2026-12-06)
 - `6c309c9` feat(hito): Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores [protocolo-completado] (2026-12-06)
 - `a6f7cc3` feat(hito): Añadir una nueva categoría en todos los proyectos que fuera notas [protocolo-completado] (2026-12-06)
 - `c43ab8a` feat(hito): 🔍 [Validación Cambio de Motor] Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High (Tarea #395) [protocolo-completado] (2026-12-06)
-- `c5b9bee` feat(hito): Escalera unificada de motores (Gratis -> DeepSeek -> Gemini Low/Medium/High -> Claude) y panel único de cuotas y tareas activas [protocolo-completado] (2026-12-06)
 
 ## 3. Siguientes Propuestas de Mejora
 
-- Sin mejoras pendientes registradas; proyecto al día.
+1. [Tarea #419 · En curso] **Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global** — Implementar en `2026_Proyecto_RobotOrganizador` (`app/services/queue_runner.py`, `app/services/model_selector.py` y UI/config):
+
+1. **Timeout máximo por ejecución y por inactividad...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C97477019-8a84-4742-b8bc-c4971af371b6%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C709872e3-0b9b-445a-99ba-4a06889d8c00%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

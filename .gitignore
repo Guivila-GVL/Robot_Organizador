@@ -49,3 +49,4 @@ app/uploads/*
 Thumbs.db
 
 *.log
+.aider*

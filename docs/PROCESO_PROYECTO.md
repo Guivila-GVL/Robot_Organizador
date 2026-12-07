@@ -1,7 +1,7 @@
 # Mapa de Proceso — RobotOrganizador
 
 > Documento vivo estándar del proyecto (`docs/PROCESO_PROYECTO.md`).
-> Última actualización: 06/12/2026 21:14. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
+> Última actualización: 07/12/2026 12:55. Se actualiza cada vez que cambian los pasos, programas o skills implicadas.
 
 ## Paso 1: Escaneo multi-proyecto y gestión de backlog
 - **Descripción:** Centraliza proyectos, protocolos estándar (6 pasos) y tareas secuenciales con hitos verificables, soportando aislamiento de base de datos (`ROBOT_ORGANIZADOR_DB_PATH`) y archivo de cola (`ROBOT_ORGANIZADOR_QUEUE_FILE`) para ejecución segura de suites de pruebas sin contaminar la instancia en vivo.
@@ -53,7 +53,7 @@
 - **Programas / Archivos:** `app/services/external_llm.py, app/services/external_agent_runner.py, app/services/ai_proposal.py, app/services/final_summary.py, app/services/model_selector.py, app/services/queue_runner.py, app/services/watchdog_service.py, app/main.py, app/database.py, app/templates/index.html, app/static/js/app.js, .env.example, tests/test_watchdog_clean_card_task410.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
 
-## Paso 11: Categoría «Notas» por Proyecto (Captura Rápida, Dictado por Voz, Histórico y Conversión a Tarea)
-- **Descripción:** Incorpora una pestaña dedicada `📝 Notas` (`data-filter="notes"`) en todos los proyectos con persistencia en la tabla SQLite `project_notes` y endpoints REST (`GET/POST /api/projects/{id}/notes`, `PUT/DELETE /api/notes/{id}`, `POST /api/notes/{id}/convert-to-task`). Permite guardar ideas rápidas por texto (`Ctrl+Enter`), grabar notas por voz con un botón dedicado (`#btnRecordVoiceNote`) que transcribe automáticamente mediante Web Speech API (`es-ES`) y guarda la nota, consultar el histórico completo filtrado por estado (`Ideas Activas`, `Histórico`, `Pasadas a Tarea`) y búsqueda, editar/archivar/eliminar notas y convertir cualquier nota en una tarea pendiente del proyecto en un clic.
-- **Programas / Archivos:** `app/database.py, app/main.py, app/templates/index.html, app/static/js/app.js, app/static/css/style.css, tests/test_project_notes_category.py`
+## Paso 11: Notas del Proyecto (Acceso en General/Protocolo con Modal Dedicado, Dictado por Voz y Conversión a Tarea)
+- **Descripción:** Incorpora la gestión de notas de evolución por proyecto con persistencia en la tabla SQLite `project_notes` y endpoints REST (`GET/POST /api/projects/{id}/notes`, `PUT/DELETE /api/notes/{id}`, `POST /api/projects/{id}/notes/{note_id}/to-task`, `POST /api/notes/{id}/convert-to-task`). En la vista Web PC, el acceso **📝 Notas del Proyecto** (`#protocolNotesItem`, con contador en vivo de notas activas `#protocolNotesBadge`) se ubica dentro del bloque general `Protocolo y Gestión Centralizada (JARVIS)` (`#protocolGrid`, junto a OneNote, Validación Técnica y Estado Actual) sin ocupar espacio expandido en la página principal; al pulsarlo abre el modal `#projectNotesModal` (`openProjectNotesModal()`) con filtros (`Activas`, `Todas`, `Convertidas`), búsqueda, dictado por voz (`es-ES` mediante Web Speech API), edición, archivado y conversión directa en tarea (`➡️ Pasar a tarea` / `🚀 Pasar y lanzar`), además de la pestaña dedicada `📝 Notas` y su vista integrada en JARVIS Móvil (`/mobile`).
+- **Programas / Archivos:** `app/database.py, app/main.py, app/templates/index.html, app/templates/mobile.html, app/static/js/app.js, app/static/js/mobile.js, app/static/css/style.css, tests/test_project_notes_category.py, tests/test_project_notes_evolution.py, tests/test_project_notes_modal_task415.py`
 - **Skills utilizadas:** `03_Gestion_Proyecto`
