@@ -27,7 +27,7 @@ def set_setting(key: str, value: str):
     conn.close()
 
 def send_telegram_message(text: str, parse_mode: str = "HTML") -> Dict[str, Any]:
-    bot_token = get_setting("telegram_bot_token", "8691202872:AAGolw9n9HOGSos7NTlYHZJg-AeW4cMNzgU")
+    bot_token = get_setting("telegram_bot_token", os.getenv("TELEGRAM_BOT_TOKEN", "9105103272:AAFGeDC3PgT1yLSoOkJuuMXcvJFefanyIoE"))
     chat_id = get_setting("telegram_chat_id", "7156474626")
 
     if not bot_token or not chat_id:
@@ -51,7 +51,7 @@ def send_telegram_message(text: str, parse_mode: str = "HTML") -> Dict[str, Any]
         return {"success": False, "error": str(e)}
 
 def send_telegram_photo(photo_path: str, caption: str = "", parse_mode: str = "HTML") -> Dict[str, Any]:
-    bot_token = get_setting("telegram_bot_token", "8691202872:AAGolw9n9HOGSos7NTlYHZJg-AeW4cMNzgU")
+    bot_token = get_setting("telegram_bot_token", os.getenv("TELEGRAM_BOT_TOKEN", "9105103272:AAFGeDC3PgT1yLSoOkJuuMXcvJFefanyIoE"))
     chat_id = get_setting("telegram_chat_id", "7156474626")
 
     if not bot_token or not chat_id:

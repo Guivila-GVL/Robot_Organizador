@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 12:03:55] ✅ Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)
+
+- **ID Tarea:** `413`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la sección visible 📝 Notas del Proyecto dentro de General en Web PC (index.html, app.js, style.css) y en JARVIS Móvil (/mobile: mobile.html, mobile.js), con CRUD completo, filtros, búsqueda, dictado por voz en vivo (Web Speech API es-ES con fallback limpio) y botones ➡️ Pasar a tarea / 🚀 Pasar y lanzar con badge Convertida en #ID. Qué se debería ver y cómo debería quedar: Al abrir cualquier proyecto en la web principal o en /mobile, dentro de la sección General aparece el bloque 📝 Notas del Proyecto con campo de texto, botón 🎙️ Dictar nota, filtros y acciones de conversión en 1 clic. Validación: python -m pytest tests/test_project_notes_category.py tests/test_project_notes_evolution.py -v -> 6 passed (sin reiniciar el puerto 8002).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [06/12/2026 21:19:29] ✅ Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS
 
 - **ID Tarea:** `412`

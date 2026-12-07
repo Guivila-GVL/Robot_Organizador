@@ -201,6 +201,40 @@
             </div>
           </div>
         </div>
+
+        <!-- Notas del Proyecto en General (dictado por voz + conversión 1-clic a tarea) -->
+        <div class="general-notes-section" id="generalNotesSection">
+          <div class="general-notes-header">
+            <div class="general-notes-title">
+              <span>📝</span>
+              <h4>Notas del Proyecto</h4>
+              <span class="badge" id="generalNotesCount">0</span>
+            </div>
+            <div class="general-notes-filters">
+              <button type="button" class="notes-subfilter-btn active" data-notes-filter="active" onclick="setNotesSubfilter('active')">Activas (<span id="generalNotesCountActive">0</span>)</button>
+              <button type="button" class="notes-subfilter-btn" data-notes-filter="all" onclick="setNotesSubfilter('all')">Todas (<span id="generalNotesCountAll">0</span>)</button>
+              <button type="button" class="notes-subfilter-btn" data-notes-filter="converted" onclick="setNotesSubfilter('converted')">Convertidas (<span id="generalNotesCountConverted">0</span>)</button>
+              <input type="text" id="generalNotesSearchInput" class="notes-search-input general-notes-search" placeholder="🔍 Filtrar notas..." oninput="syncNotesSearch(this.value)">
+            </div>
+          </div>
+          <div class="general-notes-composer">
+            <div class="general-notes-inputs">
+              <input type="text" id="generalNoteTitle" class="notes-title-input" placeholder="Título opcional de la idea de evolución...">
+              <textarea id="generalNoteInput" class="notes-content-input" rows="2" placeholder="Anota o dicta una idea de evolución para este proyecto..."></textarea>
+            </div>
+            <div class="general-notes-actions">
+              <button type="button" class="btn btn-voice-note" id="btnGeneralVoiceNote" onclick="toggleVoiceNoteRecording('general')" title="Dictar nota por voz (es-ES)">
+                <span class="voice-btn-dot" id="generalVoiceDot"></span>
+                <span id="btnGeneralVoiceNoteLabel">🎙️ Dictar nota</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="btnSaveGeneralNote" onclick="saveQuickNote(null, null, 'general')">💾 Guardar nota</button>
+            </div>
+          </div>
+          <div class="voice-note-status-bar" id="generalVoiceStatusBar" style="display:none;">
+            <span class="voice-interim-text" id="generalVoiceInterimText">Escuchando en es-ES...</span>
+          </div>
+          <div class="notes-list general-notes-list" id="generalNotesList"></div>
+        </div>
       </section>
 
       <!-- Smart Quick Task Creator -->

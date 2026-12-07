@@ -233,6 +233,31 @@
             <div id="m-ov-body" class="m-ov-body">
               <div class="m-muted">Selecciona un proyecto para ver su General.</div>
             </div>
+
+            <!-- Notas del Proyecto en General (dictado por voz + conversión 1-clic a tarea) -->
+            <div class="m-proj-notes m-mt" id="m-proj-notes-section">
+              <div class="m-section-head">
+                <h4 class="m-card-title" style="font-size:14px;margin:0;">📝 Notas del Proyecto <span class="m-badge" id="m-notes-count">0</span></h4>
+              </div>
+              <div class="m-notes-filters" id="m-notes-filters">
+                <button type="button" class="m-btn m-btn-xs m-subtab-btn active" data-m-notes-filter="active">Activas</button>
+                <button type="button" class="m-btn m-btn-xs m-subtab-btn" data-m-notes-filter="all">Todas</button>
+                <button type="button" class="m-btn m-btn-xs m-subtab-btn" data-m-notes-filter="converted">Convertidas</button>
+              </div>
+              <input type="text" id="m-notes-search" class="m-input m-input-sm" placeholder="🔍 Filtrar notas..." style="margin-top:6px;">
+              <div class="m-notes-composer" style="margin-top:8px;">
+                <input type="text" id="m-note-title" class="m-input m-input-sm" placeholder="Título opcional...">
+                <textarea id="m-note-input" class="m-textarea m-textarea-sm" rows="2" placeholder="Escribe o dicta una idea de evolución..." style="margin-top:6px;"></textarea>
+                <div class="m-notes-composer-actions" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                  <button type="button" class="m-btn m-btn-sm m-btn-ghost" id="btn-m-voice-note">🎙️ Dictar nota</button>
+                  <button type="button" class="m-btn m-btn-sm m-btn-primary" id="btn-m-save-note">💾 Guardar nota</button>
+                </div>
+                <div id="m-voice-status" class="m-muted hidden" style="margin-top:4px;font-size:12px;"></div>
+              </div>
+              <div id="m-notes-list" class="m-notes-list" style="margin-top:10px;">
+                <div class="m-muted">Selecciona un proyecto para ver sus notas.</div>
+              </div>
+            </div>
           </div>
           <div class="m-section-head m-mt">
             <h4 class="m-card-title" style="font-size:14px;">⏳ Pendientes y en curso</h4>

@@ -5085,6 +5085,8 @@ document.addEventListener('keydown', (e) => {
 // ==========================================================================
 let _voiceNoteRecognition = null;
 let _voiceNoteIsRecording = false;
+let _voiceNoteOrigin = 'tab';
+let _voiceNoteBaseText = '';
 let _voiceNoteFinalTranscript = '';
 let _voiceNoteInterimTranscript = '';
 
@@ -5105,12 +5107,19 @@ function updateNotesCounters() {
   const totalCount = notes.length;
 
   if (countNotesEl) countNotesEl.textContent = totalCount;
-  const activeEl = document.getElementById('notesCountActive');
-  const allEl = document.getElementById('notesCountAll');
-  const convEl = document.getElementById('notesCountConverted');
-  if (activeEl) activeEl.textContent = activeCount;
-  if (allEl) allEl.textContent = totalCount;
-  if (convEl) convEl.textContent = convertedCount;
+  const ids = [
+    ['notesCountActive', activeCount],
+    ['notesCountAll', totalCount],
+    ['notesCountConverted', convertedCount],
+    ['generalNotesCount', totalCount],
+    ['generalNotesCountActive', activeCount],
+    ['generalNotesCountAll', totalCount],
+    ['generalNotesCountConverted', convertedCount],
+  ];
+  ids.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  });
 }
 
 async function loadProjectNotes(projectId, silent = false) {
@@ -5120,13 +5129,19 @@ async function loadProjectNotes(projectId, silent = false) {
     if (!res.ok) throw new Error('Error al cargar notas');
     state.notes = await res.json();
     updateNotesCounters();
-    if (state.currentFilter === 'notes') {
-      renderNotesList();
-    }
+    renderNotesList();
   } catch (err) {
     console.error('Error cargando notas del proyecto:', err);
     if (!silent) showToast('Error al cargar las notas del proyecto', 'error');
   }
+}
+
+function syncNotesSearch(val) {
+  const tabSearch = document.getElementById('notesSearchInput');
+  const genSearch = document.getElementById('generalNotesSearchInput');
+  if (tabSearch && tabSearch.value !== val) tabSearch.value = val;
+  if (genSearch && genSearch.value !== val) genSearch.value = val;
+  renderNotesList();
 }
 
 function setNotesSubfilter(subfilter) {
@@ -5137,42 +5152,23 @@ function setNotesSubfilter(subfilter) {
   renderNotesList();
 }
 
-function renderNotesList() {
-  if (!notesListEl) return;
-  const allNotes = state.notes || [];
-  const query = (document.getElementById('notesSearchInput')?.value || '').trim().toLowerCase();
-
-  let filtered = allNotes;
-  if (state.notesSubfilter === 'active') {
-    filtered = allNotes.filter(n => n.status === 'active');
-  } else if (state.notesSubfilter === 'converted') {
-    filtered = allNotes.filter(n => n.status === 'converted');
-  }
-
-  if (query) {
-    filtered = filtered.filter(n =>
-      (n.title || '').toLowerCase().includes(query) ||
-      (n.content || '').toLowerCase().includes(query)
-    );
-  }
-
+function buildNotesListHtml(filtered, query) {
   if (filtered.length === 0) {
     const emptyMsg = query
       ? 'No hay notas que coincidan con tu búsqueda.'
       : (state.notesSubfilter === 'converted'
         ? 'Aún no has convertido ninguna nota en tarea en este proyecto.'
-        : 'Aún no hay ideas guardadas aquí. Escribe una arriba o pulsa «🎙️ Grabar nota de voz».');
-    notesListEl.innerHTML = `
+        : 'Aún no hay ideas guardadas aquí. Escribe una arriba o pulsa «🎙️ Dictar nota».');
+    return `
       <div class="empty-state notes-empty-state">
         <div class="empty-icon">📝</div>
         <h3>Sin notas en esta vista</h3>
         <p>${escapeHtml(emptyMsg)}</p>
       </div>
     `;
-    return;
   }
 
-  notesListEl.innerHTML = filtered.map(note => {
+  return filtered.map(note => {
     const isVoice = note.source === 'voice';
     const isConverted = note.status === 'converted';
     const isArchived = note.status === 'archived';
@@ -5184,7 +5180,7 @@ function renderNotesList() {
 
     let statusBadge = '<span class="note-badge note-badge-active">💡 Idea activa</span>';
     if (isConverted) {
-      statusBadge = `<span class="note-badge note-badge-converted">✅ Pasada a Tarea${note.converted_task_id ? ` #${note.converted_task_id}` : ''}</span>`;
+      statusBadge = `<span class="note-badge note-badge-converted">✅ Convertida en${note.converted_task_id ? ` #${note.converted_task_id}` : ''}</span>`;
     } else if (isArchived) {
       statusBadge = '<span class="note-badge note-badge-archived">📦 Archivada</span>';
     }
@@ -5225,7 +5221,8 @@ function renderNotesList() {
         <p class="note-card-content">${escapeHtml(note.content || '').replace(/\n/g, '<br>')}</p>
         <div class="note-card-actions">
           ${!isConverted
-            ? `<button type="button" class="btn btn-xs btn-launch" onclick="convertNoteToTask(${note.id})" title="Convertir esta nota en una tarea pendiente del proyecto">🚀 Pasar a Tarea</button>`
+            ? `<button type="button" class="btn btn-xs btn-primary" onclick="convertNoteToTask(${note.id}, false)" title="Convertir esta nota en una tarea del proyecto con análisis IA">➡️ Pasar a tarea</button>
+               <button type="button" class="btn btn-xs btn-launch" onclick="convertNoteToTask(${note.id}, true)" title="Convertir en tarea y lanzarla a la Cola Global">🚀 Pasar y lanzar</button>`
             : `<button type="button" class="btn btn-xs btn-outline" onclick="switchFilterTab('pending')" title="Ir a la pestaña de Pendientes">📋 Ver en Pendientes</button>`
           }
           <button type="button" class="btn btn-xs btn-secondary" onclick="startEditNote(${note.id})" title="Editar esta nota">✏️ Editar</button>
@@ -5239,18 +5236,49 @@ function renderNotesList() {
   }).join('');
 }
 
-async function saveQuickNote(overrideContent = null, source = 'text') {
+function renderNotesList() {
+  const generalNotesListEl = document.getElementById('generalNotesList');
+  if (!notesListEl && !generalNotesListEl) return;
+
+  const allNotes = state.notes || [];
+  const query = (
+    document.getElementById('notesSearchInput')?.value ||
+    document.getElementById('generalNotesSearchInput')?.value ||
+    ''
+  ).trim().toLowerCase();
+
+  let filtered = allNotes;
+  if (state.notesSubfilter === 'active') {
+    filtered = allNotes.filter(n => n.status === 'active');
+  } else if (state.notesSubfilter === 'converted') {
+    filtered = allNotes.filter(n => n.status === 'converted');
+  }
+
+  if (query) {
+    filtered = filtered.filter(n =>
+      (n.title || '').toLowerCase().includes(query) ||
+      (n.content || '').toLowerCase().includes(query)
+    );
+  }
+
+  const html = buildNotesListHtml(filtered, query);
+  if (notesListEl) notesListEl.innerHTML = html;
+  if (generalNotesListEl) generalNotesListEl.innerHTML = html;
+}
+
+async function saveQuickNote(overrideContent = null, source = null, origin = 'tab') {
   if (!state.activeProjectId) {
     showToast('Selecciona un proyecto primero', 'error');
     return;
   }
-  const titleEl = document.getElementById('quickNoteTitle');
-  const contentEl = document.getElementById('quickNoteInput');
+  const titleEl = document.getElementById(origin === 'general' ? 'generalNoteTitle' : 'quickNoteTitle');
+  const contentEl = document.getElementById(origin === 'general' ? 'generalNoteInput' : 'quickNoteInput');
   const content = (overrideContent !== null ? overrideContent : (contentEl?.value || '')).trim();
   const title = (overrideContent !== null ? '' : (titleEl?.value || '')).trim();
+  const resolvedSource = source || (contentEl?.dataset?.voiceUsed === 'true' ? 'voice' : 'text');
 
   if (!content) {
-    showToast('Escribe una idea o graba una nota de voz antes de guardar', 'info');
+    showToast('Escribe una idea o dicta una nota por voz antes de guardar', 'info');
     if (contentEl) contentEl.focus();
     return;
   }
@@ -5259,7 +5287,7 @@ async function saveQuickNote(overrideContent = null, source = 'text') {
     const res = await fetch(`/api/projects/${state.activeProjectId}/notes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, content, source })
+      body: JSON.stringify({ title, content, source: resolvedSource })
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
@@ -5268,34 +5296,54 @@ async function saveQuickNote(overrideContent = null, source = 'text') {
 
     if (overrideContent === null) {
       if (titleEl) titleEl.value = '';
-      if (contentEl) contentEl.value = '';
+      if (contentEl) {
+        contentEl.value = '';
+        delete contentEl.dataset.voiceUsed;
+      }
     }
     if (state.notesSubfilter === 'converted') {
       setNotesSubfilter('active');
     }
     await loadProjectNotes(state.activeProjectId, true);
-    showToast(source === 'voice' ? '🎙️ Nota de voz transcrita y guardada' : '💡 Idea guardada en Notas', 'success');
+    showToast(resolvedSource === 'voice' ? '🎙️ Nota de voz transcrita y guardada' : '💡 Idea guardada en Notas', 'success');
   } catch (err) {
     console.error('Error guardando nota:', err);
     showToast(err.message || 'Error al guardar la nota', 'error');
   }
 }
 
-function updateVoiceNoteUI(recording, interimText = '') {
-  const btn = document.getElementById('btnRecordVoiceNote');
-  const label = document.getElementById('btnRecordVoiceNoteLabel');
-  const statusBar = document.getElementById('voiceNoteStatusBar');
-  const interimEl = document.getElementById('voiceNoteInterimText');
+function _getVoiceTargets(origin) {
+  if (origin === 'general') {
+    return {
+      btn: document.getElementById('btnGeneralVoiceNote'),
+      label: document.getElementById('btnGeneralVoiceNoteLabel'),
+      statusBar: document.getElementById('generalVoiceStatusBar'),
+      interimEl: document.getElementById('generalVoiceInterimText'),
+      inputEl: document.getElementById('generalNoteInput'),
+      idleLabel: '🎙️ Dictar nota',
+    };
+  }
+  return {
+    btn: document.getElementById('btnRecordVoiceNote'),
+    label: document.getElementById('btnRecordVoiceNoteLabel'),
+    statusBar: document.getElementById('voiceNoteStatusBar'),
+    interimEl: document.getElementById('voiceNoteInterimText'),
+    inputEl: document.getElementById('quickNoteInput'),
+    idleLabel: '🎙️ Grabar nota de voz',
+  };
+}
 
+function updateVoiceNoteUI(recording, interimText = '', origin = _voiceNoteOrigin) {
+  const { btn, label, statusBar, interimEl, idleLabel } = _getVoiceTargets(origin);
   if (btn) btn.classList.toggle('recording', recording);
-  if (label) label.textContent = recording ? '⏹️ Detener y guardar nota' : '🎙️ Grabar nota de voz';
+  if (label) label.textContent = recording ? '⏹️ Detener dictado' : idleLabel;
   if (statusBar) statusBar.style.display = recording ? 'flex' : 'none';
   if (interimEl) {
-    interimEl.textContent = interimText || 'Habla ahora; al detener se guardará automáticamente como nota transcrita.';
+    interimEl.textContent = interimText || 'Habla en español (es-ES); la transcripción aparece en vivo en el campo de texto.';
   }
 }
 
-function toggleVoiceNoteRecording() {
+function toggleVoiceNoteRecording(origin = 'tab') {
   if (_voiceNoteIsRecording && _voiceNoteRecognition) {
     _voiceNoteIsRecording = false;
     try {
@@ -5305,13 +5353,19 @@ function toggleVoiceNoteRecording() {
   }
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const targets = _getVoiceTargets(origin);
   if (!SpeechRecognition) {
-    showToast('Tu navegador no soporta reconocimiento de voz directo. Puedes escribir la idea en el cuadro de texto.', 'error');
-    const contentEl = document.getElementById('quickNoteInput');
-    if (contentEl) contentEl.focus();
+    showToast('Tu navegador no soporta dictado por voz (Web Speech API). Puedes escribir la nota directamente.', 'info');
+    if (targets.statusBar && targets.interimEl) {
+      targets.statusBar.style.display = 'flex';
+      targets.interimEl.textContent = 'ℹ️ Dictado por voz no soportado en este navegador. Escribe tu nota manualmente.';
+    }
+    if (targets.inputEl) targets.inputEl.focus();
     return;
   }
 
+  _voiceNoteOrigin = origin;
+  _voiceNoteBaseText = (targets.inputEl?.value || '').trim();
   _voiceNoteFinalTranscript = '';
   _voiceNoteInterimTranscript = '';
 
@@ -5323,8 +5377,8 @@ function toggleVoiceNoteRecording() {
   _voiceNoteRecognition = recognition;
   _voiceNoteIsRecording = true;
 
-  updateVoiceNoteUI(true, 'Escuchando tu idea... Pulsa de nuevo para detener y guardar.');
-  showToast('🎙️ Grabando nota de voz... Habla con naturalidad.', 'info');
+  updateVoiceNoteUI(true, 'Escuchando tu idea en es-ES... Pulsa de nuevo para detener.', origin);
+  showToast('🎙️ Dictado por voz activo (es-ES). Habla con naturalidad.', 'info');
 
   recognition.onresult = (event) => {
     let interim = '';
@@ -5337,39 +5391,46 @@ function toggleVoiceNoteRecording() {
       }
     }
     _voiceNoteInterimTranscript = interim;
-    const preview = (_voiceNoteFinalTranscript + interim).trim();
-    updateVoiceNoteUI(true, preview || 'Escuchando...');
+    const spoken = (_voiceNoteFinalTranscript + interim).trim();
+    const combined = [_voiceNoteBaseText, spoken].filter(Boolean).join(' ');
+    if (targets.inputEl && spoken) {
+      targets.inputEl.value = combined;
+      targets.inputEl.dataset.voiceUsed = 'true';
+    }
+    updateVoiceNoteUI(true, spoken || 'Escuchando...', origin);
   };
 
   recognition.onerror = (event) => {
     console.error('Error en dictado de nota de voz:', event.error);
     _voiceNoteIsRecording = false;
-    updateVoiceNoteUI(false);
+    updateVoiceNoteUI(false, '', origin);
     if (event.error !== 'no-speech' && event.error !== 'aborted') {
-      showToast(`Error al grabar voz (${event.error}). Inténtalo de nuevo.`, 'error');
+      showToast(`Error al dictar voz (${event.error}). Puedes seguir escribiendo la nota.`, 'error');
     }
   };
 
   recognition.onend = () => {
     _voiceNoteIsRecording = false;
-    updateVoiceNoteUI(false);
-    const fullText = (_voiceNoteFinalTranscript + ' ' + _voiceNoteInterimTranscript).trim();
-    _voiceNoteFinalTranscript = '';
-    _voiceNoteInterimTranscript = '';
-    _voiceNoteRecognition = null;
-
-    if (fullText) {
-      saveQuickNote(fullText, 'voice');
+    updateVoiceNoteUI(false, '', origin);
+    const spoken = (_voiceNoteFinalTranscript + ' ' + _voiceNoteInterimTranscript).trim();
+    if (targets.inputEl && spoken) {
+      targets.inputEl.value = [_voiceNoteBaseText, spoken].filter(Boolean).join(' ');
+      targets.inputEl.dataset.voiceUsed = 'true';
+      targets.inputEl.focus();
+      showToast('🎙️ Transcripción lista en el campo. Pulsa «💾 Guardar nota» para guardarla.', 'success');
     } else {
       showToast('No se detectó voz para transcribir.', 'info');
     }
+    _voiceNoteFinalTranscript = '';
+    _voiceNoteInterimTranscript = '';
+    _voiceNoteRecognition = null;
   };
 
   try {
     recognition.start();
   } catch (err) {
     _voiceNoteIsRecording = false;
-    updateVoiceNoteUI(false);
+    updateVoiceNoteUI(false, '', origin);
     showToast('No se pudo iniciar el micrófono. Revisa los permisos del navegador.', 'error');
   }
 }
@@ -5439,18 +5500,27 @@ async function deleteProjectNote(noteId) {
   }
 }
 
-async function convertNoteToTask(noteId) {
+async function convertNoteToTask(noteId, autoLaunch = false) {
+  if (!state.activeProjectId) return;
   try {
-    const res = await fetch(`/api/notes/${noteId}/convert-to-task`, {
+    const res = await fetch(`/api/projects/${encodeURIComponent(state.activeProjectId)}/notes/${noteId}/to-task`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({})
+      body: JSON.stringify({ auto_launch: Boolean(autoLaunch) })
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.detail || 'Error al convertir nota');
     await loadProjectNotes(state.activeProjectId, true);
     await loadTasks(state.activeProjectId, true);
-    showToast(`🚀 Nota convertida en Tarea #${data.task_id} (en Pendientes)`, 'success');
+    if (autoLaunch && typeof loadQueue === 'function') {
+      await loadQueue();
+    }
+    showToast(
+      autoLaunch
+        ? `🚀 Nota convertida en Tarea #${data.task_id} y lanzada a la Cola Global`
+        : `➡️ Nota convertida en Tarea #${data.task_id} (en Pendientes)`,
+      'success'
+    );
   } catch (err) {
     console.error('Error convirtiendo nota a tarea:', err);
     showToast(err.message || 'Error al convertir la nota en tarea', 'error');
@@ -5458,6 +5528,7 @@ async function convertNoteToTask(noteId) {
 }
 
 window.loadProjectNotes = loadProjectNotes;
+window.syncNotesSearch = syncNotesSearch;
 window.setNotesSubfilter = setNotesSubfilter;
 window.renderNotesList = renderNotesList;
 window.saveQuickNote = saveQuickNote;

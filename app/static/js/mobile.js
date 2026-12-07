@@ -245,6 +245,7 @@
     }
     detail.classList.remove("hidden");
     loadProjectOverview(projectId).catch(() => {});
+    loadMobileProjectNotes(projectId).catch(() => {});
     statusBox.innerHTML = `<div class="m-muted">Cargando Estado Actual...</div>`;
     tasksBox.innerHTML = `<div class="m-empty">Cargando tareas...</div>`;
 
@@ -1864,6 +1865,298 @@
       const projBtn = e.target.closest("[data-proj-detail-id]");
       if (projBtn) {
         selectProjectDetail(projBtn.dataset.projDetailId);
+      }
+    });
+
+    // =========================================================================
+    // NOTAS DEL PROYECTO (GENERAL MÓVIL: CRUD + DICTADO POR VOZ + A TAREA)
+    // =========================================================================
+    let mobileNotes = [];
+    let mobileNotesFilter = "active";
+    let mobileEditingNoteId = null;
+    let mobileVoiceRec = null;
+    let mobileVoiceActive = false;
+    let mobileVoiceBase = "";
+    let mobileVoiceFinal = "";
+
+    function updateMobileNotesCount() {
+      const el = $("m-notes-count");
+      if (el) el.textContent = String(mobileNotes.length);
+    }
+
+    function renderMobileNotesList() {
+      const listEl = $("m-notes-list");
+      if (!listEl) return;
+      const q = ($("m-notes-search")?.value || "").trim().toLowerCase();
+      let items = mobileNotes;
+      if (mobileNotesFilter === "active") items = items.filter((n) => n.status === "active");
+      else if (mobileNotesFilter === "converted") items = items.filter((n) => n.status === "converted");
+      if (q) {
+        items = items.filter(
+          (n) => (n.title || "").toLowerCase().includes(q) || (n.content || "").toLowerCase().includes(q)
+        );
+      }
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="m-muted">${q ? "Sin notas que coincidan." : "Sin notas en esta vista. Usa «🎙️ Dictar nota» o escribe una idea."}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map((n) => {
+          const isConverted = n.status === "converted";
+          const isVoice = n.source === "voice";
+          const sourceTag = isVoice ? "🎙️ Voz" : "✍️ Texto";
+          const statusTag = isConverted
+            ? `✅ Convertida en #${n.converted_task_id || "?"}`
+            : n.status === "archived"
+            ? "📦 Archivada"
+            : "💡 Activa";
+
+          if (mobileEditingNoteId === n.id) {
+            return `
+              <div class="m-task-card" data-m-note-id="${n.id}" style="padding:10px;margin-bottom:8px;">
+                <input type="text" class="m-input m-input-sm" id="m-edit-note-title-${n.id}" value="${escapeHtml(n.title || "")}" placeholder="Título">
+                <textarea class="m-textarea m-textarea-sm" id="m-edit-note-content-${n.id}" rows="3" style="margin-top:6px;">${escapeHtml(n.content || "")}</textarea>
+                <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                  <button type="button" class="m-btn m-btn-xs m-btn-primary" data-m-note-save="${n.id}">💾 Guardar</button>
+                  <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-m-note-cancel="${n.id}">Cancelar</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="m-task-card" data-m-note-id="${n.id}" style="padding:10px;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;gap:6px;font-size:11px;opacity:0.85;margin-bottom:4px;">
+                <span>${sourceTag} · ${statusTag}</span>
+              </div>
+              <div style="font-weight:600;font-size:13px;margin-bottom:4px;">${escapeHtml(n.title || "Idea")}</div>
+              <div style="font-size:12px;white-space:pre-wrap;margin-bottom:8px;">${escapeHtml(n.content || "")}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${
+                  !isConverted
+                    ? `<button type="button" class="m-btn m-btn-xs m-btn-primary" data-m-note-to-task="${n.id}" data-launch="0">➡️ Pasar a tarea</button>
+                       <button type="button" class="m-btn m-btn-xs m-btn-ai" data-m-note-to-task="${n.id}" data-launch="1">🚀 Pasar y lanzar</button>`
+                    : ""
+                }
+                <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-m-note-edit="${n.id}">✏️ Editar</button>
+                <button type="button" class="m-btn m-btn-xs m-btn-ghost" data-m-note-del="${n.id}">🗑️</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadMobileProjectNotes(projectId) {
+      if (!projectId) return;
+      try {
+        const data = await apiFetch(`/api/projects/${encodeURIComponent(projectId)}/notes`);
+        mobileNotes = Array.isArray(data) ? data : [];
+        updateMobileNotesCount();
+        renderMobileNotesList();
+      } catch (err) {
+        const listEl = $("m-notes-list");
+        if (listEl) listEl.innerHTML = `<div class="m-muted">No se pudieron cargar las notas.</div>`;
+      }
+    }
+
+    async function saveMobileNote() {
+      if (!selectedDetailProjectId) return showToast("Selecciona un proyecto primero", "error");
+      const titleEl = $("m-note-title");
+      const inputEl = $("m-note-input");
+      const content = (inputEl?.value || "").trim();
+      const title = (titleEl?.value || "").trim();
+      if (!content) return showToast("Escribe o dicta una idea antes de guardar", "error");
+      const source = inputEl?.dataset?.voiceUsed === "true" ? "voice" : "text";
+      try {
+        await apiFetch(`/api/projects/${encodeURIComponent(selectedDetailProjectId)}/notes`, {
+          method: "POST",
+          body: JSON.stringify({ title, content, source }),
+        });
+        if (titleEl) titleEl.value = "";
+        if (inputEl) {
+          inputEl.value = "";
+          delete inputEl.dataset.voiceUsed;
+        }
+        if (mobileNotesFilter === "converted") {
+          mobileNotesFilter = "active";
+          document.querySelectorAll("[data-m-notes-filter]").forEach((b) =>
+            b.classList.toggle("active", b.dataset.mNotesFilter === "active")
+          );
+        }
+        await loadMobileProjectNotes(selectedDetailProjectId);
+        showToast(source === "voice" ? "🎙️ Nota de voz guardada" : "💡 Nota guardada");
+      } catch (err) {
+        showToast(`❌ ${err.message}`, "error");
+      }
+    }
+
+    function toggleMobileVoiceNote() {
+      const btn = $("btn-m-voice-note");
+      const statusEl = $("m-voice-status");
+      const inputEl = $("m-note-input");
+
+      if (mobileVoiceActive && mobileVoiceRec) {
+        mobileVoiceActive = false;
+        try {
+          mobileVoiceRec.stop();
+        } catch {}
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        if (statusEl) {
+          statusEl.classList.remove("hidden");
+          statusEl.textContent = "ℹ️ Tu navegador no soporta dictado por voz. Escribe la nota directamente.";
+        }
+        showToast("Dictado por voz no soportado en este navegador", "error");
+        inputEl?.focus();
+        return;
+      }
+
+      mobileVoiceBase = (inputEl?.value || "").trim();
+      mobileVoiceFinal = "";
+      const rec = new SpeechRecognition();
+      rec.lang = "es-ES";
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      mobileVoiceRec = rec;
+      mobileVoiceActive = true;
+
+      if (btn) btn.textContent = "⏹️ Detener dictado";
+      if (statusEl) {
+        statusEl.classList.remove("hidden");
+        statusEl.textContent = "🎙️ Escuchando (es-ES)...";
+      }
+
+      rec.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) mobileVoiceFinal += chunk.trim() + " ";
+          else interim += chunk;
+        }
+        const spoken = (mobileVoiceFinal + interim).trim();
+        if (inputEl && spoken) {
+          inputEl.value = [mobileVoiceBase, spoken].filter(Boolean).join(" ");
+          inputEl.dataset.voiceUsed = "true";
+        }
+        if (statusEl) statusEl.textContent = spoken ? `🎙️ ${spoken}` : "🎙️ Escuchando...";
+      };
+
+      rec.onerror = (event) => {
+        mobileVoiceActive = false;
+        if (btn) btn.textContent = "🎙️ Dictar nota";
+        if (statusEl && event.error !== "no-speech" && event.error !== "aborted") {
+          statusEl.textContent = `⚠️ Error de voz (${event.error}). Puedes escribir manualmente.`;
+        }
+      };
+
+      rec.onend = () => {
+        mobileVoiceActive = false;
+        mobileVoiceRec = null;
+        if (btn) btn.textContent = "🎙️ Dictar nota";
+        if (statusEl) statusEl.classList.add("hidden");
+      };
+
+      try {
+        rec.start();
+      } catch {
+        mobileVoiceActive = false;
+        if (btn) btn.textContent = "🎙️ Dictar nota";
+        showToast("No se pudo iniciar el micrófono", "error");
+      }
+    }
+
+    $("btn-m-voice-note")?.addEventListener("click", toggleMobileVoiceNote);
+    $("btn-m-save-note")?.addEventListener("click", saveMobileNote);
+    $("m-notes-search")?.addEventListener("input", renderMobileNotesList);
+    $("m-notes-filters")?.addEventListener("click", (e) => {
+      const fBtn = e.target.closest("[data-m-notes-filter]");
+      if (!fBtn) return;
+      mobileNotesFilter = fBtn.dataset.mNotesFilter;
+      document.querySelectorAll("[data-m-notes-filter]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.mNotesFilter === mobileNotesFilter)
+      );
+      renderMobileNotesList();
+    });
+
+    $("m-notes-list")?.addEventListener("click", async (e) => {
+      const toTaskBtn = e.target.closest("[data-m-note-to-task]");
+      if (toTaskBtn && selectedDetailProjectId) {
+        const noteId = Number(toTaskBtn.dataset.mNoteToTask);
+        const autoLaunch = toTaskBtn.dataset.launch === "1";
+        toTaskBtn.disabled = true;
+        try {
+          const res = await apiFetch(
+            `/api/projects/${encodeURIComponent(selectedDetailProjectId)}/notes/${noteId}/to-task`,
+            { method: "POST", body: JSON.stringify({ auto_launch: autoLaunch }) }
+          );
+          showToast(
+            autoLaunch
+              ? `🚀 Convertida en Tarea #${res.task_id} y lanzada`
+              : `➡️ Convertida en Tarea #${res.task_id}`
+          );
+          await Promise.all([
+            loadMobileProjectNotes(selectedDetailProjectId),
+            selectProjectDetail(selectedDetailProjectId, { autoScroll: false }),
+          ]);
+        } catch (err) {
+          toTaskBtn.disabled = false;
+          showToast(`❌ ${err.message}`, "error");
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest("[data-m-note-edit]");
+      if (editBtn) {
+        mobileEditingNoteId = Number(editBtn.dataset.mNoteEdit);
+        renderMobileNotesList();
+        return;
+      }
+
+      const cancelBtn = e.target.closest("[data-m-note-cancel]");
+      if (cancelBtn) {
+        mobileEditingNoteId = null;
+        renderMobileNotesList();
+        return;
+      }
+
+      const saveEditBtn = e.target.closest("[data-m-note-save]");
+      if (saveEditBtn) {
+        const noteId = Number(saveEditBtn.dataset.mNoteSave);
+        const title = ($(`m-edit-note-title-${noteId}`)?.value || "").trim();
+        const content = ($(`m-edit-note-content-${noteId}`)?.value || "").trim();
+        if (!content) return showToast("El contenido no puede quedar vacío", "error");
+        try {
+          await apiFetch(`/api/notes/${noteId}`, {
+            method: "PUT",
+            body: JSON.stringify({ title, content }),
+          });
+          mobileEditingNoteId = null;
+          await loadMobileProjectNotes(selectedDetailProjectId);
+          showToast("💾 Nota actualizada");
+        } catch (err) {
+          showToast(`❌ ${err.message}`, "error");
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-m-note-del]");
+      if (delBtn) {
+        const noteId = Number(delBtn.dataset.mNoteDel);
+        if (!confirm("¿Eliminar esta nota?")) return;
+        try {
+          await apiFetch(`/api/notes/${noteId}`, { method: "DELETE" });
+          await loadMobileProjectNotes(selectedDetailProjectId);
+          showToast("🗑️ Nota eliminada");
+        } catch (err) {
+          showToast(`❌ ${err.message}`, "error");
+        }
       }
     });
 

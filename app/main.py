@@ -246,8 +246,10 @@ class ProjectNoteUpdate(BaseModel):
 
 class NoteConvertToTaskRequest(BaseModel):
     title: Optional[str] = None
-    priority: Optional[str] = "media"
+    priority: Optional[str] = None
     validation: Optional[str] = ""
+    auto_launch: Optional[bool] = False
+    selected_model: Optional[str] = None
 
 @app.middleware("http")
 async def disable_browser_cache(request: Request, call_next):
@@ -1718,8 +1720,11 @@ async def delete_project_note(note_id: int):
     finally:
         conn.close()
 
-@app.post("/api/notes/{note_id}/convert-to-task")
-async def convert_note_to_task(note_id: int, req: Optional[NoteConvertToTaskRequest] = None):
+async def _convert_note_to_task_impl(
+    note_id: int,
+    req: Optional[NoteConvertToTaskRequest] = None,
+    expected_project_id: Optional[str] = None,
+):
     req = req or NoteConvertToTaskRequest()
     conn = get_db_connection()
     try:
@@ -1729,65 +1734,47 @@ async def convert_note_to_task(note_id: int, req: Optional[NoteConvertToTaskRequ
         note = cursor.fetchone()
         if not note:
             raise HTTPException(status_code=404, detail="Nota no encontrada.")
+        if expected_project_id is not None and note["project_id"] != expected_project_id:
+            raise HTTPException(status_code=404, detail="Nota no encontrada en este proyecto.")
 
         project_id = note["project_id"]
-        note_content = note["content"].strip()
-        task_title = _derive_note_title(note_content, req.title or note["title"] or "")
-        priority = (req.priority or "media").strip().lower()
-        if priority not in ("baja", "media", "alta", "urgente"):
-            priority = "media"
-        val_text = (req.validation or "").strip() or "Verificar que la idea convertida en tarea se implementa y valida correctamente."
-        now = datetime.now().isoformat()
+        note_content = (note["content"] or "").strip()
+        note_title = (note["title"] or "").strip()
+        prompt_text = note_content
+        if note_title and note_title.lower() not in note_content.lower():
+            prompt_text = f"{note_title}. {note_content}"
+    finally:
+        conn.close()
 
-        cursor.execute("SELECT COALESCE(MAX(order_index), 0) + 1 as next_order FROM tasks WHERE project_id = ?", (project_id,))
-        next_order = cursor.fetchone()["next_order"]
-        proj_row = cursor.execute("SELECT folder_path FROM projects WHERE id = ?", (project_id,)).fetchone()
-        proj_folder = proj_row["folder_path"] if proj_row else None
+    # Crear la tarea usando el flujo inteligente (análisis de complejidad + selección automática de motor)
+    smart_req = SmartTaskCreate(
+        project_id=project_id,
+        prompt=prompt_text,
+        selected_model=req.selected_model,
+        auto_launch=False,
+    )
+    smart_res = await smart_create_task_endpoint(smart_req)
+    new_task_id = smart_res["task_id"]
 
-        proposed_model = ""
-        selected_model = ""
-        model_reason = ""
-        try:
-            from app.services.model_selector import recommend_model_for_task
-            rec = recommend_model_for_task(
-                title=task_title,
-                description=note_content,
-                validation=val_text,
-                priority=priority,
-                milestone_type="manual",
-                ai_proposal="",
-                project_id=project_id,
-                project_folder=proj_folder,
-                prefer_available=True,
-                engine_mode="auto",
+    # Aplicar overrides explícitos si se enviaron (título, prioridad, validación)
+    override_fields = {}
+    if req.title and req.title.strip():
+        override_fields["title"] = _derive_note_title(note_content, req.title)
+    if req.priority and req.priority.strip().lower() in ("baja", "media", "alta", "urgente"):
+        override_fields["priority"] = req.priority.strip().lower()
+    if req.validation and req.validation.strip():
+        override_fields["validation"] = req.validation.strip()
+
+    now = datetime.now().isoformat()
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        if override_fields:
+            set_clause = ", ".join(f"{k} = ?" for k in override_fields)
+            cursor.execute(
+                f"UPDATE tasks SET {set_clause} WHERE id = ?",
+                (*override_fields.values(), new_task_id),
             )
-            proposed_model = rec.get("proposed_model", "")
-            selected_model = proposed_model
-            model_reason = rec.get("reason", "")
-        except Exception:
-            pass
-
-        cursor.execute("""
-            INSERT INTO tasks (
-                project_id, title, description, validation, priority, status,
-                milestone_type, milestone_target, milestone_description,
-                order_index, created_at, proposed_model, selected_model, model_selection_reason, engine_mode
-            ) VALUES (?, ?, ?, ?, ?, 'pending', 'manual', '', ?, ?, ?, ?, ?, ?, 'auto')
-        """, (
-            project_id,
-            task_title,
-            note_content,
-            val_text,
-            priority,
-            val_text,
-            next_order,
-            now,
-            proposed_model,
-            selected_model,
-            model_reason,
-        ))
-        new_task_id = cursor.lastrowid
-
         cursor.execute("""
             UPDATE project_notes
             SET status = 'converted', converted_task_id = ?, updated_at = ?
@@ -1799,15 +1786,38 @@ async def convert_note_to_task(note_id: int, req: Optional[NoteConvertToTaskRequ
         updated_note = dict(cursor.fetchone())
         cursor.execute("SELECT * FROM tasks WHERE id = ?", (new_task_id,))
         created_task = dict(cursor.fetchone())
-
-        return {
-            "success": True,
-            "task_id": new_task_id,
-            "note": updated_note,
-            "task": created_task,
-        }
     finally:
         conn.close()
+
+    launched = False
+    queue_order = None
+    if req.auto_launch:
+        launch_res = launch_task(new_task_id, selected_model=created_task.get("selected_model"))
+        launched = bool(launch_res.get("success"))
+        queue_order = launch_res.get("queue_order")
+
+    return {
+        "success": True,
+        "task_id": new_task_id,
+        "note": updated_note,
+        "task": created_task,
+        "launched": launched,
+        "queue_order": queue_order,
+    }
+
+
+@app.post("/api/projects/{project_id}/notes/{note_id}/to-task")
+async def convert_project_note_to_task(
+    project_id: str,
+    note_id: int,
+    req: Optional[NoteConvertToTaskRequest] = None,
+):
+    return await _convert_note_to_task_impl(note_id, req=req, expected_project_id=project_id)
+
+
+@app.post("/api/notes/{note_id}/convert-to-task")
+async def convert_note_to_task(note_id: int, req: Optional[NoteConvertToTaskRequest] = None):
+    return await _convert_note_to_task_impl(note_id, req=req, expected_project_id=None)
 
 if __name__ == "__main__":
     import uvicorn

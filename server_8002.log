@@ -18694,3 +18694,78 @@ INFO:     127.0.0.1:63510 - "POST /api/tasks/412/check HTTP/1.1" 200 OK
 [21:19:56] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
 [21:20:17] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #412).
 [21:20:17] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #412)...
+[21:20:28] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #412).
+[21:20:28] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #412)...
+[21:20:34] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[21:20:36] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #412 (18 archivos en commits).
+
+[2026-12-07 11:47:47] 🚀 Iniciando servidor oculto (pythonw.exe) -> app.main:app en http://0.0.0.0:8002
+INFO:     Started server process [4996]
+INFO:     Waiting for application startup.
+[11:47:53] [WATCHDOG] 🔄 Secuencia de modelos priorizada al inicio de JARVIS (#1: Gemini 4 Hydrogen (Medium)).
+[11:47:53] [WATCHDOG] 🛰️ Monitor periódico de recuperación de cuota iniciado (cada 5 min).
+[11:47:53] [ROBOT] 🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60488 - "GET /static/css/style.css?v=1796640476 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60500 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60498 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60496 - "GET /static/js/app.js?v=1796640476 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60524 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+[11:57:58] [MOTOR] 🧠 Tarea #413 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Complejidad Alta)
+INFO:     127.0.0.1:64866 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65240 - "POST /api/queue/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49254 - "POST /api/queue/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49274 - "POST /api/queue/stop HTTP/1.1" 200 OK
+[11:59:59] [TAREA] 🚀 #413 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Notas de evolución por proyecto con dictado por voz y conversión direc
+INFO:     127.0.0.1:49626 - "POST /api/tasks/413/launch HTTP/1.1" 200 OK
+[11:59:59] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:49626 - "POST /api/queue/run HTTP/1.1" 200 OK
+[11:59:59] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[11:59:59] [RUNNER] 🎯 Motor asignado para tarea #413: Gemini 4 Hydrogen (Medium) (modo: auto).
+[11:59:59] [RUNNER] 🚀 Ejecutando tarea #413 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[12:00:00] [PROGRESO] 📊 #413 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+[12:01:27] [HITO] 📱 Hito #413 [plan] notificado por Telegram (éxito=True).
+[12:01:27] [PROGRESO] 📊 #413 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: añadir endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task usando smart-create con análisis de complejidad y auto_launch; integrar sección visible 📝 Notas del Proyecto en General (Web PC y /mobile) con dictado por voz es-ES en vivo, filtros, edición, borrado y botones Pasar a tarea / Pasar y lanzar; y añadir tests unitarios completos.
+INFO:     127.0.0.1:50219 - "PATCH /api/tasks/413/progress HTTP/1.1" 200 OK
+[12:01:32] [HITO] 📱 Hito #413 [development] notificado por Telegram (éxito=True).
+[12:01:32] [PROGRESO] 📊 #413 (Agente) [50%] [development] Comienza el desarrollo: actualización de backend (app/main.py), Web PC (index.html, app.js, style.css) y JARVIS Móvil (mobile.html, mobile.js, mobile.css) para Notas del Proyecto en General, dictado por voz en vivo y conversión 1-clic a tarea.
+INFO:     127.0.0.1:50240 - "PATCH /api/tasks/413/progress HTTP/1.1" 200 OK
+[12:03:21] [HITO] 📱 Hito #413 [validation] notificado por Telegram (éxito=True).
+[12:03:21] [PROGRESO] 📊 #413 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: ejecución de tests unitarios de CRUD de notas, endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task y verificación de controles de voz y conversión en Web PC y /mobile.
+INFO:     127.0.0.1:50665 - "PATCH /api/tasks/413/progress HTTP/1.1" 200 OK
+[12:03:50] [RUNNER] [Gemini 4 Hydrogen (Medium)] Los tests unitarios de notas del proyecto están en ejecución en segundo plano; esperando su finalización para cerrar la tarea.
+[12:04:01] [HITO] ✅ #413 completada [Proyecto Gestión] -> Notas de evolución por proyecto con dictado por voz y conversión
+[12:04:01] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #413)...
+INFO:     127.0.0.1:50876 - "POST /api/tasks/413/check HTTP/1.1" 200 OK
+[12:04:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] Se ha completado y cerrado la tarea **#413** (*Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVI
+[12:04:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios realizados
+[12:04:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Backend** ([app/main.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/main.py#L1724-L1818)):
+[12:04:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Añadido el endpoint `POST /api/projects/{project_id}/notes/{note_id}/to-task` (compartiendo implementación con `POST /api/notes/{note_id}/
+[12:04:04] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Reutiliza `smart_create_task_endpoint` (análisis de complejidad y selección automática de motor), soporta `auto_launch` opcional y marca l
+[12:04:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Web PC** ([index.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/index.html#L204-L234), [
+[12:04:05] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Integrada la sección visible **📝 Notas del Proyecto** (`#generalNotesSection`) dentro de la vista **General** (`#protocolCard`), sincroniz
+[12:04:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Dictado por voz en vivo (`es-ES`, Web Speech API `SpeechRecognition` / `webkitSpeechRecognition`) con transcripción en tiempo real sobre e
+[12:04:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Filtros (`Activas`, `Todas`, `Convertidas`), búsqueda, edición, archivo, borrado y botones **`➡️ Pasar a tarea`** / **`🚀 Pasar y lanzar`**
+[12:04:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **JARVIS Móvil (`/mobile`)** ([mobile.html](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/templates/mobil
+[12:04:06] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Integrado el bloque **📝 Notas del Proyecto** (`#m-proj-notes-section`) dentro de **🧭 General del Proyecto** con CRUD, filtros/búsqueda, di
+[12:04:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests unitarios** ([test_project_notes_evolution.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/te
+[12:04:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Verificación de CRUD por proyecto, aislamiento, `POST /api/projects/{project_id}/notes/{note_id}/to-task` (incluyendo `auto_launch` y 404
+[12:04:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Validación
+[12:04:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Ejecutado `python -m pytest tests/test_project_notes_category.py tests/test_project_notes_evolution.py -v`: **6 passed** (`11.51s`).
+[12:04:07] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Reportados hitos 20%, 50%, 80% y cierre `POST http://127.0.0.1:8002/api/tasks/413/check` (`new_status: "completed"`).
+[12:04:11] [RUNNER] 📘 Resumen Final de la tarea #413 actualizado con la salida final del agente.
+[12:04:11] [RUNNER] ✅ Tarea #413 completada en 4m 07s (Gemini 4 Hydrogen (Medium)).
+[12:04:12] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+[12:04:35] [MOTOR] 🧠 Tarea #414 analizada -> Motor propuesto: Gemini 4 Neon (High) (Complejidad Media-Alta (Gemini High))
+INFO:     127.0.0.1:51075 - "POST /api/tasks HTTP/1.1" 200 OK
+[12:04:36] [TAREA] 🚀 #414 lanzada a En Progreso [Gemini 4 Neon (High)]: Añadir opción 6 al bot de Telegram de JARVIS para listar y lanzar tare
+INFO:     127.0.0.1:51077 - "POST /api/tasks/414/launch HTTP/1.1" 200 OK
+[12:04:47] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:51118 - "POST /api/queue/run HTTP/1.1" 200 OK
+[12:04:47] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[12:04:47] [RUNNER] 🎯 Motor asignado para tarea #414: Gemini 4 Neon (High) (modo: auto).
+[12:04:47] [RUNNER] 🚀 Ejecutando tarea #414 con motor: Gemini 4 Neon (High) (gemini-4-neon-high)
+[12:04:47] [PROGRESO] 📊 #414 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Neon (High)... · Worker autónomo iniciado con motor Gemini 4 Neon (High).
+[12:04:48] [PROTOCOLO] ✅ OneNote actualizado para 'Proyecto Gestión' (Tarea #413).
+[12:04:48] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #413)...

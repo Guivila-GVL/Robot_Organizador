@@ -4427,3 +4427,77 @@ input:checked + .slider:before {
   padding-top: 0.35rem;
   border-top: 1px dashed rgba(148, 163, 184, 0.16);
 }
+
+
+/* General Project Notes Section (inside General / protocolCard) */
+.general-notes-section {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.general-notes-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.general-notes-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.general-notes-title h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #f1f5f9);
+}
+
+.general-notes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.general-notes-search {
+  max-width: 190px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+.general-notes-composer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.general-notes-inputs {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.general-notes-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.general-notes-list {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
