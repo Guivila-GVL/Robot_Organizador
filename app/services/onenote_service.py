@@ -453,6 +453,248 @@ def _link_cell(url: str, label: Optional[str] = None, empty_text: str = "No conf
     return html.escape(clean)
 
 
+PROJECT_ECOSYSTEM_PROFILES: Dict[str, Dict[str, str]] = {
+    "gestion_proyectos": {
+        "objetivo": (
+            "JARVIS (Proyecto Gestión / RobotOrganizador) es el centro de mando y orquestación "
+            "multi-proyecto del ecosistema en el puerto local :8002. Centraliza la cola global de "
+            "tareas, la ejecución autónoma con agentes de IA (Antigravity/Codex), la gestión de "
+            "notas de proyecto y el seguimiento de hitos en tiempo real."
+        ),
+        "proposito": (
+            "Existe para eliminar la dispersión operativa de gestionar diez proyectos simultáneos "
+            "en carpetas, repositorios y servicios distintos. Resuelve la necesidad de planificar, "
+            "priorizar y ejecutar trabajo técnico continuo con trazabilidad automática, sin perder "
+            "el contexto entre sesiones ni depender de supervisión manual constante."
+        ),
+        "relaciones": (
+            "Actúa como núcleo coordinador conectado con todos los proyectos del ecosistema: "
+            "notifica hitos y recibe comandos mediante bots de Telegram, sincroniza de forma "
+            "automática las secciones de OneNote y los cuadernos de NotebookLM, publica snapshots "
+            "en GitHub, consume el catálogo y matriz de 2026_Proyecto_Gestion_Skills (:8005), "
+            "se expone de forma segura por Tailscale HTTPS (Proyecto Remoto) e intercambia "
+            "eventos y automatizaciones con n8n (:5678, Proyecto Automatización)."
+        ),
+    },
+    "organizador": {
+        "objetivo": (
+            "Proyecto Organizador (:8006) es la aplicación familiar de organización diaria para "
+            "Papá, Mamá, Paula y Guille, optimizada para tablets Android y móviles. Gestiona "
+            "rutinas diarias, calendario escolar (días con cole / sin cole), tareas del hogar, "
+            "sistema de puntos y recompensas e integración de agenda."
+        ),
+        "proposito": (
+            "Nace para sustituir listados en papel, recordatorios sueltos y calendarios "
+            "fragmentados por una interfaz visual única, clara y motivadora para toda la familia. "
+            "Resuelve el seguimiento diario de hábitos escolares y domésticos con reglas simples "
+            "adaptadas a cada miembro."
+        ),
+        "relaciones": (
+            "Se apoya en JARVIS (:8002) para la planificación y ejecución de mejoras, en "
+            "Microsoft Graph / Outlook para la sincronización de calendarios y en OneNote, "
+            "NotebookLM y GitHub para mantener su documentación viva. Además, puede servirse en "
+            "tablets y móviles domésticos mediante Tailscale HTTPS (Proyecto Remoto) y apoyarse en "
+            "flujos de n8n (:5678) y bots de Telegram para avisos familiares."
+        ),
+    },
+    "automatizacion": {
+        "objetivo": (
+            "Proyecto Automatización es el hub central de flujos n8n (:5678), webhooks y robots "
+            "transversales del ecosistema sobre la red Docker compartida ecosistema_net. Orquesta "
+            "disparadores programados, integraciones HTTP y tareas repetitivas entre servicios "
+            "locales y APIs externas."
+        ),
+        "proposito": (
+            "Existe para desacoplar la lógica de automatización e integración entre aplicaciones "
+            "sin duplicar scripts ni cronjobs dispersos en cada proyecto. Resuelve la necesidad "
+            "de contar con un motor visual y auditable que conecte eventos, colas y notificaciones."
+        ),
+        "relaciones": (
+            "Conecta directamente con JARVIS (:8002) vía webhooks y APIs de tareas, con Proyecto "
+            "Energía Gráficos (ingesta ESIOS, TimescaleDB y alertas), con Proyecto Comentarista "
+            "(flujos editoriales), con Proyecto Organizador (recordatorios) y con bots de "
+            "Telegram. Su documentación y arquitectura se sincronizan con GitHub, OneNote, "
+            "NotebookLM y el Gestor de Skills (:8005)."
+        ),
+    },
+    "certificado_humano": {
+        "objetivo": (
+            "Proyecto Certificado Humano (Human Certified, puerto local :3001 y despliegue público "
+            "en human-certified.vercel.app) es una plataforma web de verificación, certificación y "
+            "auditoría de contenido creado por personas frente a contenido generado por IA."
+        ),
+        "proposito": (
+            "Surge ante la creciente dificultad para distinguir trabajos auténticamente humanos en "
+            "entornos académicos, editoriales y profesionales. Resuelve la necesidad de aportar "
+            "trazabilidad verificable, sellos públicos de autoría y criterios transparentes de "
+            "auditoría."
+        ),
+        "relaciones": (
+            "Se gestiona y evoluciona desde la cola de tareas de JARVIS (:8002), mantiene su "
+            "código y despliegues continuos vinculados a GitHub y Vercel, y sincroniza su estado "
+            "documental en OneNote y NotebookLM. Sigue las skills globales de diseño y alineación "
+            "catalogadas en Proyecto Skills (:8005) y recibe avisos de hitos por Telegram."
+        ),
+    },
+    "reactor": {
+        "objetivo": (
+            "Proyecto Reactor (CRISOL ATÓMICO / CRISOL-1000, con visor público en "
+            "crisol-atomico.vercel.app) es el proyecto de diseño conceptual, ingeniería, "
+            "simulación y documentación técnica de un reactor nuclear modular de Generación IV "
+            "de sales fundidas y ciclo cerrado."
+        ),
+        "proposito": (
+            "Existe para estructurar con rigor de ingeniería un concepto energético avanzado, "
+            "reuniendo cálculos térmicos, arquitectura de planta, análisis de seguridad y memoria "
+            "visual en un repositorio unificado. Resuelve el reto de iterar especificaciones "
+            "técnicas complejas con trazabilidad documental completa."
+        ),
+        "relaciones": (
+            "Utiliza JARVIS (:8002) para coordinar entregas e hitos de documentación, se alinea "
+            "1-a-1 entre GitHub, Vercel y las páginas numeradas de OneNote mediante la skill "
+            "06_Alineacion_GitHub_OneNote, alimenta su cuaderno técnico en NotebookLM y aplica "
+            "las skills de infografías y publicación gestionadas desde Proyecto Skills (:8005)."
+        ),
+    },
+    "energia_graficos": {
+        "objetivo": (
+            "Proyecto Energía Gráficos (:3000) es la plataforma de captura, almacenamiento y "
+            "visualización de series temporales del mercado eléctrico español (ESIOS/REE), "
+            "respaldada por TimescaleDB/PostgreSQL en Docker y dashboards en Grafana."
+        ),
+        "proposito": (
+            "Nace para disponer de histórico propio, limpio y consultable de precios, demanda y "
+            "generación eléctrica sin depender de consultas manuales en portales externos. "
+            "Resuelve la monitorización continua y la generación de gráficos analíticos listos "
+            "para análisis y divulgación."
+        ),
+        "relaciones": (
+            "Provee los gráficos y métricas energéticas que consume Proyecto Comentarista (:8000) "
+            "para publicar hilos en X, automatiza sus ingestas con flujos de n8n (:5678, Proyecto "
+            "Automatización) sobre ecosistema_net, reporta avances a JARVIS (:8002) y Telegram, "
+            "y mantiene su documentación sincronizada en GitHub, OneNote y NotebookLM."
+        ),
+    },
+    "videos": {
+        "objetivo": (
+            "Proyecto Videos (VideoStudio AI, puerto local :8001) es un estudio web integral para "
+            "producir vídeos cortos verticales (TikTok, Reels, YouTube Shorts) a partir de libros "
+            "y capítulos literarios con flujo Human-in-the-Loop."
+        ),
+        "proposito": (
+            "Existe para reemplazar flujos frágiles repartidos entre bots y webhooks por una "
+            "aplicación visual robusta que garantice consistencia de personajes, locución, "
+            "subtítulos y montaje por escenas. Resuelve la producción ágil de narrativa "
+            "audiovisual con control editorial en cada paso."
+        ),
+        "relaciones": (
+            "Orquesta su evolución y tareas desde JARVIS (:8002), puede conectarse con "
+            "automatizaciones de n8n (:5678) y notificaciones de Telegram, es accesible de forma "
+            "remota mediante Tailscale (Proyecto Remoto), y sincroniza sus especificaciones y "
+            "cambios con GitHub, OneNote, NotebookLM y el catálogo de Proyecto Skills (:8005)."
+        ),
+    },
+    "comentarista": {
+        "objetivo": (
+            "Proyecto Comentarista (:8000) es el asistente editorial de escritorio para redactar, "
+            "refinar y previsualizar publicaciones e hilos para X (Twitter) y redes sociales con "
+            "apoyo de inteligencia artificial y datos visuales."
+        ),
+        "proposito": (
+            "Nace para eliminar la fricción entre detectar un dato relevante del mercado o una "
+            "idea y transformarlo en un hilo claro, verificado y bien maquetado. Resuelve la "
+            "preparación rápida de contenido divulgativo manteniendo tono consistente y vista "
+            "previa fiel."
+        ),
+        "relaciones": (
+            "Integra gráficos generados por Proyecto Energía Gráficos (:3000, Grafana y "
+            "TimescaleDB), puede apoyarse en flujos de n8n (:5678, Proyecto Automatización) para "
+            "programación o alertas, recibe mejoras planificadas desde JARVIS (:8002) y Telegram, "
+            "y mantiene alineados su repositorio en GitHub, OneNote y NotebookLM."
+        ),
+    },
+    "remoto": {
+        "objetivo": (
+            "Proyecto Remoto es la infraestructura de acceso, monitorización y control remoto del "
+            "PC de desarrollo desde tablet y smartphone mediante Tailscale HTTPS, PWA móvil, RDP, "
+            "SSH y pasarelas seguras sin abrir puertos en el router."
+        ),
+        "proposito": (
+            "Existe para permitir trabajar, revisar servicios locales, aprobar tareas y enviar "
+            "instrucciones a los agentes de IA desde cualquier lugar con seguridad cifrada de "
+            "extremo a extremo. Resuelve la movilidad operativa sin sacrificar el control sobre "
+            "el entorno local."
+        ),
+        "relaciones": (
+            "Da conectividad HTTPS externa a JARVIS (:8002, incluida su PWA móvil), Proyecto "
+            "Organizador (:8006), Proyecto Skills (:8005), n8n (:5678), Grafana (:3000) y el "
+            "resto de puertos locales del ecosistema, combinándose con bots de Telegram, GitHub, "
+            "OneNote y NotebookLM para supervisión continua."
+        ),
+    },
+    "gestion_skills": {
+        "objetivo": (
+            "Proyecto Skills (Gestor de Skills, puerto local :8005) es la aplicación web de "
+            "inventario, documentación y gobierno del catálogo compartido "
+            "0000_Utilidades/01_Skills, junto con la matriz de uso por proyecto y el radar de "
+            "nuevas skills y servidores MCP en GitHub."
+        ),
+        "proposito": (
+            "Surge para evitar que las instrucciones reutilizables, estándares (como el ancho "
+            "1080 px de OneNote o el alta de proyectos) y servidores MCP queden dispersos o "
+            "desactualizados. Resuelve la estandarización y reutilización transversal del "
+            "conocimiento operativo entre todos los agentes y proyectos."
+        ),
+        "relaciones": (
+            "Lee directamente los documentos PROCESO_PROYECTO.md de los 10 proyectos para trazar "
+            "qué skills usa cada uno, alimenta los protocolos que ejecuta JARVIS (:8002), se "
+            "expone por Tailscale HTTPS (Proyecto Remoto), y mantiene sincronizados sus cambios "
+            "con GitHub, OneNote, NotebookLM y notificaciones de Telegram."
+        ),
+    },
+}
+
+
+def get_project_ecosystem_profile(project: dict) -> Dict[str, str]:
+    """Devuelve los 3 párrafos estructurados (objetivo, propósito, relaciones) de un proyecto."""
+    pid = (project.get("id") or "").strip()
+    if pid in PROJECT_ECOSYSTEM_PROFILES:
+        return PROJECT_ECOSYSTEM_PROFILES[pid]
+    name = (project.get("name") or "Este proyecto").strip()
+    desc = (project.get("description") or "Proyecto integrado en el ecosistema de desarrollo.").strip()
+    return {
+        "objetivo": f"{name} tiene como objetivo principal: {desc}",
+        "proposito": (
+            "Existe para resolver una necesidad específica dentro del entorno de trabajo local "
+            "de forma estructurada, automatizable y mantenible."
+        ),
+        "relaciones": (
+            "Se coordina con JARVIS (:8002) para tareas e hitos, reporta avances por Telegram y "
+            "mantiene sincronizada su documentación en GitHub, OneNote y NotebookLM siguiendo las "
+            "skills globales de Proyecto Skills (:8005)."
+        ),
+    }
+
+
+def build_ecosystem_narrative_html(project: dict) -> str:
+    """Construye el bloque HTML (1080 px) con objetivo, propósito y relaciones en el ecosistema."""
+    profile = get_project_ecosystem_profile(project)
+    objetivo = html.escape(profile["objetivo"])
+    proposito = html.escape(profile["proposito"])
+    relaciones = html.escape(profile["relaciones"])
+    return f"""
+  <h2>🎯 Objetivo, Propósito y Relaciones en el Ecosistema</h2>
+  <table border="1" cellpadding="10" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; background-color: #f8fafc;">
+    <tr>
+      <td width="1080" style="width: 1080px; line-height: 1.55;">
+        <p style="margin: 0 0 10px 0;"><b>Qué es y objetivo:</b> {objetivo}</p>
+        <p style="margin: 0 0 10px 0;"><b>Por qué existe:</b> {proposito}</p>
+        <p style="margin: 0;"><b>Relaciones en el ecosistema:</b> {relaciones}</p>
+      </td>
+    </tr>
+  </table>"""
+
+
 def build_summary_page_html(
     project: dict,
     total_tasks: int,
@@ -524,6 +766,8 @@ def build_summary_page_html(
     </tr>{rows_e}
   </table>"""
 
+    narrative_html = build_ecosystem_narrative_html(project)
+
     return f"""<!DOCTYPE html>
 <html>
 <head><title>{TITLE_SUMMARY}</title></head>
@@ -531,7 +775,8 @@ def build_summary_page_html(
   <div style="position:absolute;left:48px;top:48px;width:1120px;">
   <h1 style="color: #4f46e5;">{icon} {name} - Resumen General</h1>
   <p style="color: #64748b;"><em>Sincronizado desde JARVIS (Robot de Gestión de Proyectos): {now_str}</em></p>
-  <hr />
+  <hr />{narrative_html}
+  <br />
   <h2>📌 Ficha Técnica del Proyecto</h2>
   <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1;">
     <tr>

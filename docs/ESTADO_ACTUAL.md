@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 21:06 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 23:06 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,8 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **80 de 80 tareas completadas (100%)**, integrando en disco 24 módulos/archivos de código, 82 endpoints API, 13 etapas documentadas en el flujo de proceso, 49 suites de test (200 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#440 «Cuando hagamos una auditoría me gustaría que el resultado»** (Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/440/check` Scraping http://127.0.0.1:8002/api/tasks/440/check`......)
-- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **81 de 82 tareas completadas (99%)**, integrando en disco 24 módulos/archivos de código, 82 endpoints API, 13 etapas documentadas en el flujo de proceso, 50 suites de test (203 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#442 «Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema»** (Se añadió PROJECT_ECOSYSTEM_PROFILES, get_project_ecosystem_profile y build_ecosystem_narrative_html en 2026_Proyecto_RobotOrganizador/app/services/onenote_service.py con los 3 párrafos (qué es y objetivo, por qué existe y relaciones en...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote** [Tarea #443 · En curso] (Rediseñar la auditoría de proyectos en `2026_Proyecto_RobotOrganizador` para que siga SIEMPRE una estructura fija, útil y accionable en OneNote (`04. Auditoría del Proyecto`, ancho `1080...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -88,7 +88,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_la_tarea_consiste_revisar_la_consistenci.py` (4 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
 - `tests/test_mobile_pwa.py` (4 pruebas)
-- ... (+37 archivos de test adicionales)
+- ... (+38 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -148,6 +148,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#442 Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema** (2026-12-07): Se añadió PROJECT_ECOSYSTEM_PROFILES, get_project_ecosystem_profile y build_ecosystem_narrative_html en 2026_Proyecto_RobotOrganizador/app/services/onenote_service.py con los 3 párrafos (qué es y objetivo, por qué existe y relaciones en...
 - **#440 Cuando hagamos una auditoría me gustaría que el resultado** (2026-12-07): Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/440/check` Scraping http://127.0.0.1:8002/api/tasks/440/check`......
 - **#441 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439)** (2026-12-07): Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/441/check` Scraping http://127.0.0.1:8002/api/tasks/441/check`......
 - **#439 Poner un resumen principalmente del** (2026-12-07): Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/439/check` Scraping http://127.0.0.1:8002/api/tasks/439/check`......
@@ -155,36 +156,35 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#429 La tarea consiste en mejorar el botón por lo menos en el tema** (2026-12-07): En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...
 - **#427 La tarea consiste revisar la consistencia de los OneNote de cada uno** (2026-12-07): Estandarizada la consistencia de OneNote en los 10 proyectos de JARVIS (app/services/onenote_service.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/main.py y app/services/watchdog_service.py). Todos los proyectos...
 - **#426 La tarea consiste en mejorar la parte de auditoría en concreto** (2026-12-07): Se añadieron atributos data-audit-point y el contenedor data-audit-notes-container en index.html, funciones collectProjectAuditPoints, buildAuditImprovementNotes, renderClientAuditNotes y handleAuditPointsClientNotes con listener de...
-- **#425 Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)** (2026-12-07): Se ha creado el modal #validationModal en app/templates/index.html y app/static/js/app.js (abierto desde openProjectResource('validation')) con el bloque de Validación Técnica (ecosistema, tests y protocolo de 6 pasos) y la sección...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (80/80 tareas completadas)
-- **En curso / lanzadas:** 0
+- **Progreso global:** 99% (81/82 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#442 Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema** — Se añadió PROJECT_ECOSYSTEM_PROFILES, get_project_ecosystem_profile y build_ecosystem_narrative_html en 2026_Proyecto_RobotOrganizador/app/services/onenote_service.py con los 3 párrafos (qué es y objetivo, por qué existe y relaciones en...
 - **#440 Cuando hagamos una auditoría me gustaría que el resultado** — Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/440/check` Scraping http://127.0.0.1:8002/api/tasks/440/check`......
 - **#441 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439)** — Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/441/check` Scraping http://127.0.0.1:8002/api/tasks/441/check`......
 - **#439 Poner un resumen principalmente del** — Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/439/check` Scraping http://127.0.0.1:8002/api/tasks/439/check`......
 - **#430 Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)** — Se ha simplificado la creacion de tareas en JARVIS Movil (/mobile) eliminando el toggle de autolanzamiento y cualquier control de subtareas o etapas en app/templates/mobile.html, dejando dos botones directos: Crear y Lanzar...
-- **#429 La tarea consiste en mejorar el botón por lo menos en el tema** — En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...
 
 **Últimos cambios en Git:**
+- `c4df716` feat(hito): Cuando hagamos una auditoría me gustaría que el resultado [protocolo-completado] (2026-12-07)
 - `c1abaf2` feat(hito): 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439) [protocolo-completado] (2026-12-07)
 - `e30f3c1` feat(hito): Poner un resumen principalmente del [protocolo-completado] (2026-12-07)
 - `b571128` feat(hito): Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar) [protocolo-completado] (2026-12-07)
 - `28a7bb2` feat(hito): La tarea consiste en mejorar el botón por lo menos en el tema [protocolo-completado] (2026-12-07)
 - `32636ec` feat(hito): La tarea consiste revisar la consistencia de los OneNote de cada uno [protocolo-completado] (2026-12-07)
-- `3c2e0b8` feat(onenote): estandarizar consistencia OneNote 3 fases y numerar páginas adicionales como Notas (#427) (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
-- Sin mejoras pendientes registradas; proyecto al día.
+1. [Tarea #443 · En curso] **Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote** — Rediseñar la auditoría de proyectos en `2026_Proyecto_RobotOrganizador` para que siga SIEMPRE una estructura fija, útil y accionable en OneNote (`04. Auditoría del Proyecto`, ancho `1080...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7C26ecfcad-f3ec-4e0b-a603-e04e7b6aa649%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F01.%20Resumen%20del%20Proyecto%7Ca4ef12af-e596-4aa8-b6ea-66795af7f0ac%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139
