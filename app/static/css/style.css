@@ -4523,3 +4523,46 @@ input:checked + .slider:before {
   padding: 0.08rem 0.42rem;
   vertical-align: middle;
 }
+
+.audit-improvement-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.audit-improvement-note {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-left: 3px solid #a78bfa;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.audit-improvement-note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.audit-improvement-note-title {
+  font-size: 0.82rem;
+  color: var(--text-white);
+}
+
+.audit-improvement-note-badge {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.22);
+  color: #ddd6fe;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+}
+
+.audit-improvement-note-body {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.28rem;
+}

@@ -1071,34 +1071,35 @@
             </button>
           </div>
 
-          <div class="validation-audit-steps" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.55rem; margin-bottom:0.85rem;">
-            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+          <div class="validation-audit-steps" data-audit-points-list="true" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.55rem; margin-bottom:0.85rem;">
+            <div data-audit-point="arquitectura" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
               <strong style="color:#c4b5fd;">1. Código y arquitectura</strong>
               <div style="color:var(--text-muted); margin-top:0.15rem;">Revisión de código/arquitectura y deuda técnica.</div>
             </div>
-            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+            <div data-audit-point="ux-flujos" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
               <strong style="color:#c4b5fd;">2. UX, flujos y enlaces</strong>
               <div style="color:var(--text-muted); margin-top:0.15rem;">Revisión de UX/flujos y enlaces en Web y Móvil.</div>
             </div>
-            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+            <div data-audit-point="tests-seguridad" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
               <strong style="color:#c4b5fd;">3. Tests, calidad y seguridad</strong>
               <div style="color:var(--text-muted); margin-top:0.15rem;">Revisión de tests/calidad, validaciones y seguridad.</div>
             </div>
-            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+            <div data-audit-point="propuestas" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
               <strong style="color:#c4b5fd;">4. 3–6 propuestas concretas</strong>
               <div style="color:var(--text-muted); margin-top:0.15rem;">Generación de 3–6 propuestas concretas priorizadas.</div>
             </div>
-            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+            <div data-audit-point="notas-onenote" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
               <strong style="color:#c4b5fd;">5. Notas + Sync OneNote (03)</strong>
               <div style="color:var(--text-muted); margin-top:0.15rem;">Guardado automático como Notas del proyecto y sincronización con <code>03. Siguientes Pasos y Notas</code> en OneNote.</div>
             </div>
-            <div style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
+            <div data-audit-point="conversion-tarea" style="background:rgba(30,41,59,0.7); border:1px solid var(--border-subtle); border-radius:8px; padding:0.55rem 0.7rem; font-size:0.77rem;">
               <strong style="color:#c4b5fd;">6. Conversión 1-clic a Tarea</strong>
               <div style="color:var(--text-muted); margin-top:0.15rem;">Conversión 1-clic de cualquier nota generada a Tarea.</div>
             </div>
           </div>
 
           <div id="validationAuditStatus" style="display:none; margin-bottom:0.75rem; padding:0.6rem 0.8rem; border-radius:8px; font-size:0.81rem; background:rgba(30,41,59,0.85); border:1px solid rgba(96,165,250,0.35);"></div>
+          <div id="validationAuditNotesContainer" data-audit-notes-container="true" class="audit-improvement-notes-list"></div>
           <div id="validationAuditResults"></div>
         </section>
       </div>

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 17:42:50] ✅ La tarea consiste en mejorar la parte de auditoría en concreto
+
+- **ID Tarea:** `426`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se añadieron atributos data-audit-point y el contenedor data-audit-notes-container en index.html, funciones collectProjectAuditPoints, buildAuditImprovementNotes, renderClientAuditNotes y handleAuditPointsClientNotes con listener de clic en app.js, y estilos .audit-improvement-note* en style.css. Qué se debería ver y cómo debería quedar: Al pulsar el botón de auditoría se generan notas de mejora por cada punto del proyecto en el contenedor de auditoría con estilo diferenciado. Validación: 3/3 tests unitarios en tests/test_la_tarea_consiste_en_mejorar_la_parte_de.py pasaron correctamente.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 15:36:39] ✅ Integrar Auditoría de Mejora dentro del bloque/modal de Validación Técnica en JARVIS (Web + Móvil)
 
 - **ID Tarea:** `425`

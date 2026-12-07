@@ -4134,6 +4134,79 @@ async function auditActiveProjectFromValidation() {
 }
 window.auditActiveProjectFromValidation = auditActiveProjectFromValidation;
 
+function collectProjectAuditPoints() {
+  const nodes = Array.from(document.querySelectorAll('[data-audit-point]'));
+  return nodes.map((node, idx) => {
+    const id = node.getAttribute('data-audit-point') || `punto-${idx + 1}`;
+    const titleEl = node.querySelector('strong');
+    const descEl = node.querySelector('div');
+    const title = titleEl ? titleEl.textContent.trim() : `Punto ${idx + 1}`;
+    const description = descEl ? descEl.textContent.trim() : '';
+    return { id, title, description };
+  });
+}
+
+function buildAuditImprovementNotes(points) {
+  const suggestionsByPoint = {
+    'arquitectura': 'Modularizar lógica compartida y reducir acoplamiento entre vistas y servicios.',
+    'ux-flujos': 'Simplificar flujos principales y añadir feedback visual inmediato en cada acción.',
+    'tests-seguridad': 'Ampliar cobertura de tests unitarios y reforzar validaciones de entrada.',
+    'propuestas': 'Priorizar propuestas por impacto/esfuerzo y vincularlas a hitos medibles.',
+    'notas-onenote': 'Verificar sincronización incremental con OneNote y evitar duplicados.',
+    'conversion-tarea': 'Permitir conversión directa con previsualización de criterios de aceptación.'
+  };
+  return (Array.isArray(points) ? points : []).map((pt) => {
+    const proposal = suggestionsByPoint[pt.id] || `Revisar y optimizar el punto "${pt.title}" con criterios verificables.`;
+    return {
+      pointId: pt.id,
+      title: `Mejora: ${pt.title}`,
+      content: `${pt.description ? pt.description + ' — ' : ''}Propuesta: ${proposal}`
+    };
+  });
+}
+
+function renderClientAuditNotes(notes, container) {
+  if (!container) return;
+  const items = Array.isArray(notes) ? notes : [];
+  if (!items.length) {
+    container.innerHTML = '';
+    return;
+  }
+  container.innerHTML = items.map((n) => `
+    <div class="audit-improvement-note" data-audit-note-point="${escapeHtml(n.pointId)}">
+      <div class="audit-improvement-note-header">
+        <strong class="audit-improvement-note-title">${escapeHtml(n.title)}</strong>
+        <span class="audit-improvement-note-badge">💡 Nota de mejora</span>
+      </div>
+      <div class="audit-improvement-note-body">${escapeHtml(n.content)}</div>
+    </div>
+  `).join('');
+}
+
+function handleAuditPointsClientNotes() {
+  const container = document.querySelector('[data-audit-notes-container="true"]');
+  if (!container) return;
+  const points = collectProjectAuditPoints();
+  const notes = buildAuditImprovementNotes(points);
+  renderClientAuditNotes(notes, container);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const btnVal = document.getElementById('btnValidationAuditProject');
+  if (btnVal) {
+    btnVal.addEventListener('click', handleAuditPointsClientNotes);
+  }
+  const btnTop = document.getElementById('btnAuditProject');
+  if (btnTop) {
+    btnTop.addEventListener('click', handleAuditPointsClientNotes);
+  }
+});
+
+window.collectProjectAuditPoints = collectProjectAuditPoints;
+window.buildAuditImprovementNotes = buildAuditImprovementNotes;
+window.renderClientAuditNotes = renderClientAuditNotes;
+window.handleAuditPointsClientNotes = handleAuditPointsClientNotes;
+
 async function syncActiveProjectNotebookLM(force = false) {
   const projId = state.activeProjectId || 'gestion_proyectos';
   const btn = document.getElementById('btnSyncNotebookLM');
