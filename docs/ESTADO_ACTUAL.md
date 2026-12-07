@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 13:03 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 07/12/2026 13:16 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,8 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **68 de 68 tareas completadas (100%)**, integrando en disco 22 módulos/archivos de código, 79 endpoints API, 11 etapas documentadas en el flujo de proceso, 40 suites de test (163 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#420 «Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla»** ((1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **69 de 70 tareas completadas (99%)**, integrando en disco 22 módulos/archivos de código, 79 endpoints API, 11 etapas documentadas en el flujo de proceso, 41 suites de test (165 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#421 «esto es nota de prueba para para probar que las notas que queremos entonces...»** (Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** [Tarea #422 · En curso] (Ajustar la estrategia de selección de motores en `2026_Proyecto_RobotOrganizador` (`app/services/model_selector.py` y `app/services/queue_runner.py`) para eliminar definitivamente los...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -88,7 +88,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_mobile_strategy_doc.py` (3 pruebas)
 - `tests/test_mobile_version.py` (3 pruebas)
 - `tests/test_model_selection.py` (7 pruebas)
-- ... (+28 archivos de test adicionales)
+- ... (+29 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -140,6 +140,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#421 esto es nota de prueba para para probar que las notas que queremos entonces...** (2026-12-07): Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...
 - **#420 Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla** (2026-12-07): (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...
 - **#419 Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global** (2026-12-07): 1) En app/services/queue_runner.py se han implementado timeouts configurables (10 min externos aider/DeepSeek/OpenRouter/Groq, 25 min agy.exe y 6 min de inactividad sin salida ni cambio de hito/progreso en DB) mediante lector no...
 - **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** (2026-12-07): Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
@@ -147,36 +148,35 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** (2026-12-06): Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
 - **#411 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410)** (2026-12-06): Auditoría integral post-cambio de motor (Gemini 4 Carbon Medium) sobre la tarea #410 confirmando todo el alcance y puliendo detalles finales sin reiniciar el puerto 8002: (1) eliminadas las pastillas inferiores de proveedores externos...
 - **#410 Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores** (2026-12-06): Eliminado el contenedor de pastillas inferiores #watchdogExternalProviders en app/templates/index.html y el renderizado de chips inferiores (extEl y othersEl) en loadWatchdogStatus() de app/static/js/app.js, dejando en la tarjeta...
-- **#409 Añadir una nueva categoría en todos los proyectos que fuera notas** (2026-12-06): Añadida la categoría Notas (pestaña 📝 Notas) en todos los proyectos con tabla SQLite project_notes (app/database.py), endpoints REST completos en app/main.py (GET/POST /api/projects/{id}/notes, PUT/DELETE /api/notes/{id} y POST...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (68/68 tareas completadas)
-- **En curso / lanzadas:** 0
+- **Progreso global:** 99% (69/70 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#421 esto es nota de prueba para para probar que las notas que queremos entonces...** — Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice),...
 - **#420 Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla** — (1) Añadido synthesize_note_title en app/services/project_scanner.py y conectado en _derive_note_title (app/main.py) para generar títulos automáticos de 2-4 palabras clave reutilizando synthesize_smart_title. (2) Actualizado...
 - **#419 Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global** — 1) En app/services/queue_runner.py se han implementado timeouts configurables (10 min externos aider/DeepSeek/OpenRouter/Groq, 25 min agy.exe y 6 min de inactividad sin salida ni cambio de hito/progreso en DB) mediante lector no...
 - **#415 Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI** — Se ha retirado el bloque expandido de Notas del Proyecto (generalNotesSection) de la página principal en protocolCard y se ha añadido un nuevo acceso directo «Notas del Proyecto» (#protocolNotesItem con badge de activas...
 - **#413 Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil)** — Se ha añadido el endpoint POST /api/projects/{project_id}/notes/{note_id}/to-task en app/main.py reutilizando smart_create_task_endpoint (análisis de complejidad, selección automática de motor y auto_launch opcional). Se ha integrado la...
-- **#412 Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS** — Se eliminó Ollama (provider 'ollama' y modelo 'Ollama: Local') del catálogo de motores externos (app/services/external_llm.py), del Watchdog y lista unificada de motores (app/services/watchdog_service.py, incluyendo recarga en caliente...
 
 **Últimos cambios en Git:**
+- `d9c77e3` feat(hito): Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla [protocolo-completado] (2026-12-07)
 - `709bb5a` feat(hito): Timeout máximo por motor y escalado automático al siguiente motor si una tarea se atasca en la Cola Global [protocolo-completado] (2026-12-07)
 - `e5ddb78` feat(hito): Crear en OneNote resumen de paneles y gráficas de Grafana y Power BI [protocolo-completado] (2026-12-07)
 - `9601e1a` feat(hito): Notas de evolución por proyecto con dictado por voz y conversión directa a tarea (Web + JARVIS Móvil) [protocolo-completado] (2026-12-07)
 - `2287179` feat(hito): Eliminar Ollama del listado de motores activos y del panel Motores de JARVIS [protocolo-completado] (2026-12-06)
 - `fae15ba` feat(hito): 🔍 [Validación Cambio de Motor] Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y (Tarea #410) [protocolo-completado] (2026-12-06)
-- `6c309c9` feat(hito): Limpiar tarjeta Watchdog: quitar pastillas inferiores de motores externos y mostrarlos solo dentro del botón Motores [protocolo-completado] (2026-12-06)
 
 ## 3. Siguientes Propuestas de Mejora
 
-- Sin mejoras pendientes registradas; proyecto al día.
+1. [Tarea #422 · En curso] **Reservar DeepSeek/OpenRouter/Groq solo para análisis/títulos/resúmenes y ejecutar tareas completas siempre con agy.exe (Gemini Low primero)** — Ajustar la estrategia de selección de motores en `2026_Proyecto_RobotOrganizador` (`app/services/model_selector.py` y `app/services/queue_runner.py`) para eliminar definitivamente los...
 
 ## 4. Referencias Rápidas
 
 - GitHub: https://github.com/Guivila-GVL/Robot_Organizador
-- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C680aeb17-175c-4522-8cef-a3ab8ef82fa5%2F%29
+- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sbda112f34e0549f698f57d0960bede8e&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Gesti%C3%B3n.one%7Cdfe7d8f9-a2fb-4d05-90db-11c8b106af92%2F02.%20Listado%20de%20Actividades%7C04039dcd-6161-4fbc-a474-574bdd23f66a%2F%29
 - NotebookLM: https://notebook.google.com/notebook/a7f081c0-6503-489a-8f52-2598268be139

@@ -1745,6 +1745,10 @@ async def _convert_note_to_task_impl(
         project_id = note["project_id"]
         note_content = (note["content"] or "").strip()
         note_title = (note["title"] or "").strip()
+        note_source = (note["source"] or "text").strip().lower()
+        cursor.execute("SELECT name FROM projects WHERE id = ?", (project_id,))
+        proj_row = cursor.fetchone()
+        project_name = proj_row["name"] if proj_row and proj_row["name"] else project_id
         prompt_text = note_content
         if note_title and note_title.lower() not in note_content.lower():
             prompt_text = f"{note_title}. {note_content}"
@@ -1795,6 +1799,27 @@ async def _convert_note_to_task_impl(
         launched = bool(launch_res.get("success"))
         queue_order = launch_res.get("queue_order")
 
+    telegram_notified = False
+    try:
+        import html as _html
+        origin_label = "una nota de voz" if note_source == "voice" else "una nota"
+        action_label = "lanzado" if launched else "creado"
+        safe_project = _html.escape(str(project_name))
+        safe_title = _html.escape(str(created_task.get("title") or note_title or f"Tarea #{new_task_id}"))
+        queue_line = f"\n📌 <b>Posición en cola:</b> #{queue_order}" if launched and queue_order is not None else ""
+        tg_msg = (
+            f"🎙️ <b>Nueva tarea desde {origin_label}</b>\n"
+            f"Se ha {action_label} una tarea nueva desde {origin_label}.\n\n"
+            f"📁 <b>Proyecto:</b> {safe_project}\n"
+            f"🆔 <b>Tarea:</b> #{new_task_id} — {safe_title}"
+            f"{queue_line}\n"
+            f"🗑️ Nota original eliminada automáticamente."
+        )
+        tg_res = send_telegram_message(tg_msg)
+        telegram_notified = bool(tg_res.get("success")) if isinstance(tg_res, dict) else bool(tg_res)
+    except Exception:
+        telegram_notified = False
+
     return {
         "success": True,
         "task_id": new_task_id,
@@ -1804,6 +1829,7 @@ async def _convert_note_to_task_impl(
         "task": created_task,
         "launched": launched,
         "queue_order": queue_order,
+        "telegram_notified": telegram_notified,
     }
 
 

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 13:14:43] ✅ esto es nota de prueba para para probar que las notas que queremos entonces...
+
+- **ID Tarea:** `421`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha integrado el envío de notificación por Telegram en _convert_note_to_task_impl (app/main.py) cada vez que una nota se convierte en tarea o se lanza directamente, diferenciando cuando procede de una nota de voz (source=voice), indicando proyecto, ID/título de tarea, posición en cola si se lanza y confirmación de borrado automático de la nota original. También se ha expuesto telegram_notified en la respuesta y protegido el envío ante errores. Qué se debería ver y cómo debería quedar: Al convertir o lanzar una nota de voz como tarea desde el panel (web o móvil), se crea/lanza la tarea con su título gestionado, desaparece automáticamente la nota de la lista y llega un mensaje a Telegram avisando de la nueva tarea lanzada desde nota de voz. Validación: Ejecutados 6 tests unitarios con pytest (tests/test_note_to_task_telegram_task421.py y tests/test_project_notes_polish_task420.py), todos en verde (6 passed).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 13:02:52] ✅ Pulir Notas de Proyecto: título automático 2-4 palabras, arreglar botones Pasar a Tarea/Lanzar y borrar nota al convertirla
 
 - **ID Tarea:** `420`
