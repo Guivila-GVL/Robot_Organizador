@@ -172,12 +172,12 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#429 La tarea consiste en mejorar el botón por lo menos en el tema** — En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...
 
 **Últimos cambios en Git:**
+- `c1abaf2` feat(hito): 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439) [protocolo-completado] (2026-12-07)
 - `e30f3c1` feat(hito): Poner un resumen principalmente del [protocolo-completado] (2026-12-07)
 - `b571128` feat(hito): Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar) [protocolo-completado] (2026-12-07)
 - `28a7bb2` feat(hito): La tarea consiste en mejorar el botón por lo menos en el tema [protocolo-completado] (2026-12-07)
 - `32636ec` feat(hito): La tarea consiste revisar la consistencia de los OneNote de cada uno [protocolo-completado] (2026-12-07)
 - `3c2e0b8` feat(onenote): estandarizar consistencia OneNote 3 fases y numerar páginas adicionales como Notas (#427) (2026-12-07)
-- `13e57f6` feat(hito): La tarea consiste en mejorar la parte de auditoría en concreto [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
