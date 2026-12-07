@@ -1420,7 +1420,7 @@ def build_audit_page_html(
       - Tabla fija de 8 Dimensiones Auditadas (280 + 120 + 100 + 580 = 1080 px)
       - 💪 Puntos Fuertes
       - ⚠️ Puntos Débiles y Riesgos (Crítico / Alto / Medio)
-      - 🚀 Propuestas de Mejora por Proceso (240 + 560 + 140 + 140 = 1080 px)
+      - 🚀 Propuestas de Mejora por Proceso (70 + 200 + 530 + 140 + 140 = 1080 px, numeradas M1..Mn)
     """
     from app.services.project_auditor import FIXED_AUDIT_DIMENSIONS, score_to_traffic_light
 
@@ -1506,21 +1506,23 @@ def build_audit_page_html(
         imp_rows = ""
         for idx, imp in enumerate(improvements):
             bg = "#f8fafc" if idx % 2 == 1 else "#ffffff"
+            imp_id = html.escape(str(imp.get("id") or f"M{idx + 1}"))
             proc = html.escape(str(imp.get("process") or imp.get("category") or "General"))
             prop = html.escape(str(imp.get("proposal") or ""))
             impact = html.escape(str(imp.get("impact") or imp.get("priority") or "Media"))
             effort = html.escape(str(imp.get("effort") or "Medio"))
             imp_rows += f"""
     <tr style="background-color: {bg};">
-      <td width="240" style="width: 240px; font-weight: bold;">{proc}</td>
-      <td width="560" style="width: 560px;">{prop}</td>
+      <td width="70" style="width: 70px; text-align: center; font-weight: bold; color: #4f46e5;">{imp_id}</td>
+      <td width="200" style="width: 200px; font-weight: bold;">{proc}</td>
+      <td width="530" style="width: 530px;">{prop}</td>
       <td width="140" style="width: 140px; text-align: center;">{impact}</td>
       <td width="140" style="width: 140px; text-align: center;">{effort}</td>
     </tr>"""
     else:
         imp_rows = """
     <tr>
-      <td colspan="4" width="1080" style="width: 1080px; text-align: center; color: #64748b;">Sin propuestas de mejora registradas.</td>
+      <td colspan="5" width="1080" style="width: 1080px; text-align: center; color: #64748b;">Sin propuestas de mejora registradas.</td>
     </tr>"""
 
     return f"""<!DOCTYPE html>
@@ -1559,8 +1561,9 @@ def build_audit_page_html(
   <table border="1" cellpadding="6" cellspacing="0" width="1080" style="border-collapse: collapse; width: 1080px; border-color: #cbd5e1; margin-bottom: 20px;">
     <thead>
       <tr style="background-color: #1e293b; color: #ffffff;">
-        <th width="240" style="width: 240px; text-align: left;">Proceso</th>
-        <th width="560" style="width: 560px; text-align: left;">Propuesta concreta</th>
+        <th width="70" style="width: 70px; text-align: center;">ID</th>
+        <th width="200" style="width: 200px; text-align: left;">Proceso</th>
+        <th width="530" style="width: 530px; text-align: left;">Propuesta concreta</th>
         <th width="140" style="width: 140px; text-align: center;">Impacto</th>
         <th width="140" style="width: 140px; text-align: center;">Esfuerzo</th>
       </tr>

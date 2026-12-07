@@ -444,18 +444,25 @@ def normalize_audit_report(
                 })
     if not improvements:
         improvements = fallback["improvements"]
+    improvements = improvements[:6]
+    for idx, imp in enumerate(improvements, start=1):
+        imp["id"] = f"M{idx}"
 
     proposals = parse_audit_proposals(json.dumps(raw_report.get("proposals") or [], ensure_ascii=False))
-    if len(proposals) < 3:
+    if len(proposals) != len(improvements):
         proposals = [
             {
+                "id": imp["id"],
                 "title": imp["process"][:40] if len(imp["process"]) <= 40 else imp["category"],
                 "description": imp["proposal"],
                 "category": _normalize_category(imp.get("category")),
                 "priority": _normalize_priority(imp.get("priority")),
             }
-            for imp in improvements[:5]
+            for imp in improvements
         ]
+    else:
+        for idx, prop in enumerate(proposals, start=1):
+            prop["id"] = f"M{idx}"
 
     return {
         "overall_score": overall_score,
@@ -464,8 +471,8 @@ def normalize_audit_report(
         "dimensions": dimensions,
         "strengths": strengths[:8],
         "weaknesses": weaknesses[:8],
-        "improvements": improvements[:8],
-        "proposals": proposals[:6],
+        "improvements": improvements,
+        "proposals": proposals,
     }
 
 
@@ -517,12 +524,13 @@ def render_audit_markdown(project: Dict[str, Any], report: Dict[str, Any]) -> st
         "",
         "## 🚀 Propuestas de Mejora por Proceso",
         "",
-        "| Proceso | Propuesta concreta | Impacto | Esfuerzo |",
-        "|---|---|---|---|",
+        "| ID | Proceso | Propuesta concreta | Impacto | Esfuerzo |",
+        "|---|---|---|---|---|",
     ])
-    for imp in report.get("improvements", []):
+    for idx, imp in enumerate(report.get("improvements", []), start=1):
+        imp_id = imp.get("id") or f"M{idx}"
         prop = str(imp.get("proposal") or "").replace("|", "\\|")
-        lines.append(f"| {imp['process']} | {prop} | {imp['impact']} | {imp['effort']} |")
+        lines.append(f"| {imp_id} | {imp['process']} | {prop} | {imp['impact']} | {imp['effort']} |")
     lines.append("")
     return "\n".join(lines)
 
@@ -800,21 +808,27 @@ def generate_project_audit_proposals(project: Dict[str, Any], conn: Any) -> Dict
     }
 
 
-def format_audit_note_fields(proposal: Dict[str, str]) -> Tuple[str, str]:
-    """Formatea título y contenido de la Nota a partir de una propuesta de auditoría."""
+def format_audit_note_fields(proposal: Dict[str, str], index: int = 1) -> Tuple[str, str]:
+    """Formatea título y contenido de la Nota a partir de una propuesta de auditoría numerada (M1..Mn)."""
+    code = str(proposal.get("id") or f"M{index}").strip().upper()
+    if not code.startswith("M"):
+        code = f"M{index}"
     category = _normalize_category(proposal.get("category"))
     priority = _normalize_priority(proposal.get("priority"))
     raw_title = " ".join(str(proposal.get("title") or "Mejora sugerida").strip().split())
-    title = f"[{category}] {raw_title}"[:120]
+    raw_title = re.sub(r"^\[Auditor[íi]a\s+M\d+\]\s*", "", raw_title, flags=re.IGNORECASE).strip()
+    raw_title = re.sub(r"^\[(?:Arquitectura|UX|Calidad|Seguridad|Docs)\]\s*", "", raw_title, flags=re.IGNORECASE).strip()
+    title = f"[Auditoría {code}] [{category}] {raw_title}"[:120]
     desc = str(proposal.get("description") or "").strip()
-    content = f"Categoría: {category} · Prioridad: {priority}\n\n{desc}"
+    content = f"Propuesta: {code} · Categoría: {category} · Prioridad: {priority}\n\n{desc}"
     return title, content
 
 
 def run_project_audit(project_id: str, conn: Any) -> Dict[str, Any]:
     """
-    Ejecuta la auditoría estructurada (8 dimensiones), guarda las propuestas como Notas (source='audit'),
-    persiste el informe JSON + docs/AUDITORIA_PROYECTO.md y devuelve el resultado.
+    Ejecuta la auditoría estructurada (8 dimensiones), guarda las propuestas numeradas (M1..Mn)
+    como Notas (source='audit') evitando duplicados, persiste el informe JSON + docs/AUDITORIA_PROYECTO.md
+    y devuelve el resultado.
     """
     cur = conn.cursor()
     cur.execute("SELECT * FROM projects WHERE id = ?", (project_id,))
@@ -828,22 +842,69 @@ def run_project_audit(project_id: str, conn: Any) -> Dict[str, Any]:
     audit_report = audit_res["audit_report"]
     engine = audit_res["engine"]
 
+    cur.execute(
+        "SELECT id, title, status, converted_task_id FROM project_notes WHERE project_id = ? AND source = 'audit' ORDER BY id ASC",
+        (project_id,),
+    )
+    existing_audit_notes = [dict(r) for r in cur.fetchall()]
+    matched_existing_ids: set = set()
+
     now = datetime.now().isoformat()
     created_notes: List[Dict[str, Any]] = []
-    for prop in proposals:
-        note_title, note_content = format_audit_note_fields(prop)
-        cur.execute(
-            """
-            INSERT INTO project_notes (project_id, title, content, source, status, converted_task_id, created_at, updated_at)
-            VALUES (?, ?, ?, 'audit', 'active', NULL, ?, ?)
-            """,
-            (project_id, note_title, note_content, now, now),
-        )
-        new_id = cur.lastrowid
-        cur.execute("SELECT * FROM project_notes WHERE id = ?", (new_id,))
-        created_row = cur.fetchone()
-        if created_row:
-            created_notes.append(dict(created_row))
+    for idx, prop in enumerate(proposals, start=1):
+        code = str(prop.get("id") or f"M{idx}").strip().upper()
+        note_title, note_content = format_audit_note_fields(prop, index=idx)
+        code_prefix = f"[Auditoría {code}]".lower()
+
+        matched = None
+        for ex in existing_audit_notes:
+            if ex["id"] in matched_existing_ids:
+                continue
+            ex_title_low = (ex.get("title") or "").strip().lower()
+            if ex_title_low == note_title.lower() or ex_title_low.startswith(code_prefix):
+                matched = ex
+                break
+
+        if matched:
+            matched_existing_ids.add(matched["id"])
+            if (matched.get("status") or "active").lower() == "active":
+                cur.execute(
+                    """
+                    UPDATE project_notes
+                    SET title = ?, content = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (note_title, note_content, now, matched["id"]),
+                )
+            cur.execute("SELECT * FROM project_notes WHERE id = ?", (matched["id"],))
+            note_row = cur.fetchone()
+            if note_row:
+                created_notes.append(dict(note_row))
+        else:
+            cur.execute(
+                """
+                INSERT INTO project_notes (project_id, title, content, source, status, converted_task_id, created_at, updated_at)
+                VALUES (?, ?, ?, 'audit', 'active', NULL, ?, ?)
+                """,
+                (project_id, note_title, note_content, now, now),
+            )
+            new_id = cur.lastrowid
+            cur.execute("SELECT * FROM project_notes WHERE id = ?", (new_id,))
+            note_row = cur.fetchone()
+            if note_row:
+                created_notes.append(dict(note_row))
+
+    # Limpiar notas de auditoría activas no convertidas que quedaron obsoletas (ej. sin numeración M1..Mn)
+    stale_ids = [
+        ex["id"]
+        for ex in existing_audit_notes
+        if ex["id"] not in matched_existing_ids
+        and (ex.get("status") or "active").lower() == "active"
+        and ex.get("converted_task_id") is None
+    ]
+    if stale_ids:
+        placeholders = ",".join("?" for _ in stale_ids)
+        cur.execute(f"DELETE FROM project_notes WHERE id IN ({placeholders})", stale_ids)
 
     conn.commit()
     save_project_audit_report(project_id, audit_report)

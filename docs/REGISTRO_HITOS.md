@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [07/12/2026 23:33:04] ✅ Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos
+
+- **ID Tarea:** `444`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al re-auditar; y se añadió la columna ID (M1..Mn) en la tabla de propuestas de build_audit_page_html (app/services/onenote_service.py) respetando el estándar 1080px. Qué se debería ver y cómo debería quedar: En las 10 secciones de OneNote (Desarrollo Proyectos), la página '04. Auditoría del Proyecto' muestra las 8 dimensiones y las propuestas numeradas M1..Mn; en JARVIS y en '03. Notas y Mejoras Propuestas' aparecen todas las propuestas numeradas [Auditoría M1]..[Auditoría Mn] sin duplicados, y cada proyecto cuenta con docs/AUDITORIA_PROYECTO.md actualizado. Validación: Auditoría real y sincronización OneNote (04 y 03) ejecutadas con éxito para los 10 proyectos activos; pytest tests/test_audit_structured_template.py tests/test_project_audit.py -> 10 passed.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 23:09:37] ✅ Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote
 
 - **ID Tarea:** `443`

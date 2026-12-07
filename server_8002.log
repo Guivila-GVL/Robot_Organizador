@@ -25004,3 +25004,69 @@ INFO:     127.0.0.1:62150 - "POST /api/tasks/443/check HTTP/1.1" 200 OK
 ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [23:10:57] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
 [23:10:57] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #443)...
+[23:11:08] [PROTOCOLO] ✅ NotebookLM y arquitectura actualizados para 'Proyecto Gestión' (Tarea #443).
+[23:11:08] [PROTOCOLO] 🐙 Ejecutando Git commit & push para 'Proyecto Gestión' (Tarea #443)...
+[23:11:13] [PROTOCOLO] ✅ Git commit & push completado para 'Proyecto Gestión'.
+[23:11:16] [PROTOCOLO] 📘 Resumen Final de Implementación guardado en la tarea #443 (14 archivos en commits).
+[23:16:37] [MOTOR] 🧠 Tarea #444 analizada -> Motor propuesto: Gemini 4 Hydrogen (Medium) (Complejidad Alta)
+INFO:     127.0.0.1:63513 - "POST /api/tasks HTTP/1.1" 200 OK
+[23:16:37] [TAREA] 🚀 #444 lanzada a En Progreso [Gemini 4 Hydrogen (Medium)]: Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas
+INFO:     127.0.0.1:63520 - "POST /api/tasks/444/launch HTTP/1.1" 200 OK
+[23:16:37] [RUNNER] ▶️ Lanzando ejecución automática de 1 tarea(s) en secuencia...
+INFO:     127.0.0.1:63522 - "POST /api/queue/run HTTP/1.1" 200 OK
+[23:16:37] [RUNNER] 🔄 Worker Autónomo de Cola Global iniciado (Modo Continuo activo).
+[23:16:38] [RUNNER] 🎯 Motor asignado para tarea #444: Gemini 4 Hydrogen (Medium) (modo: auto).
+[23:16:38] [RUNNER] 🚀 Ejecutando tarea #444 con motor: Gemini 4 Hydrogen (Medium) (gemini-4-hydrogen-medium)
+[23:16:38] [PROGRESO] 📊 #444 (Cola Global) [10%] [started] ⚡ Ejecutando con Gemini 4 Hydrogen (Medium)... · Worker autónomo iniciado con motor Gemini 4 Hydrogen (Medium).
+INFO:     100.93.70.66:0 - "GET /mobile HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/css/mobile.css?v=1796681806 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/js/mobile.js?v=1796681806 HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/favicon.svg HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /static/manifest-mobile.json HTTP/1.1" 200 OK
+INFO:     100.93.70.66:0 - "GET /sw-mobile.js HTTP/1.1" 200 OK
+[23:17:42] [HITO] 📱 Hito #444 [plan] notificado por Telegram (éxito=True).
+[23:17:43] [PROGRESO] 📊 #444 (Agente) [20%] [plan] Ya se ha pensado en cómo implementarlo: numeración correlativa M1..Mn en build_audit_page_html, normalize_audit_report, render_audit_markdown y format_audit_note_fields con deduplicación en project_notes, ejecución para los 10 proyectos y sincronización OneNote (04 y 03).
+INFO:     127.0.0.1:63760 - "PATCH /api/tasks/444/progress HTTP/1.1" 200 OK
+[23:17:55] [HITO] 📱 Hito #444 [development] notificado por Telegram (éxito=True).
+[23:17:55] [PROGRESO] 📊 #444 (Agente) [50%] [development] Comienza el desarrollo: numeración correlativa M1..Mn en onenote_service.py (build_audit_page_html) y project_auditor.py (normalize_audit_report, render_audit_markdown, format_audit_note_fields, run_project_audit con deduplicación).
+INFO:     127.0.0.1:63798 - "PATCH /api/tasks/444/progress HTTP/1.1" 200 OK
+[23:18:47] [HITO] 📱 Hito #444 [validation] notificado por Telegram (éxito=True).
+[23:18:47] [PROGRESO] 📊 #444 (Agente) [80%] [validation] Ha acabado el desarrollo y ahora comienza la validación: tests unitarios PASS (10/10); ejecutando auditoría real de 8 dimensiones y sincronización OneNote (04 y 03) para los 10 proyectos.
+INFO:     127.0.0.1:63995 - "PATCH /api/tasks/444/progress HTTP/1.1" 200 OK
+[23:32:51] [RUNNER] [Gemini 4 Hydrogen (Medium)] He iniciado la ejecución de la auditoría estructurada de 8 dimensiones y la sincronización en OneNote (`04. Auditoría del Proyecto` y `03. N
+[23:32:51] [RUNNER] [Gemini 4 Hydrogen (Medium)] La auditoría de los 10 proyectos sigue avanzando en segundo plano (`gestion_proyectos` y `organizador` completados, procesando `automatizaci
+[23:32:51] [RUNNER] [Gemini 4 Hydrogen (Medium)] La auditoría de los 10 proyectos ya ha completado 6 proyectos y está procesando los últimos 4 (`videos`, `comentarista`, `remoto`, `gestion_
+[23:32:52] [RUNNER] [Gemini 4 Hydrogen (Medium)] Procesando el último proyecto (`gestion_skills`). Esperando a que finalice para verificar el resumen completo.
+[23:33:07] [HITO] ✅ #444 completada [Proyecto Gestión] -> Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numer
+[23:33:07] [PROTOCOLO] 📓 Sincronizando OneNote en segundo plano para 'Proyecto Gestión' (Tarea #444)...
+INFO:     127.0.0.1:50923 - "POST /api/tasks/444/check HTTP/1.1" 200 OK
+[23:33:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] Tarea **#444** completada y cerrada (`completed`) sin detener ni reiniciar el servidor del puerto `8002`.
+[23:33:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Cambios implementados
+[23:33:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[project_auditor.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/project_auditor.py)**:
+[23:33:10] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `normalize_audit_report`: asigna identificadores correlativos `M1..Mn` (1-a-1 entre `improvements` y `proposals`).
+[23:33:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `render_audit_markdown`: incluye la columna `ID` (`M1..Mn`) en la tabla de propuestas de `docs/AUDITORIA_PROYECTO.md`.
+[23:33:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `format_audit_note_fields`: formatea los títulos de Notas como `[Auditoría M1] [Categoría] ...`.
+[23:33:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `run_project_audit`: evita duplicados en `project_notes` (`source='audit'`) actualizando las notas existentes por código `M1..Mn` y limpia
+[23:33:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[onenote_service.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/app/services/onenote_service.py)**:
+[23:33:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `build_audit_page_html`: añade la columna `ID` (`M1..Mn`, `70px`) en la tabla de `🚀 Propuestas de Mejora por Proceso` manteniendo el ancho
+[23:33:11] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **[test_audit_structured_template.py](file:///D:/OneDrive/04_Desarrollo_proyectos/2026_Proyecto_RobotOrganizador/tests/test_audit_structur
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - Verificación de numeración `M1..Mn` y anchos `1080 px` en `build_audit_page_html`, y test `test_audit_proposals_numbered_m1_mn_and_no_dupl
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] ### Ejecución y validación
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **10 proyectos auditados y sincronizados en OneNote (`04. Auditoría del Proyecto` y `03. Notas y Mejoras Propuestas`)**, con `docs/AUDITOR
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `gestion_proyectos` (`8.0 / 10`, `🟢 Bien`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `organizador` (`7.8 / 10`, `🟢 Bien`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `automatizacion` (`7.3 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `certificado_humano` (`7.0 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `reactor` (`7.4 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `energia_graficos` (`7.0 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `videos` (`7.3 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `comentarista` (`7.0 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `remoto` (`7.2 / 10`, `🟡 Regular`, 3 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - `gestion_skills` (`7.1 / 10`, `🟡 Regular`, 4 notas)
+[23:33:12] [RUNNER] [Gemini 4 Hydrogen (Medium)] - **Tests**: `python -m pytest tests/test_audit_structured_template.py tests/test_project_audit.py -v` → **10 passed** (sin errores).
+[23:33:16] [RUNNER] 📘 Resumen Final de la tarea #444 actualizado con la salida final del agente.
+[23:33:16] [RUNNER] ✅ Tarea #444 completada en 16m 34s (Gemini 4 Hydrogen (Medium)).
+[23:33:17] [RUNNER] 🏁 Todas las tareas de la Cola Global han finalizado con éxito.
+ERROR:task_protocol:Excepción al sincronizar OneNote para gestion_proyectos: Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[23:34:22] [PROTOCOLO] ⚠️ Aviso OneNote (Proyecto Gestión): Command '['D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\venv\\Scripts\\python.exe', 'D:\\OneDrive\\04_Desarrollo_proyectos\\0000_Utilidades\\03_OneNote\\sync_desarrollo_proyectos.py', '--project', 'gestion_proyectos']' timed out after 75 seconds
+[23:34:22] [PROTOCOLO] 📘 Revisando arquitectura y sincronizando NotebookLM para 'Proyecto Gestión' (Tarea #444)...

@@ -1,7 +1,7 @@
 {
   "overall_score": 5.0,
   "overall_status": "🟡 Regular",
-  "audit_date": "07/12/2026 23:08",
+  "audit_date": "07/12/2026 23:32",
   "dimensions": [
     {
       "name": "Arquitectura y Estabilidad del Servicio",
@@ -53,7 +53,7 @@
     }
   ],
   "strengths": [
-    "Repositorio local estructurado en C:\\Users\\guill\\AppData\\Local\\Temp\\pytest-of-guill\\pytest-55\\test_audit_endpoint_fallback_w0\\proj_audit con 1 entradas."
+    "Repositorio local estructurado en C:\\Users\\guill\\AppData\\Local\\Temp\\pytest-of-guill\\pytest-59\\test_audit_endpoint_fallback_w0\\proj_audit con 1 entradas."
   ],
   "weaknesses": [
     {

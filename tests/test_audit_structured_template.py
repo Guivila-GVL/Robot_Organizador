@@ -88,6 +88,96 @@ def test_build_audit_page_html_1080px_and_sections():
     assert "🚀 Propuestas de Mejora por Proceso" in html
     assert "[Alto]" in html
     assert "Modularizar app.js" in html
+    assert ">M1<" in html
+    assert 'width="70"' in html
+    assert 'width="200"' in html
+    assert 'width="530"' in html
+
+
+def test_audit_proposals_numbered_m1_mn_and_no_duplicates(monkeypatch, tmp_path):
+    import sqlite3
+    from app.services import project_auditor
+
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.executescript(
+        """
+        CREATE TABLE projects (
+            id TEXT PRIMARY KEY,
+            name TEXT,
+            description TEXT,
+            category TEXT,
+            status_note TEXT,
+            folder_path TEXT,
+            git_remote TEXT,
+            onenote_url TEXT,
+            notebooklm_url TEXT,
+            service_url TEXT,
+            port INTEGER,
+            icon TEXT
+        );
+        CREATE TABLE tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id TEXT,
+            title TEXT,
+            description TEXT,
+            priority TEXT,
+            status TEXT,
+            created_at TEXT,
+            completed_at TEXT
+        );
+        CREATE TABLE project_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            project_id TEXT,
+            title TEXT,
+            content TEXT,
+            source TEXT,
+            status TEXT,
+            converted_task_id INTEGER,
+            created_at TEXT,
+            updated_at TEXT
+        );
+        INSERT INTO projects (id, name, description, category, folder_path)
+        VALUES ('demo', 'Proyecto Demo', 'Desc', 'General', '');
+        """
+    )
+
+    monkeypatch.setattr(project_auditor, "AUDITS_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(
+        project_auditor,
+        "generate_project_audit_proposals",
+        lambda proj, c: {
+            "engine": "test-mock",
+            "proposals": [
+                {"id": "M1", "title": "Modularizar app", "description": "Dividir módulos", "category": "Arquitectura", "priority": "Alta"},
+                {"id": "M2", "title": "Añadir tests", "description": "Cubrir endpoints", "category": "Calidad", "priority": "Media"},
+            ],
+            "audit_report": project_auditor.normalize_audit_report(
+                {
+                    "improvements": [
+                        {"process": "Arquitectura", "proposal": "Modularizar app", "impact": "Alta", "effort": "Medio", "category": "Arquitectura", "priority": "Alta"},
+                        {"process": "Calidad", "proposal": "Añadir tests", "impact": "Media", "effort": "Bajo", "category": "Calidad", "priority": "Media"},
+                    ]
+                },
+                proj,
+                project_auditor.collect_project_audit_context(proj, c),
+            ),
+        },
+    )
+
+    res1 = project_auditor.run_project_audit("demo", conn)
+    assert res1["count"] == 2
+    assert res1["notes"][0]["title"].startswith("[Auditoría M1]")
+    assert res1["notes"][1]["title"].startswith("[Auditoría M2]")
+
+    # Segunda ejecución: no debe duplicar
+    res2 = project_auditor.run_project_audit("demo", conn)
+    assert res2["count"] == 2
+    rows = conn.execute("SELECT title FROM project_notes WHERE project_id='demo' AND source='audit' ORDER BY id").fetchall()
+    assert len(rows) == 2
+    assert rows[0]["title"].startswith("[Auditoría M1]")
+    assert rows[1]["title"].startswith("[Auditoría M2]")
+    conn.close()
 
 
 def test_audit_page_slot_04_not_renamed_as_note():
