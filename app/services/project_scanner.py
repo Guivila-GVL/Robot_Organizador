@@ -348,8 +348,8 @@ DEFAULT_PROJECTS = [
         "category": "Datos & Automatización",
         "icon": "⚡",
         "color": "#f59e0b",
-        "port": 3000,
-        "url": "http://localhost:3000",
+        "port": 8050,
+        "url": "http://localhost:8050",
         "order_index": 3,
         "description": "Series Temporales del Mercado Eléctrico, Ingesta ESIOS, TimescaleDB y Dashboards",
         "tasks": [
@@ -631,6 +631,19 @@ DEFAULT_PROJECTS = [
                 "milestone_result": ""
             }
         ]
+    },
+    {
+        "id": "prospectiva",
+        "name": "Proyecto Prospectiva",
+        "folder_name": "2026_Proyecto_Prospectiva",
+        "category": "Estrategia & Análisis",
+        "icon": "🔭",
+        "color": "#14b8a6",
+        "port": None,
+        "url": None,
+        "order_index": 10,
+        "description": "Aprendizaje, metodologías y análisis de prospectiva estratégica: escenarios, tendencias y anticipación de futuros",
+        "tasks": []
     }
 ]
 

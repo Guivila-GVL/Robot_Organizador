@@ -425,7 +425,8 @@ def collect_project_links(project: dict) -> Dict[str, Any]:
     elif proj_id == "automatizacion" or port == 5678:
         associated_services.append({"name": "n8n Workflows UI", "url": local_url or "http://127.0.0.1:5678"})
     elif proj_id == "energia_graficos":
-        associated_services.append({"name": "Grafana Dashboards", "url": local_url or "http://localhost:3000"})
+        associated_services.append({"name": "Portal Energía (Favoritos, Grafana y Power BI)", "url": local_url or "http://localhost:8050"})
+        associated_services.append({"name": "Grafana Dashboards", "url": "http://localhost:3000"})
 
     enlaces_json_path = os.path.join(folder, "docs", "ENLACES_RESUMEN.json") if folder else ""
     enlaces_list: List[Dict[str, Any]] = []
@@ -480,6 +481,23 @@ PROJECT_ECOSYSTEM_PROFILES: Dict[str, Dict[str, str]] = {
             "en GitHub, consume el catálogo y matriz de 2026_Proyecto_Gestion_Skills (:8005), "
             "se expone de forma segura por Tailscale HTTPS (Proyecto Remoto) e intercambia "
             "eventos y automatizaciones con n8n (:5678, Proyecto Automatización)."
+        ),
+    },
+    "prospectiva": {
+        "objetivo": (
+            "Proyecto Prospectiva es el espacio de aprendizaje y análisis de prospectiva "
+            "estratégica: fundamentos, metodologías (escenarios, horizon scanning, backcasting) "
+            "y áreas de análisis para anticipar futuros posibles."
+        ),
+        "proposito": (
+            "Existe para dotar de método riguroso la reflexión sobre el futuro, reuniendo "
+            "aprendizaje, técnicas y casos de análisis en un repositorio trazable en lugar de "
+            "ideas dispersas."
+        ),
+        "relaciones": (
+            "Se gestiona desde la cola de tareas de JARVIS (:8002), documenta su estado en "
+            "OneNote y NotebookLM, se versiona en GitHub y aplica las skills globales "
+            "catalogadas en Proyecto Skills (:8005), con avisos de hitos por Telegram."
         ),
     },
     "organizador": {
