@@ -1,4 +1,4 @@
-// ==========================================================================
+﻿// ==========================================================================
 // ROBOT ORGANIZADOR 2026 - APPLICATION CONTROLLER (ES6+ Vanilla JS)
 // ==========================================================================
 
@@ -1465,7 +1465,7 @@ function analyzeDecompositionInClient(prompt, forceSplitPhases = false) {
       const m = l.match(/(\d{4})/);
       return {
         type: 'http_200',
-        target: m ? `http://127.0.0.1:${m[1]}` : '',
+        target: m ? (window.resolveRemoteUrl ? window.resolveRemoteUrl(`http://127.0.0.1:${m[1]}`) : `http://127.0.0.1:${m[1]}`) : '',
         desc: m ? `Servidor responde 200 OK en puerto ${m[1]}.` : `Endpoint responde 200 OK.`
       };
     }
@@ -3555,7 +3555,7 @@ function clearConsoleView() {
 }
 
 function openServiceUrl(url) {
-  window.open(url, '_blank');
+  window.open(window.resolveRemoteUrl ? window.resolveRemoteUrl(url) : url, '_blank');
 }
 
 function escapeHtml(str) {

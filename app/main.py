@@ -1,4 +1,4 @@
-import os
+﻿import os
 import shutil
 import logging
 from typing import Optional, List
@@ -1342,6 +1342,12 @@ async def upload_image(file: UploadFile = File(...)):
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     return {"success": True, "file_url": f"/uploads/{filename}", "file_path": file_path}
+
+@app.get("/api/remote-config")
+def api_remote_config():
+    from app.services.remote_url import get_remote_config
+    return get_remote_config()
+
 
 @app.get("/api/services")
 def get_services():

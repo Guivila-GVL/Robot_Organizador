@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [22/12/2026 14:19:43] ✅ Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)
+
+- **ID Tarea:** `445`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve), endpoint /api/remote-config en main.py, y uso en openServiceUrl, recursos de proyecto y resolveMobileServiceUrl de mobile.js. Qué se debería ver: al abrir proyecto/servicio desde Web o /mobile, las URLs son http://100.84.60.82:3000/8050/5678 o https://desktop-jepf068.tail371773.ts.net(:8443) para 8002/8006, no localhost. Validación: pytest tests/test_remote_url.py 8 passed (Python y espejo JS), node --check OK; puerto 8002 no reiniciado (reiniciar para cargar /api/remote-config; los defaults ya funcionan).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [07/12/2026 23:33:04] ✅ Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos
 
 - **ID Tarea:** `444`

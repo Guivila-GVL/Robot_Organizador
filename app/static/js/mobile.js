@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const POLL_MS = 4000;
   let pollTimer = null;
   let cachedProjects = [];
@@ -336,9 +336,11 @@
     const s = String(rawUrl || "").trim();
     const host = window.location.hostname || "localhost";
     if (s) {
+      if (window.resolveRemoteUrl && /^http:\/\/(?:localhost|127\.0\.0\.1)/i.test(s)) return window.resolveRemoteUrl(s);
       return s.replace(/^(https?:\/\/)(?:localhost|127\.0\.0\.1)(?=[:/]|$)/i, `$1${host}`);
     }
     if (port) {
+      if (window.resolveRemoteUrl) return window.resolveRemoteUrl(`http://localhost:${port}`);
       return `${window.location.protocol}//${host}:${port}`;
     }
     return "";

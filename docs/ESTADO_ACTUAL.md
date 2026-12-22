@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 07/12/2026 23:34 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 22/12/2026 14:21 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,7 +25,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **83 de 83 tareas completadas (100%)**, integrando en disco 24 módulos/archivos de código, 82 endpoints API, 13 etapas documentadas en el flujo de proceso, 51 suites de test (208 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#444 «Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos»** (Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...)
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **84 de 84 tareas completadas (100%)**, integrando en disco 25 módulos/archivos de código, 83 endpoints API, 13 etapas documentadas en el flujo de proceso, 52 suites de test (211 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#445 «Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)»** (nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve),...)
 - **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
@@ -56,10 +56,10 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `app/services/project_auditor.py`
 - `app/services/project_overview.py`
 - `app/services/project_scanner.py`
-- ... y 6 módulos/archivos de código adicionales en el repositorio.
+- ... y 7 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
-- **API FastAPI (82 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `GET /api/onenote/consistency`, `POST /api/onenote/consistency/enforce`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture` (+70 rutas adicionales)
+- **API FastAPI (83 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `GET /api/onenote/consistency`, `POST /api/onenote/consistency/enforce`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture` (+71 rutas adicionales)
 - **Flujos de automatización n8n (1):** `n8n/flujo_robot_telegram.json`
 - **Scripts de arranque y operación:** `Iniciar_RobotOrganizador.bat`, `Iniciar_RobotOrganizador.vbs`
 
@@ -69,6 +69,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `app/static/css/style.css`
 - `app/static/js/app.js`
 - `app/static/js/mobile.js`
+- `app/static/js/remote_url.js`
 - `app/templates/index.html`
 - `app/templates/mobile.html`
 
@@ -88,7 +89,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_la_tarea_consiste_en_mejorar_la_parte_de.py` (3 pruebas)
 - `tests/test_la_tarea_consiste_revisar_la_consistenci.py` (4 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
-- ... (+39 archivos de test adicionales)
+- ... (+40 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -148,6 +149,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#445 Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)** (2026-12-22): nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve),...
 - **#444 Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos** (2026-12-07): Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...
 - **#443 Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote** (2026-12-07): Estándar fijo de Auditoría Estructurada con 8 dimensiones y semáforo (Bien/Regular/Mal) en project_auditor.py, build_audit_page_html (1080px, slot 04. Auditoría del Proyecto) en onenote_service.py y endpoint POST...
 - **#442 Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema** (2026-12-07): Se añadió PROJECT_ECOSYSTEM_PROFILES, get_project_ecosystem_profile y build_ecosystem_narrative_html en 2026_Proyecto_RobotOrganizador/app/services/onenote_service.py con los 3 párrafos (qué es y objetivo, por qué existe y relaciones en...
@@ -155,29 +157,28 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#441 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439)** (2026-12-07): Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/441/check` Scraping http://127.0.0.1:8002/api/tasks/441/check`......
 - **#439 Poner un resumen principalmente del** (2026-12-07): Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/439/check` Scraping http://127.0.0.1:8002/api/tasks/439/check`......
 - **#430 Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar)** (2026-12-07): Se ha simplificado la creacion de tareas en JARVIS Movil (/mobile) eliminando el toggle de autolanzamiento y cualquier control de subtareas o etapas en app/templates/mobile.html, dejando dos botones directos: Crear y Lanzar...
-- **#429 La tarea consiste en mejorar el botón por lo menos en el tema** (2026-12-07): En JARVIS Móvil (/mobile: app/templates/mobile.html, app/static/js/mobile.js, app/static/css/mobile.css y app/static/sw-mobile.js v5) se eliminaron el botón duplicado «Analizar con IA», el panel de previsualización separado y todo el...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (83/83 tareas completadas)
+- **Progreso global:** 100% (84/84 tareas completadas)
 - **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#445 Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)** — nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve),...
 - **#444 Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos** — Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...
 - **#443 Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote** — Estándar fijo de Auditoría Estructurada con 8 dimensiones y semáforo (Bien/Regular/Mal) en project_auditor.py, build_audit_page_html (1080px, slot 04. Auditoría del Proyecto) en onenote_service.py y endpoint POST...
 - **#442 Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema** — Se añadió PROJECT_ECOSYSTEM_PROFILES, get_project_ecosystem_profile y build_ecosystem_narrative_html en 2026_Proyecto_RobotOrganizador/app/services/onenote_service.py con los 3 párrafos (qué es y objetivo, por qué existe y relaciones en...
 - **#440 Cuando hagamos una auditoría me gustaría que el resultado** — Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/440/check` Scraping http://127.0.0.1:8002/api/tasks/440/check`......
-- **#441 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439)** — Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/441/check` Scraping http://127.0.0.1:8002/api/tasks/441/check`......
 
 **Últimos cambios en Git:**
+- `5efbe68` feat(hito): Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos [protocolo-completado] (2026-12-07)
 - `74dc08a` feat(hito): Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote [protocolo-completado] (2026-12-07)
 - `0fd3920` feat(hito): Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema [protocolo-completado] (2026-12-07)
 - `c4df716` feat(hito): Cuando hagamos una auditoría me gustaría que el resultado [protocolo-completado] (2026-12-07)
 - `c1abaf2` feat(hito): 🔍 [Validación Cambio de Motor] Poner un resumen principalmente del (Tarea #439) [protocolo-completado] (2026-12-07)
 - `e30f3c1` feat(hito): Poner un resumen principalmente del [protocolo-completado] (2026-12-07)
-- `b571128` feat(hito): Simplificar JARVIS Móvil (/mobile): eliminar subtareas/etapas y dejar botones simples (Crear y Lanzar / Guardar) [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
