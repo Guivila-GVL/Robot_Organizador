@@ -153,12 +153,84 @@ def sync_onenote_project(project_id: str, force_next_steps: bool = False) -> Dic
         return {"success": False, "error": str(e)}
 
 
+STANDARD_GITIGNORE_TEMPLATE = """# Logs vivos y temporales
+*.log
+*.tmp
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Entorno y secretos
+.env
+.env.local
+"""
+
+
+def ensure_git_index_healthy(project_folder: str) -> Dict[str, Any]:
+    """Comprueba si .git/index está deshidratado por OneDrive o corrupto y lo repara de forma segura."""
+    git_dir = os.path.join(project_folder, ".git")
+    if not os.path.exists(git_dir):
+        return {"healthy": False, "skipped": True, "repaired": False}
+
+    try:
+        res_status = subprocess.run(
+            ["git", "status", "--short"],
+            cwd=project_folder,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            creationflags=CREATE_NO_WINDOW,
+        )
+        stderr_lower = (res_status.stderr or "").lower()
+        if res_status.returncode == 0 and "unable to map index file" not in stderr_lower:
+            return {"healthy": True, "repaired": False}
+
+        # Intentar reparar .git/index si falla (ej. deshidratación OneDrive en Windows)
+        if "unable to map index file" in stderr_lower or res_status.returncode != 0:
+            index_path = os.path.join(git_dir, "index")
+            if os.name == "nt" and os.path.exists(index_path):
+                subprocess.run(
+                    ["attrib", "+P", "-U", index_path],
+                    cwd=project_folder,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    creationflags=CREATE_NO_WINDOW,
+                )
+            res_reset = subprocess.run(
+                ["git", "reset"],
+                cwd=project_folder,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                creationflags=CREATE_NO_WINDOW,
+            )
+            return {
+                "healthy": res_reset.returncode == 0,
+                "repaired": True,
+                "reset_returncode": res_reset.returncode,
+            }
+    except Exception as e:
+        logger.warning(f"No se pudo verificar/reparar .git/index en {project_folder}: {e}")
+        return {"healthy": False, "repaired": False, "error": str(e)}
+
+    return {"healthy": True, "repaired": False}
+
+
 def commit_and_push_git(project_folder: str, task_title: str) -> Dict[str, Any]:
     git_dir = os.path.join(project_folder, ".git")
     if not os.path.exists(git_dir):
         return {"success": False, "skipped": True, "message": "El proyecto no tiene repositorio Git (.git no encontrado)"}
 
     try:
+        # 0. Proteger .git/index contra deshidratación de OneDrive
+        index_health = ensure_git_index_healthy(project_folder)
+
         # 1. git add .
         subprocess.run(["git", "add", "."], cwd=project_folder, capture_output=True, timeout=10, creationflags=CREATE_NO_WINDOW)
 
@@ -205,6 +277,17 @@ def commit_and_push_git(project_folder: str, task_title: str) -> Dict[str, Any]:
         push_done = (res_push.returncode == 0)
         push_output = res_push.stdout.strip() if push_done else res_push.stderr.strip()
 
+        # 4. Verificar que el árbol de trabajo quede limpio
+        res_clean = subprocess.run(
+            ["git", "status", "--short"],
+            cwd=project_folder,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            creationflags=CREATE_NO_WINDOW,
+        )
+        status_short = (res_clean.stdout or "").strip() if res_clean.returncode == 0 else ""
+
         return {
             "success": push_done,
             "commit_done": commit_done,
@@ -212,7 +295,10 @@ def commit_and_push_git(project_folder: str, task_title: str) -> Dict[str, Any]:
             "commit_msg": commit_msg,
             "commit_output": commit_output[:150],
             "push_done": push_done,
-            "push_output": push_output[:150]
+            "push_output": push_output[:150],
+            "index_health": index_health,
+            "clean_working_tree": (status_short == ""),
+            "status_short": status_short[:200],
         }
     except Exception as e:
         logger.error(f"Error en Git commit/push para {project_folder}: {e}")
@@ -325,6 +411,15 @@ def execute_automated_task_completion_protocol(
 
     # 3. NotebookLM + Revisión de Arquitectura del Proceso
     notebooklm_res = sync_notebooklm_project(project_id)
+
+    # 3.5. Regenerar docs/ESTADO_ACTUAL.md y status_docs/<project_id>.json ANTES del commit/push
+    status_doc_res = None
+    if project_id:
+        try:
+            from app.services.project_status import refresh_project_status_safe
+            status_doc_res = refresh_project_status_safe(project_id)
+        except Exception as e:
+            logger.warning(f"No se pudo regenerar ESTADO_ACTUAL antes del push para {project_id}: {e}")
 
     # 4. Git Snapshot & Push
     git_res = commit_and_push_git(project_folder, task_title)

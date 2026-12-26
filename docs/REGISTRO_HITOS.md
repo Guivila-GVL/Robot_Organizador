@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [26/12/2026 13:45:43] ✅ Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore
+
+- **ID Tarea:** `498`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/<project_id>.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy() para reparar .git/index deshidratado por OneDrive (attrib +P -U + git reset) y verificando git status --short al finalizar; además se añadió STANDARD_GITIGNORE_TEMPLATE con *.log y se documentó en 05_Alta_Nuevo_Proyecto/SKILL.md. Qué se debería ver y cómo debería quedar: Al cerrar tareas, los repositorios quedan limpios sin cambios pendientes en ESTADO_ACTUAL.md ni logs sin ignorar. Validación: Ejecutados 3 tests unitarios en tests/test_task_protocol_git_clean_task498.py con resultado 3 passed in 0.25s, sin reiniciar el puerto 8002.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [22/12/2026 15:05:48] ✅ Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM
 
 - **ID Tarea:** `451`

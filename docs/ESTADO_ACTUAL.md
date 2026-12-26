@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 22/12/2026 15:07 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 26/12/2026 13:47 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,7 +25,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **87 de 87 tareas completadas (100%)**, integrando en disco 25 módulos/archivos de código, 83 endpoints API, 13 etapas documentadas en el flujo de proceso, 52 suites de test (211 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#451 «Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM»** (Creadas las 3 páginas maestras de 2026_Proyecto_Prospectiva en docs/fases/ (04_Fundamentos_y_Aprendizaje.md, 05_Metodologias_Prospectiva.md, 06_Areas_Analisis_Prioritarias.md), actualizados README.md y docs/REGISTRO_HITOS.md, publicadas...)
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **88 de 88 tareas completadas (100%)**, integrando en disco 25 módulos/archivos de código, 83 endpoints API, 13 etapas documentadas en el flujo de proceso, 53 suites de test (214 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#498 «Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore»** (Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy()...)
 - **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
@@ -89,7 +89,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_la_tarea_consiste_en_mejorar_la_parte_de.py` (3 pruebas)
 - `tests/test_la_tarea_consiste_revisar_la_consistenci.py` (4 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
-- ... (+40 archivos de test adicionales)
+- ... (+41 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -149,6 +149,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#498 Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore** (2026-12-26): Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy()...
 - **#451 Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM** (2026-12-22): Creadas las 3 páginas maestras de 2026_Proyecto_Prospectiva en docs/fases/ (04_Fundamentos_y_Aprendizaje.md, 05_Metodologias_Prospectiva.md, 06_Areas_Analisis_Prioritarias.md), actualizados README.md y docs/REGISTRO_HITOS.md, publicadas...
 - **#452 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450)** (2026-12-22): Auditoría integral post-cambio de motor (Claude Sonnet 5.5 -> Gemini Neon Low) de la tarea #450 (Alta oficial de Proyecto Prospectiva). Se verificaron los 5 pilares: (1) Carpeta local...
 - **#450 Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privado, OneNote, NotebookLM y registro en JARVIS** (2026-12-22): Se ha completado el alta oficial de Proyecto Prospectiva siguiendo el protocolo 05_Alta_Nuevo_Proyecto: (1) carpeta local 2026_Proyecto_Prospectiva con estructura estándar completa y docs/ENLACES_RESUMEN.json actualizado; (2)...
@@ -156,29 +157,28 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#444 Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos** (2026-12-07): Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...
 - **#443 Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote** (2026-12-07): Estándar fijo de Auditoría Estructurada con 8 dimensiones y semáforo (Bien/Regular/Mal) en project_auditor.py, build_audit_page_html (1080px, slot 04. Auditoría del Proyecto) en onenote_service.py y endpoint POST...
 - **#442 Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema** (2026-12-07): Se añadió PROJECT_ECOSYSTEM_PROFILES, get_project_ecosystem_profile y build_ecosystem_narrative_html en 2026_Proyecto_RobotOrganizador/app/services/onenote_service.py con los 3 párrafos (qué es y objetivo, por qué existe y relaciones en...
-- **#440 Cuando hagamos una auditoría me gustaría que el resultado** (2026-12-07): Completada automáticamente vía Cola Global (OpenRouter: Qwen3 Coder (:free)): ooting/edit-errors.html docs\REGISTRO_HITOS.md http://127.0.0.1:8002/api/tasks/440/check` Scraping http://127.0.0.1:8002/api/tasks/440/check`......
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (87/87 tareas completadas)
+- **Progreso global:** 100% (88/88 tareas completadas)
 - **En curso / lanzadas:** 0
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#498 Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore** — Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy()...
 - **#451 Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM** — Creadas las 3 páginas maestras de 2026_Proyecto_Prospectiva en docs/fases/ (04_Fundamentos_y_Aprendizaje.md, 05_Metodologias_Prospectiva.md, 06_Areas_Analisis_Prioritarias.md), actualizados README.md y docs/REGISTRO_HITOS.md, publicadas...
 - **#452 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450)** — Auditoría integral post-cambio de motor (Claude Sonnet 5.5 -> Gemini Neon Low) de la tarea #450 (Alta oficial de Proyecto Prospectiva). Se verificaron los 5 pilares: (1) Carpeta local...
 - **#450 Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privado, OneNote, NotebookLM y registro en JARVIS** — Se ha completado el alta oficial de Proyecto Prospectiva siguiendo el protocolo 05_Alta_Nuevo_Proyecto: (1) carpeta local 2026_Proyecto_Prospectiva con estructura estándar completa y docs/ENLACES_RESUMEN.json actualizado; (2)...
 - **#445 Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)** — nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve),...
-- **#444 Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos** — Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...
 
 **Últimos cambios en Git:**
+- `c508fdd` chore(sync): sincronizar estado, auditorias y cambios locales (2026-12-26)
 - `6780498` feat(hito): Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM [protocolo-completado] (2026-12-22)
 - `f28cef4` feat(hito): 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450) [protocolo-completado] (2026-12-22)
 - `f862f1f` feat(hito): Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privado, OneNote, NotebookLM y registro en JARVIS [protocolo-completado] (2026-12-22)
 - `7d65dbb` feat(hito): Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil) [protocolo-completado] (2026-12-22)
 - `5efbe68` feat(hito): Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos [protocolo-completado] (2026-12-07)
-- `74dc08a` feat(hito): Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
