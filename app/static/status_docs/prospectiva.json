@@ -1,0 +1,276 @@
+{
+  "success": true,
+  "project_id": "prospectiva",
+  "project_name": "Proyecto Prospectiva",
+  "doc_path": "D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Prospectiva\\docs\\ESTADO_ACTUAL.md",
+  "updated_at": "23/12/2026 13:14",
+  "summary_scope": {
+    "category": "Estrategia & Análisis",
+    "port": 8070,
+    "folder_path": "D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Prospectiva",
+    "headline": "Aprendizaje, metodologías y análisis de prospectiva estratégica: escenarios, tendencias y anticipación de futuros",
+    "custom_note": "",
+    "executive_summary": "Aprendizaje, metodologías y análisis de prospectiva estratégica: escenarios, tendencias y anticipación de futuros. Aprendizaje, metodologías y análisis de prospectiva estratégica (escenarios, tendencias, anticipación de futuros).",
+    "objective_paragraphs": [
+      "Aprendizaje, metodologías y análisis de prospectiva estratégica (escenarios, tendencias, anticipación de futuros)."
+    ],
+    "key_highlights": [],
+    "process_steps": [
+      "Alta del proyecto",
+      "Fundamentos y aprendizaje",
+      "Metodologías",
+      "Áreas de análisis",
+      "Web Visual Interactiva",
+      "Base de datos de Informes, Titulares y Puntuación 0–10 (SQLite)",
+      "Configuración y Ejes Clave del Análisis",
+      "b: Punto 1 — Búsqueda y Gestión de Informes"
+    ],
+    "detailed_process_steps": [
+      {
+        "step_num": "1",
+        "title": "Alta del proyecto",
+        "description": "Carpeta local, GitHub privado, OneNote, NotebookLM y JARVIS. Skill: 05_Alta_Nuevo_Proyecto.",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "2",
+        "title": "Fundamentos y aprendizaje",
+        "description": "Carpeta 01_Fundamentos_y_Aprendizaje.",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "3",
+        "title": "Metodologías",
+        "description": "Carpeta 02_Metodologias.",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "4",
+        "title": "Áreas de análisis",
+        "description": "Carpeta `03_Areas_de_Analisis` (piloto `A01_Energia_y_Transicion` con plantilla de 6 etapas, línea temporal completa de 50 años `2000–2050` integrando Shell Energy Scenarios junto a IEA/REE/PNIEC/BNEF en `02_retrospectiva_backtesting.md`, `04_escenarios_1_5_10.md` y `datos_a01.json`, guion de vídeo en `06_guion_video_2000_2050.md`, espejo en `docs/fases/07_Area_A01_Energia_y_Transicion.md` y OneNote `07. Área A01 — Energía y Transición`).",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "7",
+        "title": "Web Visual Interactiva",
+        "description": "Programa: `app/main.py` + `app/static/index.html` (`:8070`, arranque con `iniciar_prospectiva.vbs`). Lee `datos_aNN.json`, muestra línea temporal completa `-25a → +24a (2000–2050)` con 11 hitos (backtesting Shell/IEA/REE y prospectiva hasta 2050), bloque de vídeo `2000–2050` con guion escena a escena, gráficas, escenarios, semáforo persistente y multimedia (`app/media/`). Tests: `tests/test_web.py`.",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "8",
+        "title": "Base de datos de Informes, Titulares y Puntuación 0–10 (SQLite)",
+        "description": "Programa: `app/database.py` -> `app/prospectiva.db` (tablas `informes` y `titulares_predicciones` con columna `puntuacion` 0–10 o `NULL` si pendiente, ámbitos estrictos `espana`/`europa`/`mundo`, cumplimiento, desviación y `nota_media` automática por informe). Endpoints `GET /api/areas/{id}/reports?year=&scope=` y `PATCH /api/headlines/{id}/score` en `app/main.py`; badges de Nota Media `/10` y columna editable con semáforo de color en la Web `:8070`. Informes reales curados alrededor de cada hito histórico (`2000` incl. 4 titulares IDAE España, `2008`, `2016`, `2021`, `2025`) y horizontes futuros `2027–2050`. Tests: `tests/test_database.py`.",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "0",
+        "title": "Configuración y Ejes Clave del Análisis",
+        "description": "La web (app/static/index.html) abre con el Punto 0: ejes configurables (tabla `ejes_analisis` en app/prospectiva.db; endpoints `/api/areas/{id}/axes`, `/api/axes/{id}`, `/api/areas/{id}/analyze-axes`). El botón Analizar cruza los ejes activos con informes y titulares (nº titulares, nota media /10, tendencia). La Línea Temporal lleva justo encima el selector de ámbito.",
+        "files": "",
+        "skills": ""
+      },
+      {
+        "step_num": "0",
+        "title": "b: Punto 1 — Búsqueda y Gestión de Informes",
+        "description": "Entre Ejes Clave (Punto 0) y Línea Temporal (Punto 2). Programas: `app/main.py` (`GET /api/areas/{id}/coverage`, `POST /api/areas/{id}/discover-reports`, `POST /api/areas/{id}/reports`), `app/database.py` (`cobertura`, `crear_informe`), `app/catalogo_informes.py` (LLM Gemini/OpenRouter si hay clave, si no catálogo verificable) y `app/static/index.html`. Matriz Fecha × Ámbito (🟢≥2/🟡1/🔴0 + ejes E1–E9), buscador asistido con guardado en 1 clic y alta manual. Tests: `tests/test_informes.py`.",
+        "files": "",
+        "skills": ""
+      }
+    ],
+    "content_inventory": {
+      "tech_stack": [
+        "Python + FastAPI",
+        "SQLite"
+      ],
+      "launchers": [
+        "iniciar_prospectiva.vbs"
+      ],
+      "backend_modules": [
+        "`app/catalogo_informes.py`",
+        "`app/database.py`",
+        "`app/load_real_data.py`",
+        "`app/main.py`"
+      ],
+      "api_and_automation": [
+        "**API FastAPI (23 endpoints):** `GET /api/health`, `GET /api/areas`, `GET /api/areas/{area_id}`, `PUT /api/areas/{area_id}/semaforo/{idx}`, `GET /api/areas/{area_id}/guion-video`, `GET /api/areas/{area_id}/multimedia`, `GET /api/areas/{area_id}/reports`, `PATCH /api/headlines/{headline_id}/score`, `GET /api/areas/{area_id}/axes`, `POST /api/areas/{area_id}/axes`, `PATCH /api/axes/{eje_id}`, `DELETE /api/axes/{eje_id}` (+11 rutas adicionales)",
+        "**Scripts de arranque y operación:** `iniciar_prospectiva.vbs`"
+      ],
+      "frontend_and_deliverables": [
+        "`app/static/index.html`"
+      ],
+      "docs_and_phases": [
+        "**Fases técnicas consolidadas (4 documentos en `docs/fases/`):** `04_Fundamentos_y_Aprendizaje.md`, `05_Metodologias_Prospectiva.md`, `06_Areas_Analisis_Prioritarias.md`, `07_Area_A01_Energia_y_Transicion.md`",
+        "**Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`"
+      ],
+      "tests_and_validation": [
+        "`tests/test_axis_charts.py` (3 pruebas)",
+        "`tests/test_biblioteca_y_general.py` (4 pruebas)",
+        "`tests/test_buscador_ia.py` (5 pruebas)",
+        "`tests/test_cobertura_matriz_a01.py` (3 pruebas)",
+        "`tests/test_database.py` (6 pruebas)",
+        "`tests/test_ejes.py` (8 pruebas)",
+        "`tests/test_informes.py` (8 pruebas)",
+        "`tests/test_real_vs_forecast.py` (5 pruebas)",
+        "`tests/test_scenarios.py` (4 pruebas)",
+        "`tests/test_web.py` (7 pruebas)",
+        "`validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)"
+      ],
+      "counts": {
+        "code_files": 4,
+        "api_endpoints": 23,
+        "ui_views": 1,
+        "doc_files": 11,
+        "test_files": 10,
+        "test_cases": 53
+      }
+    },
+    "living_evolution": [
+      {
+        "id": 496,
+        "title": "Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070",
+        "outcome": "Se han creado las tablas series_reales y series_previsiones en app/database.py, el script de ingesta app/load_real_data.py (conectado a timescaledb-db para ESIOS/Eurostat + series verificadas 2000-2026 para E1-E9 x España/Europa/Mundo,...",
+        "completed_at": "2026-12-23T13:12:38.288400"
+      },
+      {
+        "id": 495,
+        "title": "Desarrollar a fondo el Punto 3 'Escenarios' en Web Prospectiva (:8070) y BD (4 escenarios comparables por Ámbito y Ejes E1–E9 hacia 2030/2036/2050)",
+        "outcome": "Tabla escenarios en app/database.py con 4 escenarios curados para A01 (S1 Transición Tendencial/STEPS 35%, S2 Aceleración Tecnológica/Sky 2050 25%, S3 Fragmentación/Archipelagos 20%, S4 Ruptura/Estrés de Red 20%), horizontes...",
+        "completed_at": "2026-12-23T12:39:50.225394"
+      },
+      {
+        "id": 494,
+        "title": "Limpiar Punto 2 (Línea Temporal) en Web Prospectiva (:8070): eliminar bloque de resumen genérico del hito y bloque de vídeo 50 años",
+        "outcome": "Se ha limpiado la sección 2. Línea Temporal en app/static/index.html eliminando el bloque de resumen genérico del hito (#hito-detalle y su renderizado en hito()), el bloque de escenas y vídeo 50 años (#video-2000-2050,...",
+        "completed_at": "2026-12-23T12:36:24.661659"
+      },
+      {
+        "id": 493,
+        "title": "🔍 [Validación Cambio de Motor] Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad (Tarea #491)",
+        "outcome": "Auditoría integral post-cambio de motor de la tarea #491 completada sin huecos ni regresiones. Verificados app/database.py (SERIES_EJES_A01 y datos_graficos_eje), app/main.py (GET /api/areas/{area_id}/axis-charts con validación...",
+        "completed_at": "2026-12-22T21:52:10.315557"
+      },
+      {
+        "id": 491,
+        "title": "Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad vs. Futuro 2000–2050)' en Web Prospectiva (:8070)",
+        "outcome": "Se ha añadido la función datos_graficos_eje() en app/database.py y el endpoint GET /api/areas/{area_id}/axis-charts?axis=E1..E9&scope=all|espana|europa|mundo en app/main.py, junto con la nueva sección Punto 4 (Análisis Gráfico por Eje...",
+        "completed_at": "2026-12-22T21:50:50.689649"
+      },
+      {
+        "id": 490,
+        "title": "Limpiar sección Línea Temporal en Web :8070: quitar notas medias generales y textos de ayuda redundantes manteniendo las notas internas de cada informe",
+        "outcome": "Se ha eliminado el indicador globalBadge (nota media general por ámbito) y el texto de ayuda redundante en la cabecera de la sección Línea Temporal en app/static/index.html, manteniendo intactas las notas medias internas de cada informe...",
+        "completed_at": "2026-12-22T21:47:32.887273"
+      },
+      {
+        "id": 489,
+        "title": "Desplegar barra de selección de Ejes (Todos + E1–E9) directamente debajo de la Línea Temporal en Web :8070",
+        "outcome": "En app/static/index.html se eliminó el checkbox chk-filtro-ejes («Filtrar por ejes activos del Punto 0») y se añadió la barra #ejes-filtro directamente debajo de #timeline con los botones Todos y E1–E9 (mostrando código y nombre corto,...",
+        "completed_at": "2026-12-22T21:46:26.340708"
+      },
+      {
+        "id": 492,
+        "title": "🔍 [Validación Cambio de Motor] Estrategia de fuentes oficiales y poblamiento masivo de informes históricos (Tarea #488)",
+        "outcome": "Auditoría integral post-cambio de motor de la tarea #488 completada. Se verificó que todo el alcance está intacto y completo: estrategia de fuentes oficiales documentada en 01_Fundamentos_y_Aprendizaje/estrategia_fuentes_informes.md...",
+        "completed_at": "2026-12-22T21:44:37.323687"
+      }
+    ],
+    "executive_diagnosis": {
+      "what_we_have_now": "Proyecto Prospectiva cuenta actualmente con **27 de 27 tareas completadas (100%)**, integrando en disco 4 módulos/archivos de código, 23 endpoints API, 8 etapas documentadas en el flujo de proceso, 10 suites de test (53 pruebas), con punto de acceso operativo en `http://127.0.0.1:8070`. La última modificación consolidada es **#496 «Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070»** (Se han creado las tablas series_reales y series_previsiones en app/database.py, el script de ingesta app/load_real_data.py (conectado a timescaledb-db para ESIOS/Eurostat + series verificadas 2000-2026 para E1-E9 x España/Europa/Mundo,...)",
+      "recommended_next_step": "El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real."
+    },
+    "ecosystem_checks": {
+      "README.md": true,
+      "PROCESO_PROYECTO.md": true,
+      "ARQUITECTURA_PROCESO.md": true,
+      "REGISTRO_HITOS.md": true,
+      "GitHub": true,
+      "OneNote": true,
+      "NotebookLM": true
+    }
+  },
+  "status_metrics": {
+    "total": 27,
+    "completed": 27,
+    "in_progress": 0,
+    "pending": 0,
+    "completion_pct": 100
+  },
+  "recent_milestones": [
+    {
+      "id": 496,
+      "title": "Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070",
+      "outcome": "Se han creado las tablas series_reales y series_previsiones en app/database.py, el script de ingesta app/load_real_data.py (conectado a timescaledb-db para ESIOS/Eurostat + series verificadas 2000-2026 para E1-E9 x España/Europa/Mundo,...",
+      "completed_at": "2026-12-23T13:12:38.288400"
+    },
+    {
+      "id": 495,
+      "title": "Desarrollar a fondo el Punto 3 'Escenarios' en Web Prospectiva (:8070) y BD (4 escenarios comparables por Ámbito y Ejes E1–E9 hacia 2030/2036/2050)",
+      "outcome": "Tabla escenarios en app/database.py con 4 escenarios curados para A01 (S1 Transición Tendencial/STEPS 35%, S2 Aceleración Tecnológica/Sky 2050 25%, S3 Fragmentación/Archipelagos 20%, S4 Ruptura/Estrés de Red 20%), horizontes...",
+      "completed_at": "2026-12-23T12:39:50.225394"
+    },
+    {
+      "id": 494,
+      "title": "Limpiar Punto 2 (Línea Temporal) en Web Prospectiva (:8070): eliminar bloque de resumen genérico del hito y bloque de vídeo 50 años",
+      "outcome": "Se ha limpiado la sección 2. Línea Temporal en app/static/index.html eliminando el bloque de resumen genérico del hito (#hito-detalle y su renderizado en hito()), el bloque de escenas y vídeo 50 años (#video-2000-2050,...",
+      "completed_at": "2026-12-23T12:36:24.661659"
+    },
+    {
+      "id": 493,
+      "title": "🔍 [Validación Cambio de Motor] Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad (Tarea #491)",
+      "outcome": "Auditoría integral post-cambio de motor de la tarea #491 completada sin huecos ni regresiones. Verificados app/database.py (SERIES_EJES_A01 y datos_graficos_eje), app/main.py (GET /api/areas/{area_id}/axis-charts con validación...",
+      "completed_at": "2026-12-22T21:52:10.315557"
+    },
+    {
+      "id": 491,
+      "title": "Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad vs. Futuro 2000–2050)' en Web Prospectiva (:8070)",
+      "outcome": "Se ha añadido la función datos_graficos_eje() en app/database.py y el endpoint GET /api/areas/{area_id}/axis-charts?axis=E1..E9&scope=all|espana|europa|mundo en app/main.py, junto con la nueva sección Punto 4 (Análisis Gráfico por Eje...",
+      "completed_at": "2026-12-22T21:50:50.689649"
+    }
+  ],
+  "recent_commits": [
+    {
+      "short": "4829d69",
+      "subject": "feat(hito): Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070 [protocolo-completado]",
+      "date": "2026-12-23"
+    },
+    {
+      "short": "fb71057",
+      "subject": "feat(hito): Desarrollar a fondo el Punto 3 'Escenarios' en Web Prospectiva (:8070) y BD (4 escenarios comparables por Ámbito y Ejes E1–E9 hacia 2030/2036/2050) [protocolo-completado]",
+      "date": "2026-12-23"
+    },
+    {
+      "short": "d529d26",
+      "subject": "feat(hito): Limpiar Punto 2 (Línea Temporal) en Web Prospectiva (:8070): eliminar bloque de resumen genérico del hito y bloque de vídeo 50 años [protocolo-completado]",
+      "date": "2026-12-23"
+    },
+    {
+      "short": "0c96399",
+      "subject": "Limpiar Punto 2 (Linea Temporal): eliminar resumen generico del hito y bloque de video 50 anos (tarea 494)",
+      "date": "2026-12-23"
+    },
+    {
+      "short": "9ae39cd",
+      "subject": "feat(hito): 🔍 [Validación Cambio de Motor] Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad (Tarea #491) [protocolo-completado]",
+      "date": "2026-12-22"
+    },
+    {
+      "short": "748c1da",
+      "subject": "feat(hito): Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad vs. Futuro 2000–2050)' en Web Prospectiva (:8070) [protocolo-completado]",
+      "date": "2026-12-22"
+    }
+  ],
+  "improvement_proposals": [],
+  "links": {
+    "service_url": "http://127.0.0.1:8070",
+    "git_url": "https://github.com/Guivila-GVL/Proyecto_Prospectiva",
+    "onenote_url": "https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Prospectiva.one%7C94871ec9-74fe-4923-b52e-1219a04255bb%2F01.%20Resumen%20del%20Proyecto%7C63cedbd7-7107-4e7a-a3ec-945a00ffd7d6%2F%29",
+    "notebooklm_url": "https://notebook.google.com/notebook/4ee48f28-275d-49aa-956e-dd138890763f"
+  },
+  "markdown": "# Estado Actual — Proyecto Prospectiva\n\n> Actualizado automáticamente: 23/12/2026 13:14 | Categoría: **Estrategia & Análisis**\n\n## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)\n\n**Lema / Definición corta:** Aprendizaje, metodologías y análisis de prospectiva estratégica: escenarios, tendencias y anticipación de futuros\n\n### 1.1 Propósito, Visión y Objetivo del Proyecto\n\nAprendizaje, metodologías y análisis de prospectiva estratégica (escenarios, tendencias, anticipación de futuros).\n\n### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso\n\n- **¿Qué tenemos consolidado hoy?:** Proyecto Prospectiva cuenta actualmente con **27 de 27 tareas completadas (100%)**, integrando en disco 4 módulos/archivos de código, 23 endpoints API, 8 etapas documentadas en el flujo de proceso, 10 suites de test (53 pruebas), con punto de acceso operativo en `http://127.0.0.1:8070`. La última modificación consolidada es **#496 «Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070»** (Se han creado las tablas series_reales y series_previsiones en app/database.py, el script de ingesta app/load_real_data.py (conectado a timescaledb-db para ESIOS/Eurostat + series verificadas 2000-2026 para E1-E9 x España/Europa/Mundo,...)\n- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.\n\n### 1.3 Arquitectura, Stack y Piezas Conectadas\n\n- **Stack tecnológico detectado:** Python + FastAPI · SQLite\n- **Servicio / URL principal:** http://127.0.0.1:8070 (Puerto `8070`)\n- **Ubicación local:** `D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Prospectiva`\n- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM\n\n### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)\n\n**Módulos, servicios y lógica principal:**\n- `app/catalogo_informes.py`\n- `app/database.py`\n- `app/load_real_data.py`\n- `app/main.py`\n\n**APIs, endpoints y automatización:**\n- **API FastAPI (23 endpoints):** `GET /api/health`, `GET /api/areas`, `GET /api/areas/{area_id}`, `PUT /api/areas/{area_id}/semaforo/{idx}`, `GET /api/areas/{area_id}/guion-video`, `GET /api/areas/{area_id}/multimedia`, `GET /api/areas/{area_id}/reports`, `PATCH /api/headlines/{headline_id}/score`, `GET /api/areas/{area_id}/axes`, `POST /api/areas/{area_id}/axes`, `PATCH /api/axes/{eje_id}`, `DELETE /api/axes/{eje_id}` (+11 rutas adicionales)\n- **Scripts de arranque y operación:** `iniciar_prospectiva.vbs`\n\n**Interfaz de usuario, vistas y entregables:**\n- `app/static/index.html`\n\n**Documentación estructural y fases:**\n- **Fases técnicas consolidadas (4 documentos en `docs/fases/`):** `04_Fundamentos_y_Aprendizaje.md`, `05_Metodologias_Prospectiva.md`, `06_Areas_Analisis_Prioritarias.md`, `07_Area_A01_Energia_y_Transicion.md`\n- **Documentos estratégicos y de arquitectura (5):** `docs/ARQUITECTURA_PROCESO.md`, `docs/ARQUITECTURA_Y_DISENO.md`, `docs/PLANIFICACION_Y_FASES.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`\n\n**Validación técnica y pruebas automatizadas:**\n- `tests/test_axis_charts.py` (3 pruebas)\n- `tests/test_biblioteca_y_general.py` (4 pruebas)\n- `tests/test_buscador_ia.py` (5 pruebas)\n- `tests/test_cobertura_matriz_a01.py` (3 pruebas)\n- `tests/test_database.py` (6 pruebas)\n- `tests/test_ejes.py` (8 pruebas)\n- `tests/test_informes.py` (8 pruebas)\n- `tests/test_real_vs_forecast.py` (5 pruebas)\n- `tests/test_scenarios.py` (4 pruebas)\n- `tests/test_web.py` (7 pruebas)\n- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)\n\n### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)\n\n1. **Alta del proyecto**\n   - *Qué hace:* Carpeta local, GitHub privado, OneNote, NotebookLM y JARVIS. Skill: 05_Alta_Nuevo_Proyecto.\n2. **Fundamentos y aprendizaje**\n   - *Qué hace:* Carpeta 01_Fundamentos_y_Aprendizaje.\n3. **Metodologías**\n   - *Qué hace:* Carpeta 02_Metodologias.\n4. **Áreas de análisis**\n   - *Qué hace:* Carpeta `03_Areas_de_Analisis` (piloto `A01_Energia_y_Transicion` con plantilla de 6 etapas, línea temporal completa de 50 años `2000–2050` integrando Shell Energy Scenarios junto a IEA/REE/PNIEC/BNEF en `02_retrospectiva_backtesting.md`, `04_escenarios_1_5_10.md` y `datos_a01.json`, guion de vídeo en `06_guion_video_2000_2050.md`, espejo en `docs/fases/07_Area_A01_Energia_y_Transicion.md` y OneNote `07. Área A01 — Energía y Transición`).\n5. **Web Visual Interactiva**\n   - *Qué hace:* Programa: `app/main.py` + `app/static/index.html` (`:8070`, arranque con `iniciar_prospectiva.vbs`). Lee `datos_aNN.json`, muestra línea temporal completa `-25a → +24a (2000–2050)` con 11 hitos (backtesting Shell/IEA/REE y prospectiva hasta 2050), bloque de vídeo `2000–2050` con guion escena a escena, gráficas, escenarios, semáforo persistente y multimedia (`app/media/`). Tests: `tests/test_web.py`.\n6. **Base de datos de Informes, Titulares y Puntuación 0–10 (SQLite)**\n   - *Qué hace:* Programa: `app/database.py` -> `app/prospectiva.db` (tablas `informes` y `titulares_predicciones` con columna `puntuacion` 0–10 o `NULL` si pendiente, ámbitos estrictos `espana`/`europa`/`mundo`, cumplimiento, desviación y `nota_media` automática por informe). Endpoints `GET /api/areas/{id}/reports?year=&scope=` y `PATCH /api/headlines/{id}/score` en `app/main.py`; badges de Nota Media `/10` y columna editable con semáforo de color en la Web `:8070`. Informes reales curados alrededor de cada hito histórico (`2000` incl. 4 titulares IDAE España, `2008`, `2016`, `2021`, `2025`) y horizontes futuros `2027–2050`. Tests: `tests/test_database.py`.\n7. **Configuración y Ejes Clave del Análisis**\n   - *Qué hace:* La web (app/static/index.html) abre con el Punto 0: ejes configurables (tabla `ejes_analisis` en app/prospectiva.db; endpoints `/api/areas/{id}/axes`, `/api/axes/{id}`, `/api/areas/{id}/analyze-axes`). El botón Analizar cruza los ejes activos con informes y titulares (nº titulares, nota media /10, tendencia). La Línea Temporal lleva justo encima el selector de ámbito.\n8. **b: Punto 1 — Búsqueda y Gestión de Informes**\n   - *Qué hace:* Entre Ejes Clave (Punto 0) y Línea Temporal (Punto 2). Programas: `app/main.py` (`GET /api/areas/{id}/coverage`, `POST /api/areas/{id}/discover-reports`, `POST /api/areas/{id}/reports`), `app/database.py` (`cobertura`, `crear_informe`), `app/catalogo_informes.py` (LLM Gemini/OpenRouter si hay clave, si no catálogo verificable) y `app/static/index.html`. Matriz Fecha × Ámbito (🟢≥2/🟡1/🔴0 + ejes E1–E9), buscador asistido con guardado en 1 clic y alta manual. Tests: `tests/test_informes.py`.\n\n### 1.6 Evolución Incorporada con las Últimas Modificaciones\n\n- **#496 Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070** (2026-12-23): Se han creado las tablas series_reales y series_previsiones en app/database.py, el script de ingesta app/load_real_data.py (conectado a timescaledb-db para ESIOS/Eurostat + series verificadas 2000-2026 para E1-E9 x España/Europa/Mundo,...\n- **#495 Desarrollar a fondo el Punto 3 'Escenarios' en Web Prospectiva (:8070) y BD (4 escenarios comparables por Ámbito y Ejes E1–E9 hacia 2030/2036/2050)** (2026-12-23): Tabla escenarios en app/database.py con 4 escenarios curados para A01 (S1 Transición Tendencial/STEPS 35%, S2 Aceleración Tecnológica/Sky 2050 25%, S3 Fragmentación/Archipelagos 20%, S4 Ruptura/Estrés de Red 20%), horizontes...\n- **#494 Limpiar Punto 2 (Línea Temporal) en Web Prospectiva (:8070): eliminar bloque de resumen genérico del hito y bloque de vídeo 50 años** (2026-12-23): Se ha limpiado la sección 2. Línea Temporal en app/static/index.html eliminando el bloque de resumen genérico del hito (#hito-detalle y su renderizado en hito()), el bloque de escenas y vídeo 50 años (#video-2000-2050,...\n- **#493 🔍 [Validación Cambio de Motor] Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad (Tarea #491)** (2026-12-22): Auditoría integral post-cambio de motor de la tarea #491 completada sin huecos ni regresiones. Verificados app/database.py (SERIES_EJES_A01 y datos_graficos_eje), app/main.py (GET /api/areas/{area_id}/axis-charts con validación...\n- **#491 Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad vs. Futuro 2000–2050)' en Web Prospectiva (:8070)** (2026-12-22): Se ha añadido la función datos_graficos_eje() en app/database.py y el endpoint GET /api/areas/{area_id}/axis-charts?axis=E1..E9&scope=all|espana|europa|mundo en app/main.py, junto con la nueva sección Punto 4 (Análisis Gráfico por Eje...\n- **#490 Limpiar sección Línea Temporal en Web :8070: quitar notas medias generales y textos de ayuda redundantes manteniendo las notas internas de cada informe** (2026-12-22): Se ha eliminado el indicador globalBadge (nota media general por ámbito) y el texto de ayuda redundante en la cabecera de la sección Línea Temporal en app/static/index.html, manteniendo intactas las notas medias internas de cada informe...\n- **#489 Desplegar barra de selección de Ejes (Todos + E1–E9) directamente debajo de la Línea Temporal en Web :8070** (2026-12-22): En app/static/index.html se eliminó el checkbox chk-filtro-ejes («Filtrar por ejes activos del Punto 0») y se añadió la barra #ejes-filtro directamente debajo de #timeline con los botones Todos y E1–E9 (mostrando código y nombre corto,...\n- **#492 🔍 [Validación Cambio de Motor] Estrategia de fuentes oficiales y poblamiento masivo de informes históricos (Tarea #488)** (2026-12-22): Auditoría integral post-cambio de motor de la tarea #488 completada. Se verificó que todo el alcance está intacto y completo: estrategia de fuentes oficiales documentada en 01_Fundamentos_y_Aprendizaje/estrategia_fuentes_informes.md...\n\n## 2. Estado Actual\n\n- **Progreso global:** 100% (27/27 tareas completadas)\n- **En curso / lanzadas:** 0\n- **Pendientes en backlog:** 0\n- **Servicio activo:** http://127.0.0.1:8070\n\n**Últimos hitos completados:**\n- **#496 Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070** — Se han creado las tablas series_reales y series_previsiones en app/database.py, el script de ingesta app/load_real_data.py (conectado a timescaledb-db para ESIOS/Eurostat + series verificadas 2000-2026 para E1-E9 x España/Europa/Mundo,...\n- **#495 Desarrollar a fondo el Punto 3 'Escenarios' en Web Prospectiva (:8070) y BD (4 escenarios comparables por Ámbito y Ejes E1–E9 hacia 2030/2036/2050)** — Tabla escenarios en app/database.py con 4 escenarios curados para A01 (S1 Transición Tendencial/STEPS 35%, S2 Aceleración Tecnológica/Sky 2050 25%, S3 Fragmentación/Archipelagos 20%, S4 Ruptura/Estrés de Red 20%), horizontes...\n- **#494 Limpiar Punto 2 (Línea Temporal) en Web Prospectiva (:8070): eliminar bloque de resumen genérico del hito y bloque de vídeo 50 años** — Se ha limpiado la sección 2. Línea Temporal en app/static/index.html eliminando el bloque de resumen genérico del hito (#hito-detalle y su renderizado en hito()), el bloque de escenas y vídeo 50 años (#video-2000-2050,...\n- **#493 🔍 [Validación Cambio de Motor] Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad (Tarea #491)** — Auditoría integral post-cambio de motor de la tarea #491 completada sin huecos ni regresiones. Verificados app/database.py (SERIES_EJES_A01 y datos_graficos_eje), app/main.py (GET /api/areas/{area_id}/axis-charts con validación...\n- **#491 Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad vs. Futuro 2000–2050)' en Web Prospectiva (:8070)** — Se ha añadido la función datos_graficos_eje() en app/database.py y el endpoint GET /api/areas/{area_id}/axis-charts?axis=E1..E9&scope=all|espana|europa|mundo en app/main.py, junto con la nueva sección Punto 4 (Análisis Gráfico por Eje...\n\n**Últimos cambios en Git:**\n- `4829d69` feat(hito): Implementar Punto 3 'Datos (Realidad vs. Informes)': tablas series_reales y series_previsiones (2000–2026 × E1–E9 × España/Europa/Mundo) con gráficas y desviación exacta en Web :8070 [protocolo-completado] (2026-12-23)\n- `fb71057` feat(hito): Desarrollar a fondo el Punto 3 'Escenarios' en Web Prospectiva (:8070) y BD (4 escenarios comparables por Ámbito y Ejes E1–E9 hacia 2030/2036/2050) [protocolo-completado] (2026-12-23)\n- `d529d26` feat(hito): Limpiar Punto 2 (Línea Temporal) en Web Prospectiva (:8070): eliminar bloque de resumen genérico del hito y bloque de vídeo 50 años [protocolo-completado] (2026-12-23)\n- `0c96399` Limpiar Punto 2 (Linea Temporal): eliminar resumen generico del hito y bloque de video 50 anos (tarea 494) (2026-12-23)\n- `9ae39cd` feat(hito): 🔍 [Validación Cambio de Motor] Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad (Tarea #491) [protocolo-completado] (2026-12-22)\n- `748c1da` feat(hito): Implementar Punto 4 'Análisis Gráfico por Eje Clave (Previsión vs. Realidad vs. Futuro 2000–2050)' en Web Prospectiva (:8070) [protocolo-completado] (2026-12-22)\n\n## 3. Siguientes Propuestas de Mejora\n\n- Sin mejoras pendientes registradas; proyecto al día.\n\n## 4. Referencias Rápidas\n\n- GitHub: https://github.com/Guivila-GVL/Proyecto_Prospectiva\n- OneNote: https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Prospectiva.one%7C94871ec9-74fe-4923-b52e-1219a04255bb%2F01.%20Resumen%20del%20Proyecto%7C63cedbd7-7107-4e7a-a3ec-945a00ffd7d6%2F%29\n- NotebookLM: https://notebook.google.com/notebook/4ee48f28-275d-49aa-956e-dd138890763f\n"
+}

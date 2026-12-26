@@ -173,12 +173,12 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#444 Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos** — Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...
 
 **Últimos cambios en Git:**
+- `6780498` feat(hito): Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM [protocolo-completado] (2026-12-22)
 - `f28cef4` feat(hito): 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450) [protocolo-completado] (2026-12-22)
 - `f862f1f` feat(hito): Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privado, OneNote, NotebookLM y registro en JARVIS [protocolo-completado] (2026-12-22)
 - `7d65dbb` feat(hito): Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil) [protocolo-completado] (2026-12-22)
 - `5efbe68` feat(hito): Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos [protocolo-completado] (2026-12-07)
 - `74dc08a` feat(hito): Estándar fijo de Auditoría Estructurada (8 dimensiones + semáforo Bien/Regular/Mal) y 1.ª Auditoría completa de JARVIS en OneNote [protocolo-completado] (2026-12-07)
-- `0fd3920` feat(hito): Añadir a '01. Resumen del Proyecto' en OneNote (todos los proyectos) párrafos de objetivo, por qué y relaciones con el ecosistema [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
