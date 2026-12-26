@@ -173,12 +173,12 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#445 Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)** — nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve),...
 
 **Últimos cambios en Git:**
+- `2ebad53` feat(hito): Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore [protocolo-completado] (2026-12-26)
 - `c508fdd` chore(sync): sincronizar estado, auditorias y cambios locales (2026-12-26)
 - `6780498` feat(hito): Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM [protocolo-completado] (2026-12-22)
 - `f28cef4` feat(hito): 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450) [protocolo-completado] (2026-12-22)
 - `f862f1f` feat(hito): Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privado, OneNote, NotebookLM y registro en JARVIS [protocolo-completado] (2026-12-22)
 - `7d65dbb` feat(hito): Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil) [protocolo-completado] (2026-12-22)
-- `5efbe68` feat(hito): Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos [protocolo-completado] (2026-12-07)
 
 ## 3. Siguientes Propuestas de Mejora
 
