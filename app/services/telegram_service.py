@@ -612,7 +612,7 @@ def send_telegram_video(video_path: str, caption: str = "", parse_mode: str = "H
     if not bot_token or not chat_id:
         return {"success": False, "error": "Bot token o Chat ID no configurados"}
     if not video_path or not os.path.exists(video_path):
-        return send_telegram_message(f"{caption}\n\n<i>(Vídeo no encontrado)</i>", parse_mode)
+        return send_telegram_message(f"{caption}\n\n<i>(Vídeo no encontrado)</i>", parse_mode, reply_markup=reply_markup)
     boundary = "----RobotOrganizadorVideoBoundary7MA4YWxkTrZu0gW"
     try:
         vcaption = caption or ""
@@ -641,4 +641,4 @@ def send_telegram_video(video_path: str, caption: str = "", parse_mode: str = "H
         return {"success": True, "result": res_data}
     except Exception as e:
         logger.error(f"Error al enviar vídeo por Telegram: {e}")
-        return send_telegram_message(f"{caption}\n\n<i>(No se pudo subir el vídeo: {e})</i>", parse_mode)
+        return send_telegram_message(f"{caption}\n\n<i>(No se pudo subir el vídeo: {e})</i>", parse_mode, reply_markup=reply_markup)

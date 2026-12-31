@@ -310,8 +310,81 @@ def _handle_text_for_task(chat_id: Any, text: str) -> None:
     _reply(format_proposal(draft, _project_name(project_id)), proposal_markup())
 
 
+def _parse_id(data: str) -> Optional[int]:
+    try:
+        return int(data.split(":", 1)[1])
+    except (IndexError, ValueError):
+        return None
+
+
+def _handle_iteration_comment(chat_id: Any, comment: str) -> None:
+    """Crea la subtarea hija de iteración con el contexto real de la tarea + comentario del usuario."""
+    from app.services import task_iteration as ti
+    sess = get_session(chat_id)
+    parent_id = (sess.get("draft") or {}).get("task_id")
+    if not parent_id:
+        save_session(chat_id, "idle")
+        return _reply("No hay ninguna tarea en modo comentario.", main_menu_markup())
+    res = ti.create_iteration_subtask(int(parent_id), comment, launch=False)
+    if not res.get("success"):
+        save_session(chat_id, "idle")
+        return _reply(f"⚠️ No se pudo crear la iteración: {html.escape(str(res.get('error')))}", main_menu_markup())
+    ctx = res["context"]
+    save_session(chat_id, "await_iter_confirm", ctx["project_id"], {"task_id": parent_id, "subtask_id": res["task_id"]})
+    e = lambda v: html.escape(str(v or ""), quote=False)
+    commit = (ctx.get("commit_hash") or "")[:7] or "sin commit"
+    _reply(
+        f"🔁 <b>Subtarea #{res['task_id']}</b> creada (hija de #{parent_id}).\n"
+        f"🏷 {e(res['title'])}\n📌 Contexto: commit <code>{e(commit)}</code> · {len(ctx.get('files') or [])} archivos · "
+        f"{'con' if ctx.get('final_summary') else 'sin'} resumen final\n✏️ Comentario: <i>{e(comment[:600])}</i>",
+        ti.iteration_confirm_markup(res["task_id"]),
+    )
+
+
+def _handle_task_review_callback(chat_id: Any, data: str) -> None:
+    """Callbacks post-vídeo (task_ok/task_iter/task_retry) y confirmación de iteración (iter_*). No bloquean la cola."""
+    from app.services import task_iteration as ti
+    tid = _parse_id(data)
+    if tid is None:
+        return _reply("⚠️ Acción no válida.", main_menu_markup())
+    action = data.split(":", 1)[0]
+    if action == "task_ok":
+        res = ti.confirm_task(tid)
+        return _reply(f"✅ Tarea <b>#{tid}</b> dada por buena (confirmada)." if res.get("success")
+                      else f"⚠️ {html.escape(str(res.get('error')))}", main_menu_markup())
+    if action == "task_iter":
+        if not ti.build_task_context(tid):
+            return _reply(f"⚠️ Tarea #{tid} no encontrada.", main_menu_markup())
+        save_session(chat_id, "await_iter_comment", "", {"task_id": tid})
+        return _reply(f"✏️ Modo comentario para la tarea <b>#{tid}</b>.\nEnvíame el texto o una 🎙 nota de voz con los cambios que quieres.")
+    if action == "task_retry":
+        res = ti.retry_task(tid, start_runner=True)
+        return _reply(f"🔁 Tarea <b>#{tid}</b> relanzada a la cola." if res.get("success")
+                      else f"⚠️ No se pudo relanzar #{tid}: {html.escape(str((res.get('launch') or {}).get('error') or res.get('error')))}",
+                      main_menu_markup())
+    if action in ("iter_launch", "iter_queue"):
+        res = ti.enqueue_subtask(tid, start_runner=(action == "iter_launch"))
+        save_session(chat_id, "idle")
+        ok = (res.get("launch") or {}).get("success")
+        if not ok:
+            return _reply(f"⚠️ No se pudo encolar #{tid}: {html.escape(str((res.get('launch') or {}).get('error')))}", main_menu_markup())
+        return _reply(f"🚀 Subtarea <b>#{tid}</b> lanzada ahora." if action == "iter_launch"
+                      else f"📝 Subtarea <b>#{tid}</b> encolada (se ejecutará en su turno).", main_menu_markup())
+    if action == "iter_cancel":
+        res = ti.cancel_subtask(tid)
+        save_session(chat_id, "idle")
+        return _reply(f"❌ Iteración #{tid} cancelada." if res.get("success")
+                      else f"⚠️ {html.escape(str(res.get('error')))}", main_menu_markup())
+    _reply("⚠️ Acción no reconocida.", main_menu_markup())
+
+
+TASK_REVIEW_PREFIXES = ("task_ok:", "task_iter:", "task_retry:", "iter_launch:", "iter_queue:", "iter_cancel:")
+
+
 def _handle_callback(chat_id: Any, data: str) -> None:
     sess = get_session(chat_id)
+    if data.startswith(TASK_REVIEW_PREFIXES):
+        return _handle_task_review_callback(chat_id, data)
     if data == "menu:new":
         projs = list_active_projects()
         if not projs:
@@ -357,6 +430,15 @@ def _handle_message(chat_id: Any, msg: Dict[str, Any]) -> None:
         return _handle_callback(chat_id, "menu:queue")
     if text in (BTN_STATUS, "/estado"):
         return _handle_callback(chat_id, "menu:status")
+    if sess["state"] == "await_iter_comment":
+        if voice:
+            transcript = transcribe_voice(voice.get("file_id", ""))
+            if not transcript:
+                return _reply("⚠️ No pude transcribir la nota de voz. Envíame el comentario como texto.")
+            _reply(f"🎙 Transcripción: <i>{html.escape(transcript[:500])}</i>")
+            return _handle_iteration_comment(chat_id, transcript)
+        if text and not text.startswith("/"):
+            return _handle_iteration_comment(chat_id, text)
     if sess["state"] == "await_text":
         if voice:
             transcript = transcribe_voice(voice.get("file_id", ""))

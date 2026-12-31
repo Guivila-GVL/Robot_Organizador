@@ -1,7 +1,7 @@
 # Arquitectura del Proceso — Proyecto Gestión
 
 > Revisado automáticamente por el Protocolo Centralizado (JARVIS + NotebookLM).
-> **Última revisión:** 31/12/2026 12:53 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 91/92 tareas.
+> **Última revisión:** 31/12/2026 12:58 · **Categoría:** Orquestación General · **Servicio:** Puerto `:8002` (http://localhost:8002) · **Avance:** 92/93 tareas.
 
 ## Esquema Visual del Proceso
 
@@ -36,8 +36,10 @@ flowchart TD
     P12 --> P13
     P14["Paso extra: Telegram interactivo (tarea 534)"]
     P13 --> P14
+    P15["Paso extra: Revisión e iteración post-vídeo desde Telegram (tarea 535)"]
+    P14 --> P15
     END_NODE(["✅ Cierre y Protocolo Centralizado (Docs · OneNote · NotebookLM · Git · Telegram)"])
-    P14 --> END_NODE
+    P15 --> END_NODE
 ```
 
 ## Desglose de Etapas, Componentes y Skills
@@ -58,6 +60,7 @@ flowchart TD
 | **Paso 12: Auditoría de Mejora por Proyecto (Botón 'Auditar Proyecto' → Notas → OneNote)** | Añade `POST /api/projects/{project_id}/audit` (`app/services/project_auditor.py`) y el bloque/botón de Auditoría de Mejora en General y dentro de `🧪 Validación Técnica` (Web PC y `/mobile`), generando propuestas de mejora por cada punto del proyecto, guardándolas en `project_notes` (`source='audit'`) y sincronizando `03. Notas y Mejoras Propuestas` en OneNote. | `app/services/project_auditor.py, app/services/onenote_service.py, app/main.py, app/templates/index.html, app/templates/mobile.html, app/static/js/app.js, app/static/js/mobile.js, app/static/css/style.css, tests/test_project_audit.py, tests/test_validation_audit_integration.py` | `03_Gestion_Proyecto, 02_OneNote_Management` |
 | **Paso 13: Consistencia Multi-Proyecto de OneNote (3 Fases Obligatorias + Páginas Adicionales como Notas Numeradas)** | Audita y estandariza las secciones de OneNote de todos los proyectos (`GET /api/onenote/consistency`, `POST /api/onenote/consistency/enforce`, `audit_all_projects_onenote_consistency` y `validacion/test_onenote_pages_all_projects.py`) garantizando que cada proyecto tenga una sección 1-a-1 (eliminando duplicados obsoletos como `Proyecto Gestor de Skills`), las 3 páginas base obligatorias (`01. Resumen del Proyecto`, `02. Cambios Introducidos`, `03. Notas y Mejoras Propuestas`) con autocuración ante huecos, y que el resto de páginas en OneNote pasen a llamarse Notas numeradas correlativamente (`04. Nota 01 — ...`, `05. Nota 02 — ...`) e importadas automáticamente en `project_notes` (`source='onenote'`) como mejoras propuestas introducibles en el proyecto. | `app/services/onenote_service.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/services/watchdog_service.py, app/main.py, app/templates/index.html, app/static/js/app.js, app/static/js/mobile.js, validacion/test_onenote_pages_all_projects.py, tests/test_la_tarea_consiste_revisar_la_consistenci.py` | `02_OneNote_Management, 03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote` |
 | **Paso extra: Telegram interactivo (tarea 534)** | - | - | - |
+| **Paso extra: Revisión e iteración post-vídeo desde Telegram (tarea 535)** | - | - | - |
 
 ## Infografía / Esquema Gráfico (NotebookLM)
 

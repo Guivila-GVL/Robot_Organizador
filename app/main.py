@@ -1575,6 +1575,22 @@ async def launch_task_endpoint(task_id: int, req: Optional[TaskLaunchRequest] = 
         res["runner"] = run_res
     return res
 
+class TaskIterateRequest(BaseModel):
+    comment: str
+    launch: Optional[bool] = False
+    start_runner: Optional[bool] = False
+
+@app.post("/api/tasks/{task_id}/iterate")
+async def iterate_task_endpoint(task_id: int, req: TaskIterateRequest):
+    """Crea una subtarea hija (parent_task_id) con el contexto real de la tarea + comentario. No bloquea la cola."""
+    from app.services.task_iteration import create_iteration_subtask
+    if not (req.comment or "").strip():
+        raise HTTPException(status_code=400, detail="El comentario es obligatorio")
+    res = create_iteration_subtask(task_id, req.comment, launch=bool(req.launch), start_runner=bool(req.start_runner))
+    if not res.get("success"):
+        raise HTTPException(status_code=404, detail=res.get("error", "Tarea no encontrada"))
+    return res
+
 @app.post("/api/tasks/{task_id}/pause")
 async def pause_task_endpoint(task_id: int):
     return pause_task(task_id)

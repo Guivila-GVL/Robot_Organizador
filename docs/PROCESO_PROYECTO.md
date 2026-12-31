@@ -70,3 +70,6 @@
 
 ## Paso extra: Telegram interactivo (tarea 534)
 El bot @JARVIS_Guivila_proyectos_bot se controla con /menu (➕ Nueva tarea, 📋 Ver cola, 🚦 Estado). Flujo: proyecto -> texto o nota de voz (Groq Whisper) -> propuesta IA -> ✅ Crear y lanzar / 📝 Solo guardar / ❌ Cancelar. Solo acepta chat_id 7156474626. Programas: app/services/telegram_bot_listener.py, telegram_service.py; endpoints /api/telegram/listener/{status,start,stop}.
+
+## Paso extra: Revisión e iteración post-vídeo desde Telegram (tarea 535)
+Al cerrar una tarea, el vídeo (o resumen si no hay vídeo) se envía con botones ✅ Dar por buena (`task_ok:<id>` → user_confirmed=1), ✏️ Pedir cambios (`task_iter:<id>` → modo comentario por texto o nota de voz) y 🔁 Relanzar igual (`task_retry:<id>`). El comentario crea una subtarea hija (`parent_task_id`, `is_subtask=1`) con el contexto real (title, description, final_summary, commit_hash, archivos tocados) y se confirma con 🚀 Lanzar ahora / 📝 Dejar en cola / ❌ Cancelar. No bloquea la cola: el queue_runner sigue con la siguiente tarea sin esperar respuesta. Programas: app/services/task_iteration.py, video_reporter.py, telegram_bot_listener.py, telegram_service.py; endpoint `POST /api/tasks/{task_id}/iterate` (reutilizable desde la web). Tests: tests/test_task_iteration_telegram.py. Skills: 03_Gestion_Proyecto.

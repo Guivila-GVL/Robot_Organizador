@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [31/12/2026 12:57:08] ✅ Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto
+
+- **ID Tarea:** `535`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: nuevo servicio app/services/task_iteration.py (task_review_markup, build_task_context con title/description/final_summary/commit_hash/archivos del commit via git show, create_iteration_subtask con parent_task_id e is_subtask=1, confirm_task, retry_task, enqueue/cancel). video_reporter.send_task_video_safe adjunta los botones ✅ Dar por buena / ✏️ Pedir cambios / 🔁 Relanzar igual a send_telegram_video (y al mensaje de respaldo si no hay vídeo o falla la subida) sin esperar respuesta, así que el queue_runner sigue con la siguiente tarea. El listener de Telegram gestiona task_ok/task_iter/task_retry, el estado await_iter_comment (texto o nota de voz con Whisper) y la confirmación iter_launch/iter_queue/iter_cancel. Nuevo endpoint POST /api/tasks/{id}/iterate {comment, launch, start_runner} en app/main.py. docs/PROCESO_PROYECTO.md actualizado. Qué se debería ver y cómo debería quedar: tras el próximo reinicio natural del servidor (no se ha reiniciado el 8002), cada vídeo de cierre llegará con los 3 botones. ✏️ y un comentario crean la subtarea 'Iteración #id · ...' con el contexto previo y los botones Lanzar ahora / Dejar en cola / Cancelar. Validación: pytest tests/test_task_iteration_telegram.py (13 tests) junto con la regresión de test_telegram_interactive_bot, test_task_video_telegram y test_telegram_milestones: 37 passed.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [31/12/2026 12:52:26] ✅ Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea
 
 - **ID Tarea:** `534`

@@ -349,12 +349,23 @@ def generate_task_video(task: Dict[str, Any], commit: str = "", files: Optional[
 def send_task_video_safe(task: Dict[str, Any], caption: str, commit: str = "",
                          files: Optional[List[str]] = None, validation: str = "") -> bool:
     """Paso final no bloqueante: genera y envía vídeo; cualquier fallo se ignora."""
+    markup = None
+    try:
+        # Botones post-vídeo (Tarea #535). Solo se adjuntan: no se espera respuesta (cola no bloqueada).
+        if task.get("id") is not None:
+            from app.services.task_iteration import task_review_markup
+            markup = task_review_markup(int(task["id"]))
+    except Exception:
+        markup = None
     try:
         path = generate_task_video(task, commit, files, validation)
         if not path:
+            if markup:
+                from app.services.telegram_service import send_telegram_message
+                send_telegram_message(f"{caption}\n\n<i>¿Qué hacemos con esta tarea?</i>", reply_markup=markup)
             return False
         from app.services.telegram_service import send_telegram_video
-        res = send_telegram_video(path, caption)
+        res = send_telegram_video(path, caption, reply_markup=markup)
         return bool(res.get("success"))
     except Exception as e:
         logger.error(f"Paso de vídeo falló sin afectar al cierre: {e}")
