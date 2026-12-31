@@ -55,3 +55,29 @@ def test_send_video_error_falls_back_to_text(tmp_path):
 def test_safe_step_never_raises():
     with mock.patch.object(vr, "generate_task_video", side_effect=RuntimeError("boom")):
         assert vr.send_task_video_safe(TASK, "c") is False
+
+
+def test_web_vs_internal_detection():
+    assert vr.is_web_change(["web/app/how-it-works/page.js"])
+    assert vr.is_web_change(["app/templates/index.html"])
+    assert not vr.is_web_change(["app/services/x.py", "tests/test_a.py", "docs/a.md"])
+
+
+def test_route_deduction():
+    assert vr.deduce_routes(["web/app/how-it-works/page.js"]) == ["/how-it-works"]
+    assert vr.deduce_routes(["web/app/page.js"]) == ["/"]
+    assert vr.deduce_routes(["web/app/(m)/pricing/page.tsx", "x.py"]) == ["/pricing"]
+    assert vr.deduce_routes(["pages/about.jsx"]) == ["/about"]
+
+
+def test_diff_console_video_real_commit(tmp_path):
+    out = str(tmp_path / "d.mp4")
+    assert vr.get_commit_diff("fd2ab5a")
+    vr.generate_diff_video(TASK, out, "fd2ab5a", "tests/test_x.py ....\n4 passed in 1.2s")
+    assert _is_mp4(out) and 1000 < os.path.getsize(out) < 15 * 1024 * 1024
+
+
+def test_bars_fallback(tmp_path):
+    out = str(tmp_path / "b.mp4")
+    vr.generate_diff_video(TASK, out, "fd2ab5a", "") if False else vr._write_mp4(vr._render_bars_frames(vr.get_numstat("fd2ab5a")), out)
+    assert _is_mp4(out)

@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [31/12/2026 12:49:13] ✅ Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)
+
+- **ID Tarea:** `533`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: video_reporter.py v2 detecta cambios web (is_web_change), deduce rutas (deduce_routes) y graba recorrido Playwright con rótulo de ruta; si es interno/falla, renderiza git diff --unified=2 coloreado + consola de validación, o barras +/- por archivo. Qué se debería ver: en Telegram el vídeo demo_diff_v2.mp4 (18s, 335KB) con diff rojo/verde del commit fd2ab5a y consola con tests. Validación: pytest tests/test_task_video_telegram.py 10 passed; demo generado y enviado (message_id 709).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [31/12/2026 12:36:10] ✅ Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram
 
 - **ID Tarea:** `532`
