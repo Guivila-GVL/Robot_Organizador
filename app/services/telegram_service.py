@@ -26,7 +26,7 @@ def set_setting(key: str, value: str):
     conn.commit()
     conn.close()
 
-def send_telegram_message(text: str, parse_mode: str = "HTML") -> Dict[str, Any]:
+def send_telegram_message(text: str, parse_mode: str = "HTML", reply_markup: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     bot_token = get_setting("telegram_bot_token", os.getenv("TELEGRAM_BOT_TOKEN", "9105103272:AAFGeDC3PgT1yLSoOkJuuMXcvJFefanyIoE"))
     chat_id = get_setting("telegram_chat_id", "7156474626")
 
@@ -39,6 +39,8 @@ def send_telegram_message(text: str, parse_mode: str = "HTML") -> Dict[str, Any]
         "text": text,
         "parse_mode": parse_mode
     }
+    if reply_markup:
+        payload["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
 
     try:
         data = urllib.parse.urlencode(payload).encode("utf-8")
@@ -50,7 +52,7 @@ def send_telegram_message(text: str, parse_mode: str = "HTML") -> Dict[str, Any]
         logger.error(f"Error al enviar mensaje por Telegram: {e}")
         return {"success": False, "error": str(e)}
 
-def send_telegram_photo(photo_path: str, caption: str = "", parse_mode: str = "HTML") -> Dict[str, Any]:
+def send_telegram_photo(photo_path: str, caption: str = "", parse_mode: str = "HTML", reply_markup: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     bot_token = get_setting("telegram_bot_token", os.getenv("TELEGRAM_BOT_TOKEN", "9105103272:AAFGeDC3PgT1yLSoOkJuuMXcvJFefanyIoE"))
     chat_id = get_setting("telegram_chat_id", "7156474626")
 
@@ -83,6 +85,8 @@ def send_telegram_photo(photo_path: str, caption: str = "", parse_mode: str = "H
         if photo_caption:
             parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{photo_caption}\r\n".encode("utf-8"))
             parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"parse_mode\"\r\n\r\n{parse_mode}\r\n".encode("utf-8"))
+        if reply_markup:
+            parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"reply_markup\"\r\n\r\n{json.dumps(reply_markup, ensure_ascii=False)}\r\n".encode("utf-8"))
         # photo file
         parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"{filename}\"\r\nContent-Type: image/jpeg\r\n\r\n".encode("utf-8"))
         parts.append(file_bytes)
@@ -601,7 +605,7 @@ def notify_queue_resumed_after_quota(
 
 
 
-def send_telegram_video(video_path: str, caption: str = "", parse_mode: str = "HTML") -> Dict[str, Any]:
+def send_telegram_video(video_path: str, caption: str = "", parse_mode: str = "HTML", reply_markup: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Envía un .mp4 vía sendVideo (multipart/form-data). Fallback a send_telegram_message."""
     bot_token = get_setting("telegram_bot_token", os.getenv("TELEGRAM_BOT_TOKEN", "9105103272:AAFGeDC3PgT1yLSoOkJuuMXcvJFefanyIoE"))
     chat_id = get_setting("telegram_chat_id", "7156474626")
@@ -623,6 +627,8 @@ def send_telegram_video(video_path: str, caption: str = "", parse_mode: str = "H
         parts = [field("chat_id", chat_id), field("supports_streaming", "true")]
         if vcaption:
             parts += [field("caption", vcaption), field("parse_mode", parse_mode)]
+        if reply_markup:
+            parts.append(field("reply_markup", json.dumps(reply_markup, ensure_ascii=False)))
         parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="video"; filename="{os.path.basename(video_path)}"\r\nContent-Type: video/mp4\r\n\r\n'.encode("utf-8"))
         parts.append(file_bytes)
         parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))

@@ -1634,6 +1634,21 @@ async def update_settings(settings: SettingsUpdate):
             set_setting(k, str(v))
     return {"success": True}
 
+@app.get("/api/telegram/listener/status")
+async def telegram_listener_status():
+    from app.services.telegram_bot_listener import get_listener_status
+    return get_listener_status()
+
+@app.post("/api/telegram/listener/start")
+async def telegram_listener_start():
+    from app.services.telegram_bot_listener import start_listener
+    return start_listener()
+
+@app.post("/api/telegram/listener/stop")
+async def telegram_listener_stop():
+    from app.services.telegram_bot_listener import stop_listener
+    return stop_listener()
+
 @app.post("/api/telegram/test")
 async def test_telegram():
     from app.services.telegram_service import format_queue_for_telegram

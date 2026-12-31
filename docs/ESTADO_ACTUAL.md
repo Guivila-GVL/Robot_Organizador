@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 31/12/2026 12:50 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 31/12/2026 12:53 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,9 +25,9 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **90 de 92 tareas completadas (98%)**, integrando en disco 26 módulos/archivos de código, 83 endpoints API, 13 etapas documentadas en el flujo de proceso, 54 suites de test (224 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#533 «Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)»** (video_reporter.py v2 detecta cambios web (is_web_change), deduce rutas (deduce_routes) y graba recorrido Playwright con rótulo de ruta; si es interno/falla, renderiza git diff --unified=2 coloreado + consola de validación, o barras +/-...)
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **91 de 92 tareas completadas (99%)**, integrando en disco 27 módulos/archivos de código, 86 endpoints API, 14 etapas documentadas en el flujo de proceso, 55 suites de test (232 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#534 «Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea»** (reply_markup opcional en send_telegram_message/photo/video; nuevo app/services/telegram_bot_listener.py (polling getUpdates, filtro estricto chat_id 7156474626, menú /menu con ➕ Nueva tarea/📋 Ver cola/🚦 Estado, selección de proyecto...)
 - **¿Cuál debería ser el siguiente paso inmediato?:** **Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto** [Tarea #535 · En curso] (Conectar el cierre de tarea + vídeo (Paso 7) con un flujo ágil de revisión e iteración desde Telegram:
-1. Al enviar el vídeo y resumen final de una tarea completada, adjuntar...). Además hay otras 1 líneas priorizadas en la hoja de mejora.
+1. Al enviar el vídeo y resumen final de una tarea completada, adjuntar...). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -57,10 +57,10 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `app/services/project_auditor.py`
 - `app/services/project_overview.py`
 - `app/services/project_scanner.py`
-- ... y 8 módulos/archivos de código adicionales en el repositorio.
+- ... y 9 módulos/archivos de código adicionales en el repositorio.
 
 **APIs, endpoints y automatización:**
-- **API FastAPI (83 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `GET /api/onenote/consistency`, `POST /api/onenote/consistency/enforce`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture` (+71 rutas adicionales)
+- **API FastAPI (86 endpoints):** `GET /`, `GET /mobile`, `GET /sw-mobile.js`, `GET /api/projects`, `POST /api/projects/rescan`, `POST /api/projects/{project_id}/open-resource/{resource_key}`, `POST /api/projects/{project_id}/sync-onenote`, `POST /api/onenote/sync-all`, `GET /api/onenote/consistency`, `POST /api/onenote/consistency/enforce`, `POST /api/projects/{project_id}/sync-notebooklm`, `GET /api/projects/{project_id}/architecture` (+74 rutas adicionales)
 - **Flujos de automatización n8n (1):** `n8n/flujo_robot_telegram.json`
 - **Scripts de arranque y operación:** `Iniciar_RobotOrganizador.bat`, `Iniciar_RobotOrganizador.vbs`
 
@@ -90,7 +90,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_la_tarea_consiste_en_mejorar_la_parte_de.py` (3 pruebas)
 - `tests/test_la_tarea_consiste_revisar_la_consistenci.py` (4 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
-- ... (+42 archivos de test adicionales)
+- ... (+43 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -147,9 +147,12 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
    - *Qué hace:* Audita y estandariza las secciones de OneNote de todos los proyectos (`GET /api/onenote/consistency`, `POST /api/onenote/consistency/enforce`, `audit_all_projects_onenote_consistency` y `validacion/test_onenote_pages_all_projects.py`) garantizando que cada proyecto tenga una sección 1-a-1 (eliminando duplicados obsoletos como `Proyecto Gestor de Skills`), las 3 páginas base obligatorias (`01. Resumen del Proyecto`, `02. Cambios Introducidos`, `03. Notas y Mejoras Propuestas`) con autocuración ante huecos, y que el resto de páginas en OneNote pasen a llamarse Notas numeradas correlativamente (`04. Nota 01 — ...`, `05. Nota 02 — ...`) e importadas automáticamente en `project_notes` (`source='onenote'`) como mejoras propuestas introducibles en el proyecto.
    - *Archivos clave:* `app/services/onenote_service.py, app/services/project_scanner.py, app/services/ai_proposal.py, app/services/watchdog_service.py, app/main.py, app/templates/index.html, app/static/js/app.js, app/static/js/mobile.js, validacion/test_onenote_pages_all_projects.py, tests/test_la_tarea_consiste_revisar_la_consistenci.py`
    - *Skills aplicadas:* `02_OneNote_Management, 03_Gestion_Proyecto, 06_Alineacion_GitHub_OneNote`
+14. **Paso extra: Telegram interactivo (tarea 534)**
+   - *Qué hace:* El bot @JARVIS_Guivila_proyectos_bot se controla con /menu (➕ Nueva tarea, 📋 Ver cola, 🚦 Estado). Flujo: proyecto -> texto o nota de voz (Groq Whisper) -> propuesta IA -> ✅ Crear y lanzar / 📝 Solo guardar / ❌ Cancelar. Solo acepta chat_id 7156474626. Programas: app/services/telegram_bot_listener.py, telegram_service.py; endpoints /api/telegram/listener/{status,start,stop}.
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#534 Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea** (2026-12-31): reply_markup opcional en send_telegram_message/photo/video; nuevo app/services/telegram_bot_listener.py (polling getUpdates, filtro estricto chat_id 7156474626, menú /menu con ➕ Nueva tarea/📋 Ver cola/🚦 Estado, selección de proyecto...
 - **#533 Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)** (2026-12-31): video_reporter.py v2 detecta cambios web (is_web_change), deduce rutas (deduce_routes) y graba recorrido Playwright con rótulo de ruta; si es interno/falla, renderiza git diff --unified=2 coloreado + consola de validación, o barras +/-...
 - **#532 Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram** (2026-12-31): app/services/video_reporter.py (recorrido Playwright headless si projects.url, si no/falla vídeo resumen PIL+imageio H.264 yuv420p 7s en data/task_videos/task_{id}.mp4, <15MB), send_telegram_video (sendVideo multipart, fallback a texto)...
 - **#498 Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore** (2026-12-26): Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy()...
@@ -157,35 +160,33 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#452 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450)** (2026-12-22): Auditoría integral post-cambio de motor (Claude Sonnet 5.5 -> Gemini Neon Low) de la tarea #450 (Alta oficial de Proyecto Prospectiva). Se verificaron los 5 pilares: (1) Carpeta local...
 - **#450 Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privado, OneNote, NotebookLM y registro en JARVIS** (2026-12-22): Se ha completado el alta oficial de Proyecto Prospectiva siguiendo el protocolo 05_Alta_Nuevo_Proyecto: (1) carpeta local 2026_Proyecto_Prospectiva con estructura estándar completa y docs/ENLACES_RESUMEN.json actualizado; (2)...
 - **#445 Reescribir enlaces localhost/127.0.0.1 a IP/host Tailscale al abrir proyectos y servicios desde JARVIS (Web + Móvil)** (2026-12-22): nuevo app/static/js/remote_url.js (resolveRemoteUrl, cargado en index.html y mobile.html; parchea window.open y clics en enlaces; usa /api/remote-config), app/services/remote_url.py (detecta IP Tailscale y proxies tailscale serve),...
-- **#444 Ejecutar Auditoría Estructurada (8 dimensiones + propuestas numeradas -> Notas -> OneNote) para TODOS los 10 proyectos** (2026-12-07): Se añadió numeración correlativa M1..Mn en normalize_audit_report, render_audit_markdown y format_audit_note_fields ([Auditoría M1] ...) en app/services/project_auditor.py, con deduplicación de notas de auditoría en project_notes al...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 98% (90/92 tareas completadas)
-- **En curso / lanzadas:** 2
+- **Progreso global:** 99% (91/92 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#534 Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea** — reply_markup opcional en send_telegram_message/photo/video; nuevo app/services/telegram_bot_listener.py (polling getUpdates, filtro estricto chat_id 7156474626, menú /menu con ➕ Nueva tarea/📋 Ver cola/🚦 Estado, selección de proyecto...
 - **#533 Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)** — video_reporter.py v2 detecta cambios web (is_web_change), deduce rutas (deduce_routes) y graba recorrido Playwright con rótulo de ruta; si es interno/falla, renderiza git diff --unified=2 coloreado + consola de validación, o barras +/-...
 - **#532 Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram** — app/services/video_reporter.py (recorrido Playwright headless si projects.url, si no/falla vídeo resumen PIL+imageio H.264 yuv420p 7s en data/task_videos/task_{id}.mp4, <15MB), send_telegram_video (sendVideo multipart, fallback a texto)...
 - **#498 Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore** — Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy()...
 - **#451 Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM** — Creadas las 3 páginas maestras de 2026_Proyecto_Prospectiva en docs/fases/ (04_Fundamentos_y_Aprendizaje.md, 05_Metodologias_Prospectiva.md, 06_Areas_Analisis_Prioritarias.md), actualizados README.md y docs/REGISTRO_HITOS.md, publicadas...
-- **#452 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450)** — Auditoría integral post-cambio de motor (Claude Sonnet 5.5 -> Gemini Neon Low) de la tarea #450 (Alta oficial de Proyecto Prospectiva). Se verificaron los 5 pilares: (1) Carpeta local...
 
 **Últimos cambios en Git:**
+- `f87fddd` feat(hito): Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales) [protocolo-completado] (2026-12-31)
 - `fd2ab5a` feat(hito): Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram [protocolo-completado] (2026-12-31)
 - `69f4c20` chore(status): actualizar ESTADO_ACTUAL con hash del hito #498 (2026-12-26)
 - `2ebad53` feat(hito): Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore [protocolo-completado] (2026-12-26)
 - `c508fdd` chore(sync): sincronizar estado, auditorias y cambios locales (2026-12-26)
 - `6780498` feat(hito): Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM [protocolo-completado] (2026-12-22)
-- `f28cef4` feat(hito): 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450) [protocolo-completado] (2026-12-22)
 
 ## 3. Siguientes Propuestas de Mejora
 
 1. [Tarea #535 · En curso] **Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto** — Conectar el cierre de tarea + vídeo (Paso 7) con un flujo ágil de revisión e iteración desde Telegram:
 1. Al enviar el vídeo y resumen final de una tarea completada, adjuntar...
-2. [Tarea #534 · En curso] **Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea** — Ampliar @JARVIS_Guivila_proyectos_bot (sin crear un segundo bot) para recibir comandos, botones y notas de voz desde Telegram y convertirlos en tareas con propuesta de implementación...
 
 ## 4. Referencias Rápidas
 

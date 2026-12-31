@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [31/12/2026 12:52:26] ✅ Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea
+
+- **ID Tarea:** `534`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: reply_markup opcional en send_telegram_message/photo/video; nuevo app/services/telegram_bot_listener.py (polling getUpdates, filtro estricto chat_id 7156474626, menú /menu con ➕ Nueva tarea/📋 Ver cola/🚦 Estado, selección de proyecto inline, texto o voz con Groq Whisper y fallback, propuesta IA con smart_breakdown_task y botones Crear y lanzar/Solo guardar/Cancelar, estado en SQLite telegram_sessions); endpoints GET /api/telegram/listener/status y POST start/stop en main.py. Qué se debería ver y cómo debería quedar: llamar POST /api/telegram/listener/start y escribir /menu al bot desde el chat autorizado: aparece el menú inline; Nueva tarea -> proyecto -> texto/voz -> propuesta con 3 botones; otros chats son ignorados. Validación: pytest tests/test_telegram_interactive_bot.py + test_telegram_milestones + test_note_to_task_telegram_task421: 16 passed (no se tocó el puerto 8002).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [31/12/2026 12:49:13] ✅ Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)
 
 - **ID Tarea:** `533`
