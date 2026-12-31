@@ -3907,6 +3907,40 @@ window.triggerEsiosSync = triggerEsiosSync;
 window.startService = startService;
 window.openAllServicesInBrowser = openAllServices;
 
+async function showProjectSummary() {
+  const projId = state.activeProjectId || 'gestion_proyectos';
+  showToast('Generando resumen del proyecto...', 'info');
+  try {
+    const res = await fetch(`/api/projects/${projId}/summary`);
+    const s = await res.json();
+    if (!res.ok) { showToast(s.detail || 'No se pudo generar el resumen', 'error'); return; }
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    const li = (arr) => arr.map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>';
+    const t = s.tasks;
+    const lc = s.last_commit && s.last_commit.hash ? `${esc(s.last_commit.hash)} · ${esc(s.last_commit.date)} · ${esc(s.last_commit.subject)}` : '—';
+    let ov = document.getElementById('projectSummaryModal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'projectSummaryModal';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    ov.onclick = (ev) => { if (ev.target === ov) ov.remove(); };
+    ov.innerHTML = `<div style="background:var(--bg-card,#1e1e2e);color:var(--text-main,#eee);max-width:720px;width:92%;max-height:85vh;overflow:auto;border-radius:12px;padding:20px;">
+      <h3>📊 Resumen · ${esc(s.icon)} ${esc(s.name)}</h3>
+      <p>✅ ${t.counts.completed} completadas · 🔄 ${t.counts.in_progress} en curso · ⏳ ${t.counts.pending} pendientes</p>
+      <h4>🏁 Últimos hitos</h4><ul>${li(s.milestones)}</ul>
+      <h4>📌 Estado</h4><p>${esc(s.state_excerpt) || '—'}</p>
+      <h4>🔧 Último commit</h4><p>${lc}</p>
+      <h4>📚 Documentación</h4><p>${s.docs.map(d => (d.exists ? '✅ ' : '❌ ') + esc(d.file)).join('<br>')}</p>
+      <h4>💡 Notas/ideas</h4><ul>${li(s.notes.map(n => n.title || n.excerpt))}</ul>
+      <h4>🚀 Próximos pasos ${s.next_steps_source === 'llm' ? '(IA)' : ''}</h4><ol>${li(s.next_steps)}</ol>
+      <button class="btn btn-sm btn-outline" onclick="document.getElementById('projectSummaryModal').remove()">Cerrar</button></div>`;
+    document.body.appendChild(ov);
+  } catch (e) {
+    showToast('Error de conexión al generar el resumen', 'error');
+  }
+}
+window.showProjectSummary = showProjectSummary;
+
 async function syncActiveProjectOneNote() {
   const projId = state.activeProjectId || 'gestion_proyectos';
   showToast('Iniciando sincronización de OneNote mediante JARVIS...', 'info');

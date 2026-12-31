@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [31/12/2026 12:59:27] ✅ Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web
+
+- **ID Tarea:** `536`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: app/services/project_summary_service.py (build_project_summary con tareas BD, últimos 3 hitos, extracto ESTADO_ACTUAL, último commit, notas, check de 5 docs clave, próximos pasos vía LLM externo con fallback determinista, salida dict JSON + HTML Telegram <4000 chars); endpoint GET /api/projects/{id}/summary y botón 📊 Resumen en la vista del proyecto (modal); Telegram: botón 📊 Resumen proyecto en /menu, comando /resumen, selección de proyecto y botones ➕ Nueva tarea aquí | 📋 Ver tareas | 🔄 Actualizar; solo lectura, no toca la cola. Qué se debería ver: en Telegram /resumen -> elegir proyecto -> resumen con botones; en la web, botón 📊 Resumen abre el modal (el endpoint requiere reiniciar el servidor 8002 por el usuario para estar activo; no se reinició). Validación: pytest tests/test_project_summary_telegram.py 7 passed; TestClient GET /api/projects/certificado_humano/summary 200 con 54 tareas, hitos, commit, 5 docs, notas y próximos pasos.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [31/12/2026 12:57:08] ✅ Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto
 
 - **ID Tarea:** `535`

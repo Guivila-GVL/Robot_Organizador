@@ -357,6 +357,16 @@ async def rescan_projects():
 async def open_project_resource_endpoint(project_id: str, resource_key: str, open_browser: bool = True):
     return open_project_resource(project_id, resource_key, open_browser=open_browser)
 
+@app.get("/api/projects/{project_id}/summary")
+async def get_project_summary_endpoint(project_id: str, use_llm: bool = True):
+    """Resumen ejecutivo del proyecto (#536): estado real, docs, notas y próximos pasos."""
+    from app.services.project_summary_service import build_project_summary
+    import asyncio
+    res = await asyncio.to_thread(build_project_summary, project_id, use_llm)
+    if not res.get("success"):
+        raise HTTPException(status_code=404, detail=res.get("error", "Proyecto no encontrado"))
+    return res
+
 @app.post("/api/projects/{project_id}/sync-onenote")
 async def sync_onenote_endpoint(project_id: str, force_next_steps: bool = False):
     from app.services.task_protocol import sync_onenote_project

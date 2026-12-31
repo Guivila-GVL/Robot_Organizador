@@ -2,7 +2,7 @@
 Listener interactivo de Telegram (@JARVIS_Guivila_proyectos_bot) basado en polling (getUpdates).
 
 - Seguridad: SOLO se procesan updates cuyo chat_id == AUTHORIZED_CHAT_ID (el resto se ignora).
-- Menú: /menu -> ➕ Nueva tarea | 📋 Ver cola | 🚦 Estado.
+- Menú: /menu -> ➕ Nueva tarea | 📋 Ver cola | 🚦 Estado | 📊 Resumen proyecto (/resumen).
 - Nueva tarea: elegir proyecto (botones inline) -> texto o nota de voz (Groq Whisper)
   -> propuesta IA -> ✅ Crear y lanzar | 📝 Solo guardar | ❌ Cancelar.
 - Estado conversacional persistente en SQLite (tabla telegram_sessions).
@@ -32,6 +32,7 @@ GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
 BTN_NEW = "➕ Nueva tarea"
 BTN_QUEUE = "📋 Ver cola"
 BTN_STATUS = "🚦 Estado"
+BTN_SUMMARY = "📊 Resumen proyecto"
 
 _lock = threading.Lock()
 _thread: Optional[threading.Thread] = None
@@ -66,7 +67,50 @@ def main_menu_markup() -> Dict[str, Any]:
     return {"inline_keyboard": [
         [{"text": BTN_NEW, "callback_data": "menu:new"}],
         [{"text": BTN_QUEUE, "callback_data": "menu:queue"}, {"text": BTN_STATUS, "callback_data": "menu:status"}],
+        [{"text": BTN_SUMMARY, "callback_data": "menu:summary"}],
     ]}
+
+
+def summary_projects_markup() -> Dict[str, Any]:
+    kb = [[{"text": f"{p.get('icon') or '📁'} {p['name']}"[:60], "callback_data": f"sum:{p['id']}"[:64]}]
+          for p in list_active_projects()]
+    kb.append([{"text": "❌ Cancelar", "callback_data": "draft:cancel"}])
+    return {"inline_keyboard": kb}
+
+
+def summary_markup(pid: str) -> Dict[str, Any]:
+    return {"inline_keyboard": [[
+        {"text": "➕ Nueva tarea aquí", "callback_data": f"proj:{pid}"[:64]},
+        {"text": "📋 Ver tareas", "callback_data": f"sumtasks:{pid}"[:64]},
+        {"text": "🔄 Actualizar", "callback_data": f"sum:{pid}"[:64]},
+    ]]}
+
+
+def _project_tasks_text(pid: str) -> str:
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            "SELECT id, title, status FROM tasks WHERE project_id = ? AND status NOT IN ('completed','done','cancelled') "
+            "ORDER BY id DESC LIMIT 10", (pid,)).fetchall()
+    finally:
+        conn.close()
+    if not rows:
+        return "📋 Sin tareas activas en este proyecto."
+    return "📋 <b>Tareas activas</b>\n" + "\n".join(
+        f"• <b>#{r['id']}</b> {html.escape(str(r['title'] or ''))[:90]} <i>({r['status']})</i>" for r in rows)
+
+
+def _send_project_summary(pid: str) -> None:
+    """Resumen de solo lectura; no toca la cola de ejecución."""
+    from app.services.project_summary_service import build_project_summary
+    try:
+        s = build_project_summary(pid)
+    except Exception as ex:
+        logger.error(f"Error resumen proyecto: {ex}")
+        return _reply(f"⚠️ No se pudo generar el resumen: {html.escape(str(ex))}", main_menu_markup())
+    if not s.get("success"):
+        return _reply(f"⚠️ {html.escape(str(s.get('error')))}", main_menu_markup())
+    _reply(s["telegram_html"], summary_markup(pid))
 
 
 def _reply(text: str, markup: Optional[Dict[str, Any]] = None) -> None:
@@ -395,6 +439,15 @@ def _handle_callback(chat_id: Any, data: str) -> None:
         _reply(_queue_text(), main_menu_markup())
     elif data == "menu:status":
         _reply(_status_text(), main_menu_markup())
+    elif data == "menu:summary":
+        if not list_active_projects():
+            return _reply("No hay proyectos activos.", main_menu_markup())
+        _reply("📊 Elige el proyecto para el resumen:", summary_projects_markup())
+    elif data.startswith("sum:"):
+        _send_project_summary(data[4:])
+    elif data.startswith("sumtasks:"):
+        pid = data[9:]
+        _reply(_project_tasks_text(pid), summary_markup(pid))
     elif data.startswith("proj:"):
         pid = data[5:]
         save_session(chat_id, "await_text", pid)
@@ -430,6 +483,8 @@ def _handle_message(chat_id: Any, msg: Dict[str, Any]) -> None:
         return _handle_callback(chat_id, "menu:queue")
     if text in (BTN_STATUS, "/estado"):
         return _handle_callback(chat_id, "menu:status")
+    if text in (BTN_SUMMARY, "/resumen"):
+        return _handle_callback(chat_id, "menu:summary")
     if sess["state"] == "await_iter_comment":
         if voice:
             transcript = transcribe_voice(voice.get("file_id", ""))
