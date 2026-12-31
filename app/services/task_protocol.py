@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 import json
 import subprocess
@@ -427,6 +427,16 @@ def execute_automated_task_completion_protocol(
     # 5. Revisión de Skills
     skills_res = review_skills_adherence(project_id, task_title)
 
+    # 6. Vídeo de cierre por Telegram (no bloqueante)
+    video_ok = False
+    try:
+        from app.services.video_reporter import send_task_video_safe
+        video_ok = send_task_video_safe(
+            task, f"🎬 Tarea completada: {task_title}",
+            commit=(git_res.get("commit_hash") or ""), validation=(milestone_result or "")[:70])
+    except Exception as e:
+        logger.warning(f"Vídeo de cierre omitido: {e}")
+
     if notebooklm_res.get("success"):
         nblm_line = "✅ Arquitectura revisada y cuaderno NotebookLM sincronizado"
     elif notebooklm_res.get("auth_expired"):
@@ -440,7 +450,8 @@ def execute_automated_task_completion_protocol(
         f"• 📓 OneNote: {'✅ Sincronizado en OneNote (Resumen, Actividades y Siguientes Pasos)' if onenote_res.get('success') else '⚠️ Sincronización pendiente'}\n"
         f"• 📘 NotebookLM & Arquitectura: {nblm_line}\n"
         f"• 🐙 Git: {'✅ Commit y Push a GitHub completado' if git_res.get('push_done') else ('ℹ️ Commit local realizado' if git_res.get('commit_done') else '⚠️ Git pendiente')}\n"
-        f"• 🧠 Skills: ✅ Patrones verificados ({len(skills_res['skills_applied'])} habilidades)"
+        f"• 🧠 Skills: ✅ Patrones verificados ({len(skills_res['skills_applied'])} habilidades)\n"
+        f"• 🎬 Vídeo: {'✅ enviado por Telegram' if video_ok else 'ℹ️ no enviado (no bloqueante)'}"
     )
 
     return {

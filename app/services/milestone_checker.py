@@ -1,4 +1,4 @@
-import os
+﻿import os
 import threading
 import subprocess
 import urllib.request
@@ -118,6 +118,18 @@ def _run_heavy_protocol_async(task_dict: Dict[str, Any], result_text: str) -> No
         )
         conn.commit()
         conn.close()
+
+        # Paso 7: vídeo de cierre (no bloqueante)
+        try:
+            from app.services.video_reporter import send_task_video_safe
+            send_task_video_safe(
+                task_dict,
+                f"🎬 Tarea #{task_id} completada: {task_title}",
+                commit=commit_hash,
+                validation=(result_text or "")[:70],
+            )
+        except Exception as ve:
+            log_activity("PROTOCOLO", f"⚠️ Vídeo no enviado para #{task_id}: {ve}")
 
         # Resumen Final de Implementación definitivo (con el commit SHA del protocolo y enlaces a GitHub)
         try:

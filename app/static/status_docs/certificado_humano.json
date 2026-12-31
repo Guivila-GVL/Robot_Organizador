@@ -3,7 +3,7 @@
   "project_id": "certificado_humano",
   "project_name": "Proyecto Certificado Humano",
   "doc_path": "D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Certificado_Humano\\docs\\ESTADO_ACTUAL.md",
-  "updated_at": "07/12/2026 12:56",
+  "updated_at": "30/12/2026 10:59",
   "summary_scope": {
     "category": "Plataforma Web",
     "port": 3001,
@@ -33,11 +33,11 @@
     ],
     "process_steps": [
       "Definición de criterios de auditoría Human-in-the-Loop",
-      "Desarrollo Web Next.js 16 + Prisma + Auth.js v5",
+      "Desarrollo Web Next.js 16 + Prisma + Auth.js v5 (incluye subida 1-paso SHA-256, almacenamiento privado R2/S3/Supabase con URLs firmadas y RBAC, pagos Stripe Checkout + Webhook HMAC-SHA256, certificado QR/PDF, verificador local Drag & Drop, SEO/OpenGraph dinámico y experiencia universal «Conecta tu IA» `/integrations` — Tareas 514, 515, 516, 517, 523, 525 y 527)",
       "Pruebas técnicas y despliegue CI/CD en Vercel",
       "Robots de prueba E2E y monitorización sintética (Tarea 245)",
       "Planificación de la puesta en explotación profesional (Tarea 245)",
-      "Suite de Robots QA por Perfiles y Auditoría UX Continua (Tarea 418)"
+      "Suite de Robots QA por Perfiles y Auditoría UX/Producción Continua (Tareas 418, 505, 510, 512 y 518)"
     ],
     "detailed_process_steps": [
       {
@@ -49,9 +49,9 @@
       },
       {
         "step_num": "2",
-        "title": "Desarrollo Web Next.js 16 + Prisma + Auth.js v5",
-        "description": "Aplicación web con autenticación, paneles de auditoría y persistencia SQLite (dev) / PostgreSQL (prod).",
-        "files": "web/, prisma/",
+        "title": "Desarrollo Web Next.js 16 + Prisma + Auth.js v5 (incluye subida 1-paso SHA-256, almacenamiento privado R2/S3/Supabase con URLs firmadas y RBAC, pagos Stripe Checkout + Webhook HMAC-SHA256, certificado QR/PDF, verificador local Drag & Drop, SEO/OpenGraph dinámico y experiencia universal «Conecta tu IA» `/integrations` — Tareas 514, 515, 516, 517, 523, 525 y 527)",
+        "description": "Aplicación web con autenticación, paneles de auditoría, flujo simplificado de envío en 1 paso en `/c2-upload-checkout` (archivos `.pdf`, `.docx`, `.txt`, `.md`, `.png`, `.jpg` o texto pegado directamente con cálculo SHA-256 real en navegador y servidor `/api/upload`, manteniendo «Modo avanzado (.zip)» para flujos técnicos/MCP), capa de almacenamiento privado multi-proveedor (`web/lib/storage.js`) compatible con Cloudflare R2, AWS S3 (firma AWS SigV4 nativa), Supabase Storage y fallback local privado fuera de `public/` con control de acceso por rol (cliente propietario, auditor asignado y admin) y emisión de URLs firmadas temporales vía `/api/storage/signed` sin exposición pública de documentos, pasarela de pagos Stripe Checkout (`web/lib/stripe.js`, `POST /api/checkout`) para certificaciones individuales y packs B2B (`starter_10`, `growth_50`, `enterprise_200`) junto con webhook firmado HMAC-SHA256 (`POST /api/webhooks/stripe`) que transiciona automáticamente los encargos de `DRAFT`/`PENDING_PAYMENT` a `IN_REVIEW` tras confirmar el pago, verificación pública inmediata en `/verify/[id]` con verificador de integridad Drag & Drop / texto SHA-256 100% local en navegador (`crypto.subtle.digest`, sin subir archivos), código QR verificable descargable (PNG/SVG), diploma imprimible/descargable en PDF (`window.print()` + `@media print`), botones de copia de enlace y difusión en LinkedIn/WhatsApp/X, metadatos OpenGraph/Twitter (`summary_large_image`) dinámicos con tarjeta visual OG PNG `1200×630` generada al vuelo (`next/og` `ImageResponse`), SEO base (`metadataBase`, `robots.txt` y `sitemap.xml`), nueva página `/integrations` («Conecta tu IA») con generador de API Keys `hc_live_...` (crear, ver enmascarada/revelar, copiar, revocar y aviso claro de Modo Demo), pestañas copiables en 1 clic (MCP para Antigravity/Claude Code/Cursor/Windsurf, ChatGPT con URL a `/openapi.json` + prompt, y `curl` directo para `POST /api/v1/audits` y `GET /api/v1/audits/{id}`), descarga de `SKILL.md` universal (`/SKILL.md` y `/api/integrations/skill`) documentando el Paquete Estándar de 5 datos y el flujo seguro `Borrador → Confirmación humana` (nunca cobra sin permiso), enlazada desde Navbar, Footer, `/c3-dashboard-client`, `/b2b` y `/how-it-works`, y persistencia en store local + PostgreSQL (prod).",
+        "files": "web/, web/lib/storage.js, web/app/api/storage/signed/route.js, web/tests/storage.test.mjs, web/lib/stripe.js, web/app/api/checkout/route.js, web/app/api/webhooks/stripe/route.js, web/tests/stripe.test.mjs, web/.env.example, web/.env.production.example, web/app/layout.js, web/app/robots.js, web/app/sitemap.js, web/proxy.js, web/app/integrations/page.js, web/app/integrations/IntegrationsClient.js, web/app/api/integrations/keys/route.js, web/app/api/integrations/skill/route.js, web/public/SKILL.md, web/public/openapi.json, web/components/Navbar.js, web/components/Footer.js, web/app/c3-dashboard-client/_components/ClientDashboard.js, web/app/b2b/page.js, web/app/how-it-works/page.js, web/lib/verify-certificate.js, web/app/c2-upload-checkout/page.js, web/app/api/upload/route.js, web/lib/submissions-store.js, web/app/verify/[id]/page.js, web/app/verify/[id]/opengraph-image.js, web/app/verify/[id]/IntegrityVerifier.js, web/app/globals.css, prisma/",
         "skills": ""
       },
       {
@@ -77,9 +77,9 @@
       },
       {
         "step_num": "6",
-        "title": "Suite de Robots QA por Perfiles y Auditoría UX Continua (Tarea 418)",
-        "description": "Panel de 5 robots sintéticos (Desktop y Móvil 390×844) que navegan los flujos reales de usuario final, usuario poco técnico, auditor de privacidad, profesional freelance y empresa B2B, generando telemetría, capturas e informes por ronda con puntuación `/10` y backlog accionable hasta alcanzar `>= 9.5/10`.",
-        "files": "tests/qa_personas/run_qa_personas.py, tests/qa_personas/qa_runner.mjs, docs/qa_personas/RONDA_01.md, docs/qa_personas/ronda_01/",
+        "title": "Suite de Robots QA por Perfiles y Auditoría UX/Producción Continua (Tareas 418, 505, 510, 512 y 518)",
+        "description": "Panel de 5 robots sintéticos (Desktop y Móvil 390×844), suite adversarial profunda (Rondas 05–06) y suite QA Real de funcionalidades críticas en producción (Ronda 07: subida 1-paso TXT/PDF/texto con SHA-256 real, QR/diploma PDF `@media print`, verificador local Drag & Drop SHA-256 con 0 peticiones, OpenGraph `1200×630`/SEO/`robots.txt`/`sitemap.xml` y matriz 3 viewports `390×844`, `768×1024`, `1440×900`), generando telemetría, capturas, informes por ronda y propuestas priorizadas en Notas JARVIS.",
+        "files": "tests/qa_personas/run_qa_personas.py, tests/qa_personas/qa_runner.mjs, tests/qa_personas/run_deep_qa_r5.py, tests/qa_personas/deep_qa_r5_runner.mjs, tests/qa_personas/run_qa_r7.py, tests/qa_personas/qa_r7_runner.mjs, docs/qa_personas/RONDA_01.md..RONDA_07.md, docs/qa_personas/ronda_01/..ronda_07/",
         "skills": "08_Synthetic_QA_Personas"
       }
     ],
@@ -99,104 +99,111 @@
         "`web/scripts/update_hitos.py`",
         "`web/scripts/validate_mcp_strategy.py` — Script de Validación Integral de la Estrategia MCP para Certificado Humano",
         "`web/components/Certificate.js` — Componente / librería frontend-backend",
+        "`web/components/ComparisonSection.js` — Componente / librería frontend-backend",
+        "`web/components/DemoModeBanner.js` — Componente / librería frontend-backend",
+        "`web/components/EmbedBadgeGenerator.js` — Componente / librería frontend-backend",
+        "`web/components/Footer.js` — Componente / librería frontend-backend",
         "`web/components/LandingClient.js` — Componente / librería frontend-backend",
         "`web/components/LanguageSelector.js` — Componente / librería frontend-backend",
+        "`web/components/LegalValidityBlock.js` — Componente / librería frontend-backend",
+        "`web/components/MobileStickyCta.js` — Componente / librería frontend-backend",
         "`web/components/Navbar.js` — Componente / librería frontend-backend",
-        "`web/components/ProfessionalsClient.js` — Componente / librería frontend-backend",
-        "`web/lib/AuthContext.js` — Componente / librería frontend-backend",
-        "`web/lib/LanguageContext.js` — Componente / librería frontend-backend",
-        "`web/lib/audit-closure.js` — Componente / librería frontend-backend",
-        "`web/lib/auth-api-key.js` — Componente / librería frontend-backend",
-        "`web/lib/auth.config.js` — Componente / librería frontend-backend",
-        "... y 10 módulos/archivos de código adicionales en el repositorio."
+        "... y 29 módulos/archivos de código adicionales en el repositorio."
       ],
       "api_and_automation": [
-        "**Rutas API Next.js (9):** `web/app/api/auth/[...nextauth]/route.js`, `web/app/api/reviews/route.js`, `web/app/api/reviews/%5Bid%5D/route.js`, `web/app/api/specialist/[id]/route.js`, `web/app/api/specialist/id/route.js`, `web/app/api/upload/route.js`, `web/app/api/v1/audits/route.js`, `web/app/api/v1/audits/[id]/route.js`, `web/app/api/v1/specialties/route.js`"
+        "**Rutas API Next.js (25):** `web/app/api/admin/overview/route.js`, `web/app/api/auth/[...nextauth]/route.js`, `web/app/api/auth/admin-session/route.js`, `web/app/api/auth/demo/route.js`, `web/app/api/auth/login/route.js`, `web/app/api/auth/logout/route.js`, `web/app/api/auth/register/route.js`, `web/app/api/auth/resend-verification/route.js`, `web/app/api/auth/session/route.js`, `web/app/api/auth/verify-email/route.js`"
       ],
       "frontend_and_deliverables": [
         "`web/app/page.js` (Página Next.js)",
+        "`web/app/admin/page.js` (Página Next.js)",
+        "`web/app/admin/applications/page.js` (Página Next.js)",
+        "`web/app/admin/certifications/page.js` (Página Next.js)",
+        "`web/app/admin/experts/page.js` (Página Next.js)",
+        "`web/app/b2b/page.js` (Página Next.js)",
         "`web/app/c2-upload-checkout/page.js` (Página Next.js)",
         "`web/app/c3-dashboard-client/page.js` (Página Next.js)",
         "`web/app/c3-dashboard-client/[id]/page.js` (Página Next.js)",
         "`web/app/c4-results/[id]/page.js` (Página Next.js)",
+        "`web/app/contact/page.js` (Página Next.js)",
+        "`web/app/faq/page.js` (Página Next.js)",
         "`web/app/how-it-works/page.js` (Página Next.js)",
-        "`web/app/login/page.js` (Página Next.js)",
-        "`web/app/p1-dashboard-professional/page.js` (Página Next.js)",
-        "`web/app/p2-workspace-audit/[id]/page.js` (Página Next.js)",
-        "`web/app/professionals/page.js` (Página Next.js)",
-        "`web/app/specialist/[id]/page.js` (Página Next.js)"
+        "`web/app/integrations/page.js` (Página Next.js)",
+        "... (+8 recursos visuales/estáticos adicionales)"
       ],
       "docs_and_phases": [
-        "**Documentos estratégicos y de arquitectura (52):** `docs/ARQUITECTURA_PROCESO.md`, `docs/DEPLOY_GUIDE.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`, `docs/mcp_agent_rules.md`, `docs/00_Strategy/00_Strategy_Planning.md`, `docs/00_Strategy/01_Development_Plan.md`, `docs/00_Strategy/02_Technical_Roadmap.md`, `docs/00_Strategy/03_Architecture_Infrastructure.md`, `docs/00_Strategy/05_Certification_Logic.md`, `docs/00_Strategy/06_Frontend_Core.md`, `docs/00_Strategy/07_Backend_AI.md`"
+        "**Documentos estratégicos y de arquitectura (63):** `docs/ARQUITECTURA_PROCESO.md`, `docs/AUDITORIA_PROYECTO.md`, `docs/CHECKLIST_ONBOARDING_ESPECIALISTAS_PILOTO.md`, `docs/DEPLOY_GUIDE.md`, `docs/NDA_AUDITORES.md`, `docs/PLAN_PRODUCCION_REAL.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`, `docs/mcp_agent_rules.md`, `docs/00_Strategy/00_Strategy_Planning.md`, `docs/00_Strategy/01_Development_Plan.md`, `docs/00_Strategy/02_Technical_Roadmap.md`"
       ],
       "tests_and_validation": [
         "`packages/mcp-server/test_contextual_rules.js` (6 pruebas)",
         "`packages/mcp-server/test_mcp.js` (9 pruebas)",
+        "`tests/qa_personas/run_deep_qa_r5.py` (1 pruebas)",
         "`tests/qa_personas/run_qa_personas.py` (1 pruebas)",
+        "`tests/qa_personas/run_qa_r7.py` (1 pruebas)",
+        "`tests/qa_personas/run_qa_r8.py` (1 pruebas)",
         "`web/scratch/test_upload.js` (1 pruebas)",
         "`validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)"
       ],
       "counts": {
-        "code_files": 53,
-        "api_endpoints": 9,
-        "ui_views": 11,
-        "doc_files": 54,
-        "test_files": 4,
-        "test_cases": 17
+        "code_files": 108,
+        "api_endpoints": 25,
+        "ui_views": 22,
+        "doc_files": 65,
+        "test_files": 7,
+        "test_cases": 20
       }
     },
     "living_evolution": [
       {
-        "id": 418,
-        "title": "Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano",
-        "outcome": "suite reutilizable de 5 Robots QA por perfiles (tests/qa_personas/run_qa_personas.py + tests/qa_personas/qa_runner.mjs con Playwright) siguiendo la skill 08_Synthetic_QA_Personas, ejecutada sobre https://human-certified.vercel.app...",
-        "completed_at": "2026-12-07T12:55:44.202882"
+        "id": 531,
+        "title": "🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524)",
+        "outcome": "Auditoría integral post-cambio de motor (Gemini 4 Neon Low) de la tarea #524 confirmando la migración completa a PostgreSQL real (Neon neondb) en Prisma y la eliminación de persistencia efímera en /tmp en submissions-store,...",
+        "completed_at": "2026-12-30T10:58:06.050166"
       },
       {
-        "id": 245,
-        "title": "Crear algún tipo de prueba de la aplicación, no sé si con robots",
-        "outcome": "Tarea 245 completada y validada: Plan de puesta en explotación profesional (docs/08_Explotacion/PLAN_PUESTA_EN_EXPLOTACION.md), estrategia de pruebas reales (docs/09_Pruebas/ESTRATEGIA_PRUEBAS_REALES.md), suite de 7 robots Playwright...",
-        "completed_at": "2026-12-01T18:10:56.159204"
+        "id": 524,
+        "title": "Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar todos los flujos eliminando /tmp",
+        "outcome": "Conectado PostgreSQL real (Neon) vía Prisma con 5 migraciones aplicadas (incluida 20261230100000_add_password_hash_and_professionals_tables) y migrados todos los flujos (/c2-upload-checkout, /c3-dashboard-client,...",
+        "completed_at": "2026-12-30T10:56:25.259170"
       },
       {
-        "id": 196,
-        "title": "MCP Tarea 15: Ejecutar test End-to-End completo del flujo MCP",
-        "outcome": "Creado web/scripts/test-e2e-mcp-flow.mjs: levanta next dev en puerto libre, genera API Key, MCP stdio request_human_audit/get_audit_status/get_certificate, verifica BD, cierra auditoria y valida SHA-256 con certificate-generator, limpia...",
-        "completed_at": "2026-11-12T22:51:21.322741"
+        "id": 528,
+        "title": "Prod P2.2 · Emails transaccionales automáticos con Resend (envío, asignación a experto y entrega de diploma PDF + QR)",
+        "outcome": "creado el servicio web/lib/email.js con integración a la API REST de Resend y fallback automático a log estructurado en entorno local (cuando falta RESEND_API_KEY o EMAIL_PROVIDER=log), con 3 plantillas HTML limpias y escape XSS...",
+        "completed_at": "2026-12-29T19:45:55.624665"
       },
       {
-        "id": 195,
-        "title": "MCP Tarea 14: Verificar build limpio de Next.js en producción",
-        "outcome": "npm --prefix web run build finaliza con exit 0: compilación Turbopack y TypeScript OK, 12 páginas generadas, rutas /api/v1/* incluidas. No fueron necesarios cambios de código.",
-        "completed_at": "2026-11-12T22:49:20.634430"
+        "id": 530,
+        "title": "🔍 [Validación Cambio de Motor] Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En col (Tarea #527)",
+        "outcome": "Auditoría integral post-cambio de motor de la tarea #527 (Stripe Checkout + Webhook seguro). Se verificaron web/lib/stripe.js, POST /api/checkout, POST /api/webhooks/stripe, Prisma schema/migration (DRAFT/PENDING_PAYMENT),...",
+        "completed_at": "2026-12-29T19:44:14.346030"
       },
       {
-        "id": 194,
-        "title": "MCP Tarea 13: Implementar disparador de Webhooks (webhook-dispatcher.js)",
-        "outcome": "Creado web/lib/webhook-dispatcher.js (POST JSON, timeout 5s, 2 reintentos, HMAC-SHA256 en X-Certificado-Humano-Signature) integrado via lib/audit-closure.js y POST /api/v1/audits/[id]/complete. Validado con receptor HTTP local...",
-        "completed_at": "2026-11-12T22:48:29.968248"
+        "id": 527,
+        "title": "Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En cola de auditoría)",
+        "outcome": "Se integró Stripe Checkout (certificación individual por especialidad/palabras y packs B2B starter_10, growth_50, enterprise_200) en web/lib/stripe.js y POST /api/checkout, junto con el webhook seguro POST /api/webhooks/stripe...",
+        "completed_at": "2026-12-29T19:42:18.716064"
       },
       {
-        "id": 193,
-        "title": "MCP Tarea 12: Implementar generador de sello SHA-256 (certificate-generator.js)",
-        "outcome": "Implementado generador de sello determinista SHA-256 en web/lib/certificate-generator.js con canonicalizacion estricta y funciones generateCertificateHash y verifyCertificateHash. Validado con suite completa en...",
-        "completed_at": "2026-11-12T22:46:35.028939"
+        "id": 526,
+        "title": "Prod P1.3 · Autenticación real de usuarios y especialistas (email verificado + sesiones firmadas) separada de Modo Demo",
+        "outcome": "Flujo completo de autenticación real sobre PostgreSQL/Prisma con contraseñas hasheadas mediante bcryptjs (passwordHash en User), verificación obligatoria de email mediante tokens SHA-256 en VerificationToken (/api/auth/register,...",
+        "completed_at": "2026-12-29T19:33:40.779377"
       },
       {
-        "id": 192,
-        "title": "MCP Tarea 11: Publicar especificación OpenAPI 3.1 (web/public/openapi.json)",
-        "outcome": "Especificacion OpenAPI 3.1.0 creada exitosamente en web/public/openapi.json con esquema BearerAuth, endpoints /api/v1/audits (POST), /api/v1/audits/{id} (GET) y /api/v1/specialties (GET), y ejemplos completos para ChatGPT Actions....",
-        "completed_at": "2026-11-12T22:45:00.790517"
+        "id": 525,
+        "title": "Prod P1.2 · Adaptador de almacenamiento privado de archivos (R2 / Supabase Storage / S3) con URLs firmadas",
+        "outcome": "Capa de almacenamiento privado multi-proveedor en web/lib/storage.js compatible con Cloudflare R2, AWS S3 (firma AWS SigV4 nativa con crypto sin dependencias externas), Supabase Storage (API privada /object/sign/) y fallback local...",
+        "completed_at": "2026-12-29T19:29:03.385702"
       },
       {
-        "id": 191,
-        "title": "MCP Tarea 10: Crear reglas de activación contextual (.cursorrules)",
-        "outcome": "Implementadas las reglas de activación contextual en .cursorrules y docs/mcp_agent_rules.md con mapeo automático de especialidades (LEGAL, SANITARIO, GESTORIA, CIVIL, OTROS, GENERAL), especificación de parámetros para...",
-        "completed_at": "2026-11-12T22:40:47.627671"
+        "id": 529,
+        "title": "Prod P2.3 · Páginas legales RGPD (/privacy, /terms), NDA de auditores y checklist de onboarding para especialistas piloto",
+        "outcome": "creadas las páginas /privacy (RGPD) y /terms (Términos de Servicio) en web/app/, enlazadas en Footer.js, login/page.js y c2-upload-checkout/page.js, añadidas a sitemap.js, y creados docs/NDA_AUDITORES.md y...",
+        "completed_at": "2026-12-29T19:24:18.664287"
       }
     ],
     "executive_diagnosis": {
-      "what_we_have_now": "Proyecto Certificado Humano cuenta actualmente con **26 de 26 tareas completadas (100%)**, integrando en disco 53 módulos/archivos de código, 9 endpoints API, 6 etapas documentadas en el flujo de proceso, 4 suites de test (17 pruebas), con punto de acceso operativo en `https://human-certified.vercel.app/`. La última modificación consolidada es **#418 «Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano»** (suite reutilizable de 5 Robots QA por perfiles (tests/qa_personas/run_qa_personas.py + tests/qa_personas/qa_runner.mjs con Playwright) siguiendo la skill 08_Synthetic_QA_Personas, ejecutada sobre https://human-certified.vercel.app...)",
+      "what_we_have_now": "Proyecto Certificado Humano cuenta actualmente con **54 de 54 tareas completadas (100%)**, integrando en disco 108 módulos/archivos de código, 25 endpoints API, 6 etapas documentadas en el flujo de proceso, 7 suites de test (20 pruebas), con punto de acceso operativo en `https://human-certified.vercel.app/`. La última modificación consolidada es **#531 «🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524)»** (Auditoría integral post-cambio de motor (Gemini 4 Neon Low) de la tarea #524 confirmando la migración completa a PostgreSQL real (Neon neondb) en Prisma y la eliminación de persistencia efímera en /tmp en submissions-store,...)",
       "recommended_next_step": "El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real."
     },
     "ecosystem_checks": {
@@ -210,82 +217,82 @@
     }
   },
   "status_metrics": {
-    "total": 26,
-    "completed": 26,
+    "total": 54,
+    "completed": 54,
     "in_progress": 0,
     "pending": 0,
     "completion_pct": 100
   },
   "recent_milestones": [
     {
-      "id": 418,
-      "title": "Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano",
-      "outcome": "suite reutilizable de 5 Robots QA por perfiles (tests/qa_personas/run_qa_personas.py + tests/qa_personas/qa_runner.mjs con Playwright) siguiendo la skill 08_Synthetic_QA_Personas, ejecutada sobre https://human-certified.vercel.app...",
-      "completed_at": "2026-12-07T12:55:44.202882"
+      "id": 531,
+      "title": "🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524)",
+      "outcome": "Auditoría integral post-cambio de motor (Gemini 4 Neon Low) de la tarea #524 confirmando la migración completa a PostgreSQL real (Neon neondb) en Prisma y la eliminación de persistencia efímera en /tmp en submissions-store,...",
+      "completed_at": "2026-12-30T10:58:06.050166"
     },
     {
-      "id": 245,
-      "title": "Crear algún tipo de prueba de la aplicación, no sé si con robots",
-      "outcome": "Tarea 245 completada y validada: Plan de puesta en explotación profesional (docs/08_Explotacion/PLAN_PUESTA_EN_EXPLOTACION.md), estrategia de pruebas reales (docs/09_Pruebas/ESTRATEGIA_PRUEBAS_REALES.md), suite de 7 robots Playwright...",
-      "completed_at": "2026-12-01T18:10:56.159204"
+      "id": 524,
+      "title": "Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar todos los flujos eliminando /tmp",
+      "outcome": "Conectado PostgreSQL real (Neon) vía Prisma con 5 migraciones aplicadas (incluida 20261230100000_add_password_hash_and_professionals_tables) y migrados todos los flujos (/c2-upload-checkout, /c3-dashboard-client,...",
+      "completed_at": "2026-12-30T10:56:25.259170"
     },
     {
-      "id": 196,
-      "title": "MCP Tarea 15: Ejecutar test End-to-End completo del flujo MCP",
-      "outcome": "Creado web/scripts/test-e2e-mcp-flow.mjs: levanta next dev en puerto libre, genera API Key, MCP stdio request_human_audit/get_audit_status/get_certificate, verifica BD, cierra auditoria y valida SHA-256 con certificate-generator, limpia...",
-      "completed_at": "2026-11-12T22:51:21.322741"
+      "id": 528,
+      "title": "Prod P2.2 · Emails transaccionales automáticos con Resend (envío, asignación a experto y entrega de diploma PDF + QR)",
+      "outcome": "creado el servicio web/lib/email.js con integración a la API REST de Resend y fallback automático a log estructurado en entorno local (cuando falta RESEND_API_KEY o EMAIL_PROVIDER=log), con 3 plantillas HTML limpias y escape XSS...",
+      "completed_at": "2026-12-29T19:45:55.624665"
     },
     {
-      "id": 195,
-      "title": "MCP Tarea 14: Verificar build limpio de Next.js en producción",
-      "outcome": "npm --prefix web run build finaliza con exit 0: compilación Turbopack y TypeScript OK, 12 páginas generadas, rutas /api/v1/* incluidas. No fueron necesarios cambios de código.",
-      "completed_at": "2026-11-12T22:49:20.634430"
+      "id": 530,
+      "title": "🔍 [Validación Cambio de Motor] Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En col (Tarea #527)",
+      "outcome": "Auditoría integral post-cambio de motor de la tarea #527 (Stripe Checkout + Webhook seguro). Se verificaron web/lib/stripe.js, POST /api/checkout, POST /api/webhooks/stripe, Prisma schema/migration (DRAFT/PENDING_PAYMENT),...",
+      "completed_at": "2026-12-29T19:44:14.346030"
     },
     {
-      "id": 194,
-      "title": "MCP Tarea 13: Implementar disparador de Webhooks (webhook-dispatcher.js)",
-      "outcome": "Creado web/lib/webhook-dispatcher.js (POST JSON, timeout 5s, 2 reintentos, HMAC-SHA256 en X-Certificado-Humano-Signature) integrado via lib/audit-closure.js y POST /api/v1/audits/[id]/complete. Validado con receptor HTTP local...",
-      "completed_at": "2026-11-12T22:48:29.968248"
+      "id": 527,
+      "title": "Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En cola de auditoría)",
+      "outcome": "Se integró Stripe Checkout (certificación individual por especialidad/palabras y packs B2B starter_10, growth_50, enterprise_200) en web/lib/stripe.js y POST /api/checkout, junto con el webhook seguro POST /api/webhooks/stripe...",
+      "completed_at": "2026-12-29T19:42:18.716064"
     }
   ],
   "recent_commits": [
     {
-      "short": "b9c2fa8",
-      "subject": "feat(hito): Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano [protocolo-completado]",
-      "date": "2026-12-07"
+      "short": "6a82c58",
+      "subject": "feat(hito): 🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524) [protocolo-completado]",
+      "date": "2026-12-30"
     },
     {
-      "short": "d596e98",
-      "subject": "feat(qa): suite de 5 robots QA por perfiles y Ronda 1 (7.9/10) [Task 418]",
-      "date": "2026-12-07"
+      "short": "a941f19",
+      "subject": "feat(hito): Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar todos los flujos eliminando /tmp [protocolo-completado]",
+      "date": "2026-12-30"
     },
     {
-      "short": "00742a8",
-      "subject": "docs(estado-actual): dossier detallado y vivo de estado actual del proyecto",
-      "date": "2026-12-04"
+      "short": "86fb65f",
+      "subject": "chore(status): actualizar ESTADO_ACTUAL tras cierre #523-#530",
+      "date": "2026-12-30"
     },
     {
-      "short": "9d98c0d",
-      "subject": "feat(hito): Crear algún tipo de prueba de la aplicación, no sé si con robots [protocolo-completado]",
-      "date": "2026-12-01"
+      "short": "9290b32",
+      "subject": "feat(hito): Prod P2.2 · Emails transaccionales automáticos con Resend (envío, asignación a experto y entrega de diploma PDF + QR) [protocolo-completado]",
+      "date": "2026-12-29"
     },
     {
-      "short": "dd48717",
-      "subject": "feat(hito): MCP Tarea 15: Ejecutar test End-to-End completo del flujo MCP [protocolo-completado]",
-      "date": "2026-11-12"
+      "short": "e10a23f",
+      "subject": "feat(hito): 🔍 [Validación Cambio de Motor] Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En col (Tarea #527) [protocolo-completado]",
+      "date": "2026-12-29"
     },
     {
-      "short": "879b22f",
-      "subject": "feat(hito): MCP Tarea 14: Verificar build limpio de Next.js en producción [protocolo-completado]",
-      "date": "2026-11-12"
+      "short": "c7b8cdf",
+      "subject": "feat(hito): Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En cola de auditoría) [protocolo-completado]",
+      "date": "2026-12-29"
     }
   ],
   "improvement_proposals": [],
   "links": {
     "service_url": "https://human-certified.vercel.app/",
     "git_url": "https://github.com/Guivila-GVL/human-certified",
-    "onenote_url": "https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sa004362564984857a5db5c81ec199286&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Certificado%20Humano.one%7C8ae043d0-f534-4578-96fc-a53d4d8c63d0%2F02.%20Listado%20de%20Actividades%7C7f8abba8-8288-447c-8419-a857998f53cd%2F%29",
+    "onenote_url": "https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Certificado%20Humano.one%7C8ae043d0-f534-4578-96fc-a53d4d8c63d0%2F01.%20Resumen%20del%20Proyecto%7C55c0d575-6411-4af0-8350-5bc210738c92%2F%29",
     "notebooklm_url": "https://notebook.google.com/notebook/b99ed101-8d82-4ffd-be75-aa7eba44c844"
   },
-  "markdown": "# Estado Actual — Proyecto Certificado Humano\n\n> Actualizado automáticamente: 07/12/2026 12:56 | Categoría: **Plataforma Web**\n\n## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)\n\n**Lema / Definición corta:** Plataforma de Certificación y Auditoría de Contenido Generado por IA\n\n### 1.1 Propósito, Visión y Objetivo del Proyecto\n\nBienvenido al repositorio central del **Proyecto Certificado Humano** — una plataforma diseñada para certificar la veracidad de los contenidos generados con Inteligencia Artificial mediante una auditoría técnica rigurosa con \"Human In The Loop\".\n\n**URL Pública:** 👉 [https://human-certified.vercel.app/](https://human-certified.vercel.app/)\n\nLas entidades principales de la plataforma:\n\n**Ciclo de vida del proyecto:** `PREPARING → UPLOADED → IN_REVIEW → COMPLETED / REJECTED`\n\nPara desarrollo y pruebas de UI, la autenticación se gestiona mediante **`AuthContext`** (React Context + `localStorage`), sin necesidad de base de datos. Esto permite navegar por todos los flujos protegidos del dashboard sin una DB activa.\n\nEl sistema en producción usará **Auth.js v5 (next-auth)** con Prisma y sesiones JWT.\n\n**Especificaciones y puntos clave del proyecto:**\n- Frontend & Backend: Next.js 16 (React 19)\n- Estilos: Vanilla CSS\n- Base de Datos (Dev): SQLite vía Prisma ORM\n- Base de Datos (Prod): PostgreSQL vía Prisma ORM\n- Autenticación: Auth.js v5 (next-auth)\n- Despliegue: Vercel (CI/CD)\n- User — Usuarios con roles: USER, ANALYST, ADMIN\n- Analyst — Perfil de auditor (especialidad, valoración, precio por palabra)\n- Project — Solicitud de auditoría enviada por un cliente\n- Review — Análisis estructurado del auditor sobre un proyecto\n\n### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso\n\n- **¿Qué tenemos consolidado hoy?:** Proyecto Certificado Humano cuenta actualmente con **26 de 26 tareas completadas (100%)**, integrando en disco 53 módulos/archivos de código, 9 endpoints API, 6 etapas documentadas en el flujo de proceso, 4 suites de test (17 pruebas), con punto de acceso operativo en `https://human-certified.vercel.app/`. La última modificación consolidada es **#418 «Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano»** (suite reutilizable de 5 Robots QA por perfiles (tests/qa_personas/run_qa_personas.py + tests/qa_personas/qa_runner.mjs con Playwright) siguiendo la skill 08_Synthetic_QA_Personas, ejecutada sobre https://human-certified.vercel.app...)\n- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.\n\n### 1.3 Arquitectura, Stack y Piezas Conectadas\n\n- **Stack tecnológico detectado:** Next.js (React / TypeScript) · Prisma ORM (SQLite / PostgreSQL) · Auth.js (NextAuth) · Playwright E2E · Vercel CI/CD\n- **Servicio / URL principal:** https://human-certified.vercel.app/ (Puerto `3001`)\n- **Ubicación local:** `D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Certificado_Humano`\n- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM\n\n### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)\n\n**Módulos, servicios y lógica principal:**\n- `web/scripts/seed_generator.py`\n- `web/scripts/sync_mcp_microtasks_to_onenote.py` — Sincronizador idempotente de la hoja \"06. Desglose de Micro-Tareas Ejecutables MCP (Paso a Paso)\"\n- `web/scripts/sync_mcp_strategy_to_onenote.py`\n- `web/scripts/update_hitos.py`\n- `web/scripts/validate_mcp_strategy.py` — Script de Validación Integral de la Estrategia MCP para Certificado Humano\n- `web/components/Certificate.js` — Componente / librería frontend-backend\n- `web/components/LandingClient.js` — Componente / librería frontend-backend\n- `web/components/LanguageSelector.js` — Componente / librería frontend-backend\n- `web/components/Navbar.js` — Componente / librería frontend-backend\n- `web/components/ProfessionalsClient.js` — Componente / librería frontend-backend\n- `web/lib/AuthContext.js` — Componente / librería frontend-backend\n- `web/lib/LanguageContext.js` — Componente / librería frontend-backend\n- `web/lib/audit-closure.js` — Componente / librería frontend-backend\n- `web/lib/auth-api-key.js` — Componente / librería frontend-backend\n- `web/lib/auth.config.js` — Componente / librería frontend-backend\n- ... y 10 módulos/archivos de código adicionales en el repositorio.\n\n**APIs, endpoints y automatización:**\n- **Rutas API Next.js (9):** `web/app/api/auth/[...nextauth]/route.js`, `web/app/api/reviews/route.js`, `web/app/api/reviews/%5Bid%5D/route.js`, `web/app/api/specialist/[id]/route.js`, `web/app/api/specialist/id/route.js`, `web/app/api/upload/route.js`, `web/app/api/v1/audits/route.js`, `web/app/api/v1/audits/[id]/route.js`, `web/app/api/v1/specialties/route.js`\n\n**Interfaz de usuario, vistas y entregables:**\n- `web/app/page.js` (Página Next.js)\n- `web/app/c2-upload-checkout/page.js` (Página Next.js)\n- `web/app/c3-dashboard-client/page.js` (Página Next.js)\n- `web/app/c3-dashboard-client/[id]/page.js` (Página Next.js)\n- `web/app/c4-results/[id]/page.js` (Página Next.js)\n- `web/app/how-it-works/page.js` (Página Next.js)\n- `web/app/login/page.js` (Página Next.js)\n- `web/app/p1-dashboard-professional/page.js` (Página Next.js)\n- `web/app/p2-workspace-audit/[id]/page.js` (Página Next.js)\n- `web/app/professionals/page.js` (Página Next.js)\n- `web/app/specialist/[id]/page.js` (Página Next.js)\n\n**Documentación estructural y fases:**\n- **Documentos estratégicos y de arquitectura (52):** `docs/ARQUITECTURA_PROCESO.md`, `docs/DEPLOY_GUIDE.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`, `docs/mcp_agent_rules.md`, `docs/00_Strategy/00_Strategy_Planning.md`, `docs/00_Strategy/01_Development_Plan.md`, `docs/00_Strategy/02_Technical_Roadmap.md`, `docs/00_Strategy/03_Architecture_Infrastructure.md`, `docs/00_Strategy/05_Certification_Logic.md`, `docs/00_Strategy/06_Frontend_Core.md`, `docs/00_Strategy/07_Backend_AI.md`\n\n**Validación técnica y pruebas automatizadas:**\n- `packages/mcp-server/test_contextual_rules.js` (6 pruebas)\n- `packages/mcp-server/test_mcp.js` (9 pruebas)\n- `tests/qa_personas/run_qa_personas.py` (1 pruebas)\n- `web/scratch/test_upload.js` (1 pruebas)\n- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)\n\n### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)\n\n1. **Definición de criterios de auditoría Human-in-the-Loop**\n   - *Qué hace:* Investigación y documentación estratégica para certificar la veracidad de contenido generado con IA.\n   - *Archivos clave:* `docs/00_Strategy/, docs/01_Mockups/`\n   - *Skills aplicadas:* `04_NotebookLM_Antigravity`\n2. **Desarrollo Web Next.js 16 + Prisma + Auth.js v5**\n   - *Qué hace:* Aplicación web con autenticación, paneles de auditoría y persistencia SQLite (dev) / PostgreSQL (prod).\n   - *Archivos clave:* `web/, prisma/`\n3. **Pruebas técnicas y despliegue CI/CD en Vercel**\n   - *Qué hace:* Validación de rutas/migraciones y publicación continua en human-certified.vercel.app.\n   - *Archivos clave:* `validacion/, docs/REGISTRO_HITOS.md`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n4. **Robots de prueba E2E y monitorización sintética (Tarea 245)**\n   - *Qué hace:* Suite Playwright de 7 robots (smoke, flujo cliente, flujo experto, explorador de enlaces + mono de clics aleatorios, API v1, idioma/responsive/accesibilidad y carga). Se ejecuta en local (`npm run test:e2e`), contra producción (`npm run test:e2e:prod`) y en GitHub Actions en cada push y cada día a las 06:00.\n   - *Archivos clave:* `web/playwright.config.mjs, web/e2e/*.spec.mjs, web/scripts/robot-carga.mjs, web/scripts/robots-produccion.mjs, .github/workflows/robots-e2e.yml, docs/09_Pruebas/ESTRATEGIA_PRUEBAS_REALES.md`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n5. **Planificación de la puesta en explotación profesional (Tarea 245)**\n   - *Qué hace:* Diagnóstico del MVP, hoja de ruta en 5 fases (legal, endurecimiento técnico, beta cerrada, lanzamiento, operación), recursos, presupuesto, checklist de go-live y KPIs.\n   - *Archivos clave:* `docs/08_Explotacion/PLAN_PUESTA_EN_EXPLOTACION.md`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n6. **Suite de Robots QA por Perfiles y Auditoría UX Continua (Tarea 418)**\n   - *Qué hace:* Panel de 5 robots sintéticos (Desktop y Móvil 390×844) que navegan los flujos reales de usuario final, usuario poco técnico, auditor de privacidad, profesional freelance y empresa B2B, generando telemetría, capturas e informes por ronda con puntuación `/10` y backlog accionable hasta alcanzar `>= 9.5/10`.\n   - *Archivos clave:* `tests/qa_personas/run_qa_personas.py, tests/qa_personas/qa_runner.mjs, docs/qa_personas/RONDA_01.md, docs/qa_personas/ronda_01/`\n   - *Skills aplicadas:* `08_Synthetic_QA_Personas`\n\n### 1.6 Evolución Incorporada con las Últimas Modificaciones\n\n- **#418 Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano** (2026-12-07): suite reutilizable de 5 Robots QA por perfiles (tests/qa_personas/run_qa_personas.py + tests/qa_personas/qa_runner.mjs con Playwright) siguiendo la skill 08_Synthetic_QA_Personas, ejecutada sobre https://human-certified.vercel.app...\n- **#245 Crear algún tipo de prueba de la aplicación, no sé si con robots** (2026-12-01): Tarea 245 completada y validada: Plan de puesta en explotación profesional (docs/08_Explotacion/PLAN_PUESTA_EN_EXPLOTACION.md), estrategia de pruebas reales (docs/09_Pruebas/ESTRATEGIA_PRUEBAS_REALES.md), suite de 7 robots Playwright...\n- **#196 MCP Tarea 15: Ejecutar test End-to-End completo del flujo MCP** (2026-11-12): Creado web/scripts/test-e2e-mcp-flow.mjs: levanta next dev en puerto libre, genera API Key, MCP stdio request_human_audit/get_audit_status/get_certificate, verifica BD, cierra auditoria y valida SHA-256 con certificate-generator, limpia...\n- **#195 MCP Tarea 14: Verificar build limpio de Next.js en producción** (2026-11-12): npm --prefix web run build finaliza con exit 0: compilación Turbopack y TypeScript OK, 12 páginas generadas, rutas /api/v1/* incluidas. No fueron necesarios cambios de código.\n- **#194 MCP Tarea 13: Implementar disparador de Webhooks (webhook-dispatcher.js)** (2026-11-12): Creado web/lib/webhook-dispatcher.js (POST JSON, timeout 5s, 2 reintentos, HMAC-SHA256 en X-Certificado-Humano-Signature) integrado via lib/audit-closure.js y POST /api/v1/audits/[id]/complete. Validado con receptor HTTP local...\n- **#193 MCP Tarea 12: Implementar generador de sello SHA-256 (certificate-generator.js)** (2026-11-12): Implementado generador de sello determinista SHA-256 en web/lib/certificate-generator.js con canonicalizacion estricta y funciones generateCertificateHash y verifyCertificateHash. Validado con suite completa en...\n- **#192 MCP Tarea 11: Publicar especificación OpenAPI 3.1 (web/public/openapi.json)** (2026-11-12): Especificacion OpenAPI 3.1.0 creada exitosamente en web/public/openapi.json con esquema BearerAuth, endpoints /api/v1/audits (POST), /api/v1/audits/{id} (GET) y /api/v1/specialties (GET), y ejemplos completos para ChatGPT Actions....\n- **#191 MCP Tarea 10: Crear reglas de activación contextual (.cursorrules)** (2026-11-12): Implementadas las reglas de activación contextual en .cursorrules y docs/mcp_agent_rules.md con mapeo automático de especialidades (LEGAL, SANITARIO, GESTORIA, CIVIL, OTROS, GENERAL), especificación de parámetros para...\n\n## 2. Estado Actual\n\n- **Progreso global:** 100% (26/26 tareas completadas)\n- **En curso / lanzadas:** 0\n- **Pendientes en backlog:** 0\n- **Servicio activo:** https://human-certified.vercel.app/\n\n**Últimos hitos completados:**\n- **#418 Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano** — suite reutilizable de 5 Robots QA por perfiles (tests/qa_personas/run_qa_personas.py + tests/qa_personas/qa_runner.mjs con Playwright) siguiendo la skill 08_Synthetic_QA_Personas, ejecutada sobre https://human-certified.vercel.app...\n- **#245 Crear algún tipo de prueba de la aplicación, no sé si con robots** — Tarea 245 completada y validada: Plan de puesta en explotación profesional (docs/08_Explotacion/PLAN_PUESTA_EN_EXPLOTACION.md), estrategia de pruebas reales (docs/09_Pruebas/ESTRATEGIA_PRUEBAS_REALES.md), suite de 7 robots Playwright...\n- **#196 MCP Tarea 15: Ejecutar test End-to-End completo del flujo MCP** — Creado web/scripts/test-e2e-mcp-flow.mjs: levanta next dev en puerto libre, genera API Key, MCP stdio request_human_audit/get_audit_status/get_certificate, verifica BD, cierra auditoria y valida SHA-256 con certificate-generator, limpia...\n- **#195 MCP Tarea 14: Verificar build limpio de Next.js en producción** — npm --prefix web run build finaliza con exit 0: compilación Turbopack y TypeScript OK, 12 páginas generadas, rutas /api/v1/* incluidas. No fueron necesarios cambios de código.\n- **#194 MCP Tarea 13: Implementar disparador de Webhooks (webhook-dispatcher.js)** — Creado web/lib/webhook-dispatcher.js (POST JSON, timeout 5s, 2 reintentos, HMAC-SHA256 en X-Certificado-Humano-Signature) integrado via lib/audit-closure.js y POST /api/v1/audits/[id]/complete. Validado con receptor HTTP local...\n\n**Últimos cambios en Git:**\n- `b9c2fa8` feat(hito): Suite de Robots QA por Perfiles (Usuarios + Profesionales) y Ronda 1 de Auditoría UX sobre Certificado Humano [protocolo-completado] (2026-12-07)\n- `d596e98` feat(qa): suite de 5 robots QA por perfiles y Ronda 1 (7.9/10) [Task 418] (2026-12-07)\n- `00742a8` docs(estado-actual): dossier detallado y vivo de estado actual del proyecto (2026-12-04)\n- `9d98c0d` feat(hito): Crear algún tipo de prueba de la aplicación, no sé si con robots [protocolo-completado] (2026-12-01)\n- `dd48717` feat(hito): MCP Tarea 15: Ejecutar test End-to-End completo del flujo MCP [protocolo-completado] (2026-11-12)\n- `879b22f` feat(hito): MCP Tarea 14: Verificar build limpio de Next.js en producción [protocolo-completado] (2026-11-12)\n\n## 3. Siguientes Propuestas de Mejora\n\n- Sin mejoras pendientes registradas; proyecto al día.\n\n## 4. Referencias Rápidas\n\n- GitHub: https://github.com/Guivila-GVL/human-certified\n- OneNote: https://onedrive.live.com/redir.aspx?cid=DEB33F3AA7A42A08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!sa004362564984857a5db5c81ec199286&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Certificado%20Humano.one%7C8ae043d0-f534-4578-96fc-a53d4d8c63d0%2F02.%20Listado%20de%20Actividades%7C7f8abba8-8288-447c-8419-a857998f53cd%2F%29\n- NotebookLM: https://notebook.google.com/notebook/b99ed101-8d82-4ffd-be75-aa7eba44c844\n"
+  "markdown": "# Estado Actual — Proyecto Certificado Humano\n\n> Actualizado automáticamente: 30/12/2026 10:59 | Categoría: **Plataforma Web**\n\n## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)\n\n**Lema / Definición corta:** Plataforma de Certificación y Auditoría de Contenido Generado por IA\n\n### 1.1 Propósito, Visión y Objetivo del Proyecto\n\nBienvenido al repositorio central del **Proyecto Certificado Humano** — una plataforma diseñada para certificar la veracidad de los contenidos generados con Inteligencia Artificial mediante una auditoría técnica rigurosa con \"Human In The Loop\".\n\n**URL Pública:** 👉 [https://human-certified.vercel.app/](https://human-certified.vercel.app/)\n\nLas entidades principales de la plataforma:\n\n**Ciclo de vida del proyecto:** `PREPARING → UPLOADED → IN_REVIEW → COMPLETED / REJECTED`\n\nPara desarrollo y pruebas de UI, la autenticación se gestiona mediante **`AuthContext`** (React Context + `localStorage`), sin necesidad de base de datos. Esto permite navegar por todos los flujos protegidos del dashboard sin una DB activa.\n\nEl sistema en producción usará **Auth.js v5 (next-auth)** con Prisma y sesiones JWT.\n\n**Especificaciones y puntos clave del proyecto:**\n- Frontend & Backend: Next.js 16 (React 19)\n- Estilos: Vanilla CSS\n- Base de Datos (Dev): SQLite vía Prisma ORM\n- Base de Datos (Prod): PostgreSQL vía Prisma ORM\n- Autenticación: Auth.js v5 (next-auth)\n- Despliegue: Vercel (CI/CD)\n- User — Usuarios con roles: USER, ANALYST, ADMIN\n- Analyst — Perfil de auditor (especialidad, valoración, precio por palabra)\n- Project — Solicitud de auditoría enviada por un cliente\n- Review — Análisis estructurado del auditor sobre un proyecto\n\n### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso\n\n- **¿Qué tenemos consolidado hoy?:** Proyecto Certificado Humano cuenta actualmente con **54 de 54 tareas completadas (100%)**, integrando en disco 108 módulos/archivos de código, 25 endpoints API, 6 etapas documentadas en el flujo de proceso, 7 suites de test (20 pruebas), con punto de acceso operativo en `https://human-certified.vercel.app/`. La última modificación consolidada es **#531 «🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524)»** (Auditoría integral post-cambio de motor (Gemini 4 Neon Low) de la tarea #524 confirmando la migración completa a PostgreSQL real (Neon neondb) en Prisma y la eliminación de persistencia efímera en /tmp en submissions-store,...)\n- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.\n\n### 1.3 Arquitectura, Stack y Piezas Conectadas\n\n- **Stack tecnológico detectado:** Next.js (React / TypeScript) · Prisma ORM (SQLite / PostgreSQL) · Auth.js (NextAuth) · Playwright E2E · Vercel CI/CD\n- **Servicio / URL principal:** https://human-certified.vercel.app/ (Puerto `3001`)\n- **Ubicación local:** `D:\\OneDrive\\04_Desarrollo_proyectos\\2026_Proyecto_Certificado_Humano`\n- **Cobertura del protocolo ecosistema:** ✅ README.md · ✅ PROCESO_PROYECTO.md · ✅ ARQUITECTURA_PROCESO.md · ✅ REGISTRO_HITOS.md · ✅ GitHub · ✅ OneNote · ✅ NotebookLM\n\n### 1.4 Todo lo que Contiene Hoy el Proyecto (Inventario Vivo del Repositorio)\n\n**Módulos, servicios y lógica principal:**\n- `web/scripts/seed_generator.py`\n- `web/scripts/sync_mcp_microtasks_to_onenote.py` — Sincronizador idempotente de la hoja \"06. Desglose de Micro-Tareas Ejecutables MCP (Paso a Paso)\"\n- `web/scripts/sync_mcp_strategy_to_onenote.py`\n- `web/scripts/update_hitos.py`\n- `web/scripts/validate_mcp_strategy.py` — Script de Validación Integral de la Estrategia MCP para Certificado Humano\n- `web/components/Certificate.js` — Componente / librería frontend-backend\n- `web/components/ComparisonSection.js` — Componente / librería frontend-backend\n- `web/components/DemoModeBanner.js` — Componente / librería frontend-backend\n- `web/components/EmbedBadgeGenerator.js` — Componente / librería frontend-backend\n- `web/components/Footer.js` — Componente / librería frontend-backend\n- `web/components/LandingClient.js` — Componente / librería frontend-backend\n- `web/components/LanguageSelector.js` — Componente / librería frontend-backend\n- `web/components/LegalValidityBlock.js` — Componente / librería frontend-backend\n- `web/components/MobileStickyCta.js` — Componente / librería frontend-backend\n- `web/components/Navbar.js` — Componente / librería frontend-backend\n- ... y 29 módulos/archivos de código adicionales en el repositorio.\n\n**APIs, endpoints y automatización:**\n- **Rutas API Next.js (25):** `web/app/api/admin/overview/route.js`, `web/app/api/auth/[...nextauth]/route.js`, `web/app/api/auth/admin-session/route.js`, `web/app/api/auth/demo/route.js`, `web/app/api/auth/login/route.js`, `web/app/api/auth/logout/route.js`, `web/app/api/auth/register/route.js`, `web/app/api/auth/resend-verification/route.js`, `web/app/api/auth/session/route.js`, `web/app/api/auth/verify-email/route.js`\n\n**Interfaz de usuario, vistas y entregables:**\n- `web/app/page.js` (Página Next.js)\n- `web/app/admin/page.js` (Página Next.js)\n- `web/app/admin/applications/page.js` (Página Next.js)\n- `web/app/admin/certifications/page.js` (Página Next.js)\n- `web/app/admin/experts/page.js` (Página Next.js)\n- `web/app/b2b/page.js` (Página Next.js)\n- `web/app/c2-upload-checkout/page.js` (Página Next.js)\n- `web/app/c3-dashboard-client/page.js` (Página Next.js)\n- `web/app/c3-dashboard-client/[id]/page.js` (Página Next.js)\n- `web/app/c4-results/[id]/page.js` (Página Next.js)\n- `web/app/contact/page.js` (Página Next.js)\n- `web/app/faq/page.js` (Página Next.js)\n- `web/app/how-it-works/page.js` (Página Next.js)\n- `web/app/integrations/page.js` (Página Next.js)\n- ... (+8 recursos visuales/estáticos adicionales)\n\n**Documentación estructural y fases:**\n- **Documentos estratégicos y de arquitectura (63):** `docs/ARQUITECTURA_PROCESO.md`, `docs/AUDITORIA_PROYECTO.md`, `docs/CHECKLIST_ONBOARDING_ESPECIALISTAS_PILOTO.md`, `docs/DEPLOY_GUIDE.md`, `docs/NDA_AUDITORES.md`, `docs/PLAN_PRODUCCION_REAL.md`, `docs/PROCESO_PROYECTO.md`, `docs/REGISTRO_HITOS.md`, `docs/mcp_agent_rules.md`, `docs/00_Strategy/00_Strategy_Planning.md`, `docs/00_Strategy/01_Development_Plan.md`, `docs/00_Strategy/02_Technical_Roadmap.md`\n\n**Validación técnica y pruebas automatizadas:**\n- `packages/mcp-server/test_contextual_rules.js` (6 pruebas)\n- `packages/mcp-server/test_mcp.js` (9 pruebas)\n- `tests/qa_personas/run_deep_qa_r5.py` (1 pruebas)\n- `tests/qa_personas/run_qa_personas.py` (1 pruebas)\n- `tests/qa_personas/run_qa_r7.py` (1 pruebas)\n- `tests/qa_personas/run_qa_r8.py` (1 pruebas)\n- `web/scratch/test_upload.js` (1 pruebas)\n- `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)\n\n### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)\n\n1. **Definición de criterios de auditoría Human-in-the-Loop**\n   - *Qué hace:* Investigación y documentación estratégica para certificar la veracidad de contenido generado con IA.\n   - *Archivos clave:* `docs/00_Strategy/, docs/01_Mockups/`\n   - *Skills aplicadas:* `04_NotebookLM_Antigravity`\n2. **Desarrollo Web Next.js 16 + Prisma + Auth.js v5 (incluye subida 1-paso SHA-256, almacenamiento privado R2/S3/Supabase con URLs firmadas y RBAC, pagos Stripe Checkout + Webhook HMAC-SHA256, certificado QR/PDF, verificador local Drag & Drop, SEO/OpenGraph dinámico y experiencia universal «Conecta tu IA» `/integrations` — Tareas 514, 515, 516, 517, 523, 525 y 527)**\n   - *Qué hace:* Aplicación web con autenticación, paneles de auditoría, flujo simplificado de envío en 1 paso en `/c2-upload-checkout` (archivos `.pdf`, `.docx`, `.txt`, `.md`, `.png`, `.jpg` o texto pegado directamente con cálculo SHA-256 real en navegador y servidor `/api/upload`, manteniendo «Modo avanzado (.zip)» para flujos técnicos/MCP), capa de almacenamiento privado multi-proveedor (`web/lib/storage.js`) compatible con Cloudflare R2, AWS S3 (firma AWS SigV4 nativa), Supabase Storage y fallback local privado fuera de `public/` con control de acceso por rol (cliente propietario, auditor asignado y admin) y emisión de URLs firmadas temporales vía `/api/storage/signed` sin exposición pública de documentos, pasarela de pagos Stripe Checkout (`web/lib/stripe.js`, `POST /api/checkout`) para certificaciones individuales y packs B2B (`starter_10`, `growth_50`, `enterprise_200`) junto con webhook firmado HMAC-SHA256 (`POST /api/webhooks/stripe`) que transiciona automáticamente los encargos de `DRAFT`/`PENDING_PAYMENT` a `IN_REVIEW` tras confirmar el pago, verificación pública inmediata en `/verify/[id]` con verificador de integridad Drag & Drop / texto SHA-256 100% local en navegador (`crypto.subtle.digest`, sin subir archivos), código QR verificable descargable (PNG/SVG), diploma imprimible/descargable en PDF (`window.print()` + `@media print`), botones de copia de enlace y difusión en LinkedIn/WhatsApp/X, metadatos OpenGraph/Twitter (`summary_large_image`) dinámicos con tarjeta visual OG PNG `1200×630` generada al vuelo (`next/og` `ImageResponse`), SEO base (`metadataBase`, `robots.txt` y `sitemap.xml`), nueva página `/integrations` («Conecta tu IA») con generador de API Keys `hc_live_...` (crear, ver enmascarada/revelar, copiar, revocar y aviso claro de Modo Demo), pestañas copiables en 1 clic (MCP para Antigravity/Claude Code/Cursor/Windsurf, ChatGPT con URL a `/openapi.json` + prompt, y `curl` directo para `POST /api/v1/audits` y `GET /api/v1/audits/{id}`), descarga de `SKILL.md` universal (`/SKILL.md` y `/api/integrations/skill`) documentando el Paquete Estándar de 5 datos y el flujo seguro `Borrador → Confirmación humana` (nunca cobra sin permiso), enlazada desde Navbar, Footer, `/c3-dashboard-client`, `/b2b` y `/how-it-works`, y persistencia en store local + PostgreSQL (prod).\n   - *Archivos clave:* `web/, web/lib/storage.js, web/app/api/storage/signed/route.js, web/tests/storage.test.mjs, web/lib/stripe.js, web/app/api/checkout/route.js, web/app/api/webhooks/stripe/route.js, web/tests/stripe.test.mjs, web/.env.example, web/.env.production.example, web/app/layout.js, web/app/robots.js, web/app/sitemap.js, web/proxy.js, web/app/integrations/page.js, web/app/integrations/IntegrationsClient.js, web/app/api/integrations/keys/route.js, web/app/api/integrations/skill/route.js, web/public/SKILL.md, web/public/openapi.json, web/components/Navbar.js, web/components/Footer.js, web/app/c3-dashboard-client/_components/ClientDashboard.js, web/app/b2b/page.js, web/app/how-it-works/page.js, web/lib/verify-certificate.js, web/app/c2-upload-checkout/page.js, web/app/api/upload/route.js, web/lib/submissions-store.js, web/app/verify/[id]/page.js, web/app/verify/[id]/opengraph-image.js, web/app/verify/[id]/IntegrityVerifier.js, web/app/globals.css, prisma/`\n3. **Pruebas técnicas y despliegue CI/CD en Vercel**\n   - *Qué hace:* Validación de rutas/migraciones y publicación continua en human-certified.vercel.app.\n   - *Archivos clave:* `validacion/, docs/REGISTRO_HITOS.md`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n4. **Robots de prueba E2E y monitorización sintética (Tarea 245)**\n   - *Qué hace:* Suite Playwright de 7 robots (smoke, flujo cliente, flujo experto, explorador de enlaces + mono de clics aleatorios, API v1, idioma/responsive/accesibilidad y carga). Se ejecuta en local (`npm run test:e2e`), contra producción (`npm run test:e2e:prod`) y en GitHub Actions en cada push y cada día a las 06:00.\n   - *Archivos clave:* `web/playwright.config.mjs, web/e2e/*.spec.mjs, web/scripts/robot-carga.mjs, web/scripts/robots-produccion.mjs, .github/workflows/robots-e2e.yml, docs/09_Pruebas/ESTRATEGIA_PRUEBAS_REALES.md`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n5. **Planificación de la puesta en explotación profesional (Tarea 245)**\n   - *Qué hace:* Diagnóstico del MVP, hoja de ruta en 5 fases (legal, endurecimiento técnico, beta cerrada, lanzamiento, operación), recursos, presupuesto, checklist de go-live y KPIs.\n   - *Archivos clave:* `docs/08_Explotacion/PLAN_PUESTA_EN_EXPLOTACION.md`\n   - *Skills aplicadas:* `03_Gestion_Proyecto`\n6. **Suite de Robots QA por Perfiles y Auditoría UX/Producción Continua (Tareas 418, 505, 510, 512 y 518)**\n   - *Qué hace:* Panel de 5 robots sintéticos (Desktop y Móvil 390×844), suite adversarial profunda (Rondas 05–06) y suite QA Real de funcionalidades críticas en producción (Ronda 07: subida 1-paso TXT/PDF/texto con SHA-256 real, QR/diploma PDF `@media print`, verificador local Drag & Drop SHA-256 con 0 peticiones, OpenGraph `1200×630`/SEO/`robots.txt`/`sitemap.xml` y matriz 3 viewports `390×844`, `768×1024`, `1440×900`), generando telemetría, capturas, informes por ronda y propuestas priorizadas en Notas JARVIS.\n   - *Archivos clave:* `tests/qa_personas/run_qa_personas.py, tests/qa_personas/qa_runner.mjs, tests/qa_personas/run_deep_qa_r5.py, tests/qa_personas/deep_qa_r5_runner.mjs, tests/qa_personas/run_qa_r7.py, tests/qa_personas/qa_r7_runner.mjs, docs/qa_personas/RONDA_01.md..RONDA_07.md, docs/qa_personas/ronda_01/..ronda_07/`\n   - *Skills aplicadas:* `08_Synthetic_QA_Personas`\n\n### 1.6 Evolución Incorporada con las Últimas Modificaciones\n\n- **#531 🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524)** (2026-12-30): Auditoría integral post-cambio de motor (Gemini 4 Neon Low) de la tarea #524 confirmando la migración completa a PostgreSQL real (Neon neondb) en Prisma y la eliminación de persistencia efímera en /tmp en submissions-store,...\n- **#524 Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar todos los flujos eliminando /tmp** (2026-12-30): Conectado PostgreSQL real (Neon) vía Prisma con 5 migraciones aplicadas (incluida 20261230100000_add_password_hash_and_professionals_tables) y migrados todos los flujos (/c2-upload-checkout, /c3-dashboard-client,...\n- **#528 Prod P2.2 · Emails transaccionales automáticos con Resend (envío, asignación a experto y entrega de diploma PDF + QR)** (2026-12-29): creado el servicio web/lib/email.js con integración a la API REST de Resend y fallback automático a log estructurado en entorno local (cuando falta RESEND_API_KEY o EMAIL_PROVIDER=log), con 3 plantillas HTML limpias y escape XSS...\n- **#530 🔍 [Validación Cambio de Motor] Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En col (Tarea #527)** (2026-12-29): Auditoría integral post-cambio de motor de la tarea #527 (Stripe Checkout + Webhook seguro). Se verificaron web/lib/stripe.js, POST /api/checkout, POST /api/webhooks/stripe, Prisma schema/migration (DRAFT/PENDING_PAYMENT),...\n- **#527 Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En cola de auditoría)** (2026-12-29): Se integró Stripe Checkout (certificación individual por especialidad/palabras y packs B2B starter_10, growth_50, enterprise_200) en web/lib/stripe.js y POST /api/checkout, junto con el webhook seguro POST /api/webhooks/stripe...\n- **#526 Prod P1.3 · Autenticación real de usuarios y especialistas (email verificado + sesiones firmadas) separada de Modo Demo** (2026-12-29): Flujo completo de autenticación real sobre PostgreSQL/Prisma con contraseñas hasheadas mediante bcryptjs (passwordHash en User), verificación obligatoria de email mediante tokens SHA-256 en VerificationToken (/api/auth/register,...\n- **#525 Prod P1.2 · Adaptador de almacenamiento privado de archivos (R2 / Supabase Storage / S3) con URLs firmadas** (2026-12-29): Capa de almacenamiento privado multi-proveedor en web/lib/storage.js compatible con Cloudflare R2, AWS S3 (firma AWS SigV4 nativa con crypto sin dependencias externas), Supabase Storage (API privada /object/sign/) y fallback local...\n- **#529 Prod P2.3 · Páginas legales RGPD (/privacy, /terms), NDA de auditores y checklist de onboarding para especialistas piloto** (2026-12-29): creadas las páginas /privacy (RGPD) y /terms (Términos de Servicio) en web/app/, enlazadas en Footer.js, login/page.js y c2-upload-checkout/page.js, añadidas a sitemap.js, y creados docs/NDA_AUDITORES.md y...\n\n## 2. Estado Actual\n\n- **Progreso global:** 100% (54/54 tareas completadas)\n- **En curso / lanzadas:** 0\n- **Pendientes en backlog:** 0\n- **Servicio activo:** https://human-certified.vercel.app/\n\n**Últimos hitos completados:**\n- **#531 🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524)** — Auditoría integral post-cambio de motor (Gemini 4 Neon Low) de la tarea #524 confirmando la migración completa a PostgreSQL real (Neon neondb) en Prisma y la eliminación de persistencia efímera en /tmp en submissions-store,...\n- **#524 Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar todos los flujos eliminando /tmp** — Conectado PostgreSQL real (Neon) vía Prisma con 5 migraciones aplicadas (incluida 20261230100000_add_password_hash_and_professionals_tables) y migrados todos los flujos (/c2-upload-checkout, /c3-dashboard-client,...\n- **#528 Prod P2.2 · Emails transaccionales automáticos con Resend (envío, asignación a experto y entrega de diploma PDF + QR)** — creado el servicio web/lib/email.js con integración a la API REST de Resend y fallback automático a log estructurado en entorno local (cuando falta RESEND_API_KEY o EMAIL_PROVIDER=log), con 3 plantillas HTML limpias y escape XSS...\n- **#530 🔍 [Validación Cambio de Motor] Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En col (Tarea #527)** — Auditoría integral post-cambio de motor de la tarea #527 (Stripe Checkout + Webhook seguro). Se verificaron web/lib/stripe.js, POST /api/checkout, POST /api/webhooks/stripe, Prisma schema/migration (DRAFT/PENDING_PAYMENT),...\n- **#527 Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En cola de auditoría)** — Se integró Stripe Checkout (certificación individual por especialidad/palabras y packs B2B starter_10, growth_50, enterprise_200) en web/lib/stripe.js y POST /api/checkout, junto con el webhook seguro POST /api/webhooks/stripe...\n\n**Últimos cambios en Git:**\n- `6a82c58` feat(hito): 🔍 [Validación Cambio de Motor] Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar tod (Tarea #524) [protocolo-completado] (2026-12-30)\n- `a941f19` feat(hito): Prod P1.1 · Conectar PostgreSQL real (Neon/Supabase) en Vercel y migrar todos los flujos eliminando /tmp [protocolo-completado] (2026-12-30)\n- `86fb65f` chore(status): actualizar ESTADO_ACTUAL tras cierre #523-#530 (2026-12-30)\n- `9290b32` feat(hito): Prod P2.2 · Emails transaccionales automáticos con Resend (envío, asignación a experto y entrega de diploma PDF + QR) [protocolo-completado] (2026-12-29)\n- `e10a23f` feat(hito): 🔍 [Validación Cambio de Motor] Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En col (Tarea #527) [protocolo-completado] (2026-12-29)\n- `c7b8cdf` feat(hito): Prod P2.1 · Integración Stripe Checkout + Webhook seguro (Borrador → En cola de auditoría) [protocolo-completado] (2026-12-29)\n\n## 3. Siguientes Propuestas de Mejora\n\n- Sin mejoras pendientes registradas; proyecto al día.\n\n## 4. Referencias Rápidas\n\n- GitHub: https://github.com/Guivila-GVL/human-certified\n- OneNote: https://onedrive.live.com/redir.aspx?cid=deb33f3aa7a42a08&page=edit&resid=DEB33F3AA7A42A08!51019&parId=DEB33F3AA7A42A08!149749&wd=target%28Desarrollo%20Proyectos%2FProyecto%20Certificado%20Humano.one%7C8ae043d0-f534-4578-96fc-a53d4d8c63d0%2F01.%20Resumen%20del%20Proyecto%7C55c0d575-6411-4af0-8350-5bc210738c92%2F%29\n- NotebookLM: https://notebook.google.com/notebook/b99ed101-8d82-4ffd-be75-aa7eba44c844\n"
 }

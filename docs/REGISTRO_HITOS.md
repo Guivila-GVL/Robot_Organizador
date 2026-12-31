@@ -1,5 +1,21 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [31/12/2026 12:36:10] ✅ Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram
+
+- **ID Tarea:** `532`
+- **Prioridad:** ALTA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: app/services/video_reporter.py (recorrido Playwright headless si projects.url, si no/falla vídeo resumen PIL+imageio H.264 yuv420p 7s en data/task_videos/task_{id}.mp4, <15MB), send_telegram_video (sendVideo multipart, fallback a texto) e integración no bloqueante como paso final en task_protocol.py y milestone_checker.py. Qué se debería ver y cómo debería quedar: al cerrar una tarea llega a Telegram un vídeo mp4 con el resumen (ya llegó el de prueba #532) además del texto del protocolo. Validación: pytest tests/test_task_video_telegram.py 6 PASS; mp4 fallback (43KB) y web (135KB, Playwright instalado) válidos; envío real a Telegram OK; puerto 8002 no tocado.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [26/12/2026 13:45:43] ✅ Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore
 
 - **ID Tarea:** `498`

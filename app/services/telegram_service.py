@@ -599,3 +599,40 @@ def notify_queue_resumed_after_quota(
     return send_telegram_message(truncate_telegram_html(text))
 
 
+
+
+def send_telegram_video(video_path: str, caption: str = "", parse_mode: str = "HTML") -> Dict[str, Any]:
+    """Envía un .mp4 vía sendVideo (multipart/form-data). Fallback a send_telegram_message."""
+    bot_token = get_setting("telegram_bot_token", os.getenv("TELEGRAM_BOT_TOKEN", "9105103272:AAFGeDC3PgT1yLSoOkJuuMXcvJFefanyIoE"))
+    chat_id = get_setting("telegram_chat_id", "7156474626")
+    if not bot_token or not chat_id:
+        return {"success": False, "error": "Bot token o Chat ID no configurados"}
+    if not video_path or not os.path.exists(video_path):
+        return send_telegram_message(f"{caption}\n\n<i>(Vídeo no encontrado)</i>", parse_mode)
+    boundary = "----RobotOrganizadorVideoBoundary7MA4YWxkTrZu0gW"
+    try:
+        vcaption = caption or ""
+        extra_text = False
+        if len(vcaption) > 1024:
+            vcaption = vcaption[:1000] + "..."
+            extra_text = True
+        with open(video_path, "rb") as f:
+            file_bytes = f.read()
+        def field(n, v):
+            return f'--{boundary}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode("utf-8")
+        parts = [field("chat_id", chat_id), field("supports_streaming", "true")]
+        if vcaption:
+            parts += [field("caption", vcaption), field("parse_mode", parse_mode)]
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="video"; filename="{os.path.basename(video_path)}"\r\nContent-Type: video/mp4\r\n\r\n'.encode("utf-8"))
+        parts.append(file_bytes)
+        parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+        req = urllib.request.Request(f"https://api.telegram.org/bot{bot_token}/sendVideo", data=b"".join(parts), method="POST")
+        req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+        with urllib.request.urlopen(req, timeout=60) as response:
+            res_data = json.loads(response.read().decode("utf-8"))
+        if extra_text:
+            send_telegram_message(caption, parse_mode=parse_mode)
+        return {"success": True, "result": res_data}
+    except Exception as e:
+        logger.error(f"Error al enviar vídeo por Telegram: {e}")
+        return send_telegram_message(f"{caption}\n\n<i>(No se pudo subir el vídeo: {e})</i>", parse_mode)
