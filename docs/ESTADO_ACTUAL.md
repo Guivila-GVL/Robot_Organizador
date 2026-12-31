@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 31/12/2026 13:22 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 31/12/2026 13:23 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -177,12 +177,12 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - **#535 Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto** — nuevo servicio app/services/task_iteration.py (task_review_markup, build_task_context con title/description/final_summary/commit_hash/archivos del commit via git show, create_iteration_subtask con parent_task_id e is_subtask=1,...
 
 **Últimos cambios en Git:**
+- `1b5e8c7` feat(hito): 🔍 [Validación Cambio de Motor] Probar la nueva funcionalidades de de lo de lo de que me haga comentarios d (Tarea #537) [protocolo-completado] (2026-12-31)
 - `c81520d` feat(hito): Probar la nueva funcionalidades de de lo de lo de que me haga comentarios de pod [protocolo-completado] (2026-12-31)
 - `11fa1de` feat(hito): Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web [protocolo-completado] (2026-12-31)
 - `14c414f` feat(hito): Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto [protocolo-completado] (2026-12-31)
 - `d35f350` feat(hito): Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea [protocolo-completado] (2026-12-31)
 - `f87fddd` feat(hito): Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales) [protocolo-completado] (2026-12-31)
-- `fd2ab5a` feat(hito): Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram [protocolo-completado] (2026-12-31)
 
 ## 3. Siguientes Propuestas de Mejora
 
