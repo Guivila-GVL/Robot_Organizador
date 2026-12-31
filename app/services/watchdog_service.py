@@ -1474,7 +1474,7 @@ def build_agent_prompt_for_task(task_id: int) -> Dict[str, Any]:
     }
 
 
-_LIVE_MOTOR_PATCH_VER = 9
+_LIVE_MOTOR_PATCH_VER = 10
 
 
 def _ensure_live_status_routes() -> None:
@@ -2099,6 +2099,49 @@ def _ensure_live_status_routes() -> None:
                     raise HTTPException(status_code=404, detail="Skill sin SKILL.md ni README.md")
                 return res
 
+            async def _hot_iterate_task(task_id: int, payload: Dict[str, Any] = Body(default={})):
+                import app.services.task_iteration as ti
+                ti = importlib.reload(ti)
+                p = payload or {}
+                comment = str(p.get("comment") or "").strip()
+                if not comment:
+                    raise HTTPException(status_code=400, detail="El comentario es obligatorio")
+                res = ti.create_iteration_subtask(
+                    task_id,
+                    comment,
+                    launch=bool(p.get("launch")),
+                    start_runner=bool(p.get("start_runner")),
+                )
+                if not res.get("success"):
+                    raise HTTPException(status_code=404, detail=res.get("error", "Tarea no encontrada"))
+                return res
+
+            async def _hot_project_summary(project_id: str, use_llm: bool = True):
+                import asyncio
+                import app.services.project_summary_service as pss
+                pss = importlib.reload(pss)
+                res = await asyncio.to_thread(pss.build_project_summary, project_id, use_llm)
+                if not res.get("success"):
+                    raise HTTPException(status_code=404, detail=res.get("error", "Proyecto no encontrado"))
+                return res
+
+            async def _hot_tg_listener_status():
+                from app.services.telegram_bot_listener import get_listener_status
+                return get_listener_status()
+
+            async def _hot_tg_listener_start():
+                from app.services.telegram_bot_listener import start_listener
+                return start_listener()
+
+            async def _hot_tg_listener_stop():
+                from app.services.telegram_bot_listener import stop_listener
+                return stop_listener()
+
+            _upsert_route("/api/projects/{project_id}/summary", _hot_project_summary, ["GET"])
+            _upsert_route("/api/tasks/{task_id}/iterate", _hot_iterate_task, ["POST"])
+            _upsert_route("/api/telegram/listener/status", _hot_tg_listener_status, ["GET"])
+            _upsert_route("/api/telegram/listener/start", _hot_tg_listener_start, ["POST"])
+            _upsert_route("/api/telegram/listener/stop", _hot_tg_listener_stop, ["POST"])
             _upsert_route("/api/projects/{project_id}/general", _hot_update_project_general, ["PATCH"])
             _upsert_route("/api/projects/{project_id}/overview", _hot_project_overview, ["GET"])
             _upsert_route("/api/projects/{project_id}/docs-file", _hot_project_docs_file, ["GET"])
@@ -2119,6 +2162,13 @@ def _ensure_live_status_routes() -> None:
 
             live_app.state._motor_patch_ver = _LIVE_MOTOR_PATCH_VER
             changed = True
+            try:
+                if not os.environ.get("PYTEST_CURRENT_TEST"):
+                    import app.services.telegram_bot_listener as _tg_bot
+                    _tg_bot = importlib.reload(_tg_bot)
+                    _tg_bot.start_listener()
+            except Exception:
+                pass
 
         if changed:
             live_app.openapi_schema = None

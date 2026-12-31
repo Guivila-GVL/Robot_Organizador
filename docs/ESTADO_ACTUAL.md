@@ -1,6 +1,6 @@
 # Estado Actual — Proyecto Gestión
 
-> Actualizado automáticamente: 31/12/2026 13:00 | Categoría: **Orquestación General**
+> Actualizado automáticamente: 31/12/2026 13:21 | Categoría: **Orquestación General**
 
 ## 1. Descripción Resumida y Alcance (Dossier Detallado y Contenido Vivo)
 
@@ -25,8 +25,8 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.2 Diagnóstico Ejecutivo: Qué Tenemos Ahora vs. Siguiente Paso
 
-- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **93 de 93 tareas completadas (100%)**, integrando en disco 29 módulos/archivos de código, 88 endpoints API, 15 etapas documentadas en el flujo de proceso, 57 suites de test (252 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#536 «Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web»** (app/services/project_summary_service.py (build_project_summary con tareas BD, últimos 3 hitos, extracto ESTADO_ACTUAL, último commit, notas, check de 5 docs clave, próximos pasos vía LLM externo con fallback determinista, salida dict...)
-- **¿Cuál debería ser el siguiente paso inmediato?:** El backlog operativo y los 6 pasos del protocolo están 100% al día; el siguiente paso natural es definir el próximo hito funcional o evolutivo de negocio desde «Crear con IA» según uso real.
+- **¿Qué tenemos consolidado hoy?:** Proyecto Gestión cuenta actualmente con **95 de 96 tareas completadas (99%)**, integrando en disco 29 módulos/archivos de código, 88 endpoints API, 15 etapas documentadas en el flujo de proceso, 58 suites de test (257 pruebas), con punto de acceso operativo en `http://localhost:8002`. La última modificación consolidada es **#539 «🔍 [Validación Cambio de Motor] Probar la nueva funcionalidades de de lo de lo de que me haga comentarios d (Tarea #537)»** (auditoría integral post-cambio de motor de la tarea #537 verificada con éxito. Se comprobó el diff completo en app/main.py (arranque del listener de Telegram), app/services/telegram_bot_listener.py (clear_webhook_if_present ante HTTP...)
+- **¿Cuál debería ser el siguiente paso inmediato?:** **Una tarea en la que se eh para me ayude a probar las nuevas** [Tarea #538 · En curso] (quiero una tarea en la que se eh para me ayude a probar las nuevas funcionalidades de lanzar tareas desde telegram de gestión de las notas y los resúmenes desde telegram y a ver cómo). Es la única acción abierta actualmente para dejar el bloque cerrado al 100%.
 
 ### 1.3 Arquitectura, Stack y Piezas Conectadas
 
@@ -89,7 +89,7 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 - `tests/test_la_tarea_consiste_en_mejorar_la_parte_de.py` (3 pruebas)
 - `tests/test_la_tarea_consiste_revisar_la_consistenci.py` (4 pruebas)
 - `tests/test_mobile_project_overview.py` (6 pruebas)
-- ... (+45 archivos de test adicionales)
+- ... (+46 archivos de test adicionales)
 - `validacion/ESTADO_VALIDACION.txt` (Informe de validación técnica del protocolo)
 
 ### 1.5 Mapa Funcional Paso a Paso (`docs/PROCESO_PROYECTO.md`)
@@ -153,40 +153,40 @@ JARVIS soporta motores compatibles con OpenAI API para análisis de tareas (`ai_
 
 ### 1.6 Evolución Incorporada con las Últimas Modificaciones
 
+- **#539 🔍 [Validación Cambio de Motor] Probar la nueva funcionalidades de de lo de lo de que me haga comentarios d (Tarea #537)** (2026-12-31): auditoría integral post-cambio de motor de la tarea #537 verificada con éxito. Se comprobó el diff completo en app/main.py (arranque del listener de Telegram), app/services/telegram_bot_listener.py (clear_webhook_if_present ante HTTP...
+- **#537 Probar la nueva funcionalidades de de lo de lo de que me haga comentarios de pod** (2026-12-31): integrados controles de comentarios e iteración sobre tareas realizadas en Web PC (app/static/js/app.js), PWA móvil (app/static/js/mobile.js), auto-limpieza de webhook 409 en Telegram (app/services/telegram_bot_listener.py), recarga...
 - **#536 Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web** (2026-12-31): app/services/project_summary_service.py (build_project_summary con tareas BD, últimos 3 hitos, extracto ESTADO_ACTUAL, último commit, notas, check de 5 docs clave, próximos pasos vía LLM externo con fallback determinista, salida dict...
 - **#535 Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto** (2026-12-31): nuevo servicio app/services/task_iteration.py (task_review_markup, build_task_context con title/description/final_summary/commit_hash/archivos del commit via git show, create_iteration_subtask con parent_task_id e is_subtask=1,...
 - **#534 Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea** (2026-12-31): reply_markup opcional en send_telegram_message/photo/video; nuevo app/services/telegram_bot_listener.py (polling getUpdates, filtro estricto chat_id 7156474626, menú /menu con ➕ Nueva tarea/📋 Ver cola/🚦 Estado, selección de proyecto...
 - **#533 Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)** (2026-12-31): video_reporter.py v2 detecta cambios web (is_web_change), deduce rutas (deduce_routes) y graba recorrido Playwright con rótulo de ruta; si es interno/falla, renderiza git diff --unified=2 coloreado + consola de validación, o barras +/-...
 - **#532 Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram** (2026-12-31): app/services/video_reporter.py (recorrido Playwright headless si projects.url, si no/falla vídeo resumen PIL+imageio H.264 yuv420p 7s en data/task_videos/task_{id}.mp4, <15MB), send_telegram_video (sendVideo multipart, fallback a texto)...
 - **#498 Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore** (2026-12-26): Se ha blindado el protocolo de cierre en app/services/task_protocol.py regenerando docs/ESTADO_ACTUAL.md y status_docs/.json mediante refresh_project_status_safe() antes de commit_and_push_git(), añadiendo ensure_git_index_healthy()...
-- **#451 Proyecto Prospectiva (Fase 2): crear páginas maestras 04 Fundamentos, 05 Metodologías y 06 Áreas de Análisis en GitHub, OneNote y NotebookLM** (2026-12-22): Creadas las 3 páginas maestras de 2026_Proyecto_Prospectiva en docs/fases/ (04_Fundamentos_y_Aprendizaje.md, 05_Metodologias_Prospectiva.md, 06_Areas_Analisis_Prioritarias.md), actualizados README.md y docs/REGISTRO_HITOS.md, publicadas...
-- **#452 🔍 [Validación Cambio de Motor] Alta oficial de Proyecto Prospectiva (Fase 1): carpeta local, GitHub privad (Tarea #450)** (2026-12-22): Auditoría integral post-cambio de motor (Claude Sonnet 5.5 -> Gemini Neon Low) de la tarea #450 (Alta oficial de Proyecto Prospectiva). Se verificaron los 5 pilares: (1) Carpeta local...
 
 ## 2. Estado Actual
 
-- **Progreso global:** 100% (93/93 tareas completadas)
-- **En curso / lanzadas:** 0
+- **Progreso global:** 99% (95/96 tareas completadas)
+- **En curso / lanzadas:** 1
 - **Pendientes en backlog:** 0
 - **Servicio activo:** http://localhost:8002
 
 **Últimos hitos completados:**
+- **#539 🔍 [Validación Cambio de Motor] Probar la nueva funcionalidades de de lo de lo de que me haga comentarios d (Tarea #537)** — auditoría integral post-cambio de motor de la tarea #537 verificada con éxito. Se comprobó el diff completo en app/main.py (arranque del listener de Telegram), app/services/telegram_bot_listener.py (clear_webhook_if_present ante HTTP...
+- **#537 Probar la nueva funcionalidades de de lo de lo de que me haga comentarios de pod** — integrados controles de comentarios e iteración sobre tareas realizadas en Web PC (app/static/js/app.js), PWA móvil (app/static/js/mobile.js), auto-limpieza de webhook 409 en Telegram (app/services/telegram_bot_listener.py), recarga...
 - **#536 Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web** — app/services/project_summary_service.py (build_project_summary con tareas BD, últimos 3 hitos, extracto ESTADO_ACTUAL, último commit, notas, check de 5 docs clave, próximos pasos vía LLM externo con fallback determinista, salida dict...
 - **#535 Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto** — nuevo servicio app/services/task_iteration.py (task_review_markup, build_task_context con title/description/final_summary/commit_hash/archivos del commit via git show, create_iteration_subtask con parent_task_id e is_subtask=1,...
 - **#534 Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea** — reply_markup opcional en send_telegram_message/photo/video; nuevo app/services/telegram_bot_listener.py (polling getUpdates, filtro estricto chat_id 7156474626, menú /menu con ➕ Nueva tarea/📋 Ver cola/🚦 Estado, selección de proyecto...
-- **#533 Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales)** — video_reporter.py v2 detecta cambios web (is_web_change), deduce rutas (deduce_routes) y graba recorrido Playwright con rótulo de ruta; si es interno/falla, renderiza git diff --unified=2 coloreado + consola de validación, o barras +/-...
-- **#532 Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram** — app/services/video_reporter.py (recorrido Playwright headless si projects.url, si no/falla vídeo resumen PIL+imageio H.264 yuv420p 7s en data/task_videos/task_{id}.mp4, <15MB), send_telegram_video (sendVideo multipart, fallback a texto)...
 
 **Últimos cambios en Git:**
+- `11fa1de` feat(hito): Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web [protocolo-completado] (2026-12-31)
 - `14c414f` feat(hito): Telegram Post-Vídeo · Botones para comentar, aprobar o iterar sobre la última tarea en su contexto [protocolo-completado] (2026-12-31)
 - `d35f350` feat(hito): Telegram Interactivo · Botones + nota de voz → propuesta IA → crear y lanzar tarea [protocolo-completado] (2026-12-31)
 - `f87fddd` feat(hito): Paso 7 v2 · Prueba visual inteligente en vídeo (rutas web afectadas + git diff coloreado y tests reales) [protocolo-completado] (2026-12-31)
 - `fd2ab5a` feat(hito): Paso 7 Protocolo · Generar vídeo automático al finalizar tarea y enviarlo por Telegram [protocolo-completado] (2026-12-31)
 - `69f4c20` chore(status): actualizar ESTADO_ACTUAL con hash del hito #498 (2026-12-26)
-- `2ebad53` feat(hito): Blindar protocolo de cierre Git en JARVIS: regenerar ESTADO_ACTUAL/status_docs ANTES del push, proteger .git/index contra OneDrive y asegurar *.log en .gitignore [protocolo-completado] (2026-12-26)
 
 ## 3. Siguientes Propuestas de Mejora
 
-- Sin mejoras pendientes registradas; proyecto al día.
+1. [Tarea #538 · En curso] **Una tarea en la que se eh para me ayude a probar las nuevas** — quiero una tarea en la que se eh para me ayude a probar las nuevas funcionalidades de lanzar tareas desde telegram de gestión de las notas y los resúmenes desde telegram y a ver cómo
 
 ## 4. Referencias Rápidas
 

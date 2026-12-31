@@ -359,13 +359,15 @@ def send_task_video_safe(task: Dict[str, Any], caption: str, commit: str = "",
         markup = None
     try:
         path = generate_task_video(task, commit, files, validation)
+        import importlib
+        import app.services.telegram_service as _tg_svc
+        if not hasattr(_tg_svc, "send_telegram_video"):
+            _tg_svc = importlib.reload(_tg_svc)
         if not path:
             if markup:
-                from app.services.telegram_service import send_telegram_message
-                send_telegram_message(f"{caption}\n\n<i>¿Qué hacemos con esta tarea?</i>", reply_markup=markup)
+                _tg_svc.send_telegram_message(f"{caption}\n\n<i>¿Qué hacemos con esta tarea?</i>", reply_markup=markup)
             return False
-        from app.services.telegram_service import send_telegram_video
-        res = send_telegram_video(path, caption, reply_markup=markup)
+        res = _tg_svc.send_telegram_video(path, caption, reply_markup=markup)
         return bool(res.get("success"))
     except Exception as e:
         logger.error(f"Paso de vídeo falló sin afectar al cierre: {e}")

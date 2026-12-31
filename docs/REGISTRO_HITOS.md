@@ -1,5 +1,37 @@
 # Registro Histórico de Hitos y Tareas — Robot de Gestión de Proyectos
 
+### [31/12/2026 13:20:47] ✅ 🔍 [Validación Cambio de Motor] Probar la nueva funcionalidades de de lo de lo de que me haga comentarios d (Tarea #537)
+
+- **ID Tarea:** `539`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: auditoría integral post-cambio de motor de la tarea #537 verificada con éxito. Se comprobó el diff completo en app/main.py (arranque del listener de Telegram), app/services/telegram_bot_listener.py (clear_webhook_if_present ante HTTP 409), app/services/video_reporter.py (recarga segura de telegram_service y envío de reply_markup), app/services/watchdog_service.py (registro en caliente de /api/tasks/{id}/iterate, /api/projects/{id}/summary y /api/telegram/listener/*), app/static/js/app.js y app/static/js/mobile.js (botones de comentarios e iteración sobre tareas completadas), así como tests/test_probar_la_nueva_funcionalidades_de_de_lo.py. Qué se debería ver y cómo debería quedar: el listener de Telegram activo sin errores (running=true), botones post-vídeo en Telegram (Dar por buena, Pedir cambios, Relanzar igual) y controles de comentarios/iteración visibles en Web PC y PWA móvil (/mobile) sobre tareas completadas. Validación: pytest tests/test_probar_la_nueva_funcionalidades_de_de_lo.py tests/test_task_iteration_telegram.py -> 18 passed; GET /api/telegram/listener/status -> running=true, last_error vacío.
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
+### [31/12/2026 13:19:36] ✅ Probar la nueva funcionalidades de de lo de lo de que me haga comentarios de pod
+
+- **ID Tarea:** `537`
+- **Prioridad:** MEDIA
+- **Tipo de Hito:** `manual`
+- **Objetivo / Target:** ``
+- **Resultado Técnico:** Solución implementada: integrados controles de comentarios e iteración sobre tareas realizadas en Web PC (app/static/js/app.js), PWA móvil (app/static/js/mobile.js), auto-limpieza de webhook 409 en Telegram (app/services/telegram_bot_listener.py), recarga segura de reply_markup en video_reporter.py, registro en caliente en watchdog_service.py y endpoint en app/main.py, cubiertos por la suite tests/test_probar_la_nueva_funcionalidades_de_de_lo.py. Qué se debería ver y cómo debería quedar: al recibir el vídeo/resumen de una tarea completada en Telegram aparecen los botones Dar por buena, Pedir cambios (comentario por texto o voz que crea subtarea con contexto) y Relanzar igual; además, en Web PC y /mobile las tareas completadas exponen el botón de comentarios e iteración (/api/tasks/{id}/comments y /api/tasks/{id}/iterate). Validación: python -m pytest tests/test_probar_la_nueva_funcionalidades_de_de_lo.py tests/test_task_iteration_telegram.py -> 18 passed (5 nuevos + 13 de regresión de iteración en Telegram).
+- **Checklist de Protocolo General:**
+  - [x] Documentación en `/docs` registrada
+  - [x] Bitácora en OneNote sincronizada (01. Resumen, 02. Actividades y 03. Siguientes Pasos)
+  - [x] Arquitectura del proceso revisada y NotebookLM sincronizado
+  - [x] Git Snapshot y Push a repositorio remoto procesado
+  - [x] Conformidad con Skills y Patrones de `0000_Utilidades/01_Skills`
+
+---
+
 ### [31/12/2026 12:59:27] ✅ Resumen Ejecutivo de Proyecto · Botón en Telegram (/resumen) y vista en JARVIS web
 
 - **ID Tarea:** `536`

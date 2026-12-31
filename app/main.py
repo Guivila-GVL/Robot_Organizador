@@ -110,6 +110,12 @@ def startup_event():
         log_activity("WATCHDOG", "🛰️ Monitor periódico de recuperación de cuota iniciado (cada 5 min).")
     except Exception as _e_wd:
         log_activity("WATCHDOG", f"⚠️ Aviso al priorizar modelos en inicio: {_e_wd}")
+    try:
+        from app.services.telegram_bot_listener import start_listener
+        start_listener()
+        log_activity("TELEGRAM", "🤖 Listener interactivo de Telegram iniciado (comentarios post-tarea, /menu y /resumen).")
+    except Exception as _e_tg:
+        log_activity("TELEGRAM", f"⚠️ Aviso al iniciar listener de Telegram: {_e_tg}")
     log_activity("ROBOT", "🟢 Servidor Robot Organizador (:8002) iniciado en segundo plano y conectado.")
 
 # Models

@@ -1201,20 +1201,19 @@
             <div class="m-history-section"><span class="m-history-section-label">Resumen implementado</span>${escapeHtml(
               finalText.slice(0, 340)
             )}${finalText.length > 340 ? "…" : ""}</div>
-            ${
-              links.length
-                ? `<div class="m-history-links">${links
-                    .map((u) => {
-                      const label = u.includes("github.com")
-                        ? "🔗 GitHub"
-                        : u.includes("onenote") || u.includes("1drv.ms")
-                        ? "📓 OneNote"
-                        : "🌐 Enlace";
-                      return `<a class="m-link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-                    })
-                    .join("")}</div>`
-                : ""
-            }
+            <div class="m-history-links" style="margin-top:0.45rem;">
+              ${links
+                .map((u) => {
+                  const label = u.includes("github.com")
+                    ? "🔗 GitHub"
+                    : u.includes("onenote") || u.includes("1drv.ms")
+                    ? "📓 OneNote"
+                    : "🌐 Enlace";
+                  return `<a class="m-link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+                })
+                .join("")}
+              <button type="button" class="m-link-chip" data-iter-task-id="${t.id}" style="cursor:pointer;border:1px solid rgba(59,130,246,0.45);background:rgba(59,130,246,0.16);color:#93c5fd;">💬 Comentar / Pedir cambios</button>
+            </div>
           </article>`;
       })
       .join("");
@@ -1929,6 +1928,38 @@
     wireOverviewEvents();
     $("btn-refresh-completed-history")?.addEventListener("click", () => loadCompletedHistory(true));
     $("m-completed-project-filter")?.addEventListener("change", renderCompletedHistory);
+    $("m-completed-history-list")?.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-iter-task-id]");
+      if (!btn) return;
+      const tid = Number(btn.dataset.iterTaskId);
+      if (!tid) return;
+      const text = window.prompt(`💬 Comentario sobre la tarea realizada #${tid}:\n(Puedes guardar solo el comentario o crear una subtarea de cambios)`);
+      if (!text || !text.trim()) return;
+      const asIter = window.confirm("¿Quieres crear una subtarea de cambios (Iteración) con el contexto de esta tarea?\n\nAceptar = Crear subtarea de cambios · Cancelar = Guardar solo como comentario en la tarea.");
+      try {
+        btn.disabled = true;
+        if (asIter) {
+          const launchNow = window.confirm("¿Lanzar ahora la subtarea a la Cola Global?\n\nAceptar = Lanzar ahora · Cancelar = Dejar en Pendientes");
+          const data = await apiFetch(`/api/tasks/${tid}/iterate`, {
+            method: "POST",
+            body: JSON.stringify({ comment: text.trim(), launch: launchNow, start_runner: launchNow }),
+          });
+          showToast(launchNow ? `🚀 Subtarea #${data.task_id} creada y lanzada` : `📝 Subtarea #${data.task_id} en Pendientes`);
+          if (launchNow) await refreshLiveState();
+        } else {
+          await apiFetch(`/api/tasks/${tid}/comments`, {
+            method: "POST",
+            body: JSON.stringify({ text: text.trim(), author: "Guillermo (Móvil)" }),
+          });
+          showToast(`💬 Comentario añadido a la tarea #${tid}`);
+        }
+        await loadCompletedHistory(true);
+      } catch (err) {
+        showToast(`❌ ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     $("btn-smart-create")?.addEventListener("click", () => handleSmartCreate(true));
     $("btn-smart-save")?.addEventListener("click", () => handleSmartCreate(false));

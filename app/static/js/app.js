@@ -1207,7 +1207,13 @@ function renderTasksList() {
             <span style="font-size: 0.74rem; color: var(--accent-emerald); font-weight: 600;">
               ✓ Completado ${task.completed_at ? formatDate(task.completed_at) : ''}
             </span>
+            <button class="btn btn-secondary btn-small" onclick="iterateCompletedTask(${task.id})" title="Hacer un comentario o pedir cambios creando una subtarea con el contexto de esta tarea realizada">
+              ✏️ Pedir cambios
+            </button>
           `}
+          <button class="btn btn-secondary btn-small" onclick="toggleCommentsDrawer(${task.id})" title="Ver o escribir comentarios en esta tarea">
+            💬 Comentarios (${(task.comments && task.comments.length) || 0})
+          </button>
         </div>
         <div class="task-buttons-right">
           <button class="btn btn-secondary btn-small" onclick="editTask(${task.id})">✏️</button>
@@ -2217,6 +2223,37 @@ async function addComment(taskId) {
     }
   } catch (err) {
     showToast('Error al guardar comentario', 'error');
+  }
+}
+
+async function iterateCompletedTask(taskId) {
+  const comment = window.prompt(`✏️ Comentario o cambios a aplicar sobre la tarea realizada #${taskId}:\n(Se creará una subtarea hija con todo el contexto de esta tarea, su resumen final y su commit)`);
+  if (!comment || !comment.trim()) return;
+  const launchNow = window.confirm('¿Quieres lanzar y poner en ejecución ahora la subtarea con estos cambios?\n\nPulsa Aceptar para lanzarla ahora o Cancelar para dejarla guardada en Pendientes.');
+  try {
+    const res = await fetch(`/api/tasks/${taskId}/iterate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comment: comment.trim(), launch: launchNow, start_runner: launchNow })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.detail || data.error || 'No se pudo crear la iteración');
+    }
+    if (state.activeProjectId) {
+      await loadTasks(state.activeProjectId, true);
+    }
+    if (launchNow && typeof loadQueue === 'function') {
+      await loadQueue();
+    }
+    showToast(
+      launchNow
+        ? `🚀 Subtarea #${data.task_id} creada con tu comentario y lanzada a ejecución`
+        : `📝 Subtarea #${data.task_id} creada en Pendientes con tu comentario`,
+      'success'
+    );
+  } catch (err) {
+    showToast(err.message || 'Error al crear comentario de iteración', 'error');
   }
 }
 
@@ -3869,6 +3906,7 @@ window.openProjectResource = openProjectResource;
 window.toggleCommentsDrawer = toggleCommentsDrawer;
 window.handleCommentKey = handleCommentKey;
 window.addComment = addComment;
+window.iterateCompletedTask = iterateCompletedTask;
 window.switchFilterTab = switchFilterTab;
 window.launchTask = launchTask;
 window.openLaunchModal = openLaunchModal;
@@ -4626,6 +4664,7 @@ function _renderChangesModalContent() {
     } else {
       actionBtns.push(`<button type="button" onclick="confirmProjectChange('${escapeHtml(projId)}', ${c.id}, true, this)" style="${pillStyle};border-color:rgba(250,204,21,.45);color:#fde047" title="Confirmar que se ve y ha quedado como esperabas">☑️ Confirmar resultado</button>`);
     }
+    actionBtns.push(`<button type="button" onclick="iterateCompletedTask(${c.id})" style="${pillStyle};border-color:rgba(59,130,246,.45);color:#93c5fd" title="Comentar y pedir cambios sobre esta tarea realizada">✏️ Pedir cambios</button>`);
     if (c.commit_url) {
       actionBtns.push(`<a href="${escapeHtml(c.commit_url)}" target="_blank" rel="noopener" style="${pillStyle};border-color:rgba(139,92,246,.45);color:#c4b5fd" title="Abrir commit exacto con el diff en GitHub">🐙 Commit ${escapeHtml(c.commit_short || '')} ↗</a>`);
     } else if (c.commits_url) {
@@ -5389,6 +5428,9 @@ function renderCompletedHistoryList() {
           <div class="history-card-actions" onclick="event.stopPropagation()">
             <button type="button" class="btn btn-secondary btn-xs" onclick="toggleCompletedHistoryDetail(${t.id})">
               ${isExpanded ? '🔼 Ocultar' : '🔍 Ver detalle'}
+            </button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="iterateCompletedTask(${t.id})" title="Hacer comentarios o pedir cambios sobre esta tarea realizada">
+              ✏️ Pedir cambios
             </button>
             <button type="button" class="btn btn-primary btn-xs" onclick="navigateToCompletedTask('${escapeHtml(t.project_id)}', ${t.id})" title="Ir al proyecto y abrir esta tarea">
               📂 Ir al proyecto

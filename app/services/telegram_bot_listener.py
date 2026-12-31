@@ -536,10 +536,32 @@ def process_update(update: Dict[str, Any]) -> bool:
     return True
 
 
+def clear_webhook_if_present() -> Dict[str, Any]:
+    """Limpia un webhook activo en Telegram si impide usar getUpdates (HTTP 409 Conflict)."""
+    try:
+        info = _tg_api("getWebhookInfo", timeout=10)
+        wh_url = ((info.get("result") or {}).get("url") or "").strip()
+        if wh_url:
+            logger.info(f"Limpiando webhook previo en Telegram ({wh_url}) para activar polling getUpdates.")
+            _tg_api("deleteWebhook", {"drop_pending_updates": "false"}, timeout=10)
+            return {"cleared": True, "previous_url": wh_url}
+        return {"cleared": False, "previous_url": ""}
+    except Exception as e:
+        logger.warning(f"No se pudo comprobar/limpiar webhook de Telegram: {e}")
+        return {"cleared": False, "error": str(e)}
+
+
 def poll_once(timeout: int = 20) -> int:
     offset = int(get_setting("telegram_listener_offset", "0") or 0)
-    res = _tg_api("getUpdates", {"offset": offset, "timeout": timeout, "allowed_updates": json.dumps(["message", "callback_query"])},
-                  timeout=timeout + 15)
+    params = {"offset": offset, "timeout": timeout, "allowed_updates": json.dumps(["message", "callback_query"])}
+    try:
+        res = _tg_api("getUpdates", params, timeout=timeout + 15)
+    except urllib.error.HTTPError as he:
+        if he.code == 409:
+            clear_webhook_if_present()
+            res = _tg_api("getUpdates", params, timeout=timeout + 15)
+        else:
+            raise
     n = 0
     for upd in res.get("result", []):
         offset = max(offset, int(upd["update_id"]) + 1)
@@ -551,6 +573,7 @@ def poll_once(timeout: int = 20) -> int:
 
 
 def _loop() -> None:
+    clear_webhook_if_present()
     while not _stop_event.is_set():
         try:
             poll_once()
